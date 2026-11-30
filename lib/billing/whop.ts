@@ -194,9 +194,56 @@ export interface WhopMembership {
   metadata: Record<string, unknown> | null
 }
 
+export function membershipFromApi(json: any): WhopMembership {
+  return {
+    id: typeof json?.id === "string" ? json.id : "",
+    status: typeof json?.status === "string" ? json.status : "",
+    variant_id: typeof json?.variant_id === "string" ? json.variant_id : "",
+    current_period_end: typeof json?.current_period_end === "string" ? json.current_period_end : null,
+    expires_at: typeof json?.expires_at === "string" ? json.expires_at : null,
+    cancel_at_period_end: json?.cancel_at_period_end === true,
+    metadata: json?.metadata && typeof json.metadata === "object" ? json.metadata : null,
+  }
+}
+
 export async function getWhopMembership(id: string, apiKey: string, fetchImpl: FetchLike = fetch): Promise<WhopMembership> {
   if (!/^mem_[A-Za-z0-9]+$/.test(id)) throw new Error("invalid membership id")
-  return whopRequest(`/memberships/${id}`, {}, apiKey, fetchImpl)
+  return membershipFromApi(await whopRequest(`/memberships/${id}`, {}, apiKey, fetchImpl))
+}
+
+/**
+ * Every membership this API key can read.
+ * GET /api/v1/memberships (docs.whop.com/api-reference/memberships/list-memberships):
+ * `first` (max 100), `after` = previous `page_info.end_cursor`, optional `account_id`.
+ * Pages stop when `page_info.has_next_page` is false or the cursor repeats.
+ */
+export async function listWhopMemberships(
+  apiKey: string,
+  options: { accountId?: string | null; fetchImpl?: FetchLike; pageSize?: number; maxPages?: number } = {},
+): Promise<WhopMembership[]> {
+  const fetchImpl = options.fetchImpl ?? fetch
+  const pageSize = Math.min(100, Math.max(1, options.pageSize ?? 100))
+  const maxPages = options.maxPages ?? 50
+  const out: WhopMembership[] = []
+  let after: string | null = null
+  const seen = new Set<string>()
+  for (let page = 0; page < maxPages; page++) {
+    const params = new URLSearchParams({ first: String(pageSize) })
+    if (options.accountId) params.set("account_id", options.accountId)
+    if (after) params.set("after", after)
+    const json = await whopRequest(`/memberships?${params.toString()}`, {}, apiKey, fetchImpl)
+    const data = Array.isArray(json?.data) ? json.data : []
+    for (const row of data) {
+      const membership = membershipFromApi(row)
+      if (membership.id) out.push(membership)
+    }
+    const info = json?.page_info
+    const next = info?.has_next_page === true && typeof info.end_cursor === "string" ? info.end_cursor : null
+    if (!next || seen.has(next)) break
+    seen.add(next)
+    after = next
+  }
+  return out
 }
 
 export async function getWhopPayment(id: string, apiKey: string, fetchImpl: FetchLike = fetch): Promise<any> {

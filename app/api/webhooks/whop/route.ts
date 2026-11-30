@@ -24,7 +24,11 @@ export async function POST(request: NextRequest) {
   try {
     event = verifyWhopWebhook(raw, request.headers, config.webhookSecret)
   } catch (error) {
-    if (error instanceof WhopSignatureError) return NextResponse.json({ error: "Invalid signature" }, { status: 401 })
+    if (error instanceof WhopSignatureError) {
+      // Reason and event type only. The body and the signing secret stay out of the log.
+      console.warn(`[whop-webhook] rejected signature: ${error.message}; type=${whopEventType(raw)}`)
+      return NextResponse.json({ error: "Invalid signature" }, { status: 401 })
+    }
     throw error
   }
 
@@ -32,12 +36,19 @@ export async function POST(request: NextRequest) {
   const supabase = await getSupabaseBypassClient()
 
   // Idempotency: the same webhook-id is delivered again on retries.
-  const { data: seen } = await supabase.from("whop_webhook_events").select("webhook_id, processed_at").eq("webhook_id", webhookId).maybeSingle()
-  if (seen?.processed_at) return NextResponse.json({ received: true, duplicate: true })
-  if (!seen) {
-    const { error } = await supabase.from("whop_webhook_events").insert({ webhook_id: webhookId, type: event.type })
-    // A concurrent delivery of the same id won the insert: let that one finish.
-    if (error) return NextResponse.json({ received: true, duplicate: true })
+  // A database error is a 500 so Whop retries. A 200 is only a duplicate we already finished.
+  const seenRead = await supabase.from("whop_webhook_events").select("webhook_id, processed_at").eq("webhook_id", webhookId).maybeSingle()
+  if (seenRead.error) {
+    console.warn(`[whop-webhook] idempotency read failed; type=${event.type}`)
+    return NextResponse.json({ error: "Processing failed" }, { status: 500 })
+  }
+  if (seenRead.data?.processed_at) return NextResponse.json({ received: true, duplicate: true })
+  if (!seenRead.data) {
+    const inserted = await supabase.from("whop_webhook_events").insert({ webhook_id: webhookId, type: event.type })
+    if (inserted.error) {
+      console.warn(`[whop-webhook] idempotency write failed; code=${inserted.error.code || "unknown"}; type=${event.type}`)
+      return NextResponse.json({ error: "Processing failed" }, { status: 500 })
+    }
   }
 
   try {
@@ -46,14 +57,28 @@ export async function POST(request: NextRequest) {
     if (outcome.result === "ignored" && !/not used|no membership/.test(outcome.reason)) {
       console.warn(`[whop-webhook] ${event.type} ignored: ${outcome.reason}`)
     }
-    await supabase
+    const marked = await supabase
       .from("whop_webhook_events")
       .update({ processed_at: new Date().toISOString(), result: result.slice(0, 200) })
       .eq("webhook_id", webhookId)
+    if (marked.error) {
+      console.warn(`[whop-webhook] idempotency mark failed; type=${event.type}`)
+      return NextResponse.json({ error: "Processing failed" }, { status: 500 })
+    }
     return NextResponse.json({ received: true })
   } catch (error) {
     // Not marked processed, so Whop's retry runs it again.
     void captureException(error, { route: "webhooks/whop", type: event.type })
     return NextResponse.json({ error: "Processing failed" }, { status: 500 })
+  }
+}
+
+/** Event type for a rejected delivery. Unparseable bodies are "unknown". */
+function whopEventType(raw: string): string {
+  try {
+    const parsed = JSON.parse(raw)
+    return typeof parsed?.type === "string" ? parsed.type.slice(0, 80) : "unknown"
+  } catch {
+    return "unknown"
   }
 }

@@ -110,3 +110,28 @@ describe("live Whop plan info", () => {
     await assert.rejects(getWhopPlan("../x", "k", fetchImpl))
   })
 })
+
+describe("Whop membership list", () => {
+  it("pages GET /memberships with first and after, and stops on a repeated cursor", async () => {
+    const { listWhopMemberships } = await import("../lib/billing/whop.ts")
+    const urls: string[] = []
+    const pages = [
+      { data: [{ id: "mem_1", status: "active", variant_id: "plan_A", current_period_end: "2026-12-01T00:00:00.000Z", metadata: { cyreax_ref: "r" } }], page_info: { has_next_page: true, end_cursor: "c2" } },
+      { data: [{ id: "mem_2", status: "canceled", variant_id: "plan_A", metadata: null }], page_info: { has_next_page: true, end_cursor: "c2" } },
+    ]
+    const fetchImpl: any = async (url: string, init: any) => {
+      urls.push(url)
+      assert.equal(new Headers(init.headers).get("authorization"), "Bearer k")
+      assert.equal(new Headers(init.headers).get("api-version-date"), "2026-11-22")
+      return { ok: true, json: async () => pages.shift() }
+    }
+    const rows = await listWhopMemberships("k", { accountId: "biz_1", fetchImpl })
+    assert.deepEqual(rows.map((row) => row.id), ["mem_1", "mem_2"])
+    assert.match(urls[0], /^https:\/\/api\.whop\.com\/api\/v1\/memberships\?/)
+    assert.match(urls[0], /first=100/)
+    assert.match(urls[0], /account_id=biz_1/)
+    assert.equal(urls[0].includes("after="), false)
+    assert.match(urls[1], /after=c2/)
+    assert.equal(urls.length, 2)
+  })
+})
