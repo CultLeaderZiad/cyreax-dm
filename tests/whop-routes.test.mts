@@ -48,6 +48,7 @@ function seed() {
     billing_accounts: [],
     notifications: [],
   }
+  db.forcedError = null
   return db
 }
 const as = (id: string | null) => { fakeDb().authUserId = id }
@@ -285,11 +286,143 @@ describe("Whop webhook", () => {
     assert.equal(billingOf(A).payment_provider, "manual")
   })
 
+  it("logs a rejected signature with the reason and event type only", async () => {
+    const lines: string[] = []
+    const orig = console.warn
+    console.warn = (...args: unknown[]) => { lines.push(args.map(String).join(" ")) }
+    try {
+      const bad = delivery("membership.activated", { id: "mem_x", marker: "DO_NOT_LOG_THIS_BODY" }, { secret: "ws_wrong" })
+      assert.equal((await webhook.POST(bad)).status, 401)
+    } finally {
+      console.warn = orig
+    }
+    const log = lines.join("\n")
+    assert.match(log, /rejected signature: signature mismatch/)
+    assert.match(log, /type=membership\.activated/)
+    assert.equal(log.includes("DO_NOT_LOG_THIS_BODY"), false)
+    assert.equal(log.includes(SECRET), false)
+    assert.equal(log.includes("ws_wrong"), false)
+  })
+
+  it("returns 500 when the idempotency read or write fails, and 500 when the processed mark fails", async () => {
+    const co = await checkoutFor(A)
+    member("mem_A1", co.ref, A, "plan_ProMonthly1")
+    fakeDb().forcedError = { table: "whop_webhook_events", op: "select", error: { code: "XX000", message: "select down" } }
+    assert.equal((await webhook.POST(delivery("membership.activated", { id: "mem_A1" }, { id: "msg_read" }))).status, 500)
+    assert.equal(billingOf(A), undefined)
+
+    fakeDb().forcedError = { table: "whop_webhook_events", op: "insert", error: { code: "23505", message: "duplicate key" } }
+    assert.equal((await webhook.POST(delivery("membership.activated", { id: "mem_A1" }, { id: "msg_ins" }))).status, 500)
+    assert.equal(billingOf(A), undefined)
+
+    const ok = await webhook.POST(delivery("membership.activated", { id: "mem_A1" }, { id: "msg_mark" }))
+    assert.equal(ok.status, 200)
+    fakeDb().tables.whop_webhook_events.find((e) => e.webhook_id === "msg_mark")!.processed_at = null
+    fakeDb().forcedError = { table: "whop_webhook_events", op: "update", error: { code: "XX000", message: "update down" } }
+    const again = await webhook.POST(delivery("membership.activated", { id: "mem_A1" }, { id: "msg_mark" }))
+    assert.equal(again.status, 500)
+    assert.equal(fakeDb().tables.whop_webhook_events.find((e) => e.webhook_id === "msg_mark")?.processed_at ?? null, null)
+  })
+
   it("a Whop API failure returns 500 so Whop retries, and is not marked processed", async () => {
     const co = await checkoutFor(A)
     void co
     const res = await webhook.POST(delivery("membership.activated", { id: "mem_missing" }, { id: "msg_retry" }))
     assert.equal(res.status, 500)
     assert.equal(fakeDb().tables.whop_webhook_events.find((e) => e.webhook_id === "msg_retry")?.processed_at ?? null, null)
+  })
+})
+
+const reconcile = await import("../app/api/cron/whop-reconcile/route.ts")
+
+describe("Whop reconciliation", () => {
+  beforeEach(() => { seed(); process.env.CRON_SECRET = "cron-test" })
+  afterEach(() => { globalThis.fetch = realFetch; delete process.env.WHOP_ACCOUNT_ID })
+
+  function cronGet() {
+    return reconcile.GET(new NextRequest("https://app.test/api/cron/whop-reconcile", { headers: { authorization: "Bearer cron-test" } }))
+  }
+
+  it("rejects a missing or wrong cron secret, and a missing Whop config", async () => {
+    assert.equal((await reconcile.GET(new NextRequest("https://app.test/api/cron/whop-reconcile"))).status, 401)
+    assert.equal((await reconcile.GET(new NextRequest("https://app.test/api/cron/whop-reconcile", { headers: { authorization: "Bearer wrong" } }))).status, 401)
+    const key = process.env.WHOP_API_KEY
+    delete process.env.WHOP_API_KEY
+    assert.equal((await cronGet()).status, 503)
+    process.env.WHOP_API_KEY = key
+  })
+
+  it("fixes billing drift from GET /memberships and does not rewrite a row that already matches", async () => {
+    process.env.WHOP_ACCOUNT_ID = "biz_test"
+    const ref = "11111111-1111-1111-1111-111111111111"
+    fakeDb().tables.whop_checkouts.push({
+      ref, account_id: A, plan_id: PLAN, interval: "month", whop_variant_id: "plan_ProMonthly1", membership_id: "mem_A1",
+    })
+    fakeDb().tables.billing_accounts.push({
+      account_id: A, plan_id: "creator", display_plan_id: PLAN, status: "expired", interval: "month",
+      payment_provider: "whop", provider_subscription_id: "mem_A1", current_period_end: "2020-01-01T00:00:00.000Z", cancel_at_period_end: false,
+    })
+    const page = {
+      data: [
+        { id: "mem_A1", status: "active", variant_id: "plan_ProMonthly1", current_period_end: FUTURE, expires_at: null, cancel_at_period_end: false, metadata: { cyreax_ref: ref, cyreax_account_id: A, cyreax_plan_id: PLAN } },
+        { id: "mem_foreign", status: "active", variant_id: "plan_ProMonthly1", metadata: { note: "not ours" } },
+      ],
+      page_info: { has_next_page: true, end_cursor: "cursor-2" },
+    }
+    const calls: string[] = []
+    const auths: Array<string | null> = []
+    globalThis.fetch = (async (input: any, init: any = {}) => {
+      const url = String(input)
+      calls.push(url)
+      auths.push(new Headers(init.headers).get("authorization"))
+      const body = url.includes("after=") ? { data: [], page_info: { has_next_page: false, end_cursor: null } } : page
+      return new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } })
+    }) as typeof fetch
+
+    const res = await cronGet()
+    assert.equal(res.status, 200)
+    const summary = await res.json()
+    assert.deepEqual(
+      { checked: summary.checked, updated: summary.updated, unchanged: summary.unchanged, skipped: summary.skipped, errors: summary.errors },
+      { checked: 2, updated: 1, unchanged: 0, skipped: 1, errors: 0 },
+    )
+    assert.equal(billingOf(A).status, "active")
+    assert.equal(billingOf(A).plan_id, "agency_pro")
+    assert.equal(billingOf(A).current_period_end, FUTURE)
+    assert.equal(billingOf(A).payment_provider, "whop")
+    assert.match(calls[0], /https:\/\/api\.whop\.com\/api\/v1\/memberships\?/)
+    assert.match(calls[0], /first=100/)
+    assert.match(calls[0], /account_id=biz_test/)
+    assert.match(calls[1], /after=cursor-2/)
+    assert.equal(auths[0], "Bearer test-key")
+
+    const again = await cronGet()
+    assert.equal(again.status, 200)
+    assert.equal((await again.json()).unchanged, 1)
+    assert.equal(billingOf(A).current_period_end, FUTURE)
+  })
+
+  it("does not let an ended Whop membership replace a different current subscription", async () => {
+    const ref = "22222222-2222-2222-2222-222222222222"
+    fakeDb().tables.whop_checkouts.push({
+      ref, account_id: A, plan_id: PLAN, interval: "month", whop_variant_id: "plan_ProMonthly1", membership_id: "mem_OLD",
+    })
+    fakeDb().tables.billing_accounts.push({
+      account_id: A, status: "active", payment_provider: "manual", provider_subscription_id: "pay-manual-1", plan_id: "agency_pro",
+    })
+    globalThis.fetch = (async () => new Response(JSON.stringify({
+      data: [{ id: "mem_OLD", status: "expired", variant_id: "plan_ProMonthly1", current_period_end: null, metadata: { cyreax_ref: ref, cyreax_account_id: A } }],
+      page_info: { has_next_page: false, end_cursor: null },
+    }), { status: 200, headers: { "content-type": "application/json" } })) as typeof fetch
+    const res = await cronGet()
+    assert.equal(res.status, 200)
+    assert.equal((await res.json()).skipped, 1)
+    assert.equal(billingOf(A).payment_provider, "manual")
+    assert.equal(billingOf(A).status, "active")
+  })
+
+  it("returns 500 when Whop's membership list fails", async () => {
+    globalThis.fetch = (async () => new Response(JSON.stringify({ error: { message: "unavailable" } }), { status: 503, headers: { "content-type": "application/json" } })) as typeof fetch
+    assert.equal((await cronGet()).status, 500)
   })
 })

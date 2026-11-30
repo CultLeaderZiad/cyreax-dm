@@ -8,6 +8,7 @@ import { FrontBackground } from "@/components/layout/FrontBackground"
 
 import PricingClient from "./PricingClient"
 import { PLAN_CATALOG, applyEntitlements, describeEntitlements } from "@/lib/billing/plans"
+import { loadPlanAgentNames } from "@/lib/billing/plan-agents"
 
 export const revalidate = 0;
 export const dynamic = 'force-dynamic';
@@ -27,11 +28,7 @@ export default async function PricingPage() {
       .order("created_at", { ascending: true })
     dbPlans = plansResult.data
     error = plansResult.error
-    const agentsResult = await supabase
-      .from("plan_agents")
-      .select("plan_id, is_enabled, agents(name)")
-      .eq("is_enabled", true)
-    planAgents = agentsResult.data
+    if (!error) planAgents = await loadPlanAgentNames(supabase)
   } catch (err) {
     console.error("[pricing] could not load plans:", err instanceof Error ? err.message : err)
     error = err

@@ -17,6 +17,7 @@ const { NextRequest } = await import("next/server")
 const { signQuote, verifyQuote, checkoutTerms, validateSubmission, detectImageType, customerStatus } = await import("../lib/billing/manual-payments.ts")
 const { paymentDestinations, availableMethods } = await import("../lib/billing/payment-methods.ts")
 const manual = await import("../app/api/payments/manual/route.ts")
+const destinations = await import("../app/api/payments/destinations/route.ts")
 const adminList = await import("../app/api/admin/payments/route.ts")
 const adminReview = await import("../app/api/admin/payments/[id]/route.ts")
 
@@ -96,6 +97,34 @@ const review = (id: string, body: unknown) =>
     new NextRequest(`https://app.test/api/admin/payments/${id}`, { method: "PATCH", body: JSON.stringify(body), headers: { "content-type": "application/json" } }),
     { params: Promise.resolve({ id }) },
   )
+
+describe("payment destinations", () => {
+  beforeEach(() => seed())
+
+  it("returns wallet and InstaPay numbers only to a signed-in Egyptian account", async () => {
+    const anon = await destinations.GET(new NextRequest("https://app.test/api/payments/destinations", { headers: { "x-vercel-ip-country": "EG" } }))
+    assert.equal(anon.status, 403)
+
+    as(A)
+    fakeDb().tables.accounts[0].country = "US"
+    const abroad = await destinations.GET(new NextRequest("https://app.test/api/payments/destinations", { headers: { "x-vercel-ip-country": "EG" } }))
+    assert.equal(abroad.status, 403)
+
+    fakeDb().tables.accounts[0].country = "EG"
+    const eg = await destinations.GET(new NextRequest("https://app.test/api/payments/destinations"))
+    assert.equal(eg.status, 200)
+    assert.equal(eg.headers.get("cache-control"), "private, no-store")
+    const body = await eg.json()
+    assert.equal(body.wallet.local, "01111111111")
+    assert.equal(body.instapay.local, "01222222222")
+
+    fakeDb().tables.accounts[0].country = null
+    const fromIp = await destinations.GET(new NextRequest("https://app.test/api/payments/destinations", { headers: { "x-vercel-ip-country": "EG" } }))
+    assert.equal(fromIp.status, 200)
+    const other = await destinations.GET(new NextRequest("https://app.test/api/payments/destinations", { headers: { "x-vercel-ip-country": "SA" } }))
+    assert.equal(other.status, 403)
+  })
+})
 
 describe("payment config and pure rules", () => {
   it("payout numbers come only from env and fail closed", () => {

@@ -17,6 +17,8 @@ export interface FakeState {
   rpc?: Record<string, (args: any) => { data: any; error: any }>
   /** bucket -> path -> { bytes, contentType } */
   storage?: Record<string, Record<string, { bytes: Uint8Array; contentType?: string }>>
+  /** Consumed once. The next matching query returns this error instead of running. */
+  forcedError?: { table: string; op: "select" | "insert" | "update" | "delete" | "upsert"; error: { code: string; message: string } } | null
 }
 
 const state: FakeState = ((globalThis as any).__cyreaxFakeDb ||= { tables: {}, authUserId: null })
@@ -81,6 +83,11 @@ class Query implements PromiseLike<any> {
   maybeSingle() { this.mode = "maybe"; return this }
 
   private run(): { data: any; error: any; count?: number } {
+    const forced = state.forcedError
+    if (forced && forced.table === this.name && forced.op === this.op) {
+      state.forcedError = null
+      return { data: null, error: forced.error }
+    }
     const rows = table(this.name)
     const match = (r: Row) => this.filters.every((f) => f(r))
     let out: Row[]

@@ -17,6 +17,7 @@ on:
     - cron: "17 */12 * * *"  # TikTok token refresh
     - cron: "23 4 * * *"     # dunning: trial expiry, past-due, grace period
     - cron: "41 5 * * *"     # agency client reports
+    - cron: "11 3 * * *"     # Whop membership reconciliation
   workflow_dispatch:
     inputs:
       job:
@@ -29,6 +30,7 @@ on:
           - refresh-tiktok-tokens
           - dunning
           - client-reports
+          - whop-reconcile
 
 permissions:
   contents: read
@@ -54,6 +56,7 @@ jobs:
             "17 */12 * * *")  job=refresh-tiktok-tokens ;;
             "23 4 * * *")     job=dunning ;;
             "41 5 * * *")     job=client-reports ;;
+            "11 3 * * *")     job=whop-reconcile ;;
             *)                job="$MANUAL" ;;
           esac
           echo "job=$job" >> "$GITHUB_OUTPUT"

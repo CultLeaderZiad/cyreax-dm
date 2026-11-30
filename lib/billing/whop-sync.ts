@@ -20,8 +20,16 @@ import {
  */
 
 export type SyncResult =
-  | { result: "applied"; accountId: string; status: string }
+  | { result: "applied"; accountId: string; status: string; changed: boolean }
   | { result: "ignored"; reason: string }
+
+export interface ReconcileSummary {
+  checked: number
+  updated: number
+  unchanged: number
+  skipped: number
+  errors: number
+}
 
 type Api = {
   membership: (id: string) => Promise<WhopMembership>
@@ -54,24 +62,33 @@ async function membershipIdFor(event: { type: string; data: any }, api: Api): Pr
   return { membershipId: null, payment: null }
 }
 
-export async function applyWhopEvent(
+function sameInstant(a: unknown, b: unknown): boolean {
+  if (a == null && b == null) return true
+  const left = a == null ? NaN : Date.parse(String(a))
+  const right = b == null ? NaN : Date.parse(String(b))
+  if (Number.isNaN(left) || Number.isNaN(right)) return false
+  return left === right
+}
+
+/**
+ * Writes billing_accounts from a Whop membership we already trust as current
+ * (the webhook re-reads it; reconciliation passes the list payload).
+ * `changed` is false when the stored row already matches, so a daily pass
+ * does not rewrite unchanged accounts.
+ */
+export async function syncWhopMembership(
   supabase: any,
-  event: { type: string; data: any },
-  api: Api,
-  now = new Date(),
+  membership: WhopMembership,
+  options: { now?: Date; refunded?: boolean } = {},
 ): Promise<SyncResult> {
-  const handled = /^(membership|payment|refund)\./.test(event.type)
-  if (!handled) return { result: "ignored", reason: `event ${event.type} not used` }
-
-  const { membershipId, payment } = await membershipIdFor(event, api)
-  if (!membershipId) return { result: "ignored", reason: "no membership on this event" }
-
-  const membership = await api.membership(membershipId)
+  const now = options.now ?? new Date()
   const metadata = (membership.metadata || {}) as Record<string, unknown>
   const ref = str(metadata.cyreax_ref)
   if (!ref) return { result: "ignored", reason: "membership was not created by our checkout" }
 
-  const { data: checkout } = await supabase.from("whop_checkouts").select("*").eq("ref", ref).maybeSingle()
+  const checkoutRead = await supabase.from("whop_checkouts").select("*").eq("ref", ref).maybeSingle()
+  if (checkoutRead.error) throw new Error("checkout read failed")
+  const checkout = checkoutRead.data
   if (!checkout) return { result: "ignored", reason: "unknown checkout ref" }
   if (str(metadata.cyreax_account_id) && metadata.cyreax_account_id !== checkout.account_id) {
     return { result: "ignored", reason: "metadata account does not match the checkout" }
@@ -80,35 +97,31 @@ export async function applyWhopEvent(
     return { result: "ignored", reason: "checkout already belongs to another membership" }
   }
 
-  const { data: plans } = await supabase.from("plans").select("id, catalog_plan_id, billing_cycle, whop_variant_id, whop_variant_id_yearly")
-  const match = planForVariant((plans || []) as PlanRow[], membership.variant_id)
+  const plansRead = await supabase.from("plans").select("id, catalog_plan_id, billing_cycle, whop_variant_id, whop_variant_id_yearly")
+  if (plansRead.error) throw new Error("plans read failed")
+  const match = planForVariant((plansRead.data || []) as PlanRow[], membership.variant_id)
   if (!match) return { result: "ignored", reason: "variant is not mapped to a plan" }
   if (match.plan.id !== checkout.plan_id) return { result: "ignored", reason: "variant does not match the plan that was checked out" }
 
   const accountId = String(checkout.account_id)
   const billing = billingFromMembership(membership, match.interval)
-
-  // A full refund ends access now, whatever the membership says.
-  const refunded = event.type.startsWith("refund.") && (payment?.substatus === "refunded" || payment?.status === "refunded")
-  if (refunded) {
+  if (options.refunded) {
     billing.status = "canceled"
     billing.currentPeriodEnd = now.toISOString()
   }
 
-  const { data: current } = await supabase
+  const currentRead = await supabase
     .from("billing_accounts")
-    .select("account_id, status, payment_provider, provider_subscription_id, current_period_end")
+    .select("account_id, plan_id, display_plan_id, status, interval, payment_provider, provider_subscription_id, current_period_end, cancel_at_period_end")
     .eq("account_id", accountId)
     .maybeSingle()
+  if (currentRead.error) throw new Error("billing read failed")
+  const current = currentRead.data
   const grants = billing.status === "active" || billing.status === "trialing"
   // An old Whop membership ending must not take away a different, current
   // subscription (for example a newer manual payment).
   if (!grants && current && current.provider_subscription_id && current.provider_subscription_id !== membership.id) {
     return { result: "ignored", reason: "membership is not the account's current subscription" }
-  }
-
-  if (!checkout.membership_id) {
-    await supabase.from("whop_checkouts").update({ membership_id: membership.id }).eq("ref", ref)
   }
 
   const row = {
@@ -128,13 +141,70 @@ export async function applyWhopEvent(
     dunning_step: 0,
     updated_at: now.toISOString(),
   }
+  const same = current
+    && current.plan_id === row.plan_id
+    && (current.display_plan_id ?? null) === row.display_plan_id
+    && current.status === row.status
+    && current.interval === row.interval
+    && current.payment_provider === row.payment_provider
+    && current.provider_subscription_id === row.provider_subscription_id
+    && current.cancel_at_period_end === row.cancel_at_period_end
+    && sameInstant(current.current_period_end, row.current_period_end)
+
+  if (!checkout.membership_id) {
+    const linked = await supabase.from("whop_checkouts").update({ membership_id: membership.id }).eq("ref", ref)
+    if (linked.error) throw new Error("checkout link failed")
+  }
+  if (same && checkout.membership_id) {
+    return { result: "applied", accountId, status: billing.status, changed: false }
+  }
+
   const { error } = await supabase.from("billing_accounts").upsert(row, { onConflict: "account_id" })
-  if (error) throw new Error(`billing update failed: ${error.message}`)
+  if (error) throw new Error("billing update failed")
 
   // Legacy markers read by admin stats (same as manual approvals).
   if (grants) {
     const legacy = billing.interval === "lifetime" ? "one_time" : "monthly"
-    await supabase.from("accounts").update({ plan: legacy, trial_ends_at: null }).eq("id", accountId)
+    const mirror = await supabase.from("accounts").update({ plan: legacy, trial_ends_at: null }).eq("id", accountId)
+    if (mirror.error) throw new Error("account plan mirror failed")
   }
-  return { result: "applied", accountId, status: billing.status }
+  return { result: "applied", accountId, status: billing.status, changed: true }
+}
+
+export async function applyWhopEvent(
+  supabase: any,
+  event: { type: string; data: any },
+  api: Api,
+  now = new Date(),
+): Promise<SyncResult> {
+  const handled = /^(membership|payment|refund)\./.test(event.type)
+  if (!handled) return { result: "ignored", reason: `event ${event.type} not used` }
+
+  const { membershipId, payment } = await membershipIdFor(event, api)
+  if (!membershipId) return { result: "ignored", reason: "no membership on this event" }
+
+  const membership = await api.membership(membershipId)
+  const refunded = event.type.startsWith("refund.") && (payment?.substatus === "refunded" || payment?.status === "refunded")
+  return syncWhopMembership(supabase, membership, { now, refunded })
+}
+
+/** Pulls the supplied memberships onto billing_accounts. Counts only; no payloads. */
+export async function reconcileWhopMemberships(
+  supabase: any,
+  memberships: WhopMembership[],
+  now = new Date(),
+): Promise<ReconcileSummary> {
+  const summary: ReconcileSummary = { checked: 0, updated: 0, unchanged: 0, skipped: 0, errors: 0 }
+  for (const membership of memberships) {
+    summary.checked += 1
+    try {
+      const outcome = await syncWhopMembership(supabase, membership, { now })
+      if (outcome.result === "ignored") summary.skipped += 1
+      else if (outcome.changed) summary.updated += 1
+      else summary.unchanged += 1
+    } catch {
+      summary.errors += 1
+    }
+  }
+  return summary
 }
