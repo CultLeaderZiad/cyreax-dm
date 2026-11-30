@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic"
 
 import { type NextRequest, NextResponse } from "next/server"
 import { requireSessionUser } from "@/lib/auth"
-import { getSupabaseBypassClient } from "@/lib/supabase-server"
+import { getSupabaseBypassClient, getSupabaseServerClient } from "@/lib/supabase-server"
 import { featureEnabled, limitFor, type MeterKey } from "@/lib/billing/plans"
 import { activePeriodValid, measureUsage, resolveAccountPlan } from "@/lib/billing/enforce"
 import { judgeUsage } from "@/lib/billing/usage"
@@ -35,11 +35,22 @@ export async function GET(request: NextRequest) {
   // An active row past its paid period is expired even before the cron runs.
   const rawStatus = billing.data?.status
   const status = (rawStatus === "active" || rawStatus === "past_due") && billing.data && !activePeriodValid(billing.data as any) ? "expired" : rawStatus
-  const metrics = []
-  for (const metric of METRICS) {
-    const used = await measureUsage(supabase, account.id, metric, new Date(), session.workspace?.id)
-    metrics.push(judgeUsage({ metric, used, limit: limitFor(plan, metric), adding: 0, blocked: plan.blocked }))
-  }
+  const usageRpc = await (await getSupabaseServerClient()).rpc("cyreax_billing_usage", {
+    p_workspace: session.workspace?.id ?? null,
+  })
+  const counted = usageRpc.error || !usageRpc.data || typeof usageRpc.data !== "object" || typeof usageRpc.data.contacts !== "number"
+    ? Object.fromEntries(await Promise.all(METRICS.map(async (metric) => [
+        metric,
+        await measureUsage(supabase, account.id, metric, new Date(), session.workspace?.id),
+      ] as const)))
+    : usageRpc.data as Record<string, number>
+  const metrics = METRICS.map((metric) => judgeUsage({
+    metric,
+    used: Number(counted[metric] || 0),
+    limit: limitFor(plan, metric),
+    adding: 0,
+    blocked: plan.blocked,
+  }))
   return NextResponse.json({
     plan: {
       id: plan.id,

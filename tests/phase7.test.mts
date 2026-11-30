@@ -21,11 +21,12 @@ function chain(rows: any[]) {
       return api
     },
     eq(column: string, value: unknown) {
-      filters.push((row) => row[column] === value)
+      filters.push((row) => String(row[column]) === String(value))
       return api
     },
     in(column: string, values: unknown[]) {
-      filters.push((row) => values.includes(row[column]))
+      const wanted = values.map((value) => String(value))
+      filters.push((row) => wanted.includes(String(row[column])))
       return api
     },
     gte() {

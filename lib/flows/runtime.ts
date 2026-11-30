@@ -1,4 +1,5 @@
 import { randomUUID } from "crypto"
+import { DRAIN_CONCURRENCY, drainDeadline, settleInWaves } from "@/lib/drain"
 import { deliverContent, previewOf } from "@/lib/channels/deliver"
 import { getAdapter } from "@/lib/channels/adapters"
 import { ensureConversation, insertMessage, loadContact } from "@/lib/channels/store"
@@ -291,16 +292,17 @@ export interface FlowDrainSummary {
   errors: string[]
 }
 
-export async function drainFlowJobs(supabase: Db): Promise<FlowDrainSummary> {
+export async function drainFlowJobs(supabase: Db, opts?: { deadline?: number }): Promise<FlowDrainSummary> {
   const summary: FlowDrainSummary = { claimed: 0, done: 0, retried: 0, dead: 0, errors: [] }
-  for (let batch = 0; batch < 5; batch += 1) {
+  const deadline = opts?.deadline ?? drainDeadline()
+  while (Date.now() < deadline) {
     const rows = await claimFlowBatch(supabase)
     if (rows.length === 0) break
     summary.claimed += rows.length
-    for (const row of rows) {
+    await settleInWaves(rows, DRAIN_CONCURRENCY, async (row) => {
       try {
         await processFlowJob(supabase, row)
-        if (row._held) continue
+        if (row._held) return
         await supabase
           .from("flow_jobs")
           .update({ status: "done", processed_at: new Date().toISOString(), locked_at: null, last_error: null })
@@ -324,7 +326,7 @@ export async function drainFlowJobs(supabase: Db): Promise<FlowDrainSummary> {
         else summary.retried += 1
         summary.errors.push(message)
       }
-    }
+    })
   }
   return summary
 }
@@ -822,7 +824,7 @@ async function loadSender(
 ): Promise<{ token: string; senderRef?: string; tiktokRegion?: string | null } | null> {
   if (channel === "webchat" || channel === "bio") return { token: "webchat" }
   if (channel === "instagram") {
-    const { data } = await supabase.from("users").select("access_token, page_id, business_account_id").eq("id", userId).maybeSingle()
+    const { data } = await supabase.from("users").select("access_token, page_id, business_account_id::text").eq("id", String(userId)).maybeSingle()
     if (!data?.access_token) return null
     try {
       return {

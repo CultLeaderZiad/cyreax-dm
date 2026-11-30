@@ -46,7 +46,7 @@ export async function getRecommendations(supabase: any, accountId: string, now =
 }
 
 async function measure(supabase: any, accountId: string, plan: any, now: Date): Promise<Recommendation[]> {
-  const profiles = await supabase.from("users").select("id").eq("account_id", accountId)
+  const profiles = await supabase.from("users").select("id::text").eq("account_id", accountId)
   const ids: Array<string | number> = (profiles.data || []).map((r: any) => r.id).filter((id: unknown) => id != null)
   const since14 = new Date(now.getTime() - 14 * DAY).toISOString()
   const since30 = new Date(now.getTime() - 30 * DAY).toISOString()

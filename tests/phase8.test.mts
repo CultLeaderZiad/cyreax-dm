@@ -142,7 +142,8 @@ describe("activatePlan", () => {
     const subs = client.writes.find((w) => w.table === "subscriptions")
     assert.equal(subs.values.plan_type, "monthly")
     assert.equal(subs.values.status, "active")
-    assert.equal(subs.values.user_id, 7)
+    // Profile ids are written as text so values above 2^53 are not rounded.
+    assert.equal(subs.values.user_id, "7")
   })
 
   it("refuses a blocked plan", async () => {

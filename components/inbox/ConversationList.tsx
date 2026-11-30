@@ -4,8 +4,7 @@ import { useEffect, useState, useRef, useMemo, useCallback } from "react"
 import { Search, SlidersHorizontal, ChevronDown, Check, Clock, Sparkles, MessageSquare, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { Conversation } from "@/types/db"
-import useSWR from "swr"
-import { fetcher } from "@/lib/fetcher"
+import { useConversationPages } from "@/hooks/use-conversation-pages"
 import { ConversationListSkeleton } from "@/components/ui/DashboardSkeleton"
 import { EmptyState } from "@/components/ui/EmptyState"
 import { ChannelBadge, type ChannelType } from "@/components/ui/ChannelBadge"
@@ -65,11 +64,8 @@ export function ConversationList({ userId, selectedId, onSelect }: ConversationL
   const [channelMenuOpen, setChannelMenuOpen] = useState(false)
   const [activeTab, setActiveTab] = useState<TabFilter>("open")
 
-  const { data, isLoading: loading } = useSWR(
-    userId ? `/api/inbox/conversations?userId=${userId}` : null,
-    fetcher
-  )
-  const rawConversations: Conversation[] = Array.isArray(data) ? data : []
+  const { conversations: paged, isLoading: loading, hasMore, loadMore } = useConversationPages(Boolean(userId))
+  const rawConversations: Conversation[] = paged
 
   // Filter conversations
   const filteredConversations = useMemo(() => {
@@ -510,6 +506,17 @@ export function ConversationList({ userId, selectedId, onSelect }: ConversationL
             )
 
           })
+        )}
+        {hasMore && (
+          <div className="p-3">
+            <button
+              type="button"
+              onClick={loadMore}
+              className="w-full min-h-[36px] rounded-[8px] border border-[var(--line)] text-[12px] text-[var(--t2)] hover:bg-[var(--s3)]"
+            >
+              {isAr ? "المزيد" : "Load more"}
+            </button>
+          </div>
         )}
       </div>
     </div>

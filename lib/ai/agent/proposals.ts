@@ -18,7 +18,7 @@ export interface ProposalRow {
 type Executor = (supabase: any, accountId: string, args: any) => Promise<string>
 
 async function profileIds(supabase: any, accountId: string): Promise<Array<string | number>> {
-  const { data } = await supabase.from("users").select("id").eq("account_id", accountId)
+  const { data } = await supabase.from("users").select("id::text").eq("account_id", accountId)
   return (data || []).map((r: any) => r.id).filter((id: unknown) => id != null)
 }
 

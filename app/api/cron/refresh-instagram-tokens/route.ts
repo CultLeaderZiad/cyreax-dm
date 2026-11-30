@@ -63,7 +63,7 @@ export async function GET(request: NextRequest) {
   }
 
   const userColumns = [
-    "id",
+    "id::text",
     "access_token",
     "token_expires_at",
     "token_refreshed_at",

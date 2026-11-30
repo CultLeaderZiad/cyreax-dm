@@ -1,3 +1,4 @@
+import { cache } from "react"
 import { createServerClient } from "@supabase/ssr"
 import { createClient, SupabaseClient } from "@supabase/supabase-js"
 import { cookies } from "next/headers"
@@ -6,7 +7,7 @@ import { cookies } from "next/headers"
  * Create a Supabase server client
  * Use this in API routes and server actions
  */
-export async function getSupabaseServerClient() {
+export const getSupabaseServerClient = cache(async function getSupabaseServerClient() {
   const cookieStore = await cookies()
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -31,7 +32,7 @@ export async function getSupabaseServerClient() {
       },
     },
   })
-}
+})
 
 /**
  * Cached singleton for the Supabase service-role (RLS-bypass) client.

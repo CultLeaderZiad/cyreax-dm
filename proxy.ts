@@ -60,9 +60,10 @@ export async function proxy(request: NextRequest) {
     }
   )
 
-  // This call is what actually refreshes the token if it's expired —
-  // do not remove it even though the return value isn't used directly.
-  await supabase.auth.getUser()
+  // Refreshes the session cookie when the access token is expired.
+  // getClaims() checks the JWT locally. Routes that need a verified user
+  // still call getUser(), once per request (see lib/auth.ts).
+  await supabase.auth.getClaims()
 
   if (agencyId) {
     supabaseResponse.cookies.set("cyreax_agency", agencyId, { path: "/", sameSite: "lax" })

@@ -31,6 +31,30 @@ function table(name: string): Row[] {
   return (state.tables[name] ||= [])
 }
 
+/** Mirrors PostgREST: bigint columns come back as JSON numbers unless cast to text. */
+function projectBigintIds(row: Row, cols: string): Row {
+  const copy = { ...row }
+  const casts = new Set<string>()
+  if (cols && cols !== "*") {
+    for (const part of cols.split(",")) {
+      const match = part.trim().match(/^(?:(\w+)\s*:\s*)?(\w+)::text\b/i)
+      if (match) casts.add((match[1] || match[2]).toLowerCase())
+    }
+  }
+  for (const key of ["id", "user_id", "business_account_id"]) {
+    const value = copy[key]
+    if (value == null) continue
+    if (casts.has(key)) {
+      copy[key] = String(value)
+      continue
+    }
+    const selected = !cols || cols === "*" || cols.split(",").some((part) => part.trim().toLowerCase() === key)
+    if (!selected) continue
+    if (typeof value === "string" && /^\d{16,}$/.test(value)) copy[key] = Number(value)
+  }
+  return copy
+}
+
 class Query implements PromiseLike<any> {
   private filters: Filter[] = []
   private op: "select" | "insert" | "update" | "delete" | "upsert" = "select"
@@ -38,7 +62,10 @@ class Query implements PromiseLike<any> {
   private returning = false
   private mode: "many" | "single" | "maybe" = "many"
   private orderBy: { col: string; asc: boolean } | null = null
+  private orders: { col: string; asc: boolean }[] = []
   private max: number | null = null
+  private offset = 0
+  private cols = "*"
   private head = false
   private wantCount = false
   private embedded = false
@@ -49,8 +76,10 @@ class Query implements PromiseLike<any> {
   }
 
   select(cols = "*", opts: { count?: string; head?: boolean } = {}) {
-    if (this.op === "select") this.embedded = /\w\(/.test(cols)
-    else this.returning = true
+    if (this.op === "select") {
+      this.cols = cols
+      this.embedded = /\w\(/.test(cols)
+    } else this.returning = true
     this.head = Boolean(opts.head)
     this.wantCount = Boolean(opts.count)
     return this
@@ -76,9 +105,18 @@ class Query implements PromiseLike<any> {
   ilike() { return this }
   not() { return this }
   or() { this.filters.push(() => false); return this }
-  order(col: string, o: { ascending?: boolean } = {}) { this.orderBy = { col, asc: o.ascending !== false }; return this }
+  order(col: string, o: { ascending?: boolean } = {}) {
+    const next = { col, asc: o.ascending !== false }
+    this.orderBy = next
+    this.orders.push(next)
+    return this
+  }
   limit(n: number) { this.max = n; return this }
-  range(from: number, to: number) { this.max = to - from + 1; return this }
+  range(from: number, to: number) {
+    this.offset = from
+    this.max = to - from + 1
+    return this
+  }
   single() { this.mode = "single"; return this }
   maybeSingle() { this.mode = "maybe"; return this }
 
@@ -120,12 +158,20 @@ class Query implements PromiseLike<any> {
       state.tables[this.name] = rows.filter((r) => !match(r))
     }
     if (this.op !== "select" && !this.returning && this.mode === "many") return { data: null, error: null }
-    if (this.orderBy) {
-      const { col, asc } = this.orderBy
-      out = [...out].sort((a, b) => (a[col] > b[col] ? 1 : a[col] < b[col] ? -1 : 0) * (asc ? 1 : -1))
+    if (this.orders.length > 0) {
+      const orders = this.orders
+      out = [...out].sort((a, b) => {
+        for (const { col, asc } of orders) {
+          if (a[col] === b[col]) continue
+          const dir = a[col] > b[col] ? 1 : -1
+          return dir * (asc ? 1 : -1)
+        }
+        return 0
+      })
     }
+    if (this.offset) out = out.slice(this.offset)
     if (this.max != null) out = out.slice(0, this.max)
-    const copy = out.map((r) => ({ ...r }))
+    const copy = out.map((r) => projectBigintIds(r, this.op === "select" ? this.cols : "*"))
     if (this.mode === "single") {
       if (copy.length !== 1) return { data: null, error: { code: "PGRST116", message: "JSON object requested, multiple (or no) rows returned" } }
       return { data: copy[0], error: null }
@@ -166,6 +212,10 @@ const client = {
     },
   },
   auth: {
+    getClaims: async () =>
+      state.authUserId
+        ? { data: { claims: { sub: state.authUserId } }, error: null }
+        : { data: null, error: { message: "no session" } },
     getUser: async () =>
       state.authUserId
         ? {

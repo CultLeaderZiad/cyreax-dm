@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
   const owned = (memberships || []).filter((membership) => membership.role === "owner" || membership.role === "admin")
   const clients: Array<{ workspaceId: string; name: string; kpis: ReportKpis }> = []
   for (const membership of owned) {
-    const profile = await supabase.from("users").select("id").eq("workspace_id", membership.workspaceId).maybeSingle()
+    const profile = await supabase.from("users").select("id::text").eq("workspace_id", membership.workspaceId).maybeSingle()
     const userId = profile.data?.id
     const kpis = await kpisFor(supabase, userId)
     clients.push({ workspaceId: membership.workspaceId, name: membership.name, kpis })

@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
     const planIds = [...new Set(rows.map((row: any) => row.plan_id).filter(Boolean))]
     const [accounts, users, plans] = await Promise.all([
       accountIds.length ? supabase.from("accounts").select("id, email, plan").in("id", accountIds) : { data: [] },
-      userIds.length ? supabase.from("users").select("id, username, account_id").in("id", userIds) : { data: [] },
+      userIds.length ? supabase.from("users").select("id::text, username, account_id").in("id", userIds.map(String)) : { data: [] },
       planIds.length ? supabase.from("plans").select("id, name").in("id", planIds) : { data: [] },
     ])
     const legacyAccountIds = [...new Set((users.data || []).map((u: any) => u.account_id).filter(Boolean))]

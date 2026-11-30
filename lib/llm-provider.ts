@@ -1,4 +1,5 @@
-import { GroqMessage, GroqCompletionRequest, checkAILimit, logAIUsage, GroqAPIError, GroqRateLimitError } from "./groq-client"
+import { checkAILimit, logAIUsage, GroqAPIError, GroqRateLimitError } from "./groq-client"
+import type { GroqMessage, GroqCompletionRequest } from "./groq-client"
 import { llmRateRules, takeRateSlots } from "@/lib/rate-limit"
 import { getSupabaseBypassClient } from "./supabase-server"
 import { historyRole } from "./analytics-metrics"
@@ -78,12 +79,25 @@ export async function touchAgentUsage(accountId: string | number, agentKey: stri
     const supabase = await getSupabaseBypassClient()
     const { data: agent } = await supabase.from("agents").select("id").eq("agent_key", agentKey).maybeSingle()
     if (!agent) return
-    await supabase
+    const now = new Date().toISOString()
+    // Update last_used_at only. Never write is_enabled: the column default is
+    // false, so an upsert that omits it turns a new row off and disables the agent.
+    const updated = await supabase
       .from("account_agent_settings")
-      .upsert(
-        { account_id: accountUuid, agent_id: agent.id, last_used_at: new Date().toISOString() },
-        { onConflict: "account_id,agent_id" }
-      )
+      .update({ last_used_at: now })
+      .eq("account_id", accountUuid)
+      .eq("agent_id", agent.id)
+      .select("account_id")
+    if (updated.data && updated.data.length > 0) return
+    const inserted = await supabase.from("account_agent_settings").insert({
+      account_id: accountUuid,
+      agent_id: agent.id,
+      is_enabled: true,
+      last_used_at: now,
+    })
+    if (inserted.error && inserted.error.code !== "23505" && !/duplicate|unique/i.test(inserted.error.message || "")) {
+      console.warn("[llm-provider] could not record agent use:", inserted.error.message)
+    }
   } catch {
     // non-blocking
   }

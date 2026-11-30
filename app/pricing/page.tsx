@@ -10,8 +10,7 @@ import PricingClient from "./PricingClient"
 import { PLAN_CATALOG, applyEntitlements, describeEntitlements } from "@/lib/billing/plans"
 import { loadPlanAgentNames } from "@/lib/billing/plan-agents"
 
-export const revalidate = 0;
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
 
 export default async function PricingPage() {
   // A data hiccup must never blank the pricing page: fall back to the default plans.

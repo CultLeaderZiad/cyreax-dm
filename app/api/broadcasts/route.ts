@@ -6,7 +6,37 @@ import { planBroadcast, rollupBroadcast, type SegmentFilter } from "@/lib/broadc
 import { contactFromRow } from "@/lib/contacts"
 import { evaluateBroadcastCompliance, isBroadcastTag } from "@/lib/flows/policy"
 import { isMissingTable, workspaceSession } from "@/lib/flows/session"
-import { accountIdForProfile, assertWithinLimit, incrementMeter, limitPayload, loadAccount, PlanLimitError } from "@/lib/billing/enforce"
+import { accountIdForProfile, assertWithinLimit, incrementMeter, limitPayload, loadAccount, PlanLimitError, resolveAccountPlan } from "@/lib/billing/enforce"
+import { limitFor } from "@/lib/billing/plans"
+import { profileId } from "@/lib/profile-id"
+
+const CONTACT_PAGE = 1000
+const INSERT_CHUNK = 500
+
+async function pageContacts(supabase: any, userId: string, cap: number) {
+  const rows: any[] = []
+  for (let from = 0; from < cap; from += CONTACT_PAGE) {
+    const to = Math.min(from + CONTACT_PAGE, cap) - 1
+    const { data, error } = await supabase
+      .from("contacts")
+      .select("*")
+      .eq("user_id", userId)
+      .order("id", { ascending: true })
+      .range(from, to)
+    if (error) throw error
+    const batch = data || []
+    rows.push(...batch)
+    if (batch.length < to - from + 1) break
+  }
+  return rows
+}
+
+async function insertChunks(supabase: any, table: string, rows: Record<string, unknown>[]) {
+  for (let index = 0; index < rows.length; index += INSERT_CHUNK) {
+    const { error } = await supabase.from(table).insert(rows.slice(index, index + INSERT_CHUNK))
+    if (error) throw error
+  }
+}
 
 async function approved(supabase: any, userId: string | number, name: string | null | undefined): Promise<boolean> {
   if (!name) return false
@@ -76,9 +106,15 @@ export async function POST(request: NextRequest) {
     if (account) await incrementMeter(session.supabase, account.id, "broadcasts", 1)
     if (body.send !== true) return NextResponse.json({ id })
 
-    const contacts = await session.supabase.from("contacts").select("*").eq("user_id", session.userId).limit(2000)
-    if (contacts.error) throw contacts.error
-    const rows = (contacts.data || []).map(contactFromRow)
+    const userId = profileId(session.userId)
+    let cap = 2000
+    if (account) {
+      const plan = await resolveAccountPlan(session.supabase, account)
+      const contactLimit = limitFor(plan, "contacts")
+      cap = contactLimit < 0 ? 100_000 : Math.max(contactLimit, 0)
+    }
+    const contactRows = await pageContacts(session.supabase, userId, cap)
+    const rows = contactRows.map(contactFromRow)
     const templateOk = await approved(session.supabase, session.userId, body.templateName)
     const now = Date.now()
     const scheduledAt = body.scheduledAt ? Date.parse(body.scheduledAt) : now
@@ -116,27 +152,29 @@ export async function POST(request: NextRequest) {
           messageTag: messageTag || null,
         }),
     )
-    for (const skipped of plan.skipped) {
-      await session.supabase.from("broadcast_recipients").insert({
+    await insertChunks(session.supabase, "broadcast_recipients", [
+      ...plan.skipped.map((skipped) => ({
         broadcast_id: id,
         contact_external_id: skipped.externalId,
         channel,
         status: "skipped",
         skip_reason: skipped.reason,
         idempotency_key: `broadcast:${id}:${skipped.externalId}`,
-      })
-    }
-    for (const job of plan.jobs) {
-      await session.supabase.from("broadcast_recipients").insert({
+      })),
+      ...plan.jobs.map((job) => ({
         broadcast_id: id,
         contact_id: job.payload.contactId || null,
         contact_external_id: job.contactExternalId,
         channel,
         status: "queued",
         idempotency_key: job.idempotencyKey,
-      })
-      await session.supabase.from("flow_jobs").insert({
-        user_id: session.userId,
+      })),
+    ])
+    await insertChunks(
+      session.supabase,
+      "flow_jobs",
+      plan.jobs.map((job) => ({
+        user_id: userId,
         workspace_id: session.workspaceId,
         kind: "broadcast",
         idempotency_key: job.idempotencyKey,
@@ -145,8 +183,8 @@ export async function POST(request: NextRequest) {
         payload: job.payload,
         status: "pending",
         next_attempt_at: new Date(job.nextAttemptAt).toISOString(),
-      })
-    }
+      })),
+    )
     const stats = rollupBroadcast([...plan.jobs.map(() => "queued"), ...plan.skipped.map(() => "skipped")])
     await session.supabase.from("broadcasts").update({
       status: scheduledAt > now + 1000 ? "scheduled" : "sending",

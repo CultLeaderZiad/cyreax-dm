@@ -1,4 +1,5 @@
 import { TRIAL_PLAN_ID, scaleForTrial, applyEntitlements, featureEnabled, limitFor, meterPeriod, resolvePlan, trialPhase, type FeatureKey, type MeterKey, type ResolvedPlan } from "@/lib/billing/plans"
+import { profileId } from "@/lib/profile-id"
 import { loadGraceMs } from "@/lib/billing/grace"
 import { channelSlots, judgeUsage, slotsAfterConnect, type ChannelConnection, type ChannelProfile, type UsageJudgement } from "@/lib/billing/usage"
 
@@ -38,7 +39,7 @@ export async function loadAccount(supabase: any, accountId: string): Promise<Acc
 }
 
 export async function accountIdForProfile(supabase: any, userId: string | number): Promise<string | null> {
-  const { data, error } = await supabase.from("users").select("account_id").eq("id", userId).maybeSingle()
+  const { data, error } = await supabase.from("users").select("account_id").eq("id", profileId(userId)).maybeSingle()
   if (error || !data?.account_id) return null
   return String(data.account_id)
 }
@@ -148,10 +149,10 @@ export async function measureUsage(supabase: any, accountId: string, metric: Met
     const count = await countExact(supabase.from("workspaces").select("id", { count: "exact", head: true }).eq("owner_account_id", accountId))
     return count ?? 0
   }
-  const profiles = await supabase.from("users").select("id, access_token, business_account_id").eq("account_id", accountId)
+  const profiles = await supabase.from("users").select("id::text, access_token, business_account_id::text").eq("account_id", accountId)
   if (profiles.error && !missing(profiles.error)) throw profiles.error
   const rows = profiles.error ? [] : profiles.data || []
-  const ids = rows.map((row: any) => row.id).filter((id: unknown) => id != null)
+  const ids = rows.map((row: any) => profileId(row.id)).filter((id: string) => id.length > 0)
   if (metric === "channels") {
     const connQuery = supabase.from("platform_connections").select("platform, page_id, external_account_id, metadata")
     const connections = ids.length
@@ -226,9 +227,9 @@ export async function assertChannelConnect(
   addition: ChannelConnection | ({ kind: "instagram" } & ChannelProfile),
 ): Promise<UsageJudgement> {
   const plan = await resolveAccountPlan(supabase, account)
-  const profiles = await supabase.from("users").select("id, access_token, business_account_id").eq("account_id", account.id)
+  const profiles = await supabase.from("users").select("id::text, access_token, business_account_id::text").eq("account_id", account.id)
   const rows = profiles.error ? [] : profiles.data || []
-  const ids = rows.map((row: any) => row.id).filter((id: unknown) => id != null)
+  const ids = rows.map((row: any) => profileId(row.id)).filter((id: string) => id.length > 0)
   const connQuery = supabase.from("platform_connections").select("platform, page_id, external_account_id, metadata")
   const connections = ids.length
     ? await connQuery.or(`account_id.eq.${account.id},user_id.in.(${ids.join(",")})`)

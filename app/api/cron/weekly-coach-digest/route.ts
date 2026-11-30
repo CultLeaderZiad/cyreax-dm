@@ -76,7 +76,7 @@ export async function GET(request: NextRequest) {
         // Resolve the business user row for this account
         const { data: bizUser } = await supabase
           .from("users")
-          .select("id")
+          .select("id::text")
           .eq("account_id", account.id)
           .maybeSingle()
 

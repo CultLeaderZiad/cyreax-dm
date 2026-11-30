@@ -1,4 +1,5 @@
 import { pickPageConnection } from "@/lib/channel-ids"
+import { profileId, selectUsers } from "@/lib/profile-id"
 import { createInstagramAdapter, createMessengerAdapter, createTelegramAdapter, createTikTokAdapter, createWebchatAdapter, createWhatsAppAdapter } from "@/lib/channels/adapters"
 import { accountMayAutomate, runChannelPipeline, type TenantContext } from "@/lib/channels/pipeline"
 import { normalizeFacebookBody, normalizeInstagramBody, normalizeTelegramUpdate, normalizeWhatsAppBody } from "@/lib/channels/normalize"
@@ -118,10 +119,10 @@ async function loadAccount(supabase: Db, accountId: string | null | undefined) {
 
 async function findInstagramUser(supabase: Db, id: string) {
   if (!id) return null
-  const byBusiness = await supabase.from("users").select("*").eq("business_account_id", id).limit(1)
-  if (byBusiness.data?.[0]) return byBusiness.data[0]
-  const byPage = await supabase.from("users").select("*").eq("page_id", id).limit(1)
-  return byPage.data?.[0] || null
+  const byBusiness = await selectUsers((columns) => supabase.from("users").select(columns).eq("business_account_id", id).limit(1))
+  if (byBusiness.data?.[0]) return { ...byBusiness.data[0], id: profileId(byBusiness.data[0].id) }
+  const byPage = await selectUsers((columns) => supabase.from("users").select(columns).eq("page_id", id).limit(1))
+  return byPage.data?.[0] ? { ...byPage.data[0], id: profileId(byPage.data[0].id) } : null
 }
 
 function instagramCandidates(entry: Record<string, unknown>, webhookId: string): string[] {
@@ -247,7 +248,8 @@ export async function handleFacebookWebhook(body: unknown, supabase: Db): Promis
     const webhookId = text(entry.id)
     const connection = await pageConnection(supabase, webhookId)
     if (!connection?.user_id) continue
-    const { data: user } = await supabase.from("users").select("*").eq("id", connection.user_id).maybeSingle()
+    const loaded = await selectUsers((columns) => supabase.from("users").select(columns).eq("id", profileId(connection.user_id)).maybeSingle())
+    const user = loaded.data ? { ...loaded.data, id: profileId(loaded.data.id) } : null
     if (!user) continue
     const account = await loadAccount(supabase, user.account_id)
     if (!(await accountMayAutomate(supabase, account))) continue
@@ -304,7 +306,8 @@ export async function processWhatsAppWebhookBody(body: unknown, supabase: Db): P
       .eq("platform", "whatsapp")
       .maybeSingle()
     if (!connection?.user_id) continue
-    const { data: user } = await supabase.from("users").select("*").eq("id", connection.user_id).maybeSingle()
+    const loaded = await selectUsers((columns) => supabase.from("users").select(columns).eq("id", profileId(connection.user_id)).maybeSingle())
+    const user = loaded.data ? { ...loaded.data, id: profileId(loaded.data.id) } : null
     if (!user) continue
     const account = await loadAccount(supabase, user.account_id)
     if (!(await accountMayAutomate(supabase, account))) continue
@@ -353,7 +356,8 @@ export async function processTelegramUpdate(supabase: Db, botId: string, update:
   const callback = record(record(update)?.callback_query)
   if (callback?.id) await answerTelegramCallbackQuery(accessToken, text(callback.id))
 
-  const { data: user } = await supabase.from("users").select("*").eq("id", connection.user_id).maybeSingle()
+  const loaded = await selectUsers((columns) => supabase.from("users").select(columns).eq("id", profileId(connection.user_id)).maybeSingle())
+    const user = loaded.data ? { ...loaded.data, id: profileId(loaded.data.id) } : null
   if (!user) return
   const account = await loadAccount(supabase, user.account_id)
   if (user.account_id && !(await accountMayAutomate(supabase, account))) return
@@ -436,7 +440,8 @@ export async function processTikTokWebhookBody(body: unknown, supabase: Db): Pro
   for (const [openId, group] of groups) {
     const connection = await connectionByPage(supabase, "tiktok", openId)
     if (!connection?.user_id) continue
-    const { data: user } = await supabase.from("users").select("*").eq("id", connection.user_id).maybeSingle()
+    const loaded = await selectUsers((columns) => supabase.from("users").select(columns).eq("id", profileId(connection.user_id)).maybeSingle())
+    const user = loaded.data ? { ...loaded.data, id: profileId(loaded.data.id) } : null
     if (!user) continue
     const account = await loadAccount(supabase, user.account_id)
     if (!(await accountMayAutomate(supabase, account))) continue
@@ -482,7 +487,8 @@ export async function processWebchatEvent(body: unknown, supabase: Db): Promise<
   if (!widgetKey || !visitorId || !messageText) return
   const connection = await connectionByPage(supabase, "webchat", widgetKey)
   if (!connection?.user_id) return
-  const { data: user } = await supabase.from("users").select("*").eq("id", connection.user_id).maybeSingle()
+  const loaded = await selectUsers((columns) => supabase.from("users").select(columns).eq("id", profileId(connection.user_id)).maybeSingle())
+    const user = loaded.data ? { ...loaded.data, id: profileId(loaded.data.id) } : null
   if (!user) return
   const account = await loadAccount(supabase, user.account_id)
   if (!(await accountMayAutomate(supabase, account))) return

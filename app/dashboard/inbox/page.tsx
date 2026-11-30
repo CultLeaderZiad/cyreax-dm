@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils"
 import ConnectPlatformEmptyState from "@/components/dashboard/ConnectPlatformEmptyState"
 import useSWR from "swr"
 import { fetcher } from "@/lib/fetcher"
+import { useConversationPages } from "@/hooks/use-conversation-pages"
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 
 function InboxContent() {
@@ -27,12 +28,7 @@ function InboxContent() {
   const [isRailOpenMobile, setIsRailOpenMobile] = useState<boolean>(false)
   const [isMobileScreen, setIsMobileScreen] = useState<boolean>(false)
 
-  // Fetch real conversations for mobile inbox view
-  const { data: convData, isLoading: convLoading } = useSWR(
-    userId ? `/api/inbox/conversations?userId=${userId}` : null,
-    fetcher
-  )
-  const rawConversations = Array.isArray(convData) ? convData : []
+  const { conversations: rawConversations, isLoading: convLoading, hasMore, loadMore } = useConversationPages(Boolean(userId))
 
   // Track responsive screen size for bottom sheet vs side drawer
   useEffect(() => {
@@ -152,6 +148,8 @@ function InboxContent() {
         <MobileInboxView
           conversations={rawConversations}
           loading={convLoading}
+          hasMore={hasMore}
+          onLoadMore={loadMore}
           activeConversationId={selectedConversationId}
           onSelectConversation={(id, name, recipientId, platform) => {
             handleSelect(id, name || "Customer", recipientId || "", platform || "instagram")

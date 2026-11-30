@@ -74,18 +74,18 @@ function fail(context: string, error: { message?: string } | null | undefined): 
   throw new Error(`[billing] ${context}: ${error?.message || "unknown error"}`)
 }
 
-/** users.id (int64) linked to an account, or null when no profile exists. */
-async function legacyUserId(supabase: SupabaseLike, accountId: string): Promise<number | null> {
+/** users.id (int64, as text) linked to an account, or null when no profile exists. */
+async function legacyUserId(supabase: SupabaseLike, accountId: string): Promise<string | null> {
   const { data, error } = await supabase
     .from("users")
-    .select("id")
+    .select("id::text")
     .eq("account_id", accountId)
     .order("id", { ascending: true })
     .limit(1)
     .maybeSingle()
   if (error) return null
   const id = data?.id
-  return id == null ? null : Number(id)
+  return id == null ? null : String(id)
 }
 
 /** Write accounts.plan and users.plan to the same legacy value. */
