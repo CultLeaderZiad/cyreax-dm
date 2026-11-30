@@ -142,3 +142,9 @@ GRANT EXECUTE ON FUNCTION
   public.helixa_set_policy(text, text, text, text, text),
   public.rls_auto_enable()
 TO PUBLIC, anon, authenticated;
+
+-- Duplicate and primary-key-redundant indexes for the advisor migration.
+CREATE TABLE IF NOT EXISTS public.conversations (id bigint PRIMARY KEY, user_id bigint);
+CREATE INDEX IF NOT EXISTS idx_conversations_user_id ON public.conversations (user_id);
+CREATE INDEX IF NOT EXISTS idx_conversations_user ON public.conversations (user_id);
+CREATE INDEX IF NOT EXISTS idx_accounts_pkey_dup ON public.accounts (id);

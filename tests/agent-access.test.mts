@@ -8,6 +8,7 @@ import { beforeEach, describe, it } from "node:test"
 const { fakeDb } = await import("./fakes/supabase-server.ts")
 const { getSupabaseBypassClient } = await import("../lib/supabase-server.ts")
 const { unlockedAgentIds } = await import("../lib/billing/agent-access.ts")
+const { loadPlanAgentNames } = await import("../lib/billing/plan-agents.ts")
 
 const ACC = "aaaaaaaa-0000-0000-0000-00000000000a"
 const STARTER = "11111111-0000-0000-0000-0000000000s1"
@@ -19,6 +20,7 @@ const later = new Date(NOW + 10 * 86_400_000).toISOString()
 
 function seed(billing: Record<string, unknown> | null, account: Record<string, unknown> = {}) {
   const db = fakeDb()
+  db.forcedError = null
   db.tables = {
     accounts: [{ id: ACC, role: "customer", plan: "monthly", ...account }],
     billing_accounts: billing ? [{ account_id: ACC, ...billing }] : [],
@@ -79,5 +81,30 @@ describe("agents unlock from the purchased plan", () => {
   it("admins see every agent", async () => {
     seed(null, { role: "admin" })
     assert.deepEqual((await access()).agentIds, ALL)
+  })
+})
+
+describe("pricing lists each plan's agents without an embed", () => {
+  beforeEach(() => seed(null))
+
+  it("keeps an agent that is switched off out of the plan", async () => {
+    fakeDb().tables.agents = [
+      { id: A1, name: "Coach" },
+      { id: A2, name: "Hooks" },
+    ]
+    fakeDb().tables.plan_agents = [
+      { plan_id: PRO, agent_id: A1, is_enabled: true },
+      { plan_id: PRO, agent_id: A2, is_enabled: false },
+    ]
+    const names = await loadPlanAgentNames(await getSupabaseBypassClient())
+    assert.deepEqual(names, [{ plan_id: PRO, agents: { name: "Coach" } }])
+  })
+
+  it("still lists agents when is_enabled is not a column", async () => {
+    fakeDb().tables.agents = [{ id: A1, name: "Coach" }]
+    fakeDb().tables.plan_agents = [{ plan_id: STARTER, agent_id: A1 }]
+    fakeDb().forcedError = { table: "plan_agents", op: "select", error: { code: "42703", message: "column is_enabled does not exist" } }
+    const names = await loadPlanAgentNames(await getSupabaseBypassClient())
+    assert.deepEqual(names, [{ plan_id: STARTER, agents: { name: "Coach" } }])
   })
 })

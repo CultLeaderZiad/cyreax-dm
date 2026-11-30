@@ -446,4 +446,39 @@ DO $$ BEGIN
 END $$;
 RESET ROLE;
 
+-- 18. Advisor: every public function has a fixed search_path, and the
+-- duplicate / primary-key indexes planted by the test shim are gone.
+DO $$
+DECLARE missing int;
+BEGIN
+  SELECT count(*) INTO missing
+  FROM pg_proc p
+  JOIN pg_namespace n ON n.oid = p.pronamespace
+  WHERE n.nspname = 'public'
+    AND p.prokind = 'f'
+    AND NOT EXISTS (
+      SELECT 1 FROM unnest(COALESCE(p.proconfig, ARRAY[]::text[])) cfg
+      WHERE cfg LIKE 'search_path=%'
+    );
+  IF missing <> 0 THEN
+    RAISE EXCEPTION 'FAIL: % public functions still have a mutable search_path', missing;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_class WHERE relname = 'idx_conversations_user_id') THEN
+    RAISE EXCEPTION 'FAIL: duplicate conversations(user_id) index was kept';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_class WHERE relname = 'idx_conversations_user') THEN
+    RAISE EXCEPTION 'FAIL: the remaining conversations(user_id) index was dropped';
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_class WHERE relname = 'idx_accounts_pkey_dup') THEN
+    RAISE EXCEPTION 'FAIL: index that duplicates the accounts primary key was kept';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_index i
+    JOIN pg_class c ON c.oid = i.indrelid
+    WHERE c.relname = 'accounts' AND i.indisprimary
+  ) THEN
+    RAISE EXCEPTION 'FAIL: accounts primary key was dropped';
+  END IF;
+END $$;
+
 SELECT 'ALL DB CHECKS PASSED' AS result;
