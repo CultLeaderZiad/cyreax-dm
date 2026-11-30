@@ -360,4 +360,90 @@ DO $$ BEGIN
   UPDATE public.account_onboarding SET status = 'access_granted' WHERE account_id = '77777777-0000-0000-0000-0000000000cc';
 END $$;
 
+-- 17. Internal functions are not executable by anon or authenticated.
+-- The allowlist is every overload of these names. RLS helpers are not on it.
+DO $$
+DECLARE
+  names text[] := ARRAY[
+    'claim_inbound_events',
+    'take_inbound_rate_slot',
+    'claim_flow_jobs',
+    'bump_flow_node_stat',
+    'increment_usage',
+    'match_knowledge_chunks',
+    'cyreax_review_payment',
+    'cyreax_call_cron',
+    'set_agent_byok_key',
+    'get_agent_byok_key',
+    'handle_new_user',
+    'handle_new_auth_user',
+    'helixa_create_default_workspace',
+    'helixa_set_policy',
+    'rls_auto_enable'
+  ];
+  fn record;
+  seen int := 0;
+BEGIN
+  FOR fn IN
+    SELECT p.oid::regprocedure::text AS sig
+    FROM pg_proc p
+    JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'public' AND p.proname = ANY(names)
+  LOOP
+    seen := seen + 1;
+    IF has_function_privilege('anon', fn.sig, 'EXECUTE')
+       OR has_function_privilege('authenticated', fn.sig, 'EXECUTE') THEN
+      RAISE EXCEPTION 'FAIL: anon or authenticated can execute %', fn.sig;
+    END IF;
+    IF NOT has_function_privilege('service_role', fn.sig, 'EXECUTE') THEN
+      RAISE EXCEPTION 'FAIL: service_role cannot execute %', fn.sig;
+    END IF;
+  END LOOP;
+  IF seen < 15 THEN
+    RAISE EXCEPTION 'FAIL: internal function allowlist is missing functions (found %)', seen;
+  END IF;
+END $$;
+
+-- RLS helpers stay callable by authenticated and not by anon.
+DO $$
+DECLARE sig text;
+BEGIN
+  FOREACH sig IN ARRAY ARRAY[
+    'public.helixa_is_account_owner(uuid)',
+    'public.helixa_owns_profile(bigint)',
+    'public.helixa_is_admin()',
+    'public.helixa_workspace_role(uuid)',
+    'public.helixa_can_read_workspace(uuid)'
+  ]
+  LOOP
+    IF has_function_privilege('anon', sig, 'EXECUTE') THEN
+      RAISE EXCEPTION 'FAIL: anon can execute RLS helper %', sig;
+    END IF;
+    IF NOT has_function_privilege('authenticated', sig, 'EXECUTE') THEN
+      RAISE EXCEPTION 'FAIL: authenticated cannot execute RLS helper %', sig;
+    END IF;
+  END LOOP;
+END $$;
+
+SET ROLE anon;
+DO $$ BEGIN
+  PERFORM public.claim_inbound_events(1, 30);
+  RAISE EXCEPTION 'FAIL: anon claimed inbound events';
+EXCEPTION WHEN insufficient_privilege THEN NULL;
+END $$;
+RESET ROLE;
+
+SET ROLE authenticated;
+DO $$ BEGIN
+  IF public.helixa_is_admin() IS NULL THEN
+    RAISE EXCEPTION 'FAIL: authenticated could not execute helixa_is_admin';
+  END IF;
+  BEGIN
+    PERFORM public.increment_usage('aaaaaaaa-0000-0000-0000-00000000000a', 'ai_replies', '2026-11', 1);
+    RAISE EXCEPTION 'FAIL: authenticated incremented usage';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+END $$;
+RESET ROLE;
+
 SELECT 'ALL DB CHECKS PASSED' AS result;

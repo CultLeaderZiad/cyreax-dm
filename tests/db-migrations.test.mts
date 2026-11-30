@@ -29,6 +29,7 @@ const MIGRATIONS = [
   "supabase/migrations/20261129120000_account_onboarding.sql",
   "supabase/migrations/20261130120000_onboarding_review.sql",
   "supabase/migrations/20261201120000_onboarding_access_step.sql",
+  "supabase/migrations/20261202120000_function_execute_lockdown.sql",
 ]
 
 const base = process.env.CYREAX_TEST_PG

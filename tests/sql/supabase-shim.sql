@@ -83,3 +83,62 @@ CREATE OR REPLACE FUNCTION public.helixa_is_admin() RETURNS boolean LANGUAGE sql
 CREATE OR REPLACE FUNCTION public.helixa_owns_profile(profile_id bigint) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS
   $$ SELECT EXISTS (SELECT 1 FROM public.users u WHERE u.id = profile_id AND u.account_id = auth.uid()) $$;
 GRANT EXECUTE ON FUNCTION public.helixa_is_admin(), public.helixa_owns_profile(bigint) TO authenticated;
+
+-- Supabase grants EXECUTE on new public functions directly to anon and
+-- authenticated (not only via PUBLIC). Recreate that so the lockdown
+-- migration is what removes it. RLS helpers are included on purpose.
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT EXECUTE ON FUNCTIONS TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.helixa_is_admin() TO PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.helixa_owns_profile(bigint) TO PUBLIC, anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.helixa_is_account_owner(target_account uuid) RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER AS $$ SELECT target_account = auth.uid() $$;
+CREATE OR REPLACE FUNCTION public.helixa_workspace_role(target_workspace uuid) RETURNS text
+LANGUAGE sql STABLE SECURITY DEFINER AS $$ SELECT 'owner'::text $$;
+CREATE OR REPLACE FUNCTION public.helixa_can_read_workspace(target_workspace uuid) RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER AS $$ SELECT target_workspace IS NOT NULL $$;
+GRANT EXECUTE ON FUNCTION public.helixa_is_account_owner(uuid), public.helixa_workspace_role(uuid), public.helixa_can_read_workspace(uuid) TO PUBLIC, anon, authenticated;
+
+-- Server-only functions that exist in prod (phase migrations are not applied
+-- in this harness). Signatures match the migrations, except match_knowledge_chunks,
+-- whose real argument is vector(384); pgvector is not installed here, so the
+-- lockdown migration revokes every overload by name.
+CREATE OR REPLACE FUNCTION public.claim_inbound_events(batch_size integer, lock_seconds integer) RETURNS integer
+LANGUAGE sql SECURITY DEFINER AS $$ SELECT 0 $$;
+CREATE OR REPLACE FUNCTION public.take_inbound_rate_slot(p_account_key text, p_limit integer, p_window_seconds integer) RETURNS boolean
+LANGUAGE sql SECURITY DEFINER AS $$ SELECT true $$;
+CREATE OR REPLACE FUNCTION public.claim_flow_jobs(batch_size integer, lock_seconds integer) RETURNS integer
+LANGUAGE sql SECURITY DEFINER AS $$ SELECT 0 $$;
+CREATE OR REPLACE FUNCTION public.bump_flow_node_stat(p_flow_id uuid, p_node_id text, p_runs integer, p_clicks integer) RETURNS void
+LANGUAGE sql SECURITY DEFINER AS $$ SELECT NULL $$;
+CREATE OR REPLACE FUNCTION public.increment_usage(p_account uuid, p_metric text, p_period text, p_delta int) RETURNS int
+LANGUAGE sql SECURITY DEFINER AS $$ SELECT 0 $$;
+CREATE OR REPLACE FUNCTION public.match_knowledge_chunks(p_user_id bigint, p_embedding text, p_embedder text, p_limit int)
+RETURNS TABLE (id uuid, content text) LANGUAGE sql STABLE AS $$ SELECT NULL::uuid, NULL::text WHERE false $$;
+CREATE OR REPLACE FUNCTION public.cyreax_call_cron(job text) RETURNS void
+LANGUAGE sql SECURITY DEFINER AS $$ SELECT NULL $$;
+CREATE OR REPLACE FUNCTION public.handle_new_user() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER AS $$ BEGIN RETURN NEW; END $$;
+CREATE OR REPLACE FUNCTION public.handle_new_auth_user() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER AS $$ BEGIN RETURN NEW; END $$;
+CREATE OR REPLACE FUNCTION public.helixa_create_default_workspace() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER AS $$ BEGIN RETURN NEW; END $$;
+CREATE OR REPLACE FUNCTION public.helixa_set_policy(table_name text, policy_name text, command text, using_expr text, check_expr text) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER AS $$ BEGIN RETURN; END $$;
+CREATE OR REPLACE FUNCTION public.rls_auto_enable() RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER AS $$ BEGIN RETURN; END $$;
+
+GRANT EXECUTE ON FUNCTION
+  public.claim_inbound_events(integer, integer),
+  public.take_inbound_rate_slot(text, integer, integer),
+  public.claim_flow_jobs(integer, integer),
+  public.bump_flow_node_stat(uuid, text, integer, integer),
+  public.increment_usage(uuid, text, text, int),
+  public.match_knowledge_chunks(bigint, text, text, int),
+  public.cyreax_call_cron(text),
+  public.handle_new_user(),
+  public.handle_new_auth_user(),
+  public.helixa_create_default_workspace(),
+  public.helixa_set_policy(text, text, text, text, text),
+  public.rls_auto_enable()
+TO PUBLIC, anon, authenticated;
