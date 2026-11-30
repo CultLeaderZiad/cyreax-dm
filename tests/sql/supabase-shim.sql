@@ -143,6 +143,18 @@ GRANT EXECUTE ON FUNCTION
   public.rls_auto_enable()
 TO PUBLIC, anon, authenticated;
 
+-- Owned by someone else, with no search_path. The advisor and lockdown
+-- loops must leave it alone (postgres is superuser here and could alter it).
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'cyreax_other') THEN
+    CREATE ROLE cyreax_other NOLOGIN;
+  END IF;
+END $$;
+CREATE OR REPLACE FUNCTION public.leave_search_path_alone() RETURNS int LANGUAGE sql AS $$ SELECT 1 $$;
+CREATE OR REPLACE FUNCTION public.leave_definer_alone() RETURNS int LANGUAGE sql SECURITY DEFINER AS $$ SELECT 1 $$;
+ALTER FUNCTION public.leave_search_path_alone() OWNER TO cyreax_other;
+ALTER FUNCTION public.leave_definer_alone() OWNER TO cyreax_other;
+
 -- Duplicate and primary-key-redundant indexes for the advisor migration.
 CREATE TABLE IF NOT EXISTS public.conversations (id bigint PRIMARY KEY, user_id bigint);
 CREATE INDEX IF NOT EXISTS idx_conversations_user_id ON public.conversations (user_id);

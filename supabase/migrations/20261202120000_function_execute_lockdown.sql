@@ -132,6 +132,9 @@ END $$;
 
 -- Any other SECURITY DEFINER function in public still missing a fixed
 -- search_path (scripts that predate the phase migrations).
+-- Skip extension members (pgvector lives in public and is owned by
+-- supabase_admin) and anything this role does not own. postgres cannot
+-- ALTER those, and is not a member of supabase_admin.
 DO $$
 DECLARE
   fn record;
@@ -142,6 +145,8 @@ BEGIN
     JOIN pg_namespace n ON n.oid = p.pronamespace
     WHERE n.nspname = 'public'
       AND p.prosecdef
+      AND pg_get_userbyid(p.proowner) = current_user
+      AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = p.oid AND d.deptype = 'e')
       AND NOT EXISTS (
         SELECT 1 FROM unnest(COALESCE(p.proconfig, ARRAY[]::text[])) cfg
         WHERE cfg LIKE 'search_path=%'
@@ -151,16 +156,11 @@ BEGIN
   END LOOP;
 END $$;
 
--- Future functions created by the migration role no longer receive Supabase's
--- extra EXECUTE grant to anon and authenticated. Postgres still grants
--- EXECUTE to PUBLIC on each new function; revoke that per function.
+-- Future functions created by the migration role (postgres) no longer receive
+-- Supabase's extra EXECUTE grant to anon and authenticated. Postgres still
+-- grants EXECUTE to PUBLIC on each new function; revoke that per function.
+-- Do not ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin: postgres is not
+-- a member of that role (42501).
 ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE EXECUTE ON FUNCTIONS FROM anon, authenticated;
-
-DO $$
-BEGIN
-  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'supabase_admin') THEN
-    EXECUTE 'ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public REVOKE EXECUTE ON FUNCTIONS FROM anon, authenticated';
-  END IF;
-END $$;
 
 COMMIT;

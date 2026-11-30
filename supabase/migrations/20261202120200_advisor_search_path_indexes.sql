@@ -1,11 +1,14 @@
 -- Supabase advisor fixes that are safe to apply without production stats.
 --
--- 1. Mutable search_path. Every public function that still has no fixed
---    search_path gets `public, extensions`. SECURITY DEFINER functions were
---    pinned in 20261202120000_function_execute_lockdown.sql and are skipped
---    here, so cyreax_call_cron keeps vault on its path. `extensions` stays
---    on this path so match_knowledge_chunks(bigint, vector(384), text, int)
---    can still see the vector operators.
+-- 1. Mutable search_path. Every public function this role owns that still
+--    has no fixed search_path gets `public, extensions`. Extension members
+--    are skipped: pgvector is installed in public and its functions
+--    (halfvec and the rest) are owned by supabase_admin, which postgres
+--    cannot ALTER (42501). SECURITY DEFINER functions were pinned in
+--    20261202120000_function_execute_lockdown.sql and are skipped here, so
+--    cyreax_call_cron keeps vault on its path. `extensions` stays on this
+--    path so match_knowledge_chunks(bigint, vector(384), text, int) can
+--    still see the vector operators.
 --
 -- 2. Exact duplicate indexes. When two non-primary indexes on the same table
 --    have the same columns, opclass, uniqueness, predicate and expressions,
@@ -38,6 +41,8 @@ BEGIN
     JOIN pg_namespace n ON n.oid = p.pronamespace
     WHERE n.nspname = 'public'
       AND p.prokind = 'f'
+      AND pg_get_userbyid(p.proowner) = current_user
+      AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = p.oid AND d.deptype = 'e')
       AND NOT EXISTS (
         SELECT 1 FROM unnest(COALESCE(p.proconfig, ARRAY[]::text[])) cfg
         WHERE cfg LIKE 'search_path=%'

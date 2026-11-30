@@ -456,12 +456,27 @@ BEGIN
   JOIN pg_namespace n ON n.oid = p.pronamespace
   WHERE n.nspname = 'public'
     AND p.prokind = 'f'
+    AND pg_get_userbyid(p.proowner) = current_user
+    AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = p.oid AND d.deptype = 'e')
     AND NOT EXISTS (
       SELECT 1 FROM unnest(COALESCE(p.proconfig, ARRAY[]::text[])) cfg
       WHERE cfg LIKE 'search_path=%'
     );
   IF missing <> 0 THEN
     RAISE EXCEPTION 'FAIL: % public functions still have a mutable search_path', missing;
+  END IF;
+  IF EXISTS (
+    SELECT 1
+    FROM pg_proc p
+    JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'public'
+      AND p.proname IN ('leave_search_path_alone', 'leave_definer_alone')
+      AND EXISTS (
+        SELECT 1 FROM unnest(COALESCE(p.proconfig, ARRAY[]::text[])) cfg
+        WHERE cfg LIKE 'search_path=%'
+      )
+  ) THEN
+    RAISE EXCEPTION 'FAIL: search_path was changed on a function this role does not own';
   END IF;
   IF EXISTS (SELECT 1 FROM pg_class WHERE relname = 'idx_conversations_user_id') THEN
     RAISE EXCEPTION 'FAIL: duplicate conversations(user_id) index was kept';
