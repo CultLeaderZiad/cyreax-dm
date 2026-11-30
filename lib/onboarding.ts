@@ -84,7 +84,7 @@ export async function resolveOnboarding(
   if (!paid) return { status: null, created: false }
 
   // Customers connected before this process existed are not asked to go through it.
-  const profiles = await supabase.from("users").select("id, access_token").eq("account_id", account.id)
+  const profiles = await supabase.from("users").select("id::text, access_token").eq("account_id", account.id)
   const hasToken = (profiles.data || []).some((p: any) => !isPlaceholderToken(p.access_token) && p.access_token !== "pending")
   if (hasToken) return { status: null, created: false }
   const conn = await supabase.from("platform_connections").select("id", { count: "exact", head: true }).eq("account_id", account.id)

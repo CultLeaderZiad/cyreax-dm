@@ -1,7 +1,8 @@
 export const dynamic = 'force-dynamic'
 import { type NextRequest, NextResponse } from "next/server"
-import { getSupabaseBypassClient } from "@/lib/supabase-server"
+import { getSupabaseBypassClient, getSupabaseServerClient } from "@/lib/supabase-server"
 import { requireSessionUser } from "@/lib/auth"
+import { profileId } from "@/lib/profile-id"
 import { loadOverviewKpis } from "@/lib/analytics/overview"
 import { parseRange } from "@/lib/analytics/period"
 
@@ -10,16 +11,25 @@ export async function GET(request: NextRequest) {
         const result = await requireSessionUser(request)
         if (result.response) return result.response
         const { user: account, igUser } = result
-    const igUserId = igUser?.id || account.id
+        const igUserId = profileId(igUser?.id || account.id)
 
         const supabase = await getSupabaseBypassClient()
-
+        const range = parseRange(request.nextUrl.searchParams.get("range"))
         const platformParam = request.nextUrl.searchParams.get("platform")
         const platforms = platformParam
             ? platformParam === "facebook" || platformParam === "messenger"
                 ? ["facebook", "messenger"]
                 : [platformParam]
             : null
+
+        const statsRpc = await (await getSupabaseServerClient()).rpc("cyreax_dashboard_stats", {
+            p_profile_id: igUserId,
+            p_platforms: platforms,
+            p_range: range,
+        })
+        if (!statsRpc.error && statsRpc.data && typeof statsRpc.data === "object" && statsRpc.data.metrics && statsRpc.data.kpis) {
+            return NextResponse.json(statsRpc.data)
+        }
 
         let automationsQuery = supabase
             .from("automations")
@@ -134,7 +144,7 @@ export async function GET(request: NextRequest) {
         }
 
         // The cards for the chosen range, each against the same length right before it.
-        const kpis = await loadOverviewKpis(supabase, igUserId, parseRange(request.nextUrl.searchParams.get("range")))
+        const kpis = await loadOverviewKpis(supabase, igUserId, range)
 
         return NextResponse.json({
             kpis,

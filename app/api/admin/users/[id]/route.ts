@@ -96,13 +96,13 @@ export async function PATCH(
     if (updateError) throw updateError
 
     // Resolve the linked users row (int64) for plan mirroring + audit log
-    let targetUserId: number | null = null
+    let targetUserId: string | null = null
     const { data: targetUser } = await supabase
       .from("users")
-      .select("id")
+      .select("id::text")
       .eq("account_id", targetAccountId)
       .maybeSingle()
-    targetUserId = targetUser?.id ?? null
+    targetUserId = targetUser?.id == null ? null : String(targetUser.id)
 
     // Synchronize entitlement via shared billing module (billing_accounts source of truth)
     if (requestedPlan !== undefined) {
@@ -168,13 +168,13 @@ export async function PATCH(
     }
 
     // Resolve admin's int64 users.id for the audit log
-    let adminUserId: number | null = null
+    let adminUserId: string | null = null
     const { data: adminUser } = await supabase
       .from("users")
-      .select("id")
+      .select("id::text")
       .eq("account_id", adminAccount.id)
       .maybeSingle()
-    adminUserId = adminUser?.id ?? null
+    adminUserId = adminUser?.id == null ? null : String(adminUser.id)
 
     // Write to audit log
     const auditDetails: Record<string, any> = { before: {}, after: {} }

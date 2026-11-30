@@ -31,7 +31,9 @@ CREATE TABLE public.accounts (
   trial_ends_at timestamptz, updated_at timestamptz
 );
 CREATE TABLE public.users (
-  id bigint PRIMARY KEY, account_id uuid, username text, plan text, trial_ends_at timestamptz, updated_at timestamptz
+  id bigint PRIMARY KEY, account_id uuid, workspace_id uuid, username text, email text,
+  access_token text, business_account_id bigint, page_id text,
+  plan text, trial_ends_at timestamptz, updated_at timestamptz
 );
 CREATE TABLE public.plans (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(), name text NOT NULL, price_usd numeric(10,2) NOT NULL,
@@ -55,7 +57,8 @@ CREATE TABLE public.billing_accounts (
   scheduled_plan_id text, grace_until timestamptz, dunning_step integer NOT NULL DEFAULT 0, updated_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE TABLE public.subscriptions (
-  user_id bigint PRIMARY KEY, stripe_subscription_id text, plan_type text, status text, current_period_end timestamptz, updated_at timestamptz
+  user_id bigint PRIMARY KEY, stripe_subscription_id text, plan_type text, status text,
+  payment_method text, current_period_end timestamptz, updated_at timestamptz
 );
 CREATE TABLE public.app_settings (key text PRIMARY KEY, value jsonb NOT NULL, updated_at timestamptz DEFAULT now());
 ALTER TABLE public.app_settings ENABLE ROW LEVEL SECURITY;
@@ -156,7 +159,92 @@ ALTER FUNCTION public.leave_search_path_alone() OWNER TO cyreax_other;
 ALTER FUNCTION public.leave_definer_alone() OWNER TO cyreax_other;
 
 -- Duplicate and primary-key-redundant indexes for the advisor migration.
-CREATE TABLE IF NOT EXISTS public.conversations (id bigint PRIMARY KEY, user_id bigint);
+-- conversations / messages / contacts / automation_events match the live
+-- project closely enough for the load-test migration (indexes, preview
+-- trigger, review-payment updated_at) to apply the same way it does on prod.
+CREATE TABLE IF NOT EXISTS public.conversations (
+  id bigint PRIMARY KEY,
+  user_id bigint,
+  recipient_id text,
+  recipient_username text,
+  platform text,
+  created_at timestamptz DEFAULT now(),
+  last_message_at timestamptz,
+  last_message_preview text
+);
 CREATE INDEX IF NOT EXISTS idx_conversations_user_id ON public.conversations (user_id);
 CREATE INDEX IF NOT EXISTS idx_conversations_user ON public.conversations (user_id);
 CREATE INDEX IF NOT EXISTS idx_accounts_pkey_dup ON public.accounts (id);
+
+CREATE TABLE IF NOT EXISTS public.messages (
+  id text PRIMARY KEY,
+  conversation_id bigint,
+  user_id bigint,
+  sender_id text,
+  sender_username text,
+  content text,
+  platform text,
+  direction text,
+  is_from_instagram boolean,
+  created_at timestamptz DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS public.automation_events (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id bigint,
+  automation_id uuid,
+  event_type text,
+  recipient_id text,
+  created_at timestamptz DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS public.contacts (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id bigint NOT NULL,
+  channel text NOT NULL,
+  external_id text NOT NULL,
+  email text,
+  phone text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS contacts_user_channel_external_idx
+  ON public.contacts (user_id, channel, external_id);
+
+CREATE TABLE IF NOT EXISTS public.ai_answer_logs (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id bigint,
+  contact_external_id text,
+  handoff boolean,
+  created_at timestamptz DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS public.workspaces (
+  id uuid PRIMARY KEY,
+  name text,
+  owner_account_id uuid,
+  created_at timestamptz DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS public.workspace_members (
+  workspace_id uuid,
+  account_id uuid,
+  role text,
+  created_at timestamptz DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS public.platform_connections (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id bigint,
+  account_id uuid,
+  platform text,
+  page_id text,
+  external_account_id text,
+  metadata jsonb,
+  access_token text
+);
+CREATE TABLE IF NOT EXISTS public.automations (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id bigint,
+  platform text,
+  is_active boolean,
+  name text
+);

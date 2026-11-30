@@ -1,4 +1,5 @@
 import { contactFromRow, mergeContactTouch, type ContactRecord, type ContactTouch } from "@/lib/contacts"
+import { profileId } from "@/lib/profile-id"
 import { contentWithTrackedUrls, shouldTrackUrl, trackingCode, urlsInContent } from "@/lib/channels/links"
 import type { Db, OutboundContent } from "@/lib/channels/types"
 import { messageIsInbound } from "@/lib/analytics-metrics"
@@ -21,7 +22,7 @@ export async function loadContact(
   const { data, error } = await supabase
     .from("contacts")
     .select("*")
-    .eq("user_id", userId)
+    .eq("user_id", profileId(userId))
     .eq("channel", channel)
     .eq("external_id", externalId)
     .maybeSingle()
@@ -58,7 +59,7 @@ export async function saveContactTouch(
   const next = mergeContactTouch(existing, touch, nowIso)
   const row = {
     workspace_id: next.workspace_id,
-    user_id: next.user_id,
+    user_id: profileId(next.user_id),
     channel: next.channel,
     external_id: next.external_id,
     display_name: next.display_name,
@@ -75,9 +76,16 @@ export async function saveContactTouch(
     phone: next.phone,
     updated_at: nowIso,
   }
-  const saved = existing?.id
-    ? await supabase.from("contacts").update(row).eq("id", existing.id).select("*").maybeSingle()
-    : await supabase.from("contacts").insert(row).select("*").maybeSingle()
+  let saved = await supabase
+    .from("contacts")
+    .upsert(row, { onConflict: "user_id,channel,external_id" })
+    .select("*")
+    .maybeSingle()
+  if (saved.error && /no unique|42P10|ON CONFLICT/i.test(saved.error.message || "")) {
+    saved = existing?.id
+      ? await supabase.from("contacts").update(row).eq("id", existing.id).select("*").maybeSingle()
+      : await supabase.from("contacts").insert(row).select("*").maybeSingle()
+  }
   if (saved.error) {
     if (!missingRelation(saved.error)) console.warn("[contacts] save failed:", saved.error.message)
     return existing
@@ -140,7 +148,7 @@ export async function ensureConversation(
   let query = supabase
     .from("conversations")
     .select("id, recipient_username")
-    .eq("user_id", input.userId)
+    .eq("user_id", profileId(input.userId))
     .eq("recipient_id", input.recipientId)
   if (input.platform !== "instagram") query = query.eq("platform", input.platform)
   if (input.channelAccountId) query = query.eq("channel_account_id", input.channelAccountId)
@@ -159,7 +167,7 @@ export async function ensureConversation(
   const inserted = await supabase
     .from("conversations")
     .insert({
-      user_id: input.userId,
+      user_id: profileId(input.userId),
       recipient_id: input.recipientId,
       recipient_username: input.username,
       platform: input.platform,
@@ -174,7 +182,7 @@ export async function ensureConversation(
     const retry = await supabase
       .from("conversations")
       .insert({
-        user_id: input.userId,
+        user_id: profileId(input.userId),
         recipient_id: input.recipientId,
         recipient_username: input.username,
         last_message_at: now,
@@ -237,7 +245,7 @@ export async function attachTrackedLinks(
       .insert({
         code,
         workspace_id: meta.workspaceId || null,
-        user_id: meta.userId,
+        user_id: profileId(meta.userId),
         automation_id: meta.automationId || null,
         variant_id: meta.variantId || null,
         channel: meta.channel,
@@ -253,7 +261,7 @@ export async function attachTrackedLinks(
         .insert({
           code,
           workspace_id: meta.workspaceId || null,
-          user_id: meta.userId,
+          user_id: profileId(meta.userId),
           automation_id: meta.automationId || null,
           variant_id: meta.variantId || null,
           channel: meta.channel,

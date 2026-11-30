@@ -1,4 +1,5 @@
 import { isPlaceholderToken } from "@/lib/token-crypto"
+import { profileId, selectUsers } from "@/lib/profile-id"
 
 export interface TenantProfile {
   id: number | string
@@ -62,13 +63,11 @@ export function randomProfileId(): number {
 }
 
 export async function listProfilesForAccount(supabase: any, accountId: string): Promise<TenantProfile[]> {
-  const { data, error } = await supabase
-    .from("users")
-    .select("*")
-    .eq("account_id", accountId)
-    .order("created_at", { ascending: true })
+  const { data, error } = await selectUsers((columns) =>
+    supabase.from("users").select(columns).eq("account_id", accountId).order("created_at", { ascending: true }),
+  )
   if (error) throw error
-  return data || []
+  return (data || []).map((row: TenantProfile) => ({ ...row, id: profileId(row.id) }))
 }
 
 /**
@@ -111,7 +110,7 @@ export async function consolidateTenantProfiles(supabase: any, rows: TenantProfi
 
   for (const other of others) {
     for (const table of CHILD_TABLES) {
-      const { error } = await supabase.from(table).update({ user_id: survivor.id }).eq("user_id", other.id)
+      const { error } = await supabase.from(table).update({ user_id: profileId(survivor.id) }).eq("user_id", profileId(other.id))
       if (error && !/schema cache|does not exist|Could not find/i.test(error.message || "")) {
         console.warn(`[tenant-user] Could not move ${table} rows from ${other.id} to ${survivor.id}:`, error.message)
       }
@@ -163,26 +162,24 @@ export async function resolveTenantProfile(
   return rows.length === 1 ? rows[0] : pickCanonicalProfile(rows)
 }
 
+async function profilesForWorkspace(supabase: any, workspaceId: string) {
+  return selectUsers((columns) =>
+    supabase.from("users").select(columns).eq("workspace_id", workspaceId).order("created_at", { ascending: true }),
+  )
+}
+
 export async function resolveWorkspaceProfile(supabase: any, workspaceId: string): Promise<TenantProfile | null> {
-  const { data, error } = await supabase
-    .from("users")
-    .select("*")
-    .eq("workspace_id", workspaceId)
-    .order("created_at", { ascending: true })
+  const { data, error } = await profilesForWorkspace(supabase, workspaceId)
   if (error) {
     if (/workspace_id/i.test(error.message || "")) return null
     throw error
   }
-  let rows: TenantProfile[] = data || []
+  let rows: TenantProfile[] = (data || []).map((row: TenantProfile) => ({ ...row, id: profileId(row.id) }))
   if (rows.length > 1) {
     await consolidateTenantProfiles(supabase, rows)
-    const again = await supabase
-      .from("users")
-      .select("*")
-      .eq("workspace_id", workspaceId)
-      .order("created_at", { ascending: true })
+    const again = await profilesForWorkspace(supabase, workspaceId)
     if (again.error) throw again.error
-    rows = again.data || []
+    rows = (again.data || []).map((row: TenantProfile) => ({ ...row, id: profileId(row.id) }))
   }
   if (rows.length === 0) return null
   return rows.length === 1 ? rows[0] : pickCanonicalProfile(rows)
@@ -216,14 +213,14 @@ export async function ensureTenantProfile(
       access_token: placeholderToken,
     }
     if (workspaceId) fields.workspace_id = workspaceId
-    let { data, error } = await supabase.from("users").insert(fields).select("*").maybeSingle()
+    let { data, error } = await supabase.from("users").insert(fields).select("id::text, account_id, username, access_token, workspace_id, created_at").maybeSingle()
     if (error && workspaceId && /workspace_id/i.test(error.message || "")) {
       delete fields.workspace_id
-      const retry = await supabase.from("users").insert(fields).select("*").maybeSingle()
+      const retry = await supabase.from("users").insert(fields).select("id::text, account_id, username, access_token, created_at").maybeSingle()
       data = retry.data
       error = retry.error
     }
-    if (!error && data) return data
+    if (!error && data) return { ...data, id: profileId(data.id) }
     lastError = error
     if (error?.code !== "23505") break
   }

@@ -27,10 +27,10 @@ export async function readSignedRequestField(request: Request): Promise<string |
 async function matchingProfiles(supabase: any, externalUserId: string): Promise<Array<{ id: string | number; account_id?: string | null }>> {
   const found = new Map<string, { id: string | number; account_id?: string | null }>()
   const queries = [
-    supabase.from("users").select("id, account_id").eq("business_account_id", externalUserId),
-    supabase.from("users").select("id, account_id").eq("page_id", externalUserId),
+    supabase.from("users").select("id::text, account_id").eq("business_account_id", externalUserId),
+    supabase.from("users").select("id::text, account_id").eq("page_id", externalUserId),
   ]
-  if (/^\d+$/.test(externalUserId)) queries.push(supabase.from("users").select("id, account_id").eq("id", externalUserId))
+  if (/^\d+$/.test(externalUserId)) queries.push(supabase.from("users").select("id::text, account_id").eq("id", externalUserId))
   for (const query of queries) {
     const { data, error } = await query
     if (error) continue

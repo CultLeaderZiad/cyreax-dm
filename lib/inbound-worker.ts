@@ -1,3 +1,4 @@
+import { DRAIN_CONCURRENCY, drainDeadline, settleInWaves } from "@/lib/drain"
 import { captureException } from "@/lib/monitoring"
 import {
   failurePlan,
@@ -9,7 +10,6 @@ import {
 } from "@/lib/event-pipeline"
 
 const BATCH_SIZE = 10
-const MAX_BATCHES = 5
 const LOCK_SECONDS = 120
 
 export interface DrainSummary {
@@ -26,15 +26,16 @@ export interface DrainSummary {
  * from the cron route. Claim is `FOR UPDATE SKIP LOCKED` inside
  * `claim_inbound_events`, so overlapping drains do not double-send.
  */
-export async function drainInboundEvents(supabase: any): Promise<DrainSummary> {
+export async function drainInboundEvents(supabase: any, opts?: { deadline?: number }): Promise<DrainSummary> {
   const summary: DrainSummary = { claimed: 0, done: 0, retried: 0, dead: 0, deferred: 0, errors: [] }
+  const deadline = opts?.deadline ?? drainDeadline()
 
-  for (let batch = 0; batch < MAX_BATCHES; batch++) {
+  while (Date.now() < deadline) {
     const rows = await claimBatch(supabase)
     if (rows.length === 0) break
     summary.claimed += rows.length
 
-    for (const row of rows) {
+    await settleInWaves(rows, DRAIN_CONCURRENCY, async (row) => {
       const accountKey = row.account_key || `${row.platform}:unknown`
       const allowed = await reserveRateSlot(supabase, accountKey)
       if (!allowed) {
@@ -47,7 +48,7 @@ export async function drainInboundEvents(supabase: any): Promise<DrainSummary> {
           })
           .eq("id", row.id)
         summary.deferred += 1
-        continue
+        return
       }
 
       try {
@@ -84,12 +85,12 @@ export async function drainInboundEvents(supabase: any): Promise<DrainSummary> {
         } else summary.retried += 1
         summary.errors.push(message)
       }
-    }
+    })
   }
 
   try {
     const { drainFlowJobs } = await import("@/lib/flows/runtime")
-    await drainFlowJobs(supabase)
+    await drainFlowJobs(supabase, { deadline })
   } catch (error) {
     console.error("[inbound] flow drain failed:", error)
     void captureException(error, { area: "flow-drain" })

@@ -11,7 +11,7 @@ export function buildTools(supabase: any, accountId: string, proposals: Proposal
   let ids: Array<string | number> | null = null
   const profileIds = async () => {
     if (!ids) {
-      const { data } = await supabase.from("users").select("id").eq("account_id", accountId)
+      const { data } = await supabase.from("users").select("id::text").eq("account_id", accountId)
       ids = (data || []).map((r: any) => r.id).filter((id: unknown) => id != null)
     }
     return ids!

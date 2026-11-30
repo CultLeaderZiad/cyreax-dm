@@ -32,6 +32,7 @@ const MIGRATIONS = [
   "supabase/migrations/20261202120000_function_execute_lockdown.sql",
   "supabase/migrations/20261202120100_whop_reconcile_cron.sql",
   "supabase/migrations/20261202120200_advisor_search_path_indexes.sql",
+  "supabase/migrations/20261202120300_loadtest_fixes.sql",
 ]
 
 const base = process.env.CYREAX_TEST_PG

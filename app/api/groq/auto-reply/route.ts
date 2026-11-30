@@ -23,7 +23,7 @@ export async function GET(request: Request) {
         if (!userRowId) {
             const { data: u } = await supabase
                 .from("users")
-                .select("id")
+                .select("id::text")
                 .eq("account_id", account.id)
                 .maybeSingle()
             userRowId = u?.id
@@ -73,7 +73,7 @@ export async function PUT(request: Request) {
         if (!userRowId) {
             const { data: u } = await supabase
                 .from("users")
-                .select("id")
+                .select("id::text")
                 .eq("account_id", account.id)
                 .maybeSingle()
             userRowId = u?.id

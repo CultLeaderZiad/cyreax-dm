@@ -33,6 +33,8 @@ export interface MobileInboxViewProps {
   onSelectConversation: (id: string, name?: string, recipientId?: string, platform?: string) => void
   onNewConversation?: () => void
   loading?: boolean
+  hasMore?: boolean
+  onLoadMore?: () => void
   className?: string
 }
 
@@ -58,6 +60,8 @@ export function MobileInboxView({
   onSelectConversation,
   onNewConversation,
   loading = false,
+  hasMore = false,
+  onLoadMore,
   className,
 }: MobileInboxViewProps) {
   const [activeChip, setActiveChip] = useState<FilterChip>("all")
@@ -285,6 +289,17 @@ export function MobileInboxView({
               </ConversationContextMenu>
             )
           })
+        )}
+        {hasMore && onLoadMore && (
+          <div className="p-3 pb-20">
+            <button
+              type="button"
+              onClick={onLoadMore}
+              className="w-full min-h-[40px] rounded-[8px] border border-[var(--line)] text-[13px] text-[var(--t2)]"
+            >
+              Load more
+            </button>
+          </div>
         )}
       </div>
     </div>

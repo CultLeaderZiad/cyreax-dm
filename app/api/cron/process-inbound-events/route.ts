@@ -24,11 +24,12 @@ export async function GET(request: NextRequest) {
 
   try {
     const supabase = await getSupabaseBypassClient()
-    const summary = await drainInboundEvents(supabase)
+    const deadline = Date.now() + 45_000
+    const summary = await drainInboundEvents(supabase, { deadline })
     let flows = { claimed: 0, done: 0, retried: 0, dead: 0, errors: [] as string[] }
     try {
       const { drainFlowJobs } = await import("@/lib/flows/runtime")
-      flows = await drainFlowJobs(supabase)
+      flows = await drainFlowJobs(supabase, { deadline })
     } catch (error: any) {
       console.error("[inbound] flow drain failed:", error)
       void captureException(error, { route: "cron/process-inbound-events" })

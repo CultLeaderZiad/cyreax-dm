@@ -1,5 +1,7 @@
+import { cache } from "react"
 import { type NextRequest, NextResponse } from "next/server"
 import { getSupabaseServerClient, getSupabaseBypassClient } from "@/lib/supabase-server"
+import { profileId } from "@/lib/profile-id"
 import { openAccessToken } from "@/lib/token-crypto"
 import { resolveTenantProfile, resolveWorkspaceProfile } from "@/lib/tenant-user"
 import {
@@ -22,7 +24,7 @@ import { ensureDefaultWorkspace, listMemberships } from "@/lib/workspaces"
  * IMPORTANT: This function is the ONLY source of identity for authenticated
  * routes. Never trust userId / user_id from request body or query params.
  */
-export async function getSessionUser(request?: NextRequest) {
+const loadSessionAccount = cache(async () => {
   const supabase = await getSupabaseServerClient()
 
   // Fetch Supabase Auth user
@@ -78,6 +80,14 @@ export async function getSessionUser(request?: NextRequest) {
   }
 
   return account
+})
+
+/**
+ * The signed-in account. Cached for the request so a layout and a route
+ * handler do not each call auth.getUser().
+ */
+export async function getSessionUser(_request?: NextRequest) {
+  return loadSessionAccount()
 }
 
 /**
@@ -191,7 +201,8 @@ export async function loadWorkspaceContext(request?: NextRequest): Promise<Works
       }
     : null
 
-  return { account: clonedAccount, igUser: withPlainAccessToken(igUser), workspace, denied: false, legacy }
+  const profile = igUser && igUser.id != null ? { ...igUser, id: profileId(igUser.id) } : igUser
+  return { account: clonedAccount, igUser: withPlainAccessToken(profile), workspace, denied: false, legacy }
 }
 
 /**

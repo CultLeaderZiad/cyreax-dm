@@ -34,7 +34,7 @@ export function judgeAiQuota(used: number, limit: number): { allowed: boolean; r
 }
 
 export async function aiRequestsUsed(supabase: any, accountId: string, now = new Date()): Promise<number> {
-  const profiles = await supabase.from("users").select("id").eq("account_id", accountId)
+  const profiles = await supabase.from("users").select("id::text").eq("account_id", accountId)
   if (profiles.error) throw profiles.error
   const ids = (profiles.data || []).map((row: any) => row.id).filter((id: unknown) => id != null)
   if (!ids.length) return 0

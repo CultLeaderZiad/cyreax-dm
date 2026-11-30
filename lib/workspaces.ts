@@ -1,4 +1,5 @@
 import { randomProfileId, placeholderUsername, type TenantProfile } from "@/lib/tenant-user"
+import { selectUsers } from "@/lib/profile-id"
 import {
   isWorkspaceRole,
   workspaceRoleFromLegacy,
@@ -166,12 +167,9 @@ export async function ensureWorkspaceProfile(
   workspaceId: string,
   placeholderToken: "facebook_managed" | "telegram_managed" | "workspace_managed",
 ): Promise<TenantProfile> {
-  const { data: existing, error: readError } = await supabase
-    .from("users")
-    .select("*")
-    .eq("workspace_id", workspaceId)
-    .order("created_at", { ascending: true })
-    .limit(1)
+  const { data: existing, error: readError } = await selectUsers((columns) =>
+    supabase.from("users").select(columns).eq("workspace_id", workspaceId).order("created_at", { ascending: true }).limit(1),
+  )
   if (readError) {
     if (/workspace_id/i.test(readError.message || "")) {
       throw new Error("workspaces are not installed yet")

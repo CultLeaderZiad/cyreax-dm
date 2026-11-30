@@ -496,4 +496,79 @@ BEGIN
   END IF;
 END $$;
 
+-- 19. Load-test schema: approve still works, and the new objects exist.
+INSERT INTO public.payment_submissions (id, user_id, account_id, transaction_reference, amount, amount_egp, amount_paid_egp, payment_method, interval, plan_slug, reference_code)
+VALUES ('77777777-0000-0000-0000-0000000000d1', 1001, 'aaaaaaaa-0000-0000-0000-00000000000a', 'TX-LOAD-1', 1450, 1450, 1450, 'wallet', 'month', 'creator', 'CX-LOAD01');
+DO $$
+DECLARE r jsonb;
+BEGIN
+  r := public.cyreax_review_payment('77777777-0000-0000-0000-0000000000d1', 'approve', 'dddddddd-0000-0000-0000-00000000000d', 'load test');
+  IF r->>'result' <> 'approved' THEN
+    RAISE EXCEPTION 'FAIL: cyreax_review_payment approve returned %', r;
+  END IF;
+  IF (SELECT status FROM public.payment_submissions WHERE id = '77777777-0000-0000-0000-0000000000d1') <> 'approved' THEN
+    RAISE EXCEPTION 'FAIL: approved payment is not approved';
+  END IF;
+  IF (SELECT updated_at FROM public.payment_submissions WHERE id = '77777777-0000-0000-0000-0000000000d1') IS NULL THEN
+    RAISE EXCEPTION 'FAIL: approve did not set payment_submissions.updated_at';
+  END IF;
+  IF (SELECT is_nullable FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'payment_submissions' AND column_name = 'updated_at') <> 'NO' THEN
+    RAISE EXCEPTION 'FAIL: payment_submissions.updated_at is nullable';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_indexes WHERE indexname = 'messages_conversation_created_idx') THEN
+    RAISE EXCEPTION 'FAIL: messages_conversation_created_idx missing';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_attribute a
+    JOIN pg_class c ON c.oid = a.attrelid
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = 'public' AND c.relname = 'automation_events' AND a.attname IN ('recipient_id', 'comment_id') AND NOT a.attisdropped
+    HAVING count(*) = 2
+  ) THEN
+    RAISE EXCEPTION 'FAIL: automation_events recipient_id or comment_id missing';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_indexes WHERE indexname = 'automation_events_comment_id_idx') THEN
+    RAISE EXCEPTION 'FAIL: automation_events_comment_id_idx missing';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_indexes WHERE indexname = 'contacts_user_channel_external_idx') THEN
+    RAISE EXCEPTION 'FAIL: contacts unique index missing';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'conversations_touch_last_message') THEN
+    RAISE EXCEPTION 'FAIL: conversation preview trigger missing';
+  END IF;
+END $$;
+
+INSERT INTO public.conversations (id, user_id) VALUES (42, 1001);
+INSERT INTO public.messages (id, conversation_id, user_id, content, created_at) VALUES ('m-load', 42, 1001, 'hello from the trigger', now());
+DO $$ BEGIN
+  IF (SELECT last_message_preview FROM public.conversations WHERE id = 42) <> 'hello from the trigger' THEN
+    RAISE EXCEPTION 'FAIL: message insert did not maintain last_message_preview';
+  END IF;
+END $$;
+
+SET ROLE anon;
+DO $$ BEGIN
+  PERFORM public.cyreax_billing_usage(NULL);
+  RAISE EXCEPTION 'FAIL: anon executed cyreax_billing_usage';
+EXCEPTION WHEN insufficient_privilege THEN NULL;
+END $$;
+RESET ROLE;
+
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-00000000000a', false);
+DO $$
+DECLARE counts jsonb;
+BEGIN
+  counts := public.cyreax_billing_usage(NULL);
+  IF counts->>'workspaces' IS NULL THEN
+    RAISE EXCEPTION 'FAIL: billing usage RPC did not return counts';
+  END IF;
+  BEGIN
+    PERFORM public.cyreax_median_first_response('1001', now() - interval '1 day', now());
+    RAISE EXCEPTION 'FAIL: authenticated executed an internal helper';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+END $$;
+RESET ROLE;
+
 SELECT 'ALL DB CHECKS PASSED' AS result;

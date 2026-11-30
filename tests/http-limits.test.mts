@@ -32,7 +32,7 @@ describe("every API route has a limit", () => {
     const src = readFileSync("proxy.ts", "utf8")
     assert.match(src, /export async function proxy\(/)
     assert.ok(src.includes('pathname.startsWith("/api/")'))
-    assert.ok(src.indexOf("checkRequest(") < src.indexOf("auth.getUser()"), "limits run before the session lookup")
+    assert.ok(src.indexOf("checkRequest(") < src.indexOf("auth.getClaims()"), "limits run before the session lookup")
     // Matcher must not exclude /api.
     const matcher = src.slice(src.indexOf("matcher"))
     assert.ok(!/\(\?!.*api/.test(matcher), "matcher excludes /api")
