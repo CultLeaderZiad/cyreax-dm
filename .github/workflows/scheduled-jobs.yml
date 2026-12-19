@@ -18,6 +18,7 @@ on:
     - cron: "23 4 * * *"     # dunning: trial expiry, past-due, grace period
     - cron: "41 5 * * *"     # agency client reports
     - cron: "11 3 * * *"     # Whop membership reconciliation
+    - cron: "29 */6 * * *"   # Facebook/WhatsApp token health (flags "Reconnect required")
   workflow_dispatch:
     inputs:
       job:
@@ -31,6 +32,7 @@ on:
           - dunning
           - client-reports
           - whop-reconcile
+          - meta-token-health
 
 permissions:
   contents: read
@@ -57,6 +59,7 @@ jobs:
             "23 4 * * *")     job=dunning ;;
             "41 5 * * *")     job=client-reports ;;
             "11 3 * * *")     job=whop-reconcile ;;
+            "29 */6 * * *")   job=meta-token-health ;;
             *)                job="$MANUAL" ;;
           esac
           echo "job=$job" >> "$GITHUB_OUTPUT"
