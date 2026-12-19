@@ -71,16 +71,6 @@ const PLATFORM_THEMES: Record<
     sendBg: "bg-[var(--t1)] text-[#09090B]",
     sendText: "text-[#09090B]",
   },
-  whatsapp: {
-    name: "WhatsApp",
-    badge: "whatsapp",
-    color: "#25D366",
-    subtitle: "WhatsApp Business · Cloud API",
-    placeholder: "Reply on WhatsApp…",
-    focusBorder: "focus-within:border-emerald-500/40",
-    sendBg: "bg-[#25D366] text-[#09090B]",
-    sendText: "text-[#09090B]",
-  },
   telegram: {
     name: "Telegram",
     badge: "telegram",
@@ -110,16 +100,6 @@ const PLATFORM_THEMES: Record<
     focusBorder: "focus-within:border-blue-500/40",
     sendBg: "bg-[#0084FF] text-white",
     sendText: "text-white",
-  },
-  tiktok: {
-    name: "TikTok",
-    badge: "tiktok",
-    color: "#FE2C55",
-    subtitle: "TikTok Business Messaging",
-    placeholder: "Reply on TikTok…",
-    focusBorder: "focus-within:border-rose-500/40",
-    sendBg: "bg-[var(--t1)] text-[#09090B]",
-    sendText: "text-[#09090B]",
   },
   webchat: {
     name: "WebChat",
@@ -203,12 +183,6 @@ export function ChatWindow({
       ? Boolean(contactContext?.contact?.bot_paused)
       : internalBotPaused
 
-  const whatsappClosed = channel === "whatsapp" && windowStatus === "closed"
-
-  const { data: templateData } = useSWR(whatsappClosed ? "/api/whatsapp/templates" : null, fetcher)
-  const templates = (templateData?.templates || []).filter(
-    (template: any) => template.status === "APPROVED" || !template.status
-  )
 
   const [inputText, setInputText] = useState("")
   const [lastFailedText, setLastFailedText] = useState("")
@@ -216,9 +190,6 @@ export function ChatWindow({
   const [sending, setSending] = useState(false)
   const [sendError, setSendError] = useState("")
   const [isAutomationOpen, setIsAutomationOpen] = useState(false)
-  const [templateName, setTemplateName] = useState("")
-  const [templateLanguage, setTemplateLanguage] = useState("")
-  const [templateParams, setTemplateParams] = useState("")
   const [copilotDismissed, setCopilotDismissed] = useState(false)
   const [isAtBottom, setIsAtBottom] = useState(true)
   const [hasNewMessages, setHasNewMessages] = useState(false)
@@ -816,78 +787,6 @@ export function ChatWindow({
           </div>
         )}
 
-        {/* WhatsApp Closed 24h Template Box */}
-        {whatsappClosed && (
-          <div className="p-2.5 mb-2 rounded-lg bg-[var(--s2)] border border-[var(--line)] space-y-2">
-            <p className="text-[11.5px] text-[var(--amber)]">
-              The 24-hour window is closed. Only approved template messages can be sent.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-2">
-              <select
-                value={templateName ? `${templateName}|${templateLanguage}` : ""}
-                onChange={(e) => {
-                  const [name, lang] = e.target.value.split("|")
-                  setTemplateName(name || "")
-                  setTemplateLanguage(lang || "")
-                }}
-                className="flex-1 bg-[var(--s3)] border border-[var(--line2)] rounded-[6px] px-2.5 py-1.5 text-xs text-[var(--t1)]"
-              >
-                <option value="">Choose a template</option>
-                {templates.map((tpl: any) => (
-                  <option
-                    key={`${tpl.name}-${tpl.language}`}
-                    value={`${tpl.name}|${tpl.language}`}
-                  >
-                    {tpl.name} ({tpl.language})
-                  </option>
-                ))}
-              </select>
-              <input
-                value={templateParams}
-                onChange={(e) => setTemplateParams(e.target.value)}
-                placeholder="Body parameters, comma separated"
-                className="flex-1 bg-[var(--s3)] border border-[var(--line2)] rounded-[6px] px-2.5 py-1.5 text-xs text-[var(--t1)]"
-              />
-              <Button
-                size="sm"
-                disabled={sending || !templateName || !conversationId}
-                onClick={async () => {
-                  if (!conversationId || !templateName) return
-                  setSending(true)
-                  setSendError("")
-                  try {
-                    const res = await fetch("/api/whatsapp/templates", {
-                      method: "POST",
-                      headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify({
-                        conversationId,
-                        name: templateName,
-                        language: templateLanguage,
-                        parameters: templateParams
-                          .split(",")
-                          .map((p) => p.trim())
-                          .filter(Boolean),
-                      }),
-                    })
-                    const data = await res.json().catch(() => ({}))
-                    if (!res.ok) setSendError(data.error || "Template was not sent")
-                    else {
-                      setTemplateParams("")
-                      mutateMessages()
-                      toast.success("WhatsApp template sent")
-                    }
-                  } finally {
-                    setSending(false)
-                  }
-                }}
-                className="bg-[#25D366] text-black hover:brightness-105"
-              >
-                Send template
-              </Button>
-            </div>
-          </div>
-        )}
-
         {/* Mobile Composer Row (+ Attach, Pill Input, Circular Send Button) */}
         <div className="flex items-end gap-2 max-w-full">
           {/* + Attach Button (44px target) */}
@@ -919,7 +818,7 @@ export function ChatWindow({
               placeholder={isAr ? "اكتب رد…" : platformTheme.placeholder}
               className="w-full bg-transparent text-[15px] text-[var(--t1)] placeholder:text-[var(--t4)] focus:outline-none resize-none leading-normal font-arabic max-h-[120px] scrollbar-none"
               dir="auto"
-              disabled={sending || whatsappClosed}
+              disabled={sending}
             />
           </div>
 
@@ -927,7 +826,7 @@ export function ChatWindow({
           <button
             type="button"
             onClick={() => handleSendMessage()}
-            disabled={sending || whatsappClosed || !inputText.trim()}
+            disabled={sending || !inputText.trim()}
             aria-label={`Send via ${platformTheme.name}`}
             className={cn(
               "w-11 h-11 rounded-full flex items-center justify-center transition-all cursor-pointer shrink-0 shadow-sm active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed",

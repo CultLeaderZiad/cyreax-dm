@@ -191,65 +191,6 @@ export function normalizeFacebookBody(body: unknown): NormalizedInbound[] {
   return events
 }
 
-export function normalizeWhatsAppBody(body: unknown): NormalizedInbound[] {
-  const root = record(body)
-  if (!root || root.object !== "whatsapp_business_account") return []
-  const events: NormalizedInbound[] = []
-  for (const rawEntry of list(root.entry)) {
-    const entry = record(rawEntry)
-    if (!entry) continue
-    for (const rawChange of list(entry.changes)) {
-      const change = record(rawChange)
-      const value = record(change?.value)
-      if (!change || change.field !== "messages" || !value) continue
-      const metadata = record(value.metadata)
-      const phoneNumberId = text(metadata?.phone_number_id)
-      for (const rawMessage of list(value.messages)) {
-        const message = record(rawMessage)
-        if (!message) continue
-        const from = text(message.from)
-        if (!from) continue
-        const interactive = record(message.interactive)
-        const buttonReply = record(interactive?.button_reply)
-        const listReply = record(interactive?.list_reply)
-        const textBody = record(message.text)
-        const templateButton = record(message.button)
-        let kind: "dm" | "postback" = "dm"
-        let bodyText = ""
-        if (message.type === "interactive" && (buttonReply || listReply)) {
-          kind = "postback"
-          bodyText = text(buttonReply?.id) || text(listReply?.id)
-        } else if (message.type === "button" && (templateButton?.payload || templateButton?.text)) {
-          kind = "postback"
-          bodyText = text(templateButton?.payload) || text(templateButton?.text)
-        } else if (message.type === "text") {
-          bodyText = text(textBody?.body)
-        } else if (message.type === "image" || message.type === "video" || message.type === "audio" || message.type === "document" || message.type === "sticker") {
-          const media = record(message[String(message.type)])
-          const caption = text(media?.caption)
-          bodyText = caption ? `[${message.type}] ${caption}` : `[${message.type}]`
-        }
-        if (!bodyText) continue
-        const contacts = list(value.contacts)
-        const profile = record(record(contacts[0])?.profile)
-        const timestamp = text(message.timestamp)
-        const occurredAtMs = timestamp ? Number(timestamp) * 1000 : undefined
-        events.push({
-          channel: "whatsapp",
-          kind,
-          contactExternalId: from,
-          text: bodyText,
-          messageId: text(message.id) || undefined,
-          displayName: text(profile?.name) || undefined,
-          occurredAtMs: Number.isFinite(occurredAtMs) ? occurredAtMs : undefined,
-          accountRef: phoneNumberId || undefined,
-        })
-      }
-    }
-  }
-  return events
-}
-
 export function normalizeTelegramUpdate(update: unknown): NormalizedInbound[] {
   const root = record(update)
   if (!root) return []

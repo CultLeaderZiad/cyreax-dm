@@ -319,10 +319,8 @@ export async function GET(request: NextRequest) {
     // 6. Paid orders count and revenue grouped by orders.channel
     const channelStats: Record<string, { count: number; total_cents: number }> = {
       instagram: { count: 0, total_cents: 0 },
-      whatsapp: { count: 0, total_cents: 0 },
       facebook: { count: 0, total_cents: 0 },
       telegram: { count: 0, total_cents: 0 },
-      tiktok: { count: 0, total_cents: 0 },
       webchat: { count: 0, total_cents: 0 },
     }
 

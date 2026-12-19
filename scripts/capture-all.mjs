@@ -62,7 +62,7 @@ const MOCK_CONVERSATIONS = [
     recipient_name: "Omar Khaled",
     last_message_text: "Can I pay with Vodafone Cash?",
     last_message_at: new Date(Date.now() - 1000 * 60 * 60 * 3).toISOString(),
-    platform: "whatsapp",
+    platform: "telegram",
     unread_count: 0,
     ai_handled: true,
     bot_paused: false,

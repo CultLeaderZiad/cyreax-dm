@@ -19,7 +19,6 @@ export function classifyGraphResponse(status: number, json: any): TokenVerdict {
 export function probeUrl(platform: string, pageId: string | null | undefined): string | null {
   if (platform === "facebook" || platform === "messenger") return `${FACEBOOK_GRAPH_BASE}/me?fields=id`
   if (platform === "instagram") return `${INSTAGRAM_GRAPH_BASE}/me?fields=user_id`
-  if (platform === "whatsapp" && pageId) return `${FACEBOOK_GRAPH_BASE}/${encodeURIComponent(pageId)}?fields=id`
   return null
 }
 

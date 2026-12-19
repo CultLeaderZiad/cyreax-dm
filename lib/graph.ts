@@ -1,5 +1,5 @@
 /**
- * Single Meta Graph API version for Facebook, Instagram, WhatsApp, and the JS SDK.
+ * Single Meta Graph API version for Facebook, Instagram, and the JS SDK.
  *
  * v20.0 was removed on 2026-09-24. v25.0 is supported until 2028-07-29.
  * v26.0 exists, but this app stays on v25.0 because that is the version the

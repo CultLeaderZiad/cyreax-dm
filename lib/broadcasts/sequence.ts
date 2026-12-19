@@ -2,8 +2,6 @@ export interface SequenceStep {
   id: string
   delayMs: number
   text?: string
-  templateName?: string
-  templateLanguage?: string
 }
 
 export interface Enrollment {

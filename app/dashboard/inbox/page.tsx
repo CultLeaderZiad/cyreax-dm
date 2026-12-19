@@ -134,7 +134,7 @@ function InboxContent() {
   if (!userId) {
     return (
       <div className="h-[100dvh] md:h-[calc(100vh-52px)] bg-[var(--bg)] p-6 flex items-center justify-center">
-        <ConnectPlatformEmptyState description="Connect your Instagram, WhatsApp, or Messenger channel to use the unified inbox." />
+        <ConnectPlatformEmptyState description="Connect your Instagram, Messenger, or Telegram channel to use the unified inbox." />
       </div>
     )
   }

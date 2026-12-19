@@ -5,7 +5,6 @@ import { readFileSync } from "node:fs"
 const { postJson, isThrottled } = await import("../lib/channels/http.ts")
 const { classifyGraphResponse, probeUrl } = await import("../lib/meta/token-health.ts")
 const { subscribeInstagramAccount, IG_SUBSCRIBED_FIELDS, FB_PAGE_SUBSCRIBED_FIELDS } = await import("../lib/meta/subscriptions.ts")
-const { shortLivedTokenError } = await import("../lib/whatsapp/connect.ts")
 const { applyMetaCallback } = await import("../lib/meta/deletion.ts")
 
 function jsonResponse(status: number, body: unknown) {
@@ -36,8 +35,8 @@ describe("Graph send retries", () => {
 
   it("classifies throttle codes", () => {
     assert.equal(isThrottled(429, null), true)
-    assert.equal(isThrottled(400, { error: { code: 130429 } }), true)
-    assert.equal(isThrottled(400, { error: { code: 131047 } }), false)
+    assert.equal(isThrottled(400, { error: { code: 613 } }), true)
+    assert.equal(isThrottled(400, { error: { code: 100 } }), false)
   })
 })
 
@@ -52,7 +51,7 @@ describe("Meta token health", () => {
   it("probes the right endpoint per platform", () => {
     assert.match(probeUrl("facebook", "1")!, /graph\.facebook\.com\/v[\d.]+\/me/)
     assert.match(probeUrl("instagram", "1")!, /graph\.instagram\.com/)
-    assert.match(probeUrl("whatsapp", "555")!, /\/555\?fields=id/)
+    assert.equal(probeUrl("whatsapp", "555"), null)
     assert.equal(probeUrl("telegram", "1"), null)
   })
 })
@@ -85,20 +84,6 @@ describe("Meta webhook subscriptions", () => {
     const src = readFileSync("app/api/instagram/callback/route.ts", "utf8")
     assert.ok(!src.includes("webhook_subscribed: true"))
     assert.ok(src.includes("subscribeInstagramAccount("))
-  })
-})
-
-describe("WhatsApp manual tokens", () => {
-  it("rejects temporary tokens and accepts permanent ones", async () => {
-    process.env.FACEBOOK_APP_ID = "app"
-    process.env.META_APP_SECRET = "secret"
-    const now = 1_800_000_000
-    const temp = await shortLivedTokenError("t", (async () => jsonResponse(200, { data: { is_valid: true, expires_at: now + 3600 } })) as any, now)
-    assert.match(temp || "", /temporary/)
-    const permanent = await shortLivedTokenError("t", (async () => jsonResponse(200, { data: { is_valid: true, expires_at: 0 } })) as any, now)
-    assert.equal(permanent, null)
-    const invalid = await shortLivedTokenError("t", (async () => jsonResponse(200, { data: { is_valid: false } })) as any, now)
-    assert.match(invalid || "", /invalid/)
   })
 })
 

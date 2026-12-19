@@ -29,20 +29,8 @@ export function channelCapabilities(channel: string): ChannelCapabilities {
     case "messenger":
     case "facebook":
       return { ...FULL, maxButtons: 13 }
-    case "whatsapp":
-      return { ...FULL, publicReply: false, quickReplies: true, templates: true, maxButtons: 3 }
     case "telegram":
       return { ...FULL, publicReply: false, templates: false, maxButtons: 20 }
-    case "tiktok":
-      return {
-        text: true,
-        media: false,
-        buttons: false,
-        quickReplies: false,
-        publicReply: false,
-        templates: false,
-        maxButtons: 0,
-      }
     case "webchat":
     case "bio":
       return { ...FULL, publicReply: false, media: true, templates: false, maxButtons: 13 }

@@ -7,7 +7,7 @@ export interface ActivityEvent {
   recipient?: string
   content?: string
   secondaryContent?: string
-  channel: "instagram" | "whatsapp" | "messenger" | "tiktok" | "telegram" | "webchat"
+  channel: "instagram" | "messenger" | "telegram" | "webchat"
   amount?: string
   orderId?: string
   provider?: string
@@ -36,45 +36,45 @@ export function formatEventLabel(event: ActivityEvent, lang: "en" | "ar" = "en")
           ? `قام وكيل الذكاء الاصطناعي بتأهيل عميل من `
           : `AI Agent qualified a lead from `,
         actorHighlight: `@${event.recipient || "customer"}`,
-        subtitle: event.content || (isAr ? "عايزة أعرف السيروم ينفع للبشرة الحساسة؟" : "Customer asked about product details"),
+        subtitle: event.content || undefined,
         isRtlSubtitle: true,
       }
 
     case "order":
       return {
         title: isAr
-          ? `طلب #${event.orderId || "1042"} مدفوع · ${event.amount || "1,350 ج.م"} عبر رابط ${event.provider || "Paymob"} في محادثة واتساب`
-          : `Order #${event.orderId || "1042"} paid · ${event.amount || "EGP 1,350"} via ${event.provider || "Paymob"} link in WhatsApp thread`,
-        subtitle: isAr
-          ? `منسوب لمسار "${event.flowName || "Glow kit — تعليق ريلز"}"`
-          : `Attributed to flow "${event.flowName || "Glow kit — Reel comment"}"`,
+          ? `طلب ${event.orderId ? `#${event.orderId} ` : ""}مدفوع${event.amount ? ` · ${event.amount}` : ""}${event.provider ? ` عبر ${event.provider}` : ""}`
+          : `Order ${event.orderId ? `#${event.orderId} ` : ""}paid${event.amount ? ` · ${event.amount}` : ""}${event.provider ? ` via ${event.provider}` : ""}`,
+        subtitle: event.flowName
+          ? isAr
+            ? `منسوب لمسار "${event.flowName}"`
+            : `Attributed to flow "${event.flowName}"`
+          : undefined,
       }
 
     case "takeover":
       return {
         title: isAr
-          ? `استلمت ${event.actor || "لينا م."} محادثة من الذكاء الاصطناعي`
-          : `${event.actor || "Lina M."} took over a conversation from AI`,
-        subtitle: isAr
-          ? `السبب: ${event.reason || "طلب العميل استرداد المبلغ"}`
-          : `Reason: ${event.reason || "customer asked for a refund"}`,
+          ? `${event.actor || "أحد أعضاء الفريق"} استلم محادثة من الذكاء الاصطناعي`
+          : `${event.actor || "A team member"} took over a conversation from AI`,
+        subtitle: event.reason ? (isAr ? `السبب: ${event.reason}` : `Reason: ${event.reason}`) : undefined,
       }
 
     case "broadcast":
       return {
         title: isAr
-          ? `تم إرسال بث "${event.content || "الجمعة البيضاء"}" إلى ${event.recipient || "2,410"} جهة اتصال`
-          : `Broadcast "${event.content || "White Friday early access"}" sent to ${event.recipient || "2,410"} contacts`,
-        subtitle: event.stats
-          ? `${event.stats.opened || "41%"} opened · ${event.stats.clicked || "9.8%"} clicked`
+          ? `تم إرسال بث${event.content ? ` "${event.content}"` : ""}${event.recipient ? ` إلى ${event.recipient} جهة اتصال` : ""}`
+          : `Broadcast${event.content ? ` "${event.content}"` : ""} sent${event.recipient ? ` to ${event.recipient} contacts` : ""}`,
+        subtitle: event.stats && (event.stats.opened || event.stats.clicked)
+          ? [event.stats.opened ? `${event.stats.opened} opened` : "", event.stats.clicked ? `${event.stats.clicked} clicked` : ""].filter(Boolean).join(" · ")
           : undefined,
       }
 
     case "token_warning":
       return {
         title: isAr
-          ? `ينتهي تصريح انستغرام خلال 6 أيام. أعد الربط لتجنب فقدان الرسائل.`
-          : `Instagram token expires in 6 days. Reconnect to avoid missed DMs.`,
+          ? `ينتهي تصريح انستغرام قريبًا. أعد الربط لتجنب فقدان الرسائل.`
+          : `Your Instagram connection is about to expire. Reconnect to avoid missed DMs.`,
       }
 
     default:
@@ -117,9 +117,9 @@ export function describeEvent(event: any, lang: "en" | "ar" = "en"): string {
   }
 
   if (type === "comment_trigger" || type === "comment") {
-    const keyword = event.keyword || payload.keyword || "price"
-    const postType = event.postType || payload.postType || "Reel"
-    const flowName = event.flowName || payload.flowName || "Glow kit"
+    const keyword = event.keyword || payload.keyword || ""
+    const postType = event.postType || payload.postType || "post"
+    const flowName = event.flowName || payload.flowName || ""
     if (flowName) {
       return isAr
         ? `بدأ بتعليق "${keyword}" على ${postType} · مسار ${flowName}`
@@ -131,7 +131,7 @@ export function describeEvent(event: any, lang: "en" | "ar" = "en"): string {
   }
 
   if (type === "ai_handoff" || type === "handoff") {
-    const reason = event.reason || payload.reason || "shipping question not in knowledge base"
+    const reason = event.reason || payload.reason || (isAr ? "سؤال خارج قاعدة المعرفة" : "question outside the knowledge base")
     const name = event.assignedTo || event.actor || payload.assignedTo || (isAr ? "فريق العمل" : "Team")
     return isAr
       ? `تم إيقاف الذكاء الاصطناعي مؤقتاً: ${reason} · تم الإسناد إلى ${name}`
@@ -230,50 +230,3 @@ export function getWindowCountdown(lastInboundAt?: string | Date | null, nowMs: 
     isWarning: hours < 6,
   }
 }
-
-/**
- * Standard default activity items representing live automations when no live socket feed is available.
- */
-export const DEFAULT_ACTIVITY_EVENTS: ActivityEvent[] = [
-  {
-    id: "act-1",
-    type: "ai_lead",
-    channel: "instagram",
-    recipient: "mariam.k",
-    content: "عايزة أعرف السيروم ينفع للبشرة الحساسة؟ وبكام التوصيل لمدينة نصر",
-    createdAt: new Date(Date.now() - 2 * 60 * 1000).toISOString(),
-  },
-  {
-    id: "act-2",
-    type: "order",
-    channel: "whatsapp",
-    orderId: "1042",
-    amount: "EGP 1,350",
-    provider: "Paymob",
-    flowName: "Glow kit — Reel comment",
-    createdAt: new Date(Date.now() - 9 * 60 * 1000).toISOString(),
-  },
-  {
-    id: "act-3",
-    type: "takeover",
-    channel: "messenger",
-    actor: "Lina M.",
-    reason: "customer asked for a refund",
-    createdAt: new Date(Date.now() - 14 * 60 * 1000).toISOString(),
-  },
-  {
-    id: "act-4",
-    type: "broadcast",
-    channel: "telegram",
-    content: "White Friday early access",
-    recipient: "2,410",
-    stats: { opened: "41%", clicked: "9.8%" },
-    createdAt: new Date(Date.now() - 3 * 3600 * 1000).toISOString(),
-  },
-  {
-    id: "act-5",
-    type: "token_warning",
-    channel: "instagram",
-    createdAt: new Date(Date.now() - 5 * 3600 * 1000).toISOString(),
-  },
-]

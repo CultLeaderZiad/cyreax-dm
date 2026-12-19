@@ -11,7 +11,6 @@ import {
   User,
   FileText,
   Clock,
-  Calendar,
   Mail,
   Phone,
   Link as LinkIcon,
@@ -410,20 +409,6 @@ export function CustomerCopilotRail({
                   type="button"
                   onClick={() => {
                     if (onInsertText) {
-                      onInsertText("Here is your secure payment checkout link: https://pay.cyreax.com/checkout")
-                    }
-                    toast.info("Payment link inserted into composer")
-                  }}
-                  className="w-full h-[32px] rounded-[6px] border border-[var(--line)] bg-[var(--s2)] hover:bg-[var(--s3)] text-[11.5px] font-medium text-[var(--t1)] flex items-center gap-2 px-2.5 transition-colors cursor-pointer text-start"
-                >
-                  <ShoppingCart className="w-3.5 h-3.5 text-[var(--gold)] shrink-0" />
-                  <span className="truncate">Insert Payment Link</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (onInsertText) {
                       onInsertText("Could you please share your delivery address and contact phone number?")
                     }
                     toast.info("Address request inserted")
@@ -432,20 +417,6 @@ export function CustomerCopilotRail({
                 >
                   <MessageSquare className="w-3.5 h-3.5 text-[var(--t3)] shrink-0" />
                   <span className="truncate">Request Shipping Details</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (onInsertText) {
-                      onInsertText("Let's schedule a call: https://cal.com/booking")
-                    }
-                    toast.info("Booking link inserted")
-                  }}
-                  className="w-full h-[32px] rounded-[6px] border border-[var(--line)] bg-[var(--s2)] hover:bg-[var(--s3)] text-[11.5px] font-medium text-[var(--t1)] flex items-center gap-2 px-2.5 transition-colors cursor-pointer text-start"
-                >
-                  <Calendar className="w-3.5 h-3.5 text-[var(--t3)] shrink-0" />
-                  <span className="truncate">Send Booking Calendar</span>
                 </button>
               </div>
             </div>
@@ -612,22 +583,16 @@ export function CustomerCopilotRail({
             </div>
             <h4 className="text-[13px] font-semibold text-[var(--t1)]">No orders yet</h4>
             <p className="text-[11.5px] text-[var(--t3)] mt-1.5 max-w-[220px] leading-relaxed">
-              Generate a checkout payment link directly into the conversation to close a deal.
+              Create a real checkout link from the catalog, then paste it into the conversation.
             </p>
 
-            <button
-              type="button"
-              onClick={() => {
-                if (onInsertText) {
-                  onInsertText("https://pay.cyreax.com/checkout")
-                }
-                toast.success("Checkout link generated and copied to chat")
-              }}
+            <a
+              href="/dashboard/catalog"
               className="mt-4 h-8 px-3 rounded-[6px] bg-[var(--gold)] text-black text-[11.5px] font-semibold hover:bg-[var(--gold2)] transition-colors cursor-pointer flex items-center gap-1.5 shadow-sm"
             >
               <ShoppingCart className="w-3.5 h-3.5" />
-              <span>Create Payment Link</span>
-            </button>
+              <span>Open catalog</span>
+            </a>
           </div>
         )}
 

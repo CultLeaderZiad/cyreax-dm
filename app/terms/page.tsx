@@ -32,7 +32,7 @@ export default function TermsPage() {
                         <p>
                             {BRAND.name} lets a creator or an agency connect messaging channels and reply to people who
                             message them. It automates replies to comments, direct messages, and story interactions on
-                            the platforms you connect (Instagram, Facebook/Messenger, WhatsApp, Telegram, and TikTok),
+                            the platforms you connect (Instagram, Facebook/Messenger, and Telegram),
                             using keyword rules, follow-gates, and optional AI-generated responses. You direct what the
                             Service sends on your behalf. You are responsible for the content of your automations and
                             for complying with each platform&apos;s terms, consent rules, messaging windows, and anti-spam
@@ -43,7 +43,7 @@ export default function TermsPage() {
                     <section>
                         <h2 className="text-2xl font-bold text-white mb-4">2. Accounts</h2>
                         <ul className="list-disc ps-6 space-y-2 mt-2">
-                            <li>You must be allowed to operate the Instagram, Facebook, WhatsApp, Telegram, or TikTok account you connect.</li>
+                            <li>You must be allowed to operate the Instagram, Facebook, or Telegram account you connect.</li>
                             <li>You are responsible for safeguarding your account password, API keys, and for all activity under your account.</li>
                             <li>You must provide accurate account and payment contact information.</li>
                             <li>We may suspend or terminate accounts that violate these Terms, are used to spam or phish, or violate a connected platform&apos;s policies.</li>
@@ -88,8 +88,8 @@ export default function TermsPage() {
                         <p>You agree not to use the Service to:</p>
                         <ul className="list-disc ps-6 space-y-2 mt-2">
                             <li>Send spam, unsolicited bulk messages, or deceptive content.</li>
-                            <li>Violate the Meta Platform Terms, Instagram, Facebook, WhatsApp, or TikTok rules, or Telegram&apos;s terms.</li>
-                            <li>Present {BRAND.name} as a Meta or TikTok product.</li>
+                            <li>Violate the Meta Platform Terms, Instagram or Facebook rules, or Telegram&apos;s terms.</li>
+                            <li>Present {BRAND.name} as a Meta product.</li>
                             <li>Infringe intellectual-property or privacy rights of others.</li>
                             <li>Attempt to access other users&apos; data, tokens, or keys, or probe or abuse the platform&apos;s infrastructure.</li>
                             <li>Use the API to exceed the limits of your plan.</li>
@@ -106,7 +106,7 @@ export default function TermsPage() {
                     <section>
                         <h2 className="text-2xl font-bold text-white mb-4">9. Third-Party Platforms &amp; AI</h2>
                         <p>
-                            The Service depends on third-party platforms (Meta, TikTok, Telegram, Supabase, and the
+                            The Service depends on third-party platforms (Meta, Telegram, Supabase, and the
                             payment provider you choose) and AI providers. Messaging platforms can change or revoke
                             access. Outages, API changes, or permission reviews by those providers may interrupt
                             automations. We are not liable for such third-party interruptions, but we will support you

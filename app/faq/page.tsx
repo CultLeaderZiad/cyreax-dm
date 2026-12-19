@@ -26,7 +26,7 @@ const FAQ_ITEMS_EN = [
   },
   {
     q: "Which platforms are supported?",
-    a: "Currently, CYREAX DM supports Instagram Professional accounts and Facebook Pages (including Messenger). Telegram and WhatsApp integrations are also available for connected workflows."
+    a: "Currently, CYREAX DM supports Instagram Professional accounts and Facebook Pages (including Messenger). Telegram bots and website chat are also available."
   }
 ]
 

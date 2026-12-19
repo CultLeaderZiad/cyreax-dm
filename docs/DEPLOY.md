@@ -39,24 +39,6 @@ Instagram and Facebook:
 | `FACEBOOK_WEBHOOK_VERIFY_TOKEN` | Facebook webhook handshake |
 | `DISABLE_WEBHOOK_SIGNATURE_CHECK` | Must stay unset in production |
 
-WhatsApp:
-
-| Variable | Used for |
-| --- | --- |
-| `WHATSAPP_WEBHOOK_VERIFY_TOKEN` | WhatsApp webhook handshake (only this token; no fallback) |
-| `NEXT_PUBLIC_WHATSAPP_CONFIG_ID` | Embedded Signup. Without it, paste a phone number id and system-user token |
-
-TikTok. Leave the flags unset until the app is approved. See `docs/phase4-channels.md`.
-
-| Variable | Used for |
-| --- | --- |
-| `TIKTOK_APP_ID` | Client key |
-| `TIKTOK_APP_SECRET` | Client secret |
-| `TIKTOK_REDIRECT_URI` | Defaults to `{APP_URL}/api/tiktok/callback` |
-| `TIKTOK_MESSAGING_ENABLED` | Must be the string `true` after the access forms below |
-| `TIKTOK_COMMENT_TO_DM_ENABLED` | `false` kills Comment-to-Message. `true` only matters when the account region is not stored |
-| `TIKTOK_US_REVIEW_APPROVED` | Must be `true` before a US Business Account can send DMs |
-
 AI providers, all optional except Groq for the default agent:
 
 `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, plus optional model overrides `GROQ_MODEL`, `GEMINI_MODEL`, `ANTHROPIC_MODEL`, `OPENROUTER_MODEL`, `OPENAI_MODEL`. `OPENAI_API_KEY` also switches knowledge-base embeddings to `text-embedding-3-small`. Re-save the knowledge base if you add or remove it.
@@ -110,7 +92,7 @@ Phase files, in this order. Each is idempotent and does not delete tenant rows.
 8. `supabase/migrations/20260930_phase5_flows_broadcasts.sql`
 9. `supabase/migrations/20260930_phase6_differentiators.sql` — enable the `vector` extension first if `CREATE EXTENSION` is restricted
 10. `supabase/migrations/20260930_phase7_launch.sql`
-11. `supabase/migrations/20260930_phase7_tiktok_windows.sql`
+11. `supabase/migrations/20260930_phase7_tiktok_windows.sql` (legacy table; safe to skip now that TikTok is removed)
 12. `supabase/migrations/20261002120000_payment_ledger.sql`
 13. `supabase/migrations/20261028_notifications.sql`, then `20261028_revenue_funnel_indexes.sql`
 14. Security and payments (2026-11-07): `20261107120000_security_app_settings_rls.sql`, `20261107120100_security_rls_gaps_and_storage.sql`, `20261107120200_outbound_sends.sql`, `20261107120300_manual_wallet_payments.sql`, `20261107120400_support_tickets.sql`
@@ -158,8 +140,7 @@ Until both exist the jobs do nothing. To change one later use
 | --- | --- | --- | --- |
 | `/api/cron/process-inbound-events` | every minute | pg_cron | Inbound queue retries, flow delays, outgoing webhooks |
 | `/api/cron/send-scheduled-campaigns` | every 5 minutes | pg_cron | Email campaigns |
-| `/api/cron/meta-token-health` | every 6 hours | pg_cron | Flags dead Facebook / WhatsApp / Instagram tokens |
-| `/api/cron/refresh-tiktok-tokens` | every 12 hours | pg_cron | TikTok tokens |
+| `/api/cron/meta-token-health` | every 6 hours | pg_cron | Flags dead Facebook / Instagram tokens |
 | `/api/cron/dunning` | daily 04:23 UTC | pg_cron | Trials, grace, scheduled downgrades, overdue client invoices |
 | `/api/cron/client-reports` | daily 05:41 UTC | pg_cron | Agency PDF or link reports |
 | `/api/cron/refresh-instagram-tokens` | daily 03:00 UTC | Vercel | Instagram tokens |
@@ -181,7 +162,6 @@ In the Meta app, set:
 - Facebook redirect: `{APP_URL}/api/facebook/callback`
 - Instagram webhook: `{APP_URL}/api/instagram/webhook`
 - Facebook webhook: `{APP_URL}/api/facebook/webhook`
-- WhatsApp webhook: `{APP_URL}/api/whatsapp/webhook`
 - Privacy policy: `{APP_URL}/privacy`
 - Terms: `{APP_URL}/terms`
 - Data deletion instructions: `{APP_URL}/data-deletion`
@@ -191,18 +171,6 @@ In the Meta app, set:
 The callback verifies `signed_request` with HMAC-SHA256 and the app secret. A valid deletion request returns `{ url, confirmation_code }`. The URL is `{APP_URL}/data-deletion?code=hx_…`. Deauthorize clears tokens to `revoked_meta` and sets `reconnect_required`. Deletion also deletes that connection's contacts and conversations. The Cyreax DM login stays.
 
 Requested permissions and the screencast script for each one are in `docs/app-review/`.
-
-## 6. TikTok
-
-Create the developer app, set the redirect to `{APP_URL}/api/tiktok/callback`, and subscribe the webhook to `{APP_URL}/api/tiktok/webhook`. Request the scopes in `lib/tiktok/config.ts`, including `comment.list`. Do not request `video.publish`.
-
-For Egypt and the GCC, apply without the US:
-
-1. Developer app. Include Ad Account Management, CTX Events Management, and Measurement if TikTok requires them on a new app.
-2. Accounts API access form: https://bytedance.sg.larkoffice.com/share/base/form/shrlgu4WEvtSXpEDLcCw56u4Rfc
-3. Business Messaging review: https://bytedance.sg.larkoffice.com/share/base/form/shrlg7vFArGhg9V20neYCEwIKrb
-
-Turn on `TIKTOK_MESSAGING_ENABLED` after that review. Leave `TIKTOK_US_REVIEW_APPROVED` unset unless the US data security review has passed. Run `supabase/migrations/20260930_phase7_tiktok_windows.sql` so the 10-message window survives a restart. The app still enforces the cap in memory if that table is missing. See `docs/phase4-channels.md`.
 
 ## 7. Plans, trial and what each plan includes
 

@@ -188,9 +188,7 @@ export function ConversationList({ userId, selectedId, onSelect }: ConversationL
   const channelOptions: { value: string; label: string; channel?: ChannelType }[] = [
     { value: "all", label: isAr ? "جميع القنوات" : "All channels" },
     { value: "instagram", label: "Instagram", channel: "instagram" },
-    { value: "whatsapp", label: "WhatsApp", channel: "whatsapp" },
     { value: "messenger", label: "Messenger", channel: "messenger" },
-    { value: "tiktok", label: "TikTok", channel: "tiktok" },
     { value: "telegram", label: "Telegram", channel: "telegram" },
   ]
 

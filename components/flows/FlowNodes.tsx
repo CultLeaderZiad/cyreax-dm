@@ -113,7 +113,6 @@ export function nodeSummary(type: string, data: Record<string, unknown>): string
   if (type === "trigger") {
     if (trigger?.type === "comment") return trigger.mediaId ? `Comment “${trigger.keywords || "any"}” on a Reel` : `Comment “${trigger.keywords || "any"}” on any post`
     if (trigger?.type === "keyword_dm") return `DM contains “${trigger.keywords || "any"}”`
-    if (trigger?.type === "tiktok_dm") return "TikTok DM"
     if (trigger?.type === "website_visitor") return "New website visitor"
     if (trigger?.type === "ice_breaker") return trigger.keywords || "Ice breaker"
     if (trigger?.type === "ref") return `Ref ${trigger.keywords || ""}`

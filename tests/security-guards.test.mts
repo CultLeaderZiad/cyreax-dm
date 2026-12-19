@@ -3,7 +3,6 @@ import { describe, it } from "node:test"
 
 const { safeAuthNext } = await import("../lib/auth-redirect.ts")
 const { devWebhookSignatureBypass } = await import("../lib/webhooks/signature-guard.ts")
-const { devWebhookSignatureBypass: whatsappSignatureBypass } = await import("../lib/whatsapp/webhook-guard.ts")
 
 describe("auth callback next", () => {
   it("allows a single-slash in-app path", () => {
@@ -74,23 +73,6 @@ describe("webhook signature guard", () => {
       false,
     )
     assert.equal(devWebhookSignatureBypass({ NODE_ENV: "development" }), false)
-  })
-
-  it("re-exports devWebhookSignatureBypass from whatsapp guard path correctly", () => {
-    assert.equal(
-      whatsappSignatureBypass({
-        VERCEL_ENV: "production",
-        DISABLE_WEBHOOK_SIGNATURE_CHECK: "true",
-      }),
-      false,
-    )
-    assert.equal(
-      whatsappSignatureBypass({
-        NODE_ENV: "development",
-        DISABLE_WEBHOOK_SIGNATURE_CHECK: "true",
-      }),
-      true,
-    )
   })
 })
 

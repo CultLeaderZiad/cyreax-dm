@@ -108,7 +108,7 @@ Permissions) or Instagram login will fail for accounts outside an app role.
    (`facebook/webhook/route.ts`, `instagram/webhook/route.ts`). If neither
    secret matches the sending app → **401 and every event is dropped**.
    - Debug escape hatch: `DISABLE_WEBHOOK_SIGNATURE_CHECK=true` skips the check on
-     the Instagram, Facebook, and WhatsApp webhooks — **never leave this on in production.**
+     the Instagram and Facebook webhooks — **never leave this on in production.**
 
 ---
 

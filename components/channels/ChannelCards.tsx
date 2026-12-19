@@ -52,8 +52,6 @@ interface ChannelCardsProps {
   connections?: Connection[]
   onConnectInstagram?: () => void
   onConnectFacebook?: () => void
-  onConnectWhatsApp?: () => void
-  onConnectTikTok?: () => void
   onConnectTelegram?: () => void
   onDisconnect?: (id: string) => void
   onRefresh?: () => void
@@ -63,8 +61,6 @@ export function ChannelCards({
   connections = [],
   onConnectInstagram,
   onConnectFacebook,
-  onConnectWhatsApp,
-  onConnectTikTok,
   onConnectTelegram,
   onDisconnect,
   onRefresh,
@@ -74,18 +70,7 @@ export function ChannelCards({
   // Dynamic connection filtering
   const igConnection = connections.find((c) => c.platform === "instagram")
   const fbConnections = connections.filter((c) => c.platform === "facebook")
-  const waConnections = connections.filter((c) => c.platform === "whatsapp")
   const tgConnection = connections.find((c) => c.platform === "telegram")
-  const tiktokConnection = connections.find((c) => c.platform === "tiktok")
-
-  // WhatsApp setup options
-  const [whatsappSetupMethod, setWhatsappSetupMethod] = useState<"embedded" | "token">("embedded")
-  const [whatsappModalOpen, setWhatsappModalOpen] = useState(false)
-  const [whatsappPhoneNumberId, setWhatsappPhoneNumberId] = useState("")
-  const [whatsappToken, setWhatsappToken] = useState("")
-  const [whatsappWabaId, setWhatsappWabaId] = useState("")
-  const [whatsappConnecting, setWhatsappConnecting] = useState(false)
-  const [whatsappReqsOpen, setWhatsappReqsOpen] = useState(false)
 
   // Telegram setup
   const [telegramModalOpen, setTelegramModalOpen] = useState(false)
@@ -98,14 +83,6 @@ export function ChannelCards({
   const [facebookPageIdInput, setFacebookPageIdInput] = useState("")
   const [facebookPageNameInput, setFacebookPageNameInput] = useState("")
   const [facebookAddingById, setFacebookAddingById] = useState(false)
-
-  // TikTok setup
-  const [tiktokRegionModalOpen, setTiktokRegionModalOpen] = useState(false)
-  const [tiktokModalOpen, setTiktokModalOpen] = useState(false)
-  const [tiktokUsername, setTiktokUsername] = useState("")
-  const [tiktokAccountId, setTiktokAccountId] = useState("")
-  const [tiktokRegion, setTiktokRegion] = useState("EG")
-  const [tiktokConnecting, setTiktokConnecting] = useState(false)
 
   // Webchat widget
   const [widgetModalOpen, setWidgetModalOpen] = useState(false)
@@ -136,88 +113,6 @@ export function ChannelCards({
       }
     } catch {
       toast.error("Network error disconnecting")
-    }
-  }
-
-  // Connect WhatsApp handler
-  const handleSaveWhatsApp = async () => {
-    if (whatsappSetupMethod === "embedded") {
-      // Prompt user to use the working System-user token if Meta JS SDK is not configured
-      if (typeof window !== "undefined" && (window as any).FB) {
-        setWhatsappConnecting(true)
-        ;(window as any).FB.login(
-          async (fbRes: any) => {
-            const code = fbRes?.authResponse?.code
-            if (code) {
-              try {
-                const res = await fetch("/api/whatsapp/connect", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ code }),
-                })
-                const data = await res.json()
-                if (res.ok) {
-                  toast.success("WhatsApp Business connected successfully!")
-                  setWhatsappModalOpen(false)
-                  onRefresh?.()
-                } else {
-                  toast.error(data.error || "Failed to connect WhatsApp")
-                }
-              } catch {
-                toast.error("Network error connecting WhatsApp")
-              } finally {
-                setWhatsappConnecting(false)
-              }
-            } else {
-              setWhatsappConnecting(false)
-              toast.error("Meta embedded signup was cancelled.")
-            }
-          },
-          {
-            config_id: process.env.NEXT_PUBLIC_WHATSAPP_CONFIG_ID || process.env.NEXT_PUBLIC_META_WHATSAPP_CONFIG_ID || "",
-            response_type: "code",
-            override_default_response_type: true,
-          }
-        )
-        return
-      } else {
-        toast.info("Meta Embedded Signup requires Meta app review. Please use the System-user token option.")
-        setWhatsappSetupMethod("token")
-        return
-      }
-    }
-
-    if (!whatsappPhoneNumberId.trim() || !whatsappToken.trim()) {
-      toast.error("Please provide both Phone Number ID and System-User Access Token")
-      return
-    }
-
-    setWhatsappConnecting(true)
-    try {
-      const res = await fetch("/api/whatsapp/connect", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          phone_number_id: whatsappPhoneNumberId.trim(),
-          access_token: whatsappToken.trim(),
-          waba_id: whatsappWabaId.trim() || undefined,
-        }),
-      })
-      const data = await res.json()
-      if (res.ok) {
-        toast.success("WhatsApp Business connected successfully!")
-        setWhatsappModalOpen(false)
-        setWhatsappPhoneNumberId("")
-        setWhatsappToken("")
-        setWhatsappWabaId("")
-        onRefresh?.()
-      } else {
-        toast.error(data.error || "Failed to connect WhatsApp")
-      }
-    } catch {
-      toast.error("Failed to connect WhatsApp")
-    } finally {
-      setWhatsappConnecting(false)
     }
   }
 
@@ -286,15 +181,9 @@ export function ChannelCards({
     }
   }
 
-  // Connect TikTok handler (real OAuth start)
-  const handleSaveTikTok = () => {
-    setTiktokModalOpen(false)
-    window.location.href = "/api/tiktok/auth"
-  }
-
   return (
     <>
-      {/* 3×2 Card Grid (responsive: 1 col < 768, 2 cols 768-1279, 3 cols >= 1280) */}
+      {/* Card Grid (responsive: 1 col < 768, 2 cols 768-1279, 3 cols >= 1280) */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 select-none">
         {/* 1. Instagram Card */}
         <div className="rounded-xl border border-[var(--line)] bg-[var(--s1)] p-4 flex flex-col justify-between min-h-[176px] space-y-3.5">
@@ -503,210 +392,7 @@ export function ChannelCards({
           </div>
         </div>
 
-        {/* 3. WhatsApp Business Card */}
-        <div className="rounded-xl border border-[var(--line)] bg-[var(--s1)] p-4 flex flex-col justify-between min-h-[176px] space-y-3.5">
-          <div className="space-y-3">
-            {/* Header */}
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-2.5">
-                <ChannelBadge channel="whatsapp" size="md" />
-                <div>
-                  <h3 className="text-[14px] font-semibold text-[var(--t1)]">
-                    WhatsApp Business
-                  </h3>
-                  <p className="text-[11.5px] text-[var(--t3)]">Cloud API · templates</p>
-                </div>
-              </div>
-              {waConnections.length > 0 ? (
-                <Pill variant="green" dot>
-                  Live
-                </Pill>
-              ) : (
-                <Pill variant="neutral" dot={false}>
-                  Not connected
-                </Pill>
-              )}
-            </div>
-
-            {/* Connected Numbers or Setup Options */}
-            {waConnections.length > 0 ? (
-              <div className="space-y-1.5 max-h-[110px] overflow-y-auto">
-                {waConnections.map((wa) => (
-                  <div
-                    key={wa.id}
-                    className="rounded-lg border border-[var(--line)] bg-[var(--s2)] p-2 flex items-center justify-between"
-                  >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <ChannelBadge channel="whatsapp" size="sm" className="w-4 h-4 shrink-0" />
-                      <span className="text-[11.5px] font-medium text-[var(--t1)] truncate font-mono">
-                        {wa.metadata?.display_phone_number || wa.page_id}
-                      </span>
-                      {wa.reconnect_required && (
-                        <span className="text-[9px] px-1.5 py-0.5 rounded bg-[var(--redbg)] text-[var(--red)] font-medium shrink-0" title="Meta rejected this token. Disconnect and connect again.">Reconnect required</span>
-                      )}
-                    </div>
-                    <button
-                      onClick={() => handleDisconnect(wa.id, wa.page_id || "WhatsApp number")}
-                      title="Disconnect number"
-                      className="text-[10px] text-[var(--t4)] hover:text-red-400 p-0.5 transition-colors"
-                    >
-                      ✕
-                    </button>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 gap-2 text-[11px]">
-                <div
-                  onClick={() => setWhatsappSetupMethod("embedded")}
-                  className={cn(
-                    "rounded-lg border p-2 space-y-0.5 cursor-pointer transition-colors",
-                    whatsappSetupMethod === "embedded"
-                      ? "border-[var(--goldline)] bg-[var(--goldbg)]/20"
-                      : "border-[var(--line)] bg-[var(--s2)] hover:border-[var(--line2)]"
-                  )}
-                >
-                  <div className="font-semibold text-[var(--t1)]">Embedded Signup</div>
-                  <p className="text-[var(--t3)] leading-tight text-[10px]">
-                    Log in with Meta, pick or create a number.
-                  </p>
-                </div>
-
-                <div
-                  onClick={() => setWhatsappSetupMethod("token")}
-                  className={cn(
-                    "rounded-lg border p-2 space-y-0.5 cursor-pointer transition-colors",
-                    whatsappSetupMethod === "token"
-                      ? "border-[var(--goldline)] bg-[var(--goldbg)]/20"
-                      : "border-[var(--line)] bg-[var(--s2)] hover:border-[var(--line2)]"
-                  )}
-                >
-                  <div className="font-semibold text-[var(--t1)]">System-user token</div>
-                  <p className="text-[var(--t3)] leading-tight text-[10px]">
-                    Meta Business Suite API token with WABA ID.
-                  </p>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Footer Actions */}
-          <div className="flex items-center gap-2 pt-2 border-t border-[var(--line)]">
-            <Button
-              variant="default"
-              size="sm"
-              onClick={() => setWhatsappModalOpen(true)}
-              className="h-[28px] px-3 text-[11.5px] font-medium"
-            >
-              {waConnections.length > 0 ? "Add number" : "Connect WhatsApp"}
-            </Button>
-
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => router.push("/dashboard/platforms/whatsapp")}
-              className="h-[28px] px-2.5 text-[11.5px] font-medium"
-            >
-              Manage
-            </Button>
-
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => setWhatsappReqsOpen(true)}
-              className="h-[28px] px-2 text-[11px] font-medium"
-            >
-              Guide
-            </Button>
-          </div>
-        </div>
-
-        {/* 4. TikTok Card */}
-        <div className="rounded-xl border border-[var(--line)] bg-[var(--s1)] p-4 flex flex-col justify-between min-h-[176px] space-y-3.5">
-          <div className="space-y-3">
-            {/* Header */}
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-2.5">
-                <ChannelBadge channel="tiktok" size="md" />
-                <div>
-                  <h3 className="text-[14px] font-semibold text-[var(--t1)] flex items-center gap-1.5">
-                    TikTok
-                    <span className="text-[9.5px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-[var(--goldbg)] text-[var(--gold)] border border-[var(--goldline)]">Beta</span>
-                  </h3>
-                  <p className="text-[11.5px] text-[var(--t3)]" title="TikTok only allows comment-to-DM in Vietnam, Indonesia and Thailand, and blocks DMs for EEA, Swiss and UK accounts.">
-                    Comment replies · DMs limited by region
-                  </p>
-                </div>
-              </div>
-              {tiktokConnection ? (
-                <Pill variant="green" dot>
-                  Live
-                </Pill>
-              ) : (
-                <Pill variant="blue" dot={false}>
-                  Beta
-                </Pill>
-              )}
-            </div>
-
-            {/* Region Policy Body Copy or Connected State */}
-            {tiktokConnection ? (
-              <div className="rounded-lg border border-[var(--line)] bg-[var(--s2)] p-2 flex items-center justify-between">
-                <span className="text-[12px] font-medium text-[var(--t1)]">
-                  @{tiktokConnection.metadata?.username || "tiktok_account"}
-                </span>
-                <button
-                  onClick={() => handleDisconnect(tiktokConnection.id, "TikTok account")}
-                  className="text-[10px] text-[var(--t4)] hover:text-red-400 p-0.5 transition-colors"
-                >
-                  ✕
-                </button>
-              </div>
-            ) : (
-              <p className="text-[11.5px] text-[var(--t3)] leading-relaxed">
-                Messaging depends on TikTok&apos;s regional approval. We check this account&apos;s region when you connect and show what&apos;s available.
-              </p>
-            )}
-          </div>
-
-          {/* Footer Actions */}
-          <div className="flex items-center gap-2 pt-2 border-t border-[var(--line)]">
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => {
-                if (onConnectTikTok) {
-                  onConnectTikTok()
-                } else {
-                  window.location.href = "/api/tiktok/auth"
-                }
-              }}
-              className="h-[28px] px-3 text-[11.5px] font-medium"
-            >
-              {tiktokConnection ? "Reconnect TikTok" : "Connect TikTok"}
-            </Button>
-
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => router.push("/dashboard/platforms/tiktok")}
-              className="h-[28px] px-2.5 text-[11.5px] font-medium"
-            >
-              Manage
-            </Button>
-
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => setTiktokRegionModalOpen(true)}
-              className="h-[28px] px-2 text-[11px] font-medium"
-            >
-              Details
-            </Button>
-          </div>
-        </div>
-
-        {/* 5. Telegram Card */}
+        {/* 3. Telegram Card */}
         <div className="rounded-xl border border-[var(--line)] bg-[var(--s1)] p-4 flex flex-col justify-between min-h-[176px] space-y-3.5">
           <div className="space-y-3">
             {/* Header */}
@@ -791,7 +477,7 @@ export function ChannelCards({
           </div>
         </div>
 
-        {/* 6. Website Chat Card */}
+        {/* 4. Website Chat Card */}
         <div className="rounded-xl border border-[var(--line)] bg-[var(--s1)] p-4 flex flex-col justify-between min-h-[176px] space-y-3.5">
           <div className="space-y-3">
             {/* Header */}
@@ -854,149 +540,6 @@ export function ChannelCards({
           </div>
         </div>
       </div>
-
-      {/* WhatsApp Modal Dialog */}
-      <Dialog open={whatsappModalOpen} onOpenChange={setWhatsappModalOpen}>
-        <DialogContent className="sm:max-w-md bg-[var(--s1)] border-[var(--line)] text-[var(--t1)]">
-          <DialogHeader>
-            <DialogTitle className="text-sm font-semibold">
-              Connect WhatsApp Business
-            </DialogTitle>
-            <DialogDescription className="text-xs text-[var(--t3)]">
-              {whatsappSetupMethod === "embedded"
-                ? "Connect your Meta WhatsApp Business account using Embedded Signup."
-                : "Enter your Meta system-user token and Phone Number ID from Business Manager."}
-            </DialogDescription>
-          </DialogHeader>
-
-          {whatsappSetupMethod === "embedded" ? (
-            <div className="space-y-3 py-2 text-xs text-[var(--t2)]">
-              <p>
-                Embedded Signup will open a Meta popup dialog where you can log in, select your Business Portfolio, and register or select your WhatsApp number.
-              </p>
-              <div className="rounded-lg border border-[var(--line)] bg-[var(--s2)] p-3 text-[11px] text-[var(--t3)] space-y-1">
-                <div>✓ Retains your official green tick if approved</div>
-                <div>✓ Generates 24-hour service messaging session webhooks</div>
-                <div>✓ Requires valid Meta payment method for conversation charges</div>
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-3 py-2">
-              <div>
-                <label className="text-[11.5px] text-[var(--t2)] font-medium block mb-1">
-                  Phone Number ID
-                </label>
-                <input
-                  value={whatsappPhoneNumberId}
-                  onChange={(e) => setWhatsappPhoneNumberId(e.target.value)}
-                  placeholder="e.g. 104829104829104"
-                  className="w-full h-8 bg-[var(--s2)] border border-[var(--line)] rounded-[6px] px-2.5 text-xs text-[var(--t1)] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="text-[11.5px] text-[var(--t2)] font-medium block mb-1">
-                  System-User Permanent Access Token
-                </label>
-                <input
-                  type="password"
-                  value={whatsappToken}
-                  onChange={(e) => setWhatsappToken(e.target.value)}
-                  placeholder="EAAG..."
-                  className="w-full h-8 bg-[var(--s2)] border border-[var(--line)] rounded-[6px] px-2.5 text-xs text-[var(--t1)] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="text-[11.5px] text-[var(--t2)] font-medium block mb-1">
-                  WABA ID (Optional)
-                </label>
-                <input
-                  value={whatsappWabaId}
-                  onChange={(e) => setWhatsappWabaId(e.target.value)}
-                  placeholder="e.g. 29384729384729"
-                  className="w-full h-8 bg-[var(--s2)] border border-[var(--line)] rounded-[6px] px-2.5 text-xs text-[var(--t1)] focus:outline-none"
-                />
-              </div>
-
-              <div className="rounded-lg border border-[var(--line)] bg-[var(--s2)] p-2.5 space-y-1 text-[11px] text-[var(--t3)]">
-                <div className="font-semibold text-[var(--t1)]">How to get your credentials:</div>
-                <div>1. Go to <a href="https://developers.facebook.com/apps" target="_blank" rel="noreferrer" className="text-[var(--gold)] underline">Meta for Developers</a> → Your App → WhatsApp → API Setup.</div>
-                <div>2. Copy your <strong className="text-[var(--t1)]">Phone number ID</strong> & <strong className="text-[var(--t1)]">WhatsApp Business Account ID</strong>.</div>
-                <div>3. In Business Settings → System Users, generate a token with <code className="bg-[var(--s3)] px-1 rounded text-[10px]">whatsapp_business_messaging</code>.</div>
-              </div>
-            </div>
-          )}
-
-          <DialogFooter className="gap-2">
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => setWhatsappModalOpen(false)}
-              className="h-[28px] text-xs"
-            >
-              Cancel
-            </Button>
-            <Button
-              variant="default"
-              size="sm"
-              onClick={handleSaveWhatsApp}
-              disabled={whatsappConnecting}
-              className="h-[28px] text-xs font-medium"
-            >
-              {whatsappConnecting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Connect WhatsApp"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* WhatsApp Requirements Modal */}
-      <Dialog open={whatsappReqsOpen} onOpenChange={setWhatsappReqsOpen}>
-        <DialogContent className="sm:max-w-md bg-[var(--s1)] border-[var(--line)] text-[var(--t1)]">
-          <DialogHeader>
-            <DialogTitle className="text-sm font-semibold">
-              WhatsApp Business API Requirements
-            </DialogTitle>
-            <DialogDescription className="text-xs text-[var(--t3)]">
-              Before sending automated customer service messages, ensure you meet Meta requirements.
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-2.5 py-2 text-xs text-[var(--t2)]">
-            <div className="rounded-lg border border-[var(--line)] bg-[var(--s2)] p-2.5 space-y-1">
-              <strong className="text-[var(--t1)] block">1. Clean Phone Number</strong>
-              <p className="text-[11px] text-[var(--t3)]">
-                The number must not currently be registered in the standard WhatsApp or WhatsApp Business mobile apps. Delete the account from the app first if reusing.
-              </p>
-            </div>
-
-            <div className="rounded-lg border border-[var(--line)] bg-[var(--s2)] p-2.5 space-y-1">
-              <strong className="text-[var(--t1)] block">2. Meta Business Portfolio & Billing</strong>
-              <p className="text-[11px] text-[var(--t3)]">
-                Meta requires a credit card attached to your WhatsApp Business Account. First 1,000 service conversations each month are free.
-              </p>
-            </div>
-
-            <div className="rounded-lg border border-[var(--line)] bg-[var(--s2)] p-2.5 space-y-1">
-              <strong className="text-[var(--t1)] block">3. Display Name Approval</strong>
-              <p className="text-[11px] text-[var(--t3)]">
-                The business name must match your legal business documents or commercial brand presence.
-              </p>
-            </div>
-          </div>
-
-          <DialogFooter>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => setWhatsappReqsOpen(false)}
-              className="h-[28px] text-xs"
-            >
-              Got it
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
       {/* Telegram Add Bot Modal */}
       <Dialog open={telegramModalOpen} onOpenChange={setTelegramModalOpen}>
@@ -1134,140 +677,6 @@ export function ChannelCards({
               className="h-[28px] text-xs font-medium"
             >
               Continue to Facebook
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* TikTok Region Details Modal */}
-      <Dialog open={tiktokRegionModalOpen} onOpenChange={setTiktokRegionModalOpen}>
-        <DialogContent className="sm:max-w-md bg-[var(--s1)] border-[var(--line)] text-[var(--t1)]">
-          <DialogHeader>
-            <DialogTitle className="text-sm font-semibold">
-              TikTok Region & Feature Availability
-            </DialogTitle>
-            <DialogDescription className="text-xs text-[var(--t3)]">
-              TikTok Business Messaging rules based on official developer policies.
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-2.5 py-2 text-xs text-[var(--t2)]">
-            <div className="rounded-lg border border-[var(--line)] bg-[var(--s2)] p-2.5 space-y-1">
-              <strong className="text-emerald-400 block font-mono text-[11.5px]">
-                ✓ Supported for DMs & Automations
-              </strong>
-              <p className="text-[11px] text-[var(--t3)]">
-                Egypt, Saudi Arabia, UAE, Kuwait, Qatar, Bahrain, Oman, and most countries outside the EEA and UK.
-              </p>
-            </div>
-
-            <div className="rounded-lg border border-[var(--line)] bg-[var(--s2)] p-2.5 space-y-1">
-              <strong className="text-amber-400 block font-mono text-[11.5px]">
-                ⚡ Comment-to-Message Limits
-              </strong>
-              <p className="text-[11px] text-[var(--t3)]">
-                TikTok restricts direct automated DMs triggered from comment keywords strictly to business accounts in Vietnam, Indonesia, and Thailand. Public comment replies are supported globally.
-              </p>
-            </div>
-
-            <div className="rounded-lg border border-[var(--line)] bg-[var(--s2)] p-2.5 space-y-1">
-              <strong className="text-red-400 block font-mono text-[11.5px]">
-                ✕ Restricted Regions
-              </strong>
-              <p className="text-[11px] text-[var(--t3)]">
-                EEA member states, Switzerland, and the UK are currently blocked by TikTok regulatory compliance.
-              </p>
-            </div>
-          </div>
-
-          <DialogFooter>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => setTiktokRegionModalOpen(false)}
-              className="h-[28px] text-xs"
-            >
-              Close
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* TikTok Connect Account Modal */}
-      <Dialog open={tiktokModalOpen} onOpenChange={setTiktokModalOpen}>
-        <DialogContent className="sm:max-w-md bg-[var(--s1)] border-[var(--line)] text-[var(--t1)]">
-          <DialogHeader>
-            <DialogTitle className="text-sm font-semibold flex items-center gap-2">
-              <ChannelBadge channel="tiktok" size="sm" />
-              Connect TikTok Account
-            </DialogTitle>
-            <DialogDescription className="text-xs text-[var(--t3)]">
-              Automate TikTok comment replies, keyword triggers, and DMs.
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-3 py-2 text-xs">
-            <div>
-              <label className="text-[11.5px] text-[var(--t2)] font-medium block mb-1">
-                TikTok Username / Handle
-              </label>
-              <div className="relative">
-                <span className="absolute start-2.5 top-2 text-[var(--t3)] font-mono text-xs">@</span>
-                <input
-                  value={tiktokUsername}
-                  onChange={(e) => setTiktokUsername(e.target.value.replace(/^@/, ""))}
-                  placeholder="brand_official"
-                  className="w-full h-8 bg-[var(--s2)] border border-[var(--line)] rounded-[6px] ps-6 pe-2.5 text-xs text-[var(--t1)] focus:outline-none focus:border-[var(--line2)] font-mono"
-                />
-              </div>
-              <p className="text-[10.5px] text-[var(--t3)] mt-1">
-                Your public TikTok creator or business account handle.
-              </p>
-            </div>
-
-            <div>
-              <label className="text-[11.5px] text-[var(--t2)] font-medium block mb-1">
-                Region / Country
-              </label>
-              <select
-                value={tiktokRegion}
-                onChange={(e) => setTiktokRegion(e.target.value)}
-                className="w-full h-8 bg-[var(--s2)] border border-[var(--line)] rounded-[6px] px-2 text-xs text-[var(--t1)] focus:outline-none cursor-pointer"
-              >
-                <option value="EG">Egypt (MENA)</option>
-                <option value="SA">Saudi Arabia (KSA)</option>
-                <option value="AE">United Arab Emirates (UAE)</option>
-                <option value="KW">Kuwait</option>
-                <option value="QA">Qatar</option>
-                <option value="US">United States</option>
-                <option value="GLOBAL">Global / Other</option>
-              </select>
-            </div>
-
-            <div className="rounded-lg border border-[var(--line)] bg-[var(--s2)] p-2.5 space-y-1 text-[11px] text-[var(--t3)]">
-              <div className="font-semibold text-[var(--t1)]">Automation features:</div>
-              <div>✓ Instant auto-reply to comments with keyword triggers</div>
-              <div>✓ Direct conversion links (tiktok.me ref routing)</div>
-              <div>✓ AI FAQ answering and lead capture</div>
-            </div>
-          </div>
-
-          <DialogFooter className="gap-2">
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => setTiktokModalOpen(false)}
-              className="h-[28px] text-xs"
-            >
-              Cancel
-            </Button>
-            <Button
-              variant="default"
-              size="sm"
-              onClick={handleSaveTikTok}
-              className="h-[28px] text-xs font-medium"
-            >
-              Sign in with TikTok
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -131,28 +131,9 @@ describe("inbound idempotency", () => {
     assert.equal(store.size, 2)
   })
 
-  it("uses the Telegram update id and the WhatsApp message id", () => {
+  it("uses the Telegram update id", () => {
     const telegram = splitInboundEvents("telegram", { update_id: 42, message: { text: "hi" } }, { botId: "99" })
     assert.equal(telegram[0].idempotencyKey, "telegram:99:42")
-    const whatsapp = splitInboundEvents("whatsapp", {
-      object: "whatsapp_business_account",
-      entry: [
-        {
-          id: "waba",
-          changes: [
-            {
-              field: "messages",
-              value: {
-                metadata: { phone_number_id: "555" },
-                messages: [{ id: "wamid.1", from: "20100", text: { body: "hi" } }],
-              },
-            },
-          ],
-        },
-      ],
-    })
-    assert.equal(whatsapp[0].idempotencyKey, "whatsapp:message:wamid.1")
-    assert.equal(whatsapp[0].accountKey, "whatsapp:555")
   })
 })
 

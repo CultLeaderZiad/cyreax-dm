@@ -157,16 +157,6 @@ async function dispatchInboundEvent(supabase: any, row: { platform: InboundPlatf
     await handleFacebookWebhook(row.payload, supabase)
     return
   }
-  if (platform === "whatsapp") {
-    const { processWhatsAppWebhookBody } = await import("@/app/api/whatsapp/webhook/route")
-    await processWhatsAppWebhookBody(row.payload, supabase)
-    return
-  }
-  if (platform === "tiktok") {
-    const { processTikTokWebhookBody } = await import("@/lib/channels/ingress")
-    await processTikTokWebhookBody(row.payload, supabase)
-    return
-  }
   if (platform === "webchat") {
     const { processWebchatEvent } = await import("@/lib/channels/ingress")
     await processWebchatEvent(row.payload, supabase)
@@ -178,5 +168,7 @@ async function dispatchInboundEvent(supabase: any, row: { platform: InboundPlatf
     await processTelegramUpdate(supabase, botId, row.payload)
     return
   }
+  // WhatsApp and TikTok were removed from the product: drop any event still queued for them.
+  if (platform === "whatsapp" || platform === "tiktok") return
   throw new Error(`Unknown inbound platform: ${platform}`)
 }

@@ -1,7 +1,6 @@
 import type { AutomationRule, InboundKind, NormalizedInbound, OutboundContent } from "@/lib/channels/types"
 import { parseContent, keywordMatches } from "@/lib/webhook-utils"
 import { commentReplyOpen } from "@/lib/channels/window"
-import { isKnownTikTokIntent, matchTikTokIntent } from "@/lib/tiktok/intents"
 
 export function matchesSpecificPost(specificMediaId?: string | null, eventPostId?: string | null): boolean {
   if (!specificMediaId || !eventPostId) return false
@@ -19,13 +18,13 @@ function postMatches(rule: AutomationRule, mediaId: string | null | undefined, m
 }
 
 function isCommentRule(rule: AutomationRule): boolean {
-  if (rule.platform === "telegram" || rule.platform === "whatsapp" || rule.platform === "webchat") return false
+  if (rule.platform === "telegram" || rule.platform === "webchat") return false
   return rule.trigger_source === "comment"
 }
 
 function isDmRule(rule: AutomationRule, includeUntyped: boolean): boolean {
   if (rule.trigger_source === "dm") return true
-  if (rule.platform === "telegram" || rule.platform === "whatsapp" || rule.platform === "webchat") return true
+  if (rule.platform === "telegram" || rule.platform === "webchat") return true
   if (includeUntyped && !rule.trigger_source) return true
   return false
 }
@@ -104,15 +103,6 @@ export function matchDmRule(
   }
   const keyword = pool.find((rule) => rule.trigger_type === "keyword" && keywordMatches(rule.trigger_value || "", input.text))
   if (keyword) return keyword
-  if (input.channel === "tiktok") {
-    const intent = pool.find((rule) => {
-      const name = rule.trigger_value || ""
-      if (rule.trigger_type === "intent") return matchTikTokIntent(name, input.text)
-      if (rule.trigger_type === "keyword" && isKnownTikTokIntent(name)) return matchTikTokIntent(name, input.text)
-      return false
-    })
-    if (intent) return intent
-  }
   if (input.replyAll) {
     return pool.find((rule) => rule.trigger_type === "reply_all") || null
   }

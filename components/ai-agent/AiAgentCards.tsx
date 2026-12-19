@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState, useEffect } from "react"
-import { Bot, ShoppingCart, Star, Plus } from "lucide-react"
+import { Bot } from "lucide-react"
 import { Switch } from "@/components/ui/switch"
 import { Pill } from "@/components/ui/Pill"
 import { ChannelBadge, type ChannelType } from "@/components/ui/ChannelBadge"
@@ -29,82 +29,49 @@ export interface AgentItem {
   metrics: { label: string; value: string }[]
 }
 
-const initialAgents: AgentItem[] = [
-  {
-    id: "sales-assistant",
-    name: "Sales assistant",
-    icon: Bot,
-    status: "live",
-    channels: ["instagram", "whatsapp", "facebook"],
-    dialects: "Egyptian · Gulf · English · Arabizi",
-    scope: "Hands off on refunds, complaints",
-    isActive: true,
-    metrics: [
-      { label: "Resolved alone", value: "71.4%" },
-      { label: "Leads 7d", value: "318" },
-      { label: "CSAT", value: "4.7 / 5" },
-      { label: "Unknown answers", value: "7" },
-    ],
-  },
-  {
-    id: "order-tracker",
-    name: "Order & delivery tracker",
-    icon: ShoppingCart,
-    status: "live",
-    channels: ["whatsapp"],
-    dialects: "",
-    scope: 'Answers "where is my order" from Bosta tracking',
-    isActive: true,
-    metrics: [
-      { label: "Answered 7d", value: "212" },
-      { label: "No handoff", value: "96%" },
-    ],
-  },
-  {
-    id: "sentiment-watcher",
-    name: "Comment sentiment watcher",
-    icon: Star,
-    status: "paused",
-    channels: ["instagram"],
-    dialects: "",
-    scope: "Flags angry comments on tracked posts to the inbox",
-    isActive: false,
-    metrics: [],
-  },
-]
-
 export function AiAgentCards({
   onNewAgent,
 }: {
   onNewAgent?: () => void
 }) {
-  const [agents, setAgents] = useState<AgentItem[]>(initialAgents)
+  const [agents, setAgents] = useState<AgentItem[]>([])
   const [editingAgent, setEditingAgent] = useState<AgentItem | null>(null)
   const [editName, setEditName] = useState("")
   const [editScope, setEditScope] = useState("")
 
+  // The agent and its numbers come from the saved settings and the logged answers, nothing else.
   useEffect(() => {
-    fetch("/api/ai-agent/settings")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data?.settings) {
-          const isEnabled = Boolean(data.settings.enabled)
-          setAgents((prev) =>
-            prev.map((a) =>
-              a.id === "sales-assistant"
-                ? {
-                    ...a,
-                    isActive: isEnabled,
-                    status: isEnabled ? "live" : "paused",
-                    name: data.settings.personaName || a.name,
-                    scope: data.settings.persona || a.scope,
-                  }
-                : a
-            )
-          )
-        }
-      })
-      .catch(console.error)
+    let cancelled = false
+    Promise.all([
+      fetch("/api/ai-agent/settings").then((res) => res.json()).catch(() => null),
+      fetch("/api/ai-agent/logs").then((res) => res.json()).catch(() => null),
+    ]).then(([settingsData, logsData]) => {
+      if (cancelled || !settingsData?.settings) return
+      const settings = settingsData.settings
+      const isEnabled = Boolean(settings.enabled)
+      const logs: Array<{ handoff?: boolean }> = Array.isArray(logsData?.logs) ? logsData.logs : []
+      const handedOff = logs.filter((log) => log.handoff).length
+      setAgents([
+        {
+          id: "sales-assistant",
+          name: settings.personaName || "AI agent",
+          icon: Bot,
+          status: isEnabled ? "live" : "paused",
+          channels: [],
+          scope: settings.persona || "",
+          isActive: isEnabled,
+          metrics: logs.length
+            ? [
+                { label: `Answers (latest ${logs.length})`, value: String(logs.length) },
+                { label: "Handed to your team", value: String(handedOff) },
+              ]
+            : [],
+        },
+      ])
+    })
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   const handleToggle = async (id: string, checked: boolean) => {

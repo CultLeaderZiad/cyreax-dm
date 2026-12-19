@@ -72,13 +72,13 @@ interface DashboardStats {
   }>
   needsAttention?: Array<{
     id: string
-    channel: "whatsapp" | "instagram" | "messenger" | "tiktok" | "telegram"
+    channel: "instagram" | "messenger" | "telegram"
     text: string
     actionLabel: string
     actionHref: string
   }>
   conversationsByChannel?: Array<{
-    channel: "instagram" | "whatsapp" | "messenger" | "tiktok" | "telegram"
+    channel: "instagram" | "messenger" | "telegram"
     name: string
     count: number
   }>
@@ -322,8 +322,8 @@ export default function DashboardOverviewPage() {
                   </p>
                   <p className="text-[12px] text-[var(--t3)] mt-0.5">
                     {isAr
-                      ? "اربط انستغرام أو واتساب أو ماسنجر لاستقبال الرسائل."
-                      : "Link Instagram, WhatsApp, or Messenger to receive conversations."}
+                      ? "اربط انستغرام أو ماسنجر أو تيليجرام لاستقبال الرسائل."
+                      : "Link Instagram, Messenger, or Telegram to receive conversations."}
                   </p>
                 </div>
               </div>

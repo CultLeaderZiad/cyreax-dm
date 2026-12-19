@@ -8,8 +8,8 @@ const { contactsToCsv, filterContacts, mergeContactTouch, normalizeTags } = awai
 const { applyUrlMap, contentWithTrackedUrls, isPublicHttpUrl, shouldTrackUrl } = await import("../lib/channels/links.ts")
 const { bucketByDay, buildFunnel, historyRole, tallyVariantEvents } = await import("../lib/analytics-metrics.ts")
 const { deliverContent } = await import("../lib/channels/deliver.ts")
-const { createInstagramAdapter, createMessengerAdapter, createTelegramAdapter, createWhatsAppAdapter, getAdapter } = await import("../lib/channels/adapters.ts")
-const { normalizeInstagramBody, normalizeTelegramUpdate, normalizeWhatsAppBody } = await import("../lib/channels/normalize.ts")
+const { createInstagramAdapter, createMessengerAdapter, createTelegramAdapter, getAdapter } = await import("../lib/channels/adapters.ts")
+const { normalizeInstagramBody, normalizeTelegramUpdate } = await import("../lib/channels/normalize.ts")
 const { commentTextsFromPayload } = await import("../lib/event-pipeline.ts")
 
 const now = Date.parse("2026-09-30T12:00:00.000Z")
@@ -50,7 +50,7 @@ describe("shared matcher", () => {
     assert.equal(matchCommentRule(facebook, { text: "hello", mediaId: "10_99", mode: "facebook" })?.id, "post-all")
   })
 
-  it("does not give Instagram or WhatsApp a reply-all DM fallback", () => {
+  it("does not give Instagram a reply-all DM fallback", () => {
     const rules = [rule({ id: "all", trigger_source: "dm", trigger_type: "reply_all" })]
     assert.equal(matchDmRule(rules, { triggerType: "keyword", text: "hello", replyAll: false }), null)
     assert.equal(matchDmRule(rules, { triggerType: "keyword", text: "hello", replyAll: true })?.id, "all")
@@ -112,15 +112,7 @@ describe("shared matcher", () => {
     assert.equal(nested[0].type, "skip_nested")
   })
 
-  it("normalizes a WhatsApp button reply and a Telegram callback without a second DM", () => {
-    const whatsapp = normalizeWhatsAppBody({
-      object: "whatsapp_business_account",
-      entry: [{ changes: [{ field: "messages", value: { metadata: { phone_number_id: "555" }, messages: [{ id: "w1", from: "20100", type: "interactive", interactive: { type: "button_reply", button_reply: { id: "BUY" } } }] } }] }],
-    })
-    assert.equal(whatsapp[0].kind, "postback")
-    assert.equal(whatsapp[0].text, "BUY")
-    assert.equal(whatsapp[0].accountRef, "555")
-
+  it("normalizes a Telegram callback without a second DM", () => {
     const telegram = normalizeTelegramUpdate({ callback_query: { id: "c1", data: "BUY", from: { id: 7 }, message: { message_id: 3, chat: { id: 7 } } } })
     assert.equal(telegram.length, 1)
     assert.equal(telegram[0].kind, "postback")
@@ -159,15 +151,7 @@ describe("messaging window", () => {
     assert.equal(closed.reason, "outside_window")
   })
 
-  it("blocks WhatsApp outside 24 hours and never windows Telegram", () => {
-    const whatsapp = evaluateMessagingWindow({
-      windowMs: STANDARD_WINDOW_MS,
-      supportsHumanAgent: false,
-      lastInboundAt: now - 25 * 60 * 60 * 1000,
-      now,
-    })
-    assert.equal(whatsapp.status, "closed")
-
+  it("never windows Telegram and treats a missing inbound as closed", () => {
     const missing = evaluateMessagingWindow({
       windowMs: STANDARD_WINDOW_MS,
       supportsHumanAgent: true,
@@ -229,27 +213,6 @@ describe("channel adapters", () => {
     assert.match(calls[1].url, /comment-1\/comments/)
   })
 
-  it("sends WhatsApp interactive replies and reports the 24-hour error", async () => {
-    const calls: any[] = []
-    const fetchImpl = async (url: any, init: any) => {
-      calls.push({ url: String(url), body: JSON.parse(String(init.body)), headers: init.headers })
-      const body = calls.length === 1 ? { messages: [{ id: "w1" }] } : { error: { code: 131047, message: "Re-engagement" } }
-      return new Response(JSON.stringify(body), { status: 200 })
-    }
-    const adapter = createWhatsAppAdapter(fetchImpl)
-    const ok = await adapter.sendText(
-      { accessToken: "wa", senderRef: "555", recipientId: "20100" },
-      "hello",
-      [{ title: "Buy", payload: "BUY" }],
-    )
-    assert.equal(ok.id, "w1")
-    assert.equal(calls[0].body.type, "interactive")
-    assert.equal(calls[0].headers.Authorization, "Bearer wa")
-    const blocked = await adapter.sendText({ accessToken: "wa", senderRef: "555", recipientId: "20100" }, "again")
-    assert.equal(blocked.outsideWindow, true)
-    assert.equal(blocked.ok, false)
-  })
-
   it("sends a Telegram card as a photo with an inline keyboard", async () => {
     const { fetchImpl, calls } = mockFetch({ ok: true, result: { message_id: 9 } })
     const adapter = createTelegramAdapter(fetchImpl)
@@ -260,7 +223,8 @@ describe("channel adapters", () => {
     assert.equal(result.ok, true)
     assert.match(calls[0].url, /bot123:abc\/sendPhoto/)
     assert.equal(calls[0].body.reply_markup.inline_keyboard[0][0].url, "https://example.com")
-    assert.equal(getAdapter("tiktok")?.channel, "tiktok")
+    assert.equal(getAdapter("whatsapp"), null)
+    assert.equal(getAdapter("tiktok"), null)
     assert.equal(getAdapter("not-a-channel"), null)
     assert.equal(getAdapter("telegram")?.messagingWindowMs, null)
   })

@@ -77,30 +77,6 @@ const PLATFORM_STYLES: Record<string, {
       </svg>
     ),
   },
-  whatsapp: {
-    label: "WhatsApp",
-    accent: "#25D366",
-    borderClass: "border-green-500/30",
-    badgeBg: "bg-[#25D366]",
-    badgeText: "text-white",
-    icon: (
-      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-      </svg>
-    ),
-  },
-  tiktok: {
-    label: "TikTok",
-    accent: "#ffffff",
-    borderClass: "border-white/20",
-    badgeBg: "bg-black",
-    badgeText: "text-white",
-    icon: (
-      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.77 1.52V6.76a4.85 4.85 0 0 1-1-.07z" />
-      </svg>
-    ),
-  },
   webchat: {
     label: "Website",
     accent: "#e5a93c",
@@ -215,7 +191,6 @@ export function CreateRuleForm({ userId, triggerSource, onSuccess, editRule, ini
   /* ---------- Public comment reply ---------- */
   const [replyMode, setReplyMode] = useState<"both" | "dm_only" | "public_only">("both")
   const [publicReplies, setPublicReplies] = useState<string[]>([])
-  const [crossPostInstagram, setCrossPostInstagram] = useState(false)
   const [includeReplies, setIncludeReplies] = useState(false)
 
   /* ---------- EXTRAS ---------- */
@@ -244,7 +219,7 @@ export function CreateRuleForm({ userId, triggerSource, onSuccess, editRule, ini
   const [cardStyle, setCardStyle] = useState<"modern" | "classic" | "minimal">("modern")
   const [specificMediaUrl, setSpecificMediaUrl] = useState("")
   const [resolvingUrl, setResolvingUrl] = useState(false)
-  const [platform, setPlatform] = useState<"instagram" | "messenger" | "facebook" | "telegram" | "whatsapp" | "tiktok" | "webchat">((defaultPlatform as any) || "instagram")
+  const [platform, setPlatform] = useState<"instagram" | "messenger" | "facebook" | "telegram" | "webchat">((defaultPlatform as any) || "instagram")
   const [availablePlatforms, setAvailablePlatforms] = useState<string[]>(["instagram"])
 
   const [intentDescription, setIntentDescription] = useState(initialIntent || "")
@@ -256,7 +231,7 @@ export function CreateRuleForm({ userId, triggerSource, onSuccess, editRule, ini
 
   /* ── Platform style for this render ── */
   const ps = PLATFORM_STYLES[platform] || PLATFORM_STYLES.instagram
-  const isMessagingOnlyPlatform = platform === "telegram" || platform === "whatsapp" || platform === "webchat"
+  const isMessagingOnlyPlatform = platform === "telegram" || platform === "webchat"
   const effectiveTriggerSource = isMessagingOnlyPlatform ? "dm" : triggerSource
 
   /* ============================================================
@@ -298,10 +273,6 @@ export function CreateRuleForm({ userId, triggerSource, onSuccess, editRule, ini
   }
 
   useEffect(() => {
-    if (platform === "tiktok" && triggerSource === "comment") setHasSelectedReelOption(true)
-  }, [platform, triggerSource])
-
-  useEffect(() => {
     if (initialIntent && !hasParsedInitialIntent) {
       setHasParsedInitialIntent(true)
       handleParseIntent(initialIntent)
@@ -310,7 +281,7 @@ export function CreateRuleForm({ userId, triggerSource, onSuccess, editRule, ini
 
   useEffect(() => {
     // All supported channels are always available to create automations for
-    const allPlatforms = ["instagram", "facebook", "messenger", "telegram", "whatsapp", "tiktok", "webchat"]
+    const allPlatforms = ["instagram", "facebook", "messenger", "telegram", "webchat"]
     setAvailablePlatforms(allPlatforms)
   }, [editRule, defaultPlatform])
 
@@ -468,7 +439,6 @@ export function CreateRuleForm({ userId, triggerSource, onSuccess, editRule, ini
     setQuickReplies((content.quick_replies || []).map((q: any, i: number) => ({ id: `${Date.now()}_qr${i}`, title: q.title, payload: q.payload })))
     setReplyMode(content.reply_mode || "both")
     setPublicReplies(content.public_replies || [])
-    setCrossPostInstagram(!!content.cross_post_instagram)
     setIncludeReplies(!!content.include_replies)
     setCheckFollow(!!content.check_follow)
     setDelaySeconds(content.delay_seconds || 0)
@@ -584,7 +554,6 @@ export function CreateRuleForm({ userId, triggerSource, onSuccess, editRule, ini
       content.reply_mode = replyMode
       if (publicReplies.length > 0) content.public_replies = publicReplies
       if (includeReplies) content.include_replies = true
-      if (platform === "tiktok" && crossPostInstagram) content.cross_post_instagram = true
     }
     if (quickReplies.filter((q) => q.title.trim()).length > 0) {
       content.quick_replies = quickReplies.filter((q) => q.title.trim()).map((q) => ({ title: q.title.trim(), payload: q.payload }))
@@ -625,7 +594,7 @@ export function CreateRuleForm({ userId, triggerSource, onSuccess, editRule, ini
           : effectiveTriggerSource === "story" && storyTriggerType === "reaction" && triggers.length === 0 ? "ALL_REACTIONS"
             : triggers.length > 0 ? triggers.join(", ") : "ALL",
       content,
-      specific_media_id: (platform === "tiktok" || isMessagingOnlyPlatform) ? null : selectedReel?.id || null,
+      specific_media_id: isMessagingOnlyPlatform ? null : selectedReel?.id || null,
       platform,
       automation_variants: variants.map(v => ({
         id: v.id.startsWith("new_") ? undefined : v.id,
@@ -778,19 +747,7 @@ export function CreateRuleForm({ userId, triggerSource, onSuccess, editRule, ini
                 </div>
               )}
 
-              {triggerSource === "comment" && !isMessagingOnlyPlatform && platform === "tiktok" && (
-                <div className="space-y-2">
-                  <p className="text-xs text-neutral-400 leading-relaxed">
-                    A keyword on a TikTok comment posts a public reply, for example “Check your DMs” or “DM us PRICE”. It does not DM that commenter. Comment-to-Message DMs stay limited to high-intent comments on accounts registered in Vietnam, Indonesia, or Thailand.
-                  </p>
-                  <label className="flex items-center gap-2 text-xs text-neutral-300">
-                    <input type="checkbox" checked={crossPostInstagram} onChange={(event) => setCrossPostInstagram(event.target.checked)} />
-                    Also run this keyword as an Instagram comment-to-DM
-                  </label>
-                </div>
-              )}
-
-              {triggerSource === "comment" && !isMessagingOnlyPlatform && platform !== "tiktok" && (
+              {triggerSource === "comment" && !isMessagingOnlyPlatform && (
                 <ReelPostPicker
                   loadingReels={loadingReels}
                   reels={reels}
@@ -891,17 +848,17 @@ export function CreateRuleForm({ userId, triggerSource, onSuccess, editRule, ini
 
               <div className="space-y-4">
                 <FieldLabel>Delivery options</FieldLabel>
-                {platform !== "telegram" && platform !== "whatsapp" && platform !== "tiktok" && platform !== "webchat" && (
+                {platform !== "telegram" && platform !== "webchat" && (
                   <ToggleRow icon={<Lock className="w-5 h-5" />} title="Follow gate required" sub="Only followers get the payload. Non-followers get follow prompt first." on={checkFollow} onToggle={() => setCheckFollow(!checkFollow)} />
                 )}
                 <ToggleRow icon={<Eye className="w-5 h-5" />} title="Mimic active typing status" sub="Displays typing bubble indicators to look completely organic." on={typingIndicator} onToggle={() => setTypingIndicator(!typingIndicator)} />
 
                 <FieldLabel>Lead Capture Sequence (Pre-Delivery)</FieldLabel>
                 <ToggleRow icon={<Smile className="w-5 h-5" />} title="Ask for Name" sub="Capture the user's name first for personal, friendly follow-up." on={captureName} onToggle={() => setCaptureName(!captureName)} />
-                <ToggleRow icon={<Phone className="w-5 h-5" />} title="Ask for Phone Number" sub="Capture mobile or WhatsApp number before sending the payload." on={capturePhone} onToggle={() => setCapturePhone(!capturePhone)} />
+                <ToggleRow icon={<Phone className="w-5 h-5" />} title="Ask for Phone Number" sub="Capture the mobile number before sending the payload." on={capturePhone} onToggle={() => setCapturePhone(!capturePhone)} />
                 <ToggleRow icon={<AtSign className="w-5 h-5" />} title="Ask for Email" sub="Capture the user's email address for confirmation and offers." on={captureEmail} onToggle={() => setCaptureEmail(!captureEmail)} />
 
-                {platform !== "telegram" && platform !== "whatsapp" && platform !== "tiktok" && platform !== "webchat" && (
+                {platform !== "telegram" && platform !== "webchat" && (
                   <div className="flex items-center justify-between p-4 rounded-2xl border border-white/10 bg-white/[0.01]">
                     <div className="flex items-center gap-3">
                       <div className="w-9 h-9 rounded-xl bg-neutral-900 flex items-center justify-center border border-white/5">

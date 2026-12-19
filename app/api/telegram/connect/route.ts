@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic'
 import { type NextRequest, NextResponse } from "next/server"
+import { BRAND } from "@/lib/brand"
 import { getSupabaseBypassClient } from "@/lib/supabase-server"
 import { forbidBelow, requireSessionUser } from "@/lib/auth"
 import { getBotInfo, setWebhook } from "@/lib/telegram-api"
@@ -63,7 +64,7 @@ export async function POST(request: NextRequest) {
     const originHeader = request.headers.get("x-forwarded-proto") === "https" && request.headers.get("x-forwarded-host")
       ? `https://${request.headers.get("x-forwarded-host")}`
       : ""
-    const rawAppUrl = process.env.NEXT_PUBLIC_APP_URL || originHeader || "https://cyreax-dm.vercel.app"
+    const rawAppUrl = process.env.NEXT_PUBLIC_APP_URL || originHeader || BRAND.appUrl
     let validatedAppUrl = rawAppUrl.trim().replace(/^['"]+|['"]+$/g, '').replace(/\/+$/, '')
     if (!validatedAppUrl.startsWith("http://") && !validatedAppUrl.startsWith("https://")) {
       validatedAppUrl = `https://${validatedAppUrl}`

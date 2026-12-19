@@ -17,8 +17,6 @@ function stepsOf(value: unknown): SequenceStep[] {
       id: String(row.id || `step_${index + 1}`),
       delayMs: Math.max(0, Number(row.delayMs) || 0),
       text: row.text ? String(row.text).slice(0, 2000) : undefined,
-      templateName: row.templateName ? String(row.templateName) : undefined,
-      templateLanguage: row.templateLanguage ? String(row.templateLanguage) : undefined,
     })
   }
   return steps

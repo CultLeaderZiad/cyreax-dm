@@ -70,12 +70,8 @@ export function displayName(contact?: ContactLike | string | null, lang: "en" | 
 
   const channelRaw = (contact.channel || contact.platform || "instagram").toLowerCase()
   const channelFormatted =
-    channelRaw === "whatsapp"
-      ? "WhatsApp"
-      : channelRaw === "facebook" || channelRaw === "messenger"
+    channelRaw === "facebook" || channelRaw === "messenger"
       ? "Messenger"
-      : channelRaw === "tiktok"
-      ? "TikTok"
       : channelRaw === "telegram"
       ? "Telegram"
       : "Instagram"

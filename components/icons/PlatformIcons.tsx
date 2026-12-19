@@ -41,27 +41,6 @@ export function InstagramIcon({ size = 20, className = "", ...props }: IconProps
   )
 }
 
-/** Official WhatsApp Brand Icon */
-export function WhatsAppIcon({ size = 20, className = "", ...props }: IconProps) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width={size}
-      height={size}
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
-      {...props}
-    >
-      <circle cx="12" cy="12" r="12" fill="#25D366" />
-      <path
-        d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51-.17-.01-.37-.01-.57-.01-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35zM12.05 21.4a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 01-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 012.89 6.99c0 5.45-4.44 9.88-9.89 9.88z"
-        fill="#FFFFFF"
-      />
-    </svg>
-  )
-}
-
 /** Official Facebook Brand Icon (User provided brand mark) */
 export function FacebookIcon({ size = 20, className = "", ...props }: IconProps) {
   return (
@@ -119,36 +98,6 @@ export function TelegramIcon({ size = 20, className = "", ...props }: IconProps)
   )
 }
 
-/** Official TikTok Brand Icon with Duotone Cyan & Red Highlights */
-export function TikTokIcon({ size = 20, className = "", ...props }: IconProps) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width={size}
-      height={size}
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
-      {...props}
-    >
-      <rect width="24" height="24" rx="6" fill="#000000" />
-      <path
-        d="M17.5 7.8a4.6 4.6 0 01-3.6-4.1V3h-3.1v12.8a2.6 2.6 0 01-2.6 2.3 2.6 2.6 0 01-2.6-2.6 2.6 2.6 0 012.6-2.6c.3 0 .5.04.7.1V9.7a5.7 5.7 0 00-.7-.05 5.8 5.8 0 00-5.8 5.8 5.8 5.8 0 005.8 5.8 5.8 5.8 0 005.8-5.8V9.6a7.5 7.5 0 004.4 1.4V8c-.3 0-.6-.1-.9-.2z"
-        fill="#25F4EE"
-        transform="translate(-0.4, -0.4)"
-      />
-      <path
-        d="M17.5 7.8a4.6 4.6 0 01-3.6-4.1V3h-3.1v12.8a2.6 2.6 0 01-2.6 2.3 2.6 2.6 0 01-2.6-2.6 2.6 2.6 0 012.6-2.6c.3 0 .5.04.7.1V9.7a5.7 5.7 0 00-.7-.05 5.8 5.8 0 00-5.8 5.8 5.8 5.8 0 005.8 5.8 5.8 5.8 0 005.8-5.8V9.6a7.5 7.5 0 004.4 1.4V8c-.3 0-.6-.1-.9-.2z"
-        fill="#FE2C55"
-        transform="translate(0.4, 0.4)"
-      />
-      <path
-        d="M17.5 7.8a4.6 4.6 0 01-3.6-4.1V3h-3.1v12.8a2.6 2.6 0 01-2.6 2.3 2.6 2.6 0 01-2.6-2.6 2.6 2.6 0 012.6-2.6c.3 0 .5.04.7.1V9.7a5.7 5.7 0 00-.7-.05 5.8 5.8 0 00-5.8 5.8 5.8 5.8 0 005.8 5.8 5.8 5.8 0 005.8-5.8V9.6a7.5 7.5 0 004.4 1.4V8c-.3 0-.6-.1-.9-.2z"
-        fill="#FFFFFF"
-      />
-    </svg>
-  )
-}
 
 /** WebChat Live Widget Icon */
 export function WebChatIcon({ size = 20, className = "", ...props }: IconProps) {

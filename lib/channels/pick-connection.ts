@@ -1,6 +1,6 @@
 /**
  * Choose the platform row a human reply must use.
- * Several WhatsApp numbers (or widgets, or TikTok accounts) can share a workspace.
+ * Several widgets or bots can share a workspace.
  * The first row is never a guess: without a stored account id, more than one
  * row is ambiguous and the caller must ask which one.
  */

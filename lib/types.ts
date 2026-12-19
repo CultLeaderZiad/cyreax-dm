@@ -87,7 +87,7 @@ export interface Automation {
   media_selection?: MediaSelection | null
   selected_reel_id?: string | null
   automation_variants?: AutomationVariant[]
-  platform?: "instagram" | "facebook" | "messenger" | "whatsapp" | "tiktok" | "telegram" | string
+  platform?: "instagram" | "facebook" | "messenger" | "telegram" | string
   keywords?: string
   public_reply_content?: string
 }

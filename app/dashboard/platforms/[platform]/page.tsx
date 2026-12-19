@@ -23,7 +23,6 @@ import Link from "next/link"
 import { Card } from "@/components/ui/card"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
 import ConnectPlatformEmptyState from "@/components/dashboard/ConnectPlatformEmptyState"
-import TikTokDmSettings from "@/components/dashboard/TikTokDmSettings"
 import { toast } from "sonner"
 import type { Automation } from "@/lib/types"
 import { ChannelBadge } from "@/components/ui/ChannelBadge"
@@ -46,18 +45,6 @@ const PLATFORM_CONFIG: Record<string, { name: string; color: string; icon: strin
     color: "cyan",
     icon: "M17.894 6.844l-2.73 12.836c-.208.92-.75.114-1.127-.156l-3.12-2.302-1.503 1.448c-.166.167-.306.307-.63.307l.223-3.178 5.792-5.234c.252-.224-.055-.348-.39-.124L7.25 15.002 4.167 14.04c-.67-.21-1.077-.45-1.077-.922 0-.472 1.345-1.066 1.76-1.22l12.444-4.8c.582-.225 1.122-.053 1.25.132.128.185.114.58-.088 1.09l-1.084-2.822z",
     description: "Automate Telegram Bot messages",
-  },
-  whatsapp: {
-    name: "WhatsApp",
-    color: "green",
-    icon: "M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z",
-    description: "Automate WhatsApp Business",
-  },
-  tiktok: {
-    name: "TikTok",
-    color: "zinc",
-    icon: "M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.77 1.52V6.76a4.85 4.85 0 0 1-1-.07z",
-    description: "Keyword DMs, welcome messages, and public comment replies",
   },
   webchat: {
     name: "Website chat",
@@ -125,13 +112,6 @@ export default function PlatformDashboardPage() {
     fetcher
   )
   const recentActivity = statsData?.recentActivity || []
-  const [syncingTemplates, setSyncingTemplates] = useState(false)
-  const { data: templateData, mutate: mutateTemplates } = useSWR(
-    platform === "whatsapp" ? "/api/whatsapp/templates" : null,
-    fetcher
-  )
-  const templates = templateData?.templates || []
-
   // Disconnect handler
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const [pendingDisconnect, setPendingDisconnect] = useState<{ id: string; name: string } | null>(null)
@@ -257,50 +237,6 @@ export default function PlatformDashboardPage() {
             {displayedConnections.length} account{displayedConnections.length !== 1 ? "s" : ""}
           </span>
         </div>
-        {platform === "whatsapp" && (
-          <div className="mt-4 space-y-2">
-            <div className="flex items-center justify-between">
-              <p className="text-sm text-white font-medium">Approved templates</p>
-              <button
-                type="button"
-                onClick={async () => {
-                  setSyncingTemplates(true)
-                  try {
-                    const res = await fetch("/api/whatsapp/templates?sync=1")
-                    const data = await res.json()
-                    if (!res.ok) toast.error(data.error || "Template sync failed")
-                    else toast.success("Templates synced")
-                    mutateTemplates()
-                  } finally {
-                    setSyncingTemplates(false)
-                  }
-                }}
-                className="text-xs px-3 py-1.5 rounded-lg bg-white/10 text-white"
-              >
-                {syncingTemplates ? "Syncing..." : "Sync from Meta"}
-              </button>
-            </div>
-            {templates.length === 0 ? (
-              <p className="text-xs text-neutral-500">No templates stored yet. Sync after the phase 4 migration.</p>
-            ) : (
-              <ul className="text-xs text-neutral-300 space-y-1">
-                {templates.slice(0, 12).map((template: any) => (
-                  <li key={`${template.name}-${template.language}`}>
-                    {template.name} · {template.language} · {template.status}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        )}
-        {platform === "tiktok" && (
-          <>
-            <p className="mt-4 text-xs text-neutral-400 leading-relaxed">
-              Keyword and intent replies run on incoming DMs, including tiktok.me ref links. Comments get a public reply. Comment-to-Message DMs stay limited to Vietnam, Indonesia, and Thailand. EEA, Switzerland, and UK accounts cannot send DMs. US accounts need the US review flag.
-            </p>
-            <TikTokDmSettings />
-          </>
-        )}
         {platform === "webchat" && (
           <p className="mt-4 text-xs text-neutral-400 leading-relaxed">
             Copy the embed snippet from Connected Platforms. Visitors poll this server. They never receive another visitor&apos;s messages.

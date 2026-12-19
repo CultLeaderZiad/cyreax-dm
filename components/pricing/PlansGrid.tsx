@@ -31,14 +31,12 @@ export function makeTranslateFeature(t: any, isAr: boolean) {
 }
 
 export function PlatformIcons({ plan }: { plan: any }) {
-    const p = plan?.platforms || { instagram: true, facebook: true, whatsapp: false, telegram: false, tiktok: false }
+    const p = plan?.platforms || { instagram: true, facebook: true, telegram: false }
     return (
       <div className="flex items-center gap-2 mt-6 pt-6 border-t border-white/10">
         {p.instagram && <ChannelBadge channel="instagram" size="sm" title="Instagram" />}
         {p.facebook && <ChannelBadge channel="facebook" size="sm" title="Facebook" />}
-        {p.whatsapp && <ChannelBadge channel="whatsapp" size="sm" title="WhatsApp" />}
         {p.telegram && <ChannelBadge channel="telegram" size="sm" title="Telegram" />}
-        {p.tiktok && <ChannelBadge channel="tiktok" size="sm" title="TikTok" />}
       </div>
     )
   }

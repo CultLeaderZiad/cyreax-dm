@@ -57,8 +57,6 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         inboundJustNow: true,
       },
       now: Date.now(),
-      tiktokEnabled: true,
-      templateApproved: body.templateApproved === true,
     })
     return NextResponse.json({
       status: result.run.status,

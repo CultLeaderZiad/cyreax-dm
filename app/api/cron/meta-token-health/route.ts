@@ -11,7 +11,7 @@ import { captureException } from "@/lib/monitoring"
 /**
  * GET /api/cron/meta-token-health
  *
- * Facebook Page and WhatsApp tokens have no refresh flow; they die when the
+ * Facebook Page tokens have no refresh flow; they die when the
  * owner changes a password, removes the app, or a temporary token expires.
  * This probes each connection and sets metadata.reconnect_required so the
  * Channels page shows "Reconnect required" instead of replies silently failing.
@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
     const { data, error } = await supabase
       .from("platform_connections")
       .select("id, platform, page_id, access_token, metadata")
-      .in("platform", ["facebook", "messenger", "whatsapp", "instagram"])
+      .in("platform", ["facebook", "messenger", "instagram"])
       .limit(300)
     if (error) throw new Error(error.message)
 

@@ -32,13 +32,6 @@ function ConnectPortalContent() {
   const [tgToken, setTgToken] = useState("")
   const [tgConnecting, setTgConnecting] = useState(false)
 
-  // WhatsApp modal state
-  const [waModalOpen, setWaModalOpen] = useState(false)
-  const [waPhoneId, setWaPhoneId] = useState("")
-  const [waAccessToken, setWaAccessToken] = useState("")
-  const [waWabaId, setWaWabaId] = useState("")
-  const [waConnecting, setWaConnecting] = useState(false)
-
   // Status map of connected platforms in this session
   const [connectedMap, setConnectedMap] = useState<Record<string, boolean>>({})
 
@@ -71,38 +64,6 @@ function ConnectPortalContent() {
     }
   }
 
-  // Connect WhatsApp
-  const handleConnectWhatsApp = async () => {
-    if (!waPhoneId.trim() || !waAccessToken.trim()) {
-      toast.error("Please provide both Phone Number ID and System-User Access Token")
-      return
-    }
-    setWaConnecting(true)
-    try {
-      const res = await fetch("/api/whatsapp/connect", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          phone_number_id: waPhoneId.trim(),
-          access_token: waAccessToken.trim(),
-          waba_id: waWabaId.trim() || undefined,
-        }),
-      })
-      const data = await res.json()
-      if (res.ok) {
-        toast.success("WhatsApp Business connected successfully!")
-        setConnectedMap((prev) => ({ ...prev, whatsapp: true }))
-        setWaModalOpen(false)
-      } else {
-        toast.error(data.error || "Failed to connect WhatsApp")
-      }
-    } catch {
-      toast.error("Network error connecting WhatsApp")
-    } finally {
-      setWaConnecting(false)
-    }
-  }
-
   const channels: {
     id: ChannelType
     name: string
@@ -132,30 +93,12 @@ function ConnectPortalContent() {
       },
     },
     {
-      id: "whatsapp",
-      name: "WhatsApp Business",
-      subtitle: "Cloud API & Verified Number",
-      description: "Connect your WhatsApp Business number for instant 24/7 automated replies and lead capture.",
-      actionText: "Connect WhatsApp",
-      onAction: () => setWaModalOpen(true),
-    },
-    {
       id: "telegram",
       name: "Telegram Bot",
       subtitle: "Official BotFather Bot",
       description: "Connect your dedicated Telegram bot for instant messaging and broadcast updates.",
       actionText: "Connect Telegram Bot",
       onAction: () => setTgModalOpen(true),
-    },
-    {
-      id: "tiktok",
-      name: "TikTok Business",
-      subtitle: "TikTok Creator / Business Account",
-      description: "Connect your TikTok account for video comment replies and automated keyword DMs.",
-      actionText: "Connect TikTok",
-      onAction: () => {
-        toast.info("Opening TikTok Business Account authorization...")
-      },
     },
   ]
 
@@ -298,66 +241,6 @@ function ConnectPortalContent() {
         </DialogContent>
       </Dialog>
 
-      {/* WhatsApp Connect Modal */}
-      <Dialog open={waModalOpen} onOpenChange={setWaModalOpen}>
-        <DialogContent className="sm:max-w-md bg-[#0e1017] border-white/10 text-white">
-          <DialogHeader>
-            <DialogTitle className="text-sm font-semibold">Connect WhatsApp Business</DialogTitle>
-            <DialogDescription className="text-xs text-neutral-400">
-              Provide your Phone Number ID and Meta System-User Token.
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-3 py-2 text-xs">
-            <div>
-              <label className="text-neutral-300 block mb-1">Phone Number ID</label>
-              <input
-                value={waPhoneId}
-                onChange={(e) => setWaPhoneId(e.target.value)}
-                placeholder="e.g. 102938475610293"
-                className="w-full h-9 bg-black/40 border border-white/10 rounded-lg px-3 text-xs text-white focus:outline-none focus:border-[#c9974c]"
-              />
-            </div>
-
-            <div>
-              <label className="text-neutral-300 block mb-1">System-User Access Token</label>
-              <input
-                type="password"
-                value={waAccessToken}
-                onChange={(e) => setWaAccessToken(e.target.value)}
-                placeholder="EAAG..."
-                className="w-full h-9 bg-black/40 border border-white/10 rounded-lg px-3 text-xs text-white focus:outline-none focus:border-[#c9974c]"
-              />
-            </div>
-
-            <div>
-              <label className="text-neutral-300 block mb-1">WhatsApp Business Account ID (Optional)</label>
-              <input
-                value={waWabaId}
-                onChange={(e) => setWaWabaId(e.target.value)}
-                placeholder="e.g. 29384729384729"
-                className="w-full h-9 bg-black/40 border border-white/10 rounded-lg px-3 text-xs text-white focus:outline-none focus:border-[#c9974c]"
-              />
-            </div>
-
-            <div className="rounded-lg bg-black/30 border border-white/5 p-2.5 space-y-1 text-[11px] text-neutral-400">
-              <div className="font-semibold text-neutral-300">How to find these in Meta:</div>
-              <div>1. Go to <span className="text-[#c9974c]">developers.facebook.com</span> → Your App → WhatsApp → API Setup.</div>
-              <div>2. Copy the Phone Number ID & WABA ID shown on the setup screen.</div>
-              <div>3. In Business Settings → System Users, generate a token with <code className="text-neutral-200">whatsapp_business_messaging</code> permission.</div>
-            </div>
-          </div>
-
-          <DialogFooter className="gap-2">
-            <Button variant="secondary" size="sm" onClick={() => setWaModalOpen(false)}>
-              Cancel
-            </Button>
-            <Button variant="default" size="sm" onClick={handleConnectWhatsApp} disabled={waConnecting}>
-              {waConnecting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Connect WhatsApp"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   )
 }

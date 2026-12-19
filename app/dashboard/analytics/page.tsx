@@ -418,20 +418,16 @@ export default function AnalyticsPage() {
             {!isLoading && (
               <div className="space-y-2.5">
                 {(data?.byChannel || [])
-                  .filter((item) => item.count > 0 || (data?.byChannel?.every((c) => c.count === 0) && ["instagram", "whatsapp", "facebook", "telegram"].includes(item.channel)))
+                  .filter((item) => item.count > 0 || (data?.byChannel?.every((c) => c.count === 0) && ["instagram", "facebook", "telegram"].includes(item.channel)))
                   .slice(0, 5)
                   .map((item) => {
                     const label =
                       item.channel === "instagram"
                         ? "Instagram Direct"
-                        : item.channel === "whatsapp"
-                        ? "WhatsApp Business"
                         : item.channel === "facebook"
                         ? "Facebook Messenger"
                         : item.channel === "telegram"
                         ? "Telegram Bot"
-                        : item.channel === "tiktok"
-                        ? "TikTok"
                         : "Website Chat"
 
                     const formattedChannelRevenue = formatCurrencyAmount(

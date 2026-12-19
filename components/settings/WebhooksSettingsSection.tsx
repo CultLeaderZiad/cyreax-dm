@@ -79,7 +79,7 @@ export function WebhooksSettingsSection() {
 
               <div className="space-y-2">
                 {[
-                  { key: "leadCaptured", label: "contact.created", desc: "Triggered whenever an Instagram or TikTok follower provides contact info." },
+                  { key: "leadCaptured", label: "contact.created", desc: "Triggered whenever an Instagram follower provides contact info." },
                   { key: "messageReceived", label: "message.inbound", desc: "Triggered for every customer comment or DM received." },
                   { key: "orderCompleted", label: "order.paid", desc: "Triggered when a customer pays via Vodafone Cash or Email request." },
                 ].map((ev) => (
