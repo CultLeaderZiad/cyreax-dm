@@ -22,6 +22,7 @@ const FORBIDDEN: Array<[RegExp, string]> = [
   [/tariq@|lina@mirage|omar@mirage/, "sample team members"],
   [/automation\.id === "demo-/, "demo automations"],
   [/\bHelix(a)?\b/, "the old product name"],
+  [/Lina M\.|Simulated test run|YES . 61%|NO REPLY 2H/, "invented automation preview details"],
   [/test_creator/, "a made-up account name in the preview"],
   [/set to be added soon/i, "a stale roadmap promise"],
   [/Oct 4 . Oct 10/, "a fixed date range label"],

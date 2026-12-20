@@ -243,7 +243,7 @@ export function RulePreviewPhone({
                   U
                 </div>
                 <div className="bg-[#262626] text-white rounded-2xl rounded-bl-sm px-3.5 py-2 text-[13px] max-w-[75%] leading-snug">
-                  Customer Name
+                  Customer name
                 </div>
               </div>
             </>
@@ -261,7 +261,7 @@ export function RulePreviewPhone({
                   U
                 </div>
                 <div className="bg-[#262626] text-white rounded-2xl rounded-bl-sm px-3.5 py-2 text-[13px] max-w-[75%] leading-snug font-mono">
-                  +966 50 123 4567
+                  Customer phone number
                 </div>
               </div>
             </>
@@ -279,7 +279,7 @@ export function RulePreviewPhone({
                   U
                 </div>
                 <div className="bg-[#262626] text-white rounded-2xl rounded-bl-sm px-3.5 py-2 text-[13px] max-w-[75%] leading-snug">
-                  name@email.com
+                  Customer email
                 </div>
               </div>
             </>

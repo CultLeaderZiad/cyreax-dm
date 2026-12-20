@@ -567,10 +567,7 @@ function AutomationsPageContent() {
         {/* Right Pane (Flow Preview / Inspector, 420px wide, scrolls independently) */}
         {automations.length > 0 && (
           <div className="w-full lg:w-[420px] shrink-0 h-full">
-            <AutomationFlowPreview
-              automation={selectedAutomation}
-              onTest={() => toast.success(`Simulated test run for "${selectedAutomation?.name}"`)}
-            />
+            <AutomationFlowPreview automation={selectedAutomation} />
           </div>
         )}
       </div>
