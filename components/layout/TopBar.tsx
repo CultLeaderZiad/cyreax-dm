@@ -201,12 +201,14 @@ export function TopBar({
             </Link>
 
             {/* New automation CTA */}
-            <Button asChild size="sm" variant="primary">
-              <Link href="/dashboard/automations">
-                <Plus className="size-3.5" />
-                <span>New automation</span>
-              </Link>
-            </Button>
+            {pathname !== "/dashboard/automations" && (
+              <Button asChild size="sm" variant="primary">
+                <Link href="/dashboard/automations">
+                  <Plus className="size-3.5" />
+                  <span>New automation</span>
+                </Link>
+              </Button>
+            )}
           </>
         )}
       </div>

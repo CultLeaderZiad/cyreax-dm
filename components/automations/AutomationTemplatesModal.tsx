@@ -1,6 +1,6 @@
 "use client"
 
-import React from "react"
+import React, { useEffect } from "react"
 import { X, Sparkles, ArrowRight, Zap } from "lucide-react"
 import { ChannelBadge } from "@/components/ui/ChannelBadge"
 import { Button } from "@/components/ui/button"
@@ -65,11 +65,29 @@ export function AutomationTemplatesModal({
   onClose,
   onSelectTemplate,
 }: AutomationTemplatesModalProps) {
+  useEffect(() => {
+    if (!isOpen) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose()
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [isOpen, onClose])
+
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="w-full max-w-xl rounded-xl border border-[var(--line)] bg-[var(--s1)] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs animate-in fade-in duration-150"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose()
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Automation templates"
+        className="w-full max-w-xl rounded-xl border border-[var(--line)] bg-[var(--s1)] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150">
         {/* Header */}
         <div className="p-4 border-b border-[var(--line)] flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -81,6 +99,7 @@ export function AutomationTemplatesModal({
           <button
             type="button"
             onClick={onClose}
+            aria-label="Close"
             className="p-1 rounded-[4px] text-[var(--t3)] hover:text-[var(--t1)] hover:bg-[var(--s2)] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -92,6 +111,15 @@ export function AutomationTemplatesModal({
           {AUTOMATION_TEMPLATES.map((tmpl) => (
             <div
               key={tmpl.id}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault()
+                  onSelectTemplate(tmpl)
+                  onClose()
+                }
+              }}
               onClick={() => {
                 onSelectTemplate(tmpl)
                 onClose()

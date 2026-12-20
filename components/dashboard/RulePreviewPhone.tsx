@@ -183,7 +183,7 @@ export function RulePreviewPhone({
               <div className="relative">
                 <div className="w-8 h-8 rounded-full overflow-hidden bg-neutral-800">
                   <div className="w-full h-full flex items-center justify-center text-[11px] font-bold text-white uppercase">
-                    {(editRule?.name || "T").substring(0, 1)}
+                    {(accountName || editRule?.name || "?").substring(0, 1)}
                   </div>
                 </div>
                 <div className="absolute bottom-0 -end-0.5 w-3 h-3 bg-[#31a24c] rounded-full border-2 border-black" />

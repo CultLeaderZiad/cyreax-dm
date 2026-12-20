@@ -33,7 +33,6 @@ import { toast } from "sonner"
 import useSWR from "swr"
 import { fetcher } from "@/lib/fetcher"
 import { cn } from "@/lib/utils"
-import { BRAND } from "@/lib/brand"
 
 function AutomationsPageContent() {
   const router = useRouter()
@@ -228,14 +227,8 @@ function AutomationsPageContent() {
   return (
     <div className="min-h-[calc(100vh-52px)] bg-[var(--bg)] text-[var(--t1)] flex flex-col select-none">
       {/* Top Actions Bar */}
-      <div className="h-[52px] border-b border-[var(--line)] px-6 flex items-center justify-between bg-[var(--s1)] shrink-0 z-10">
-        <div className="flex items-center gap-2">
-          <span className="text-[12px] text-[var(--t3)] font-medium">{BRAND.name}</span>
-          <span className="text-[12px] text-[var(--t4)]">/</span>
-          <span className="text-[12px] text-[var(--t1)] font-semibold">Automations</span>
-        </div>
-
-        <div className="flex items-center gap-2.5">
+      <div className="h-[52px] border-b border-[var(--line)] px-6 flex items-center justify-end bg-[var(--s1)] shrink-0 z-10">
+        <div className="flex items-center gap-2.5 ms-auto">
           <Button
             variant="secondary"
             size="sm"
@@ -262,7 +255,7 @@ function AutomationsPageContent() {
                   showCreateForm && "rotate-45"
                 )}
               />
-              <span>{showCreateForm ? "Close" : "+ New automation"}</span>
+              <span>{showCreateForm ? "Close" : "New automation"}</span>
             </Button>
           )}
         </div>
@@ -565,8 +558,8 @@ function AutomationsPageContent() {
         </div>
 
         {/* Right Pane (Flow Preview / Inspector, 420px wide, scrolls independently) */}
-        {automations.length > 0 && (
-          <div className="w-full lg:w-[420px] shrink-0 h-full">
+        {automations.length > 0 && !showCreateForm && (
+          <div className="w-full lg:w-[420px] shrink-0 lg:self-stretch">
             <AutomationFlowPreview automation={selectedAutomation} />
           </div>
         )}
