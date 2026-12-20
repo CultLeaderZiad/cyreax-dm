@@ -956,6 +956,7 @@ export function CreateRuleForm({ userId, triggerSource, onSuccess, editRule, ini
         {/* ── RIGHT: iPhone Mockup ── */}
         <RulePreviewPhone
           userId={userId}
+          accountName={platform === "facebook" ? fbPages.find((entry) => entry.id === fbPageId)?.name || null : null}
           editRule={editRule}
           triggerSource={triggerSource}
           triggers={triggers}

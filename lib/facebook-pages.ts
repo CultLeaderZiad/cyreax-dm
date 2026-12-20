@@ -30,3 +30,47 @@ export function pickFacebookPage<T extends FacebookConnectionRow>(
   const page = pages.find((entry) => entry.id === requestedPageId) || pages[0]
   return { pages, row: byPage.get(page.id) || null, page }
 }
+
+export interface FacebookContentItem {
+  id: string
+  caption: string
+  image_url: string | null
+  thumbnail_url: string | null
+  permalink: string | null
+  timestamp: string | null
+  media_type: "POST" | "VIDEO"
+  author_name: string
+}
+
+/**
+ * Merge a Page's feed posts and its Reels (a separate Graph edge, video_reels)
+ * into one newest-first list without duplicates.
+ */
+export function mergeFacebookContent(rawPosts: any[], rawReels: any[], pageName: string): FacebookContentItem[] {
+  const seen = new Set<string>()
+  const items: FacebookContentItem[] = [
+    ...rawReels.map((r) => ({
+      id: String(r.id),
+      caption: r.description || "",
+      image_url: r.picture || null,
+      thumbnail_url: r.picture || null,
+      permalink: r.permalink_url || null,
+      timestamp: r.created_time || null,
+      media_type: "VIDEO" as const,
+      author_name: pageName,
+    })),
+    ...rawPosts.map((p) => ({
+      id: String(p.id),
+      caption: p.message || "",
+      image_url: p.full_picture || null,
+      thumbnail_url: p.full_picture || null,
+      permalink: p.permalink_url || null,
+      timestamp: p.created_time || null,
+      media_type: "POST" as const,
+      author_name: pageName,
+    })),
+  ]
+  return items
+    .filter((item) => (seen.has(item.id) ? false : (seen.add(item.id), true)))
+    .sort((x, y) => (Date.parse(y.timestamp || "") || 0) - (Date.parse(x.timestamp || "") || 0))
+}

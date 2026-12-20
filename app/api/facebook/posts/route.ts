@@ -4,7 +4,7 @@ import { getSupabaseBypassClient } from "@/lib/supabase-server"
 import { requireSessionUser } from "@/lib/auth"
 import { openAccessToken } from "@/lib/token-crypto"
 import { FACEBOOK_GRAPH_BASE } from "@/lib/graph"
-import { pickFacebookPage } from "@/lib/facebook-pages"
+import { mergeFacebookContent, pickFacebookPage } from "@/lib/facebook-pages"
 
 export async function GET(request: NextRequest) {
   try {
@@ -67,44 +67,42 @@ export async function GET(request: NextRequest) {
       })
     }
 
-    // 2. Fetch recent posts from the Page via Graph API
-    const graphUrl = `${FACEBOOK_GRAPH_BASE}/${encodeURIComponent(
-      page_id
-    )}/posts?fields=id,message,created_time,full_picture,permalink_url,attachments{media_type,unshimmed_url}&limit=30&access_token=${encodeURIComponent(
-      access_token
-    )}`
+    // 2. Fetch the Page's posts and its Reels. Reels are a separate Graph edge
+    // (video_reels): a Page that only publishes Reels has an empty /posts.
+    const token = encodeURIComponent(access_token)
+    const base = `${FACEBOOK_GRAPH_BASE}/${encodeURIComponent(page_id)}`
+    const call = async (edge: string, fields: string) => {
+      const res = await fetch(`${base}/${edge}?fields=${fields}&limit=30&access_token=${token}`, { cache: "no-store" })
+      return res.json().catch(() => ({ error: { message: "Invalid response from Facebook" } }))
+    }
+    const [postsData, reelsData] = await Promise.all([
+      call("posts", "id,message,created_time,full_picture,permalink_url,attachments{media_type,unshimmed_url}"),
+      call("video_reels", "id,description,created_time,permalink_url,picture"),
+    ])
 
-    const res = await fetch(graphUrl, { cache: "no-store" })
-    const data = await res.json()
-
-    if (data.error) {
-      console.error("[FB Posts] Graph API Error:", data.error)
-      if (data.error.code === 190) {
+    // Only fail when neither edge worked; one edge failing (for example a Page
+    // with no Reels access) must not hide the other one.
+    const failure = postsData.error && reelsData.error ? postsData.error : null
+    if (failure) {
+      console.error("[FB Posts] Graph API Error:", failure)
+      if (failure.code === 190) {
         return NextResponse.json(
           { error: "Facebook access token expired. Please reconnect your Facebook Page in Connected Platforms.", pages, page },
           { status: 401 }
         )
       }
-      if ([10, 200, 283].includes(Number(data.error.code))) {
+      if ([10, 200, 283].includes(Number(failure.code))) {
         return NextResponse.json(
           { error: `Cyreax cannot read posts of "${page.name}". Reconnect the Page and allow the post-reading permission.`, pages, page },
           { status: 403 }
         )
       }
-      return NextResponse.json({ error: data.error.message || "Failed to fetch Facebook posts", pages, page }, { status: 500 })
+      return NextResponse.json({ error: failure.message || "Failed to fetch Facebook posts", pages, page }, { status: 500 })
     }
 
-    const rawPosts = Array.isArray(data.data) ? data.data : []
-    const posts = rawPosts.map((p: any) => ({
-      id: String(p.id),
-      caption: p.message || "",
-      image_url: p.full_picture || null,
-      thumbnail_url: p.full_picture || null,
-      permalink: p.permalink_url || null,
-      timestamp: p.created_time || null,
-      media_type: "POST",
-      author_name: page.name,
-    }))
+    const rawPosts = Array.isArray(postsData.data) ? postsData.data : []
+    const rawReels = Array.isArray(reelsData.data) ? reelsData.data : []
+    const posts = mergeFacebookContent(rawPosts, rawReels, page.name)
 
     return NextResponse.json({ data: posts, pages, page })
   } catch (error: any) {
