@@ -61,9 +61,29 @@ const FLOW_TEMPLATES = [
   },
 ]
 
+const CHANNEL_LABELS: Record<string, string> = {
+  instagram: "Instagram",
+  messenger: "Messenger",
+  facebook: "Facebook",
+  telegram: "Telegram",
+  webchat: "Website chat",
+}
+
+const TRIGGER_LABELS: Record<string, string> = {
+  keyword_dm: "Keyword in a DM",
+  comment: "Comment on a post",
+  story_reply: "Story reply",
+  story_mention: "Story mention",
+  story_reaction: "Story reaction",
+  ice_breaker: "Ice breaker",
+  website_visitor: "Website visitor",
+  ref: "Ref link",
+  order_status: "Order status",
+}
+
 export default function FlowsPage() {
   const router = useRouter()
-  const { data, mutate, isLoading } = useSWR("/api/flows", fetcher)
+  const { data, error, mutate, isLoading } = useSWR("/api/flows", fetcher)
   const [search, setSearch] = useState("")
   const [selectedChannel, setSelectedChannel] = useState<string>("all")
   const [isNewOpen, setIsNewOpen] = useState(false)
@@ -72,6 +92,11 @@ export default function FlowsPage() {
   const [busy, setBusy] = useState(false)
 
   const flows = Array.isArray(data?.flows) ? data.flows : []
+  const channelsInUse: string[] = Array.from(new Set(flows.map((f: any) => String(f.channel || "instagram"))))
+  const channelFilters = [
+    { id: "all", label: "All channels" },
+    ...channelsInUse.map((id) => ({ id, label: CHANNEL_LABELS[id] || id })),
+  ]
 
   async function createFlow(customName?: string, customChannel?: string) {
     const name = (customName || newFlowName || "New Flow").trim()
@@ -140,8 +165,16 @@ export default function FlowsPage() {
               value: String(flows.filter((f: any) => f.status === "live").length),
               change: "Serving customers",
             },
-            { label: "Active Channels", value: "3", change: "IG, Messenger, WA" },
-            { label: "Average Completion", value: "88.2%", change: "+4.1% this week" },
+            {
+              label: "Drafts",
+              value: String(flows.filter((f: any) => f.status !== "live").length),
+              change: "Not published yet",
+            },
+            {
+              label: "Channels in use",
+              value: String(channelsInUse.length),
+              change: channelsInUse.map((id) => CHANNEL_LABELS[id] || id).join(", ") || "None yet",
+            },
           ].map((stat, idx) => (
             <div
               key={idx}
@@ -157,11 +190,7 @@ export default function FlowsPage() {
         {/* Filter & Search Bar */}
         <div className="flex items-center justify-between flex-wrap gap-3">
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-            {[
-              { id: "all", label: "All channels" },
-              { id: "instagram", label: "Instagram" },
-              { id: "messenger", label: "Messenger" },
-            ].map((c) => (
+            {channelFilters.map((c) => (
               <button
                 key={c.id}
                 type="button"
@@ -197,6 +226,30 @@ export default function FlowsPage() {
           </div>
         )}
 
+        {/* Load problems and empty state */}
+        {!isLoading && error && (
+          <div role="alert" className="rounded-xl border border-[var(--line)] bg-[var(--s1)] p-4 text-sm text-[var(--t2)] flex items-center justify-between gap-3">
+            <span>Could not load your flows. {String((error as Error).message || "")}</span>
+            <Button variant="secondary" size="sm" onClick={() => mutate()}>Retry</Button>
+          </div>
+        )}
+        {!isLoading && !error && data?.migration_required && (
+          <div role="alert" className="rounded-xl border border-[var(--goldline)] bg-[var(--goldbg)] p-4 text-sm text-[var(--t1)]">
+            Flows are not set up on this database yet. Run the flows migration, then reload.
+          </div>
+        )}
+        {!isLoading && !error && !data?.migration_required && flows.length === 0 && (
+          <div className="rounded-xl border border-dashed border-[var(--line)] p-8 text-center space-y-2">
+            <p className="text-sm font-semibold text-[var(--t1)]">No flows yet</p>
+            <p className="text-xs text-[var(--t3)]">Create one, or start from a template below.</p>
+          </div>
+        )}
+        {!isLoading && flows.length > 0 && filteredFlows.length === 0 && (
+          <div className="rounded-xl border border-dashed border-[var(--line)] p-6 text-center text-xs text-[var(--t3)]">
+            No flow matches this search or channel.
+          </div>
+        )}
+
         {/* Flows List */}
         {!isLoading && filteredFlows.length > 0 && (
           <div className="grid gap-2.5">
@@ -223,7 +276,7 @@ export default function FlowsPage() {
                       />
                     </div>
                     <div className="flex items-center gap-2 mt-1 text-[11px] text-[var(--t3)]">
-                      <span>Trigger: {flow.trigger?.type || "Keyword / DM"}</span>
+                      <span>Trigger: {TRIGGER_LABELS[String(flow.trigger?.type)] || "Not set"}</span>
                       <span>·</span>
                       <span>
                         Updated {flow.updated_at ? new Date(flow.updated_at).toLocaleDateString() : "recently"}

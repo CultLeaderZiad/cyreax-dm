@@ -111,7 +111,8 @@ export function validateGraph(graph: FlowGraph): string[] {
     }
     if (node.type === "webhook") {
       const url = String(node.data?.url || "")
-      if (url && !isSafeWebhookUrl(url)) errors.push(`Webhook ${node.id} must be an https URL on a public host`)
+      if (!url) errors.push(`Webhook ${node.id} has no URL`)
+      else if (!isSafeWebhookUrl(url)) errors.push(`Webhook ${node.id} must be an https URL on a public host`)
     }
   }
   for (const edge of graph.edges) {
