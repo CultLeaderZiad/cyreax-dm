@@ -49,7 +49,7 @@ export function AutomationsTable({
               <th className="py-2.5 px-3 font-medium">Channel</th>
               <th className="py-2.5 px-3 font-medium text-end">Runs 7d</th>
               <th className="py-2.5 px-4 font-medium text-center">Status</th>
-              <th className="py-2.5 px-3 font-medium text-end sr-only">Actions</th>
+              <th className="py-2.5 px-3 font-medium text-end"><span className="sr-only">Actions</span></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--line)]">
@@ -81,9 +81,11 @@ export function AutomationsTable({
                     }
                   }}
                   className={cn(
-                    "hover:bg-[var(--s2)]/70 transition-colors cursor-pointer relative group focus:outline-none focus-visible:bg-[var(--s2)]",
+                    "hover:bg-[var(--s2)]/70 transition-colors cursor-pointer group focus:outline-none focus-visible:bg-[var(--s2)]",
+                    // The marker lives on the first cell: a ::before on a <tr> creates a phantom
+                    // table cell that pushes every column out of line with its header.
                     isSelected
-                      ? "bg-[var(--s2)] before:absolute before:inset-y-0 before:start-0 before:w-[2px] before:bg-[var(--gold)]"
+                      ? "bg-[var(--s2)] [&>td:first-child]:shadow-[inset_2px_0_0_0_var(--gold)] rtl:[&>td:first-child]:shadow-[inset_-2px_0_0_0_var(--gold)]"
                       : ""
                   )}
                 >
