@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 
-const { pickFacebookPage, mergeFacebookContent } = await import("../lib/facebook-pages.ts")
+const { pickFacebookPage, mergeFacebookContent, absoluteFacebookUrl, facebookContentKey } = await import("../lib/facebook-pages.ts")
 
 const profile = { page_id: "u1", access_token: "t", metadata: { name: "Owner", is_user_profile: true } }
 const pageA = { page_id: "a", access_token: "ta", metadata: { name: "Shop A" } }
@@ -48,5 +48,52 @@ describe("facebook posts and reels", () => {
     )
     assert.deepEqual(items.map((i) => i.id), ["r2", "r1", "p1"])
     assert.equal(items.find((i) => i.id === "r1")?.media_type, "VIDEO")
+  })
+})
+
+describe("facebook duplicates and links", () => {
+  it("lists a Reel once when it also appears as a feed post (prefixed id)", () => {
+    const items = mergeFacebookContent(
+      [{ id: "999_555", message: "UGC Ads", created_time: "2026-12-01T10:00:05+0000", full_picture: "p.jpg" }],
+      [{ id: "555", description: "UGC Ads", created_time: "2026-12-01T10:00:00+0000", picture: "r.jpg" }],
+      "Cyreax",
+    )
+    assert.equal(items.length, 1)
+    assert.equal(items[0].media_type, "VIDEO")
+  })
+
+  it("drops a feed post whose attachment points at the Reel, even with a different caption", () => {
+    const items = mergeFacebookContent(
+      [{ id: "999_777", message: "Watch this", created_time: "2026-12-01T12:00:00+0000", attachments: { data: [{ target: { id: "555" } }] } }],
+      [{ id: "555", description: "UGC Ads", created_time: "2026-12-01T10:00:00+0000" }],
+      "Cyreax",
+    )
+    assert.deepEqual(items.map((i) => i.id), ["555"])
+  })
+
+  it("keeps two different posts that share a caption but were published far apart", () => {
+    const items = mergeFacebookContent(
+      [
+        { id: "9_1", message: "Sale", created_time: "2026-12-01T10:00:00+0000" },
+        { id: "9_2", message: "Sale", created_time: "2026-12-05T10:00:00+0000" },
+      ],
+      [],
+      "Cyreax",
+    )
+    assert.equal(items.length, 2)
+  })
+
+  it("turns relative permalinks into facebook.com links and never leaves a path", () => {
+    assert.equal(absoluteFacebookUrl("/reel/555"), "https://www.facebook.com/reel/555")
+    assert.equal(absoluteFacebookUrl("https://www.facebook.com/x/posts/1"), "https://www.facebook.com/x/posts/1")
+    assert.equal(absoluteFacebookUrl(undefined, "555", "reel"), "https://www.facebook.com/reel/555")
+    assert.equal(absoluteFacebookUrl(undefined), null)
+    const [item] = mergeFacebookContent([], [{ id: "555", permalink_url: "/cyreax/videos/555/" }], "Cyreax")
+    assert.ok(item.permalink?.startsWith("https://www.facebook.com/"))
+  })
+
+  it("compares ids on the part after the Page prefix", () => {
+    assert.equal(facebookContentKey("999_555"), "555")
+    assert.equal(facebookContentKey("555"), "555")
   })
 })

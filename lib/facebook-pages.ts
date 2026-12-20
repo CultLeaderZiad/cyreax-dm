@@ -42,35 +42,83 @@ export interface FacebookContentItem {
   author_name: string
 }
 
+const FACEBOOK_ORIGIN = "https://www.facebook.com"
+
+/** Graph returns some permalinks as paths ("/reel/123"); opening those on our own domain is a 404. */
+export function absoluteFacebookUrl(value: unknown, fallbackId?: string | null, kind: "reel" | "post" = "post"): string | null {
+  const raw = typeof value === "string" ? value.trim() : ""
+  if (/^https?:\/\//i.test(raw)) return raw
+  if (raw.startsWith("/")) return `${FACEBOOK_ORIGIN}${raw}`
+  if (raw) return `${FACEBOOK_ORIGIN}/${raw}`
+  if (fallbackId) return kind === "reel" ? `${FACEBOOK_ORIGIN}/reel/${fallbackId}` : `${FACEBOOK_ORIGIN}/${fallbackId}`
+  return null
+}
+
+/** "123_456" and "456" name the same Facebook object, so compare on the part after the Page prefix. */
+export function facebookContentKey(id: unknown): string {
+  const text = String(id ?? "").trim()
+  const index = text.lastIndexOf("_")
+  return index >= 0 ? text.slice(index + 1) : text
+}
+
+function captionKey(item: { caption: string }): string {
+  return item.caption.replace(/\s+/g, " ").trim().toLowerCase()
+}
+
 /**
  * Merge a Page's feed posts and its Reels (a separate Graph edge, video_reels)
- * into one newest-first list without duplicates.
+ * into one newest-first list. A Reel also shows up in the feed as a post, so
+ * the same item is dropped when it matches on id, on the media the post
+ * attaches, or on identical caption published within two minutes.
+ * The Reel entry wins because its id is the video itself.
  */
 export function mergeFacebookContent(rawPosts: any[], rawReels: any[], pageName: string): FacebookContentItem[] {
-  const seen = new Set<string>()
-  const items: FacebookContentItem[] = [
-    ...rawReels.map((r) => ({
-      id: String(r.id),
-      caption: r.description || "",
-      image_url: r.picture || null,
-      thumbnail_url: r.picture || null,
-      permalink: r.permalink_url || null,
-      timestamp: r.created_time || null,
-      media_type: "VIDEO" as const,
-      author_name: pageName,
-    })),
-    ...rawPosts.map((p) => ({
-      id: String(p.id),
-      caption: p.message || "",
-      image_url: p.full_picture || null,
-      thumbnail_url: p.full_picture || null,
-      permalink: p.permalink_url || null,
-      timestamp: p.created_time || null,
-      media_type: "POST" as const,
-      author_name: pageName,
-    })),
-  ]
-  return items
-    .filter((item) => (seen.has(item.id) ? false : (seen.add(item.id), true)))
-    .sort((x, y) => (Date.parse(y.timestamp || "") || 0) - (Date.parse(x.timestamp || "") || 0))
+  const reels: FacebookContentItem[] = rawReels.map((r) => ({
+    id: String(r.id),
+    caption: r.description || "",
+    image_url: r.picture || null,
+    thumbnail_url: r.picture || null,
+    permalink: absoluteFacebookUrl(r.permalink_url, String(r.id), "reel"),
+    timestamp: r.created_time || null,
+    media_type: "VIDEO" as const,
+    author_name: pageName,
+  }))
+  const posts: Array<FacebookContentItem & { targets: string[] }> = rawPosts.map((p) => ({
+    id: String(p.id),
+    caption: p.message || "",
+    image_url: p.full_picture || null,
+    thumbnail_url: p.full_picture || null,
+    permalink: absoluteFacebookUrl(p.permalink_url, String(p.id), "post"),
+    timestamp: p.created_time || null,
+    media_type: "POST" as const,
+    author_name: pageName,
+    targets: (Array.isArray(p.attachments?.data) ? p.attachments.data : [])
+      .map((a: any) => facebookContentKey(a?.target?.id))
+      .filter(Boolean),
+  }))
+
+  const kept: FacebookContentItem[] = []
+  const keys = new Set<string>()
+  const add = (item: FacebookContentItem, extra: string[] = []) => {
+    const own = facebookContentKey(item.id)
+    if (keys.has(own) || extra.some((key) => keys.has(key))) return false
+    const time = Date.parse(item.timestamp || "")
+    const caption = captionKey(item)
+    if (caption && Number.isFinite(time)) {
+      const twin = kept.find((other) => {
+        const otherTime = Date.parse(other.timestamp || "")
+        return captionKey(other) === caption && Number.isFinite(otherTime) && Math.abs(otherTime - time) <= 120_000
+      })
+      if (twin) return false
+    }
+    keys.add(own)
+    kept.push(item)
+    return true
+  }
+  for (const reel of reels) add(reel)
+  for (const post of posts) {
+    const { targets, ...item } = post
+    add(item, targets)
+  }
+  return kept.sort((x, y) => (Date.parse(y.timestamp || "") || 0) - (Date.parse(x.timestamp || "") || 0))
 }
