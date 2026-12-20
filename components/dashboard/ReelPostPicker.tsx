@@ -15,6 +15,10 @@ interface ReelPostPickerProps {
   resolvingUrl: boolean
   handleResolveMediaUrl: () => void
   platform?: string
+  pages?: Array<{ id: string; name: string }>
+  pageId?: string
+  onPageChange?: (id: string) => void
+  notice?: string | null
 }
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
@@ -44,6 +48,10 @@ export function ReelPostPicker({
   resolvingUrl,
   handleResolveMediaUrl,
   platform = "instagram",
+  pages = [],
+  pageId = "",
+  onPageChange,
+  notice = null,
 }: ReelPostPickerProps) {
   const isInstagram = platform === "instagram"
   const platformInfo = PLATFORM_LABELS[platform] || PLATFORM_LABELS.instagram
@@ -77,6 +85,28 @@ export function ReelPostPicker({
       {/* Post Grid for Instagram and Facebook */}
       {(isInstagram || platform === "facebook") && (
         <>
+          {platform === "facebook" && pages.length > 0 && (
+            <div>
+              <FieldLabel>Facebook Page</FieldLabel>
+              {pages.length > 1 ? (
+                <select
+                  value={pageId}
+                  onChange={(event) => onPageChange?.(event.target.value)}
+                  className="w-full h-10 rounded-xl border border-white/10 bg-white/[0.02] px-3 text-xs text-white"
+                  aria-label="Facebook Page"
+                >
+                  {pages.map((page) => (
+                    <option key={page.id} value={page.id} className="bg-black">{page.name}</option>
+                  ))}
+                </select>
+              ) : (
+                <p className="text-xs text-neutral-300">{pages[0].name}</p>
+              )}
+            </div>
+          )}
+          {notice && !loadingReels && (
+            <p role="alert" className="text-[11px] text-amber-400 border border-amber-400/20 bg-amber-400/5 rounded-xl p-3">{notice}</p>
+          )}
           {loadingReels ? (
             <div className="p-8 flex flex-col items-center justify-center gap-3 border border-white/5 rounded-2xl bg-white/[0.01]">
               <Loader2 className="w-6 h-6 animate-spin text-[#e5a93c]" />
