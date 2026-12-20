@@ -1,21 +1,19 @@
 "use client"
 
 import React from "react"
-import { Eye, ExternalLink, Sparkles, MessageSquare, Send, GitBranch } from "lucide-react"
+import { ExternalLink, Sparkles, MessageSquare, Send, GitBranch } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Pill } from "@/components/ui/Pill"
 import { Tag } from "@/components/ui/Tag"
 import { ChannelBadge } from "@/components/ui/ChannelBadge"
 import Link from "next/link"
-import { toast } from "sonner"
 import type { Automation } from "@/lib/types"
 
 interface AutomationFlowPreviewProps {
   automation: Automation | null
-  onTest?: () => void
 }
 
-export function AutomationFlowPreview({ automation, onTest }: AutomationFlowPreviewProps) {
+export function AutomationFlowPreview({ automation }: AutomationFlowPreviewProps) {
   if (!automation) {
     return (
       <div className="h-full flex flex-col items-center justify-center p-8 text-center bg-[var(--s1)] border-s border-[var(--line)] select-none">
@@ -33,6 +31,8 @@ export function AutomationFlowPreview({ automation, onTest }: AutomationFlowPrev
   const channel = (automation.platform || "instagram").toLowerCase()
   const isActive = automation.is_active
   const isDraft = false
+  const createdDate = automation.created_at ? new Date(automation.created_at) : null
+  const createdLabel = createdDate && !Number.isNaN(createdDate.getTime()) ? createdDate.toLocaleDateString() : ""
 
   // Extract keywords from trigger_value or fallback
   const rawKeywords = automation.trigger_value || (automation as any).keywords || ""
@@ -99,24 +99,11 @@ export function AutomationFlowPreview({ automation, onTest }: AutomationFlowPrev
             </Pill>
           )}
           <span className="text-[11px] text-[var(--t3)] font-mono">
-            Edited 2d ago by Lina M.
+            {createdLabel ? `Created ${createdLabel}` : ""}
           </span>
         </div>
 
         <div className="flex items-center gap-2">
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => {
-              if (onTest) onTest()
-              else toast.info(`Simulated test run for "${automation.name}"`)
-            }}
-            className="h-[28px] px-2.5 text-[11.5px] font-medium gap-1"
-          >
-            <Eye className="w-3.5 h-3.5" />
-            <span>Test</span>
-          </Button>
-
           <Link href="/dashboard/flows">
             <Button
               variant="secondary"
@@ -243,7 +230,7 @@ export function AutomationFlowPreview({ automation, onTest }: AutomationFlowPrev
 
                   {buttonText && (
                     <div
-                      className="rounded-lg border border-[var(--line2)] bg-[var(--s2)] py-1.5 px-3 text-center text-[12px] font-medium text-[var(--gold2)] hover:bg-[var(--s1)] transition-colors cursor-pointer"
+                      className="rounded-lg border border-[var(--line2)] bg-[var(--s2)] py-1.5 px-3 text-center text-[12px] font-medium text-[var(--gold2)]"
                       dir="auto"
                     >
                       {buttonText}
@@ -252,37 +239,6 @@ export function AutomationFlowPreview({ automation, onTest }: AutomationFlowPrev
                 </div>
               </div>
             </>
-          )}
-
-          {/* Split Outcome Branches (if button or demo-1) */}
-          {buttonText && (
-            <div className="pt-2">
-              <div className="text-[10px] font-mono text-[var(--t4)] text-center mb-2">
-                button tapped?
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                {/* YES Branch */}
-                <div className="rounded-lg border border-[var(--line)] bg-[var(--s2)] p-2.5 space-y-1">
-                  <span className="font-mono text-[10.5px] font-semibold text-[var(--green)]">
-                    YES · 61%
-                  </span>
-                  <p className="text-[11.5px] text-[var(--t2)] leading-snug">
-                    Send Paymob link, tag <Tag className="text-[10px]">checkout</Tag>
-                  </p>
-                </div>
-
-                {/* NO Branch */}
-                <div className="rounded-lg border border-[var(--line)] bg-[var(--s2)] p-2.5 space-y-1">
-                  <span className="font-mono text-[10.5px] font-semibold text-[var(--t3)]">
-                    NO REPLY 2H · 39%
-                  </span>
-                  <p className="text-[11.5px] text-[var(--t2)] leading-snug">
-                    <span className="text-[var(--gold)] font-medium">AI Agent</span> follows up once
-                  </p>
-                </div>
-              </div>
-            </div>
           )}
         </div>
       )}

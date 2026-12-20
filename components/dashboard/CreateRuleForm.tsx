@@ -208,6 +208,9 @@ export function CreateRuleForm({ userId, triggerSource, onSuccess, editRule, ini
   const [saving, setSaving] = useState(false)
   const [reels, setReels] = useState<any[]>([])
   const [loadingReels, setLoadingReels] = useState(false)
+  const [fbPages, setFbPages] = useState<Array<{ id: string; name: string }>>([])
+  const [fbPageId, setFbPageId] = useState<string>("")
+  const [postsNotice, setPostsNotice] = useState<string | null>(null)
 
   /* ---------- AI ---------- */
   const [copySuggestions, setCopySuggestions] = useState<{id?: string, text: string}[]>([])
@@ -397,18 +400,26 @@ export function CreateRuleForm({ userId, triggerSource, onSuccess, editRule, ini
     }
     let cancelled = false
     setLoadingReels(true)
-    const endpoint = platform === "facebook" ? `/api/facebook/posts` : `/api/instagram/media?userId=${userId}`
+    setPostsNotice(null)
+    const endpoint = platform === "facebook"
+      ? `/api/facebook/posts${fbPageId ? `?page_id=${encodeURIComponent(fbPageId)}` : ""}`
+      : `/api/instagram/media?userId=${userId}`
     fetch(endpoint)
       .then((r) => r.json())
       .then((j) => {
         if (cancelled) return
         const list = j.data && Array.isArray(j.data) ? j.data : Array.isArray(j) ? j : []
         setReels(list)
+        if (platform === "facebook") {
+          if (Array.isArray(j.pages)) setFbPages(j.pages)
+          if (j.page?.id && j.page.id !== fbPageId) setFbPageId(String(j.page.id))
+        }
+        setPostsNotice(j.error || j.warning || null)
       })
-      .catch(() => {})
+      .catch(() => { if (!cancelled) setPostsNotice("Could not load posts. Check your connection and try again.") })
       .finally(() => !cancelled && setLoadingReels(false))
     return () => { cancelled = true }
-  }, [userId, platform])
+  }, [userId, platform, fbPageId])
 
   /* Prefill on edit */
   useEffect(() => {
@@ -760,6 +771,10 @@ export function CreateRuleForm({ userId, triggerSource, onSuccess, editRule, ini
                   resolvingUrl={resolvingUrl}
                   handleResolveMediaUrl={handleResolveMediaUrl}
                   platform={platform}
+                  pages={fbPages}
+                  pageId={fbPageId}
+                  onPageChange={(id) => { setSelectedReel(null); setReels([]); setFbPageId(id) }}
+                  notice={postsNotice}
                 />
               )}
 
@@ -941,6 +956,7 @@ export function CreateRuleForm({ userId, triggerSource, onSuccess, editRule, ini
         {/* ── RIGHT: iPhone Mockup ── */}
         <RulePreviewPhone
           userId={userId}
+          accountName={platform === "facebook" ? fbPages.find((entry) => entry.id === fbPageId)?.name || null : null}
           editRule={editRule}
           triggerSource={triggerSource}
           triggers={triggers}

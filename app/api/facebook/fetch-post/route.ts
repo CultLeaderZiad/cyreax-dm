@@ -3,6 +3,7 @@ export const dynamic = 'force-dynamic'
 import { type NextRequest, NextResponse } from "next/server"
 import { getSupabaseBypassClient } from "@/lib/supabase-server"
 import { requireSessionUser } from "@/lib/auth"
+import { pickFacebookPage } from "@/lib/facebook-pages"
 import { openAccessToken } from "@/lib/token-crypto"
 import { FACEBOOK_GRAPH_BASE } from "@/lib/graph"
 
@@ -101,38 +102,19 @@ export async function POST(request: NextRequest) {
     let pageId: string | null = null
     let pageName: string | null = null
 
-    if (igUser) {
-      const { data: conn } = await supabase
-        .from("platform_connections")
-        .select("access_token, page_id, metadata")
-        .eq("user_id", igUser.id)
-        .in("platform", ["facebook", "messenger"])
-        .order("connected_at", { ascending: false })
-        .limit(1)
-        .maybeSingle()
-
-      if (conn?.access_token) {
-        fbToken = openAccessToken(conn.access_token)
-        pageId = conn.page_id
-        pageName = conn.metadata?.name || null
-      }
-    }
-
-    // Fallback: check platform_connections linked to this account_id if available
-    if (!fbToken) {
-      const { data: accConn } = await supabase
-        .from("platform_connections")
-        .select("access_token, page_id, metadata")
-        .eq("account_id", account.id)
-        .in("platform", ["facebook", "messenger"])
-        .order("connected_at", { ascending: false })
-        .limit(1)
-        .maybeSingle()
-
-      if (accConn?.access_token) {
-        fbToken = openAccessToken(accConn.access_token)
-        pageId = accConn.page_id
-        pageName = accConn.metadata?.name || null
+    const lookups = [
+      igUser ? supabase.from("platform_connections").select("access_token, page_id, metadata").eq("user_id", igUser.id) : null,
+      supabase.from("platform_connections").select("access_token, page_id, metadata").eq("account_id", account.id),
+    ]
+    for (const query of lookups) {
+      if (!query || fbToken) continue
+      const { data } = await query.in("platform", ["facebook", "messenger"]).order("connected_at", { ascending: false })
+      // Skip the profile row the connect flow stores next to the Pages.
+      const { row } = pickFacebookPage((data || []) as any[])
+      if (row?.access_token) {
+        fbToken = openAccessToken(row.access_token)
+        pageId = row.page_id || null
+        pageName = row.metadata?.name || null
       }
     }
 

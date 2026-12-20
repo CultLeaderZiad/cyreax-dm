@@ -11,6 +11,8 @@ import type { ProButton, QuickReplyOption } from "@/lib/types"
 
 interface RulePreviewPhoneProps {
   userId: string
+  /** Real connected account or Page name shown in the preview header. */
+  accountName?: string | null
   editRule?: any
   triggerSource: "comment" | "dm" | "story"
   triggers: string[]
@@ -71,6 +73,7 @@ const PLATFORM_PREVIEW: Record<string, { outgoing: string; headerLabel: string }
 
 export function RulePreviewPhone({
   userId,
+  accountName,
   editRule,
   triggerSource,
   triggers,
@@ -188,7 +191,7 @@ export function RulePreviewPhone({
               <div className="leading-tight flex flex-col justify-center">
                 <div className="flex items-center gap-1">
                   <p className="text-[14px] font-semibold text-white tracking-tight">
-                    {userId ? "test_creator" : "creator"}
+                    {accountName || "Your account"}
                   </p>
                   <svg className="w-3 h-3 text-[#0095F6] fill-current" viewBox="0 0 24 24">
                     <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-1.9 14.7L6 12.6l1.5-1.5 2.6 2.6 6.4-6.4 1.5 1.5-7.9 7.9z" />
@@ -240,7 +243,7 @@ export function RulePreviewPhone({
                   U
                 </div>
                 <div className="bg-[#262626] text-white rounded-2xl rounded-bl-sm px-3.5 py-2 text-[13px] max-w-[75%] leading-snug">
-                  Customer Name
+                  Customer name
                 </div>
               </div>
             </>
@@ -258,7 +261,7 @@ export function RulePreviewPhone({
                   U
                 </div>
                 <div className="bg-[#262626] text-white rounded-2xl rounded-bl-sm px-3.5 py-2 text-[13px] max-w-[75%] leading-snug font-mono">
-                  +966 50 123 4567
+                  Customer phone number
                 </div>
               </div>
             </>
@@ -276,7 +279,7 @@ export function RulePreviewPhone({
                   U
                 </div>
                 <div className="bg-[#262626] text-white rounded-2xl rounded-bl-sm px-3.5 py-2 text-[13px] max-w-[75%] leading-snug">
-                  name@email.com
+                  Customer email
                 </div>
               </div>
             </>
