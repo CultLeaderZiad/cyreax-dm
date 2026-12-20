@@ -134,8 +134,6 @@ function AutomationsPageContent() {
       all: automations.length,
       instagram: automations.filter((a) => (a.platform || "instagram").toLowerCase() === "instagram").length,
       facebook: automations.filter((a) => (a.platform || "").toLowerCase() === "facebook" || (a.platform || "").toLowerCase() === "messenger").length,
-      whatsapp: automations.filter((a) => (a.platform || "").toLowerCase() === "whatsapp").length,
-      tiktok: automations.filter((a) => (a.platform || "").toLowerCase() === "tiktok").length,
       telegram: automations.filter((a) => (a.platform || "").toLowerCase() === "telegram").length,
     }
   }, [automations])
@@ -306,8 +304,8 @@ function AutomationsPageContent() {
                 userId={userId}
                 triggerSource={
                   editRule && editRule.trigger_source !== "ice_breaker"
-                    ? (editRule.platform === "telegram" || editRule.platform === "whatsapp" || editRule.platform === "webchat" ? "dm" : editRule.trigger_source)
-                    : (selectedChannel === "telegram" || selectedChannel === "whatsapp" || selectedChannel === "webchat" ? "dm" : "comment")
+                    ? (editRule.platform === "telegram" || editRule.platform === "webchat" ? "dm" : editRule.trigger_source)
+                    : (selectedChannel === "telegram" || selectedChannel === "webchat" ? "dm" : "comment")
                 }
                 editRule={editRule}
                 initialIntent={searchParams?.get("intent") || undefined}
@@ -370,38 +368,6 @@ function AutomationsPageContent() {
                 <ChannelBadge channel="facebook" size="sm" className="w-3.5 h-3.5 rounded-full" />
                 <span>Facebook</span>
                 <span className="font-mono text-[10.5px] opacity-80">{channelCounts.facebook}</span>
-              </button>
-
-              {/* WhatsApp */}
-              <button
-                type="button"
-                onClick={() => handleChannelFilter("whatsapp")}
-                className={cn(
-                  "h-[28px] px-2.5 rounded-full text-[11.5px] font-medium transition-colors cursor-pointer flex items-center gap-1.5",
-                  selectedChannel === "whatsapp"
-                    ? "bg-[var(--s3)] text-[var(--t1)] border border-[var(--line2)]"
-                    : "bg-[var(--s2)] text-[var(--t3)] hover:text-[var(--t2)] border border-[var(--line)]"
-                )}
-              >
-                <ChannelBadge channel="whatsapp" size="sm" className="w-3.5 h-3.5 rounded-full" />
-                <span>WhatsApp</span>
-                <span className="font-mono text-[10.5px] opacity-80">{channelCounts.whatsapp}</span>
-              </button>
-
-              {/* TikTok */}
-              <button
-                type="button"
-                onClick={() => handleChannelFilter("tiktok")}
-                className={cn(
-                  "h-[28px] px-2.5 rounded-full text-[11.5px] font-medium transition-colors cursor-pointer flex items-center gap-1.5",
-                  selectedChannel === "tiktok"
-                    ? "bg-[var(--s3)] text-[var(--t1)] border border-[var(--line2)]"
-                    : "bg-[var(--s2)] text-[var(--t3)] hover:text-[var(--t2)] border border-[var(--line)]"
-                )}
-              >
-                <ChannelBadge channel="tiktok" size="sm" className="w-3.5 h-3.5 rounded-full" />
-                <span>TikTok</span>
-                <span className="font-mono text-[10.5px] opacity-80">{channelCounts.tiktok}</span>
               </button>
 
               {/* Telegram */}

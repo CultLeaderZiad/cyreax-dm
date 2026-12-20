@@ -165,8 +165,6 @@ export interface BroadcastPlanInput {
   now: number
   scheduledAt?: number | null
   perMinute: number
-  templateName?: string | null
-  templateApproved?: boolean
   messageTag?: string | null
 }
 

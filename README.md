@@ -8,7 +8,7 @@
 <h1 align="center">⚡ Cyreax DM</h1>
 
 <p align="center">
-  <strong>DM automation platform for every channel — Instagram, WhatsApp, Facebook, Telegram, TikTok comment-to-DM funnels, keyword triggers, story replies, AI auto-replies, and a unified live inbox.</strong>
+  <strong>DM automation platform for every channel — Instagram, Facebook, Telegram, comment-to-DM funnels, keyword triggers, story replies, AI auto-replies, and a unified live inbox.</strong>
 </p>
 
 <p align="center">

@@ -1,6 +1,7 @@
 export const dynamic = 'force-dynamic'
 
 import { NextResponse } from "next/server"
+import { BRAND } from "@/lib/brand"
 import { createOAuthState, oauthCookieOptions } from "@/lib/instagram-oauth"
 import { GRAPH_API_VERSION } from "@/lib/graph"
 
@@ -10,7 +11,7 @@ export async function GET(request: Request) {
   const clientId = process.env.NEXT_PUBLIC_FACEBOOK_APP_ID || process.env.INSTAGRAM_APP_ID || process.env.NEXT_PUBLIC_INSTAGRAM_APP_ID
   const host = request.headers.get("x-forwarded-host") || request.headers.get("host")
   const proto = request.headers.get("x-forwarded-proto") || "https"
-  const currentOrigin = host ? `${proto}://${host}` : (process.env.NEXT_PUBLIC_APP_URL || "https://cyreax-dm.vercel.app")
+  const currentOrigin = host ? `${proto}://${host}` : BRAND.appUrl
 
   let redirectUri = `${currentOrigin}/api/facebook/callback`
   if (process.env.NEXT_PUBLIC_FACEBOOK_REDIRECT_URI && process.env.NEXT_PUBLIC_FACEBOOK_REDIRECT_URI.includes(host || "")) {
@@ -23,7 +24,7 @@ export async function GET(request: Request) {
   }
 
   const { searchParams } = new URL(request.url)
-  // Only use config_id if explicitly requested by client; never default to WhatsApp config ID
+  // Only use config_id if explicitly requested by client; never default to a config ID
   const configId = searchParams.get("config_id")
 
   // CSRF: bind the callback to this browser. The callback refuses a code

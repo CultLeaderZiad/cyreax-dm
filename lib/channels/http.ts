@@ -3,10 +3,10 @@ import type { FetchLike, SendOutcome } from "@/lib/channels/types"
 /**
  * Graph error codes that mean "throttled, nothing was sent": app/page/user
  * rate limits (4, 17, 32, 613), Messenger/IG business-use-case limits
- * (80001-80009) and WhatsApp throughput/pair-rate (130429, 131056).
+ * (80001-80009).
  * Only these are retried, so a retry can never double-send.
  */
-const THROTTLE_CODES = new Set([4, 17, 32, 613, 80001, 80002, 80003, 80004, 80005, 80006, 80008, 80009, 130429, 131056])
+const THROTTLE_CODES = new Set([4, 17, 32, 613, 80001, 80002, 80003, 80004, 80005, 80006, 80008, 80009])
 
 export function isThrottled(status: number, json: any): boolean {
   if (status === 429) return true

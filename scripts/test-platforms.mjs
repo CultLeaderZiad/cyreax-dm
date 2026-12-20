@@ -26,7 +26,7 @@ async function testPlatforms() {
   const { data: users } = await supabase.from("users").select("id").limit(1)
   const userId = users[0].id
 
-  const platforms = ["instagram", "facebook", "messenger", "whatsapp", "telegram"]
+  const platforms = ["instagram", "facebook", "messenger", "telegram"]
 
   for (const p of platforms) {
     const { data, error } = await supabase.from("automation_events").insert({

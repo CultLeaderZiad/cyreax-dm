@@ -89,7 +89,7 @@ async function main() {
 
   const contacts = [
     { channel: "instagram", external_id: "demo-sara-adel", display_name: "Sara Adel", username: "sara.adel" },
-    { channel: "whatsapp", external_id: "demo-omar-khaled", display_name: "عمر خالد", phone: "+966500000000" },
+    { channel: "telegram", external_id: "demo-omar-khaled", display_name: "عمر خالد" },
   ]
   for (const contact of contacts) {
     const saved = await supabase.from("contacts").upsert({

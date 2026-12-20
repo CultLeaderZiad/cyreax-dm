@@ -66,7 +66,7 @@ export const en = {
   feat2Title: "Intelligent AI Persona",
   feat2Desc: "Configure custom system instructions, brand tone, temperature, and BYOK (OpenAI, Anthropic, Gemini, Groq) to reply in your brand's voice.",
   feat3Title: "Omnichannel Inbox",
-  feat3Desc: "Manage Instagram, Facebook, and upcoming WhatsApp conversations from a single unified high-speed dashboard.",
+  feat3Desc: "Manage Instagram, Facebook, and Telegram conversations from a single unified high-speed dashboard.",
   feat4Title: "Policy-Compliant Delivery",
   feat4Desc: "Built-in rate limiting adhering to official Meta platform guidelines to guarantee dependable message delivery.",
 

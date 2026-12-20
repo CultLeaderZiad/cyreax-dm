@@ -280,7 +280,7 @@ describe("flow window rules and pause", () => {
     edges: [edge("trigger", "send")],
   }
 
-  function proactive(channel: any, lastInboundAt: any, extra: { templateApproved?: boolean; templateName?: string } = {}) {
+  function proactive(channel: any, lastInboundAt: any) {
     const waiting = run({
       id: "run-w",
       channel,
@@ -292,7 +292,7 @@ describe("flow window rules and pause", () => {
     const withDelay: FlowGraph = {
       nodes: [
         { id: "wait", type: "smart_delay", position: { x: 0, y: 0 }, data: { delayMs: 1000, respectWindow: false, skipIfReplied: false } },
-        { id: "send", type: "send_message", position: { x: 0, y: 0 }, data: { text: "ping", waitFor: "none", ...extra } },
+        { id: "send", type: "send_message", position: { x: 0, y: 0 }, data: { text: "ping", waitFor: "none" } },
       ],
       edges: [edge("wait", "send")],
     }
@@ -303,7 +303,6 @@ describe("flow window rules and pause", () => {
       signal: { kind: "delay", eventId: "d1", inboundJustNow: false },
       expectedStepToken: waiting.stepToken,
       now: NOW,
-      templateApproved: extra.templateApproved === true,
     })
   }
 
@@ -324,31 +323,6 @@ describe("flow window rules and pause", () => {
     const closed = proactive("instagram", new Date(NOW - HUMAN_AGENT_WINDOW_MS - 60_000).toISOString())
     assert.equal(closed.effects.some((effect) => effect.type === "send"), false)
     assert.equal(effectOf(closed, "blocked").reason, "outside_window")
-  })
-
-  it("blocks WhatsApp outside 24h unless an approved template is going to an opted-in contact", () => {
-    const blocked = proactive("whatsapp", new Date(NOW - STANDARD_WINDOW_MS - 1000).toISOString())
-    assert.equal(effectOf(blocked, "blocked").reason, "whatsapp_template_required")
-    const allowed = proactive("whatsapp", new Date(NOW - STANDARD_WINDOW_MS - 1000).toISOString(), {
-      templateName: "order_update",
-      templateApproved: true,
-    })
-    const opted = applyIncoming({
-      graph: allowed.run ? {
-        nodes: [
-          { id: "wait", type: "smart_delay", position: { x: 0, y: 0 }, data: { delayMs: 1000, respectWindow: false, skipIfReplied: false } },
-          { id: "send", type: "send_message", position: { x: 0, y: 0 }, data: { text: "ping", templateName: "order_update", waitFor: "none" } },
-        ],
-        edges: [edge("wait", "send")],
-      } : graph,
-      run: run({ id: "run-w", channel: "whatsapp", status: "waiting", waitKind: "delay", currentNodeId: "wait", stepToken: "run-w:wait:1" }),
-      contact: contact({ channel: "whatsapp", optedIn: true, lastInboundAt: new Date(NOW - STANDARD_WINDOW_MS - 1000).toISOString() }),
-      signal: { kind: "delay", eventId: "d", inboundJustNow: false },
-      expectedStepToken: "run-w:wait:1",
-      now: NOW,
-      templateApproved: true,
-    })
-    assert.equal(opted.effects.some((effect) => effect.type === "send"), true)
   })
 
   it("lets Telegram send with no window and holds a paused bot", () => {
@@ -388,13 +362,6 @@ describe("flow window rules and pause", () => {
 
 describe("broadcast compliance", () => {
   const base = { now: NOW, lastInboundAt: new Date(NOW).toISOString(), optedIn: false, optedOut: false }
-
-  it("requires an approved WhatsApp template and opt-in, even inside the window", () => {
-    assert.equal(evaluateBroadcastCompliance({ ...base, channel: "whatsapp" }).reason, "whatsapp_not_opted_in")
-    assert.equal(evaluateBroadcastCompliance({ ...base, channel: "whatsapp", optedIn: true }).reason, "whatsapp_template_required")
-    assert.equal(evaluateBroadcastCompliance({ ...base, channel: "whatsapp", optedIn: true, templateName: "promo", templateApproved: false }).reason, "whatsapp_template_not_approved")
-    assert.equal(evaluateBroadcastCompliance({ ...base, channel: "whatsapp", optedIn: true, templateName: "promo", templateApproved: true, lastInboundAt: null }).allowed, true)
-  })
 
   it("keeps Instagram and Messenger inside the window unless a valid tag is set", () => {
     assert.equal(evaluateBroadcastCompliance({ ...base, channel: "instagram" }).allowed, true)
@@ -436,16 +403,6 @@ describe("broadcast compliance", () => {
     assert.equal(plan.jobs.length, 1)
     assert.equal(plan.jobs[0].contactExternalId, "a")
     assert.equal(plan.jobs[0].nextAttemptAt, NOW)
-    const blocked = planBroadcast({
-      broadcastId: "b2",
-      channel: "whatsapp",
-      contacts: [{ ...people[0], channel: "whatsapp", externalId: "w", optedIn: false }],
-      segment: { all: true },
-      now: NOW,
-      perMinute: 30,
-    }, () => ({ allowed: false, reason: "whatsapp_not_opted_in" }))
-    assert.equal(blocked.jobs.length, 0)
-    assert.equal(blocked.skipped[0].reason, "whatsapp_not_opted_in")
     assert.equal(nextRecipientStatus("sent", "opened"), "opened")
     assert.equal(nextRecipientStatus("clicked", "opened"), "clicked")
     const rollup = rollupBroadcast(["sent", "opened", "clicked", "skipped"])
@@ -569,8 +526,6 @@ describe("growth tools", () => {
 
     const ig = buildRefLink({ channel: "instagram", handle: "@nour", code: "PRICE" })
     assert.equal(ig.ok && ig.url, "https://ig.me/m/nour?ref=PRICE")
-    const wa = buildRefLink({ channel: "whatsapp", handle: "+971 50 000 0000", code: "PRICE" })
-    assert.equal(wa.ok && wa.url, "https://wa.me/971500000000?text=PRICE")
     const tg = buildRefLink({ channel: "telegram", handle: "helixa_bot", code: "PRICE" })
     assert.equal(tg.ok && tg.url, "https://t.me/helixa_bot?start=PRICE")
     const me = buildRefLink({ channel: "messenger", handle: "nourcosmetics", code: "PRICE" })
@@ -590,25 +545,13 @@ describe("growth tools", () => {
     assert.notDeepEqual(winners, pickWinners(["u1", "u2"], 1, "seed-b"))
   })
 
-  it("matches a ref and a TikTok DM only when messaging is enabled", () => {
+  it("matches a Telegram ref trigger", () => {
     assert.equal(triggerMatches({ type: "ref", channel: "telegram", refCode: "PRICE" }, {
       channel: "telegram",
       kind: "dm",
       text: "/start PRICE",
       contactExternalId: "1",
     }), true)
-    assert.equal(triggerMatches({ type: "tiktok_dm", keywords: "price" }, {
-      channel: "tiktok",
-      kind: "dm",
-      text: "price please",
-      contactExternalId: "1",
-    }, { tiktokEnabled: false }), false)
-    assert.equal(triggerMatches({ type: "tiktok_dm", keywords: "price" }, {
-      channel: "tiktok",
-      kind: "dm",
-      text: "price please",
-      contactExternalId: "1",
-    }, { tiktokEnabled: true }), true)
     assert.equal(triggerMatches({ type: "website_visitor", firstOnly: true }, {
       channel: "webchat",
       kind: "dm",

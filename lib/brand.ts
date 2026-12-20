@@ -23,7 +23,8 @@ function resolveAppUrl(): string {
       return val.startsWith("http") ? val.trim() : `https://${val.trim()}`
     }
   }
-  return "https://cyreax-dm.vercel.app"
+  // No configured URL: use the local dev origin, never a guessed production host.
+  return "http://localhost:3000"
 }
 
 export const BRAND = {
@@ -58,7 +59,6 @@ export const brand = {
   supportEmail: BRAND.emails.support || "support@cyreax.com",
   billingEmail: BRAND.emails.billing || "billing@cyreax.com",
   vodafoneCashNumber: env("NEXT_PUBLIC_VODAFONE_CASH_NUMBER") || "",
-  whatsappSupport: env("NEXT_PUBLIC_WHATSAPP_SUPPORT") || "",
   websiteUrl: BRAND.appUrl,
   docsUrl: `${BRAND.appUrl}/docs`,
 } as const

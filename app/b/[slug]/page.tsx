@@ -38,7 +38,7 @@ export default function BioPage() {
         <input className="w-full h-11 px-3 rounded-xl border border-slate-200" placeholder="Phone" value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} />
         <label className="flex items-center gap-2 text-sm text-slate-600">
           <input type="checkbox" checked={form.optIn} onChange={(event) => setForm({ ...form, optIn: event.target.checked })} />
-          WhatsApp updates are ok
+          Message updates are ok
         </label>
         {error && <p className="text-sm text-rose-600">{error}</p>}
         {done && <p className="text-sm text-emerald-700">{done}</p>}

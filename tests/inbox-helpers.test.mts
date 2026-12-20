@@ -22,8 +22,8 @@ test('contact display name formatting', async (t) => {
     )
     // UUID fallback
     assert.equal(
-      displayName({ display_name: 'f47ac10b-58cc-4372-a567-0e02b2c3d479', platform: 'whatsapp' }),
-      'WhatsApp user · 3d479'
+      displayName({ display_name: 'f47ac10b-58cc-4372-a567-0e02b2c3d479', platform: 'telegram' }),
+      'Telegram user · 3d479'
     )
     // String input fallback
     assert.equal(displayName('cnt_998812345'), 'User · 12345')

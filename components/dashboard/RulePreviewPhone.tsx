@@ -65,7 +65,6 @@ const PLATFORM_PREVIEW: Record<string, { outgoing: string; headerLabel: string }
   messenger: { outgoing: "bg-[#0084FF]", headerLabel: "Messenger" },
   facebook:  { outgoing: "bg-[#1877F2]", headerLabel: "Facebook" },
   telegram:  { outgoing: "bg-[#2AABEE]", headerLabel: "Telegram" },
-  whatsapp:  { outgoing: "bg-[#25D366]", headerLabel: "WhatsApp" },
 }
 
 /* ── Component ── */
@@ -251,7 +250,7 @@ export function RulePreviewPhone({
             <>
               <div className="flex justify-end items-end gap-1.5 animate-in fade-in zoom-in-95 duration-200">
                 <div className={`${outgoingBubble} text-white rounded-2xl rounded-br-sm px-3.5 py-2 text-[13px] max-w-[80%] leading-snug`}>
-                  What is your phone/WhatsApp number?
+                  What is your phone number?
                 </div>
               </div>
               <div className="flex justify-start items-end gap-2">
@@ -277,7 +276,7 @@ export function RulePreviewPhone({
                   U
                 </div>
                 <div className="bg-[#262626] text-white rounded-2xl rounded-bl-sm px-3.5 py-2 text-[13px] max-w-[75%] leading-snug">
-                  customer@example.com
+                  name@email.com
                 </div>
               </div>
             </>

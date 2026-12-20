@@ -9,6 +9,9 @@ import { join } from "node:path"
 import { describe, it } from "node:test"
 
 const ROOTS = ["app/dashboard", "components", "app/pricing", "app/checkout"]
+const WIDE_ROOTS = ["app", "components", "lib"]
+// Legacy queue rows for the removed channels are dropped here on purpose.
+const WIDE_ALLOW = new Set(["lib/inbound-worker.ts"])
 const FORBIDDEN: Array<[RegExp, string]> = [
   [/delta="[+-]\d/, "a hardcoded KPI delta"],
   [/sparklinePoints=\{\[\d/, "a hardcoded sparkline series"],
@@ -21,6 +24,13 @@ const FORBIDDEN: Array<[RegExp, string]> = [
   [/\bHelix(a)?\b/, "the old product name"],
   [/set to be added soon/i, "a stale roadmap promise"],
   [/Oct 4 . Oct 10/, "a fixed date range label"],
+]
+
+const WIDE_FORBIDDEN: Array<[RegExp, string]> = [
+  [/whatsapp|tiktok/i, "a WhatsApp or TikTok reference (both channels were removed)"],
+  [/pay\.cyreax\.com|cal\.com\/booking/, "a made-up payment or booking link"],
+  [/cyreax-dm\.vercel\.app/, "a hardcoded production host"],
+  [/customer@example\.com/, "a made-up customer email"],
 ]
 
 function files(dir: string): string[] {
@@ -37,6 +47,16 @@ describe("no fabricated data in the UI", () => {
   for (const [pattern, what] of FORBIDDEN) {
     it(`contains no ${what}`, () => {
       const hits = sources.filter((s) => pattern.test(s.text)).map((s) => s.path)
+      assert.deepEqual(hits, [])
+    })
+  }
+
+  const wide = WIDE_ROOTS.flatMap((root) => files(root))
+    .filter((path) => !WIDE_ALLOW.has(path))
+    .map((path) => ({ path, text: readFileSync(path, "utf8") }))
+  for (const [pattern, what] of WIDE_FORBIDDEN) {
+    it(`app, components and lib contain no ${what}`, () => {
+      const hits = wide.filter((s) => pattern.test(s.text)).map((s) => s.path)
       assert.deepEqual(hits, [])
     })
   }

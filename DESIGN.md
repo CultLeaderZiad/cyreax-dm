@@ -41,7 +41,7 @@ Purpose: A single canonical reference for humans and coding agents (Cursor, Free
 | `--bubble-out` | `#1E2230` | Human agent outbound chat bubble (deep navy) |
 
 ### Channel Brand Colors
-Instagram (gradient), Facebook (`#1877F2`), WhatsApp (`#25D366`), TikTok (`#000000`), Telegram (`#27A7E7`) appear **strictly** inside the 18px / 32px channel badge. Never use channel colors as button fills or background sweeps.
+Instagram (gradient), Facebook (`#1877F2`), Telegram (`#27A7E7`) appear **strictly** inside the 18px / 32px channel badge. Never use channel colors as button fills or background sweeps.
 
 ### Logo
 The Cyreax logo renders in flat placement in app chrome: no extra glow, drop-shadow, gradient, or animation on top of the asset. The wordmark reads "CYREAX". Render "DM" as plain text next to it (`BRAND.name` = "Cyreax DM").

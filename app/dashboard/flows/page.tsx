@@ -49,7 +49,7 @@ const FLOW_TEMPLATES = [
   },
   {
     name: "Order Tracking & Status Inquiry",
-    channel: "whatsapp" as ChannelType,
+    channel: "instagram" as ChannelType,
     description: "Collects customer phone or order ID and returns live shipment tracking from carrier.",
     trigger: 'Keyword: "فين طلبي" / "Track order"',
   },
@@ -161,7 +161,6 @@ export default function FlowsPage() {
               { id: "all", label: "All channels" },
               { id: "instagram", label: "Instagram" },
               { id: "messenger", label: "Messenger" },
-              { id: "whatsapp", label: "WhatsApp" },
             ].map((c) => (
               <button
                 key={c.id}
@@ -323,7 +322,6 @@ export default function FlowsPage() {
               >
                 <option value="instagram">Instagram</option>
                 <option value="messenger">Messenger</option>
-                <option value="whatsapp">WhatsApp</option>
                 <option value="telegram">Telegram</option>
               </select>
             </div>

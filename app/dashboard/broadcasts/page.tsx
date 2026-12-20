@@ -117,7 +117,7 @@ export default function BroadcastsPage() {
               Broadcasts & Drip Campaigns
             </h1>
             <p className="text-[12.5px] text-[var(--t3)]">
-              Send compliant mass messages across WhatsApp, Instagram, Messenger, and Telegram.
+              Send compliant mass messages across Instagram, Messenger, and Telegram.
             </p>
           </div>
 
@@ -174,7 +174,7 @@ export default function BroadcastsPage() {
               <div className="text-[12px] text-[var(--t2)] leading-relaxed space-y-1">
                 <span className="font-semibold text-[var(--t1)] block">Compliance & Policy Rules</span>
                 <p>
-                  Instagram & Messenger allow messaging contacts within the active 24-hour window, or up to 7 days with the HUMAN_AGENT tag. WhatsApp requires an approved Meta template for initiated chats.
+                  Instagram & Messenger allow messaging contacts within the active 24-hour window, or up to 7 days with the HUMAN_AGENT tag.
                 </p>
               </div>
             </div>
@@ -280,7 +280,6 @@ export default function BroadcastsPage() {
                       >
                         <option value="instagram">Instagram Direct</option>
                         <option value="messenger">Facebook Messenger</option>
-                        <option value="whatsapp">WhatsApp Business</option>
                         <option value="telegram">Telegram Channel/Bot</option>
                       </select>
                     </div>

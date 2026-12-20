@@ -1,7 +1,13 @@
 import { createHmac, timingSafeEqual } from "crypto"
 import { minorUnits } from "@/lib/money"
 import type { FetchLike } from "@/lib/channels/types"
-import { BRAND } from "@/lib/brand"
+import { BRAND, brand } from "@/lib/brand"
+
+// Payment providers require an email. When the buyer left none, use the
+// workspace operator billing address instead of a made-up one.
+function billingFallbackEmail(): string {
+  return brand.billingEmail
+}
 
 export type PaymentProviderId = "paymob" | "stripe" | "tap"
 
@@ -142,7 +148,7 @@ export async function createPaymobLink(input: PaymentLinkRequest, config: Paymob
       order_id: orderJson.id,
       billing_data: {
         apartment: "NA",
-        email: input.customer?.email || "customer@example.com",
+        email: input.customer?.email || billingFallbackEmail(),
         floor: "NA",
         first_name: name[0] || "Customer",
         street: "NA",
@@ -267,7 +273,7 @@ export async function createTapLink(input: PaymentLinkRequest, config: TapConfig
       customer: {
         first_name: name[0] || "Customer",
         last_name: name.slice(1).join(" ") || BRAND.name,
-        email: input.customer?.email || "customer@example.com",
+        email: input.customer?.email || billingFallbackEmail(),
         phone: input.customer?.phone ? { country_code: "966", number: input.customer.phone.replace(/\D/g, "").slice(-12) } : undefined,
       },
       source: { id: "src_all" },

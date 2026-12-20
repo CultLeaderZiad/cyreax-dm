@@ -142,29 +142,23 @@ describe("meta webhook verify token", () => {
     const env = {
       INSTAGRAM_WEBHOOK_VERIFY_TOKEN: "ig-token-000001",
       FACEBOOK_WEBHOOK_VERIFY_TOKEN: "fb-token-000002",
-      WHATSAPP_WEBHOOK_VERIFY_TOKEN: "wa-token-000003",
       META_VERIFY_TOKEN: "shared-meta-04",
       WEBHOOK_VERIFY_TOKEN: "shared-hook-05",
     }
-    assert.equal(metaVerifyTokenMatches("whatsapp", "wa-token-000003", env), true)
-    for (const other of ["ig-token-000001", "fb-token-000002", "shared-meta-04", "shared-hook-05"]) {
-      assert.equal(metaVerifyTokenMatches("whatsapp", other, env), false, `WhatsApp accepted ${other}`)
-    }
     assert.equal(metaVerifyTokenMatches("instagram", "ig-token-000001", env), true)
-    assert.equal(metaVerifyTokenMatches("instagram", "wa-token-000003", env), false)
     assert.equal(metaVerifyTokenMatches("instagram", "fb-token-000002", env), false)
     assert.equal(metaVerifyTokenMatches("facebook", "fb-token-000002", env), true)
     assert.equal(metaVerifyTokenMatches("facebook", "ig-token-000001", env), false)
-    // WhatsApp unset: no fallback to another product's token.
-    assert.equal(metaVerifyTokenMatches("whatsapp", "ig-token-000001", { INSTAGRAM_WEBHOOK_VERIFY_TOKEN: "ig-token-000001" }), false)
+    // Facebook unset: no fallback to another product's token.
+    assert.equal(metaVerifyTokenMatches("facebook", "ig-token-000001", { INSTAGRAM_WEBHOOK_VERIFY_TOKEN: "ig-token-000001" }), false)
   })
   it("has no built-in fallback tokens and fails closed when none is configured", () => {
     for (const leaked of ["GlymL4xsz3vkDEZ0FwS6XHpN2aUTICJ1", "cyreax_dm_verify_2026", "cyreax_verify_token"]) {
-      for (const product of ["instagram", "facebook", "whatsapp"] as const) {
+      for (const product of ["instagram", "facebook"] as const) {
         assert.equal(metaVerifyTokenMatches(product, leaked, {}), false)
       }
     }
-    for (const [file, product] of [["app/api/instagram/webhook/route.ts", "instagram"], ["app/api/facebook/webhook/route.ts", "facebook"], ["app/api/whatsapp/webhook/route.ts", "whatsapp"]]) {
+    for (const [file, product] of [["app/api/instagram/webhook/route.ts", "instagram"], ["app/api/facebook/webhook/route.ts", "facebook"]]) {
       const source = readFileSync(file, "utf8")
       assert.doesNotMatch(source, /cyreax_dm_verify_2026|cyreax_verify_token|GlymL4/, file)
       assert.doesNotMatch(source, /toLowerCase\(\) === candidate/, file)
@@ -208,17 +202,6 @@ describe("webhook replay produces exactly one queued event", () => {
     assert.deepEqual(second, { accepted: 0, duplicates: 1 })
     assert.equal(db.keys.size, 1)
   })
-  it("a WhatsApp message id retried in a new envelope is still one event", async () => {
-    const wa = (time: number) => ({
-      object: "whatsapp_business_account",
-      entry: [{ id: "waba", changes: [{ field: "messages", value: { metadata: { phone_number_id: "p1" }, messages: [{ id: "wamid.X", timestamp: String(time), text: { body: "hi" } }] } }] }],
-    })
-    const db = fakeQueueDb()
-    await enqueueInboundEvents(db, splitInboundEvents("whatsapp", wa(1)))
-    const again = await enqueueInboundEvents(db, splitInboundEvents("whatsapp", wa(1)))
-    assert.equal(again.accepted, 0)
-    assert.equal(db.keys.size, 1)
-  })
 })
 
 const { createHmac } = await import("node:crypto")
@@ -233,14 +216,13 @@ function signedRequest(url: string, body: string, secret: string | null, header 
 describe("webhook routes reject unsigned and forged deliveries", () => {
   const body = JSON.stringify({ object: "instagram", entry: [{ id: "1", messaging: [{ message: { mid: "m", text: "hi" } }] }] })
 
-  it("instagram, facebook and whatsapp: forged signature is 401", async () => {
+  it("instagram and facebook: forged signature is 401", async () => {
     process.env.INSTAGRAM_APP_SECRET = "real-secret"
     process.env.FACEBOOK_APP_SECRET = "real-secret"
     process.env.META_APP_SECRET = "real-secret"
     const routes = [
       ["app/api/instagram/webhook/route.ts", "https://x.test/api/instagram/webhook"],
       ["app/api/facebook/webhook/route.ts", "https://x.test/api/facebook/webhook"],
-      ["app/api/whatsapp/webhook/route.ts", "https://x.test/api/whatsapp/webhook"],
     ] as const
     for (const [file, url] of routes) {
       const mod = await import(`../${file}?forged`)
@@ -255,22 +237,11 @@ describe("webhook routes reject unsigned and forged deliveries", () => {
     delete process.env.INSTAGRAM_APP_SECRET
     delete process.env.META_APP_SECRET
     delete process.env.FACEBOOK_APP_SECRET
-    for (const file of ["app/api/instagram/webhook/route.ts", "app/api/whatsapp/webhook/route.ts", "app/api/facebook/webhook/route.ts"]) {
+    for (const file of ["app/api/instagram/webhook/route.ts", "app/api/facebook/webhook/route.ts"]) {
       const mod = await import(`../${file}?nosecret`)
       const res = await mod.POST(signedRequest("https://x.test/hook", body, ""))
       assert.equal(res.status, 401, file)
     }
-  })
-
-  it("tiktok: forged signature is 401", async () => {
-    process.env.TIKTOK_APP_SECRET = "tt-secret"
-    const mod = await import("../app/api/tiktok/webhook/route.ts")
-    const req = new NextRequest("https://x.test/api/tiktok/webhook", {
-      method: "POST",
-      body: "{}",
-      headers: { "tiktok-signature": `t=${Math.floor(Date.now() / 1000)},s=deadbeef` },
-    })
-    assert.equal((await mod.POST(req)).status, 401)
   })
 })
 

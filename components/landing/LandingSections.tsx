@@ -14,9 +14,7 @@ import { TRIAL_DAYS, TRIAL_PLAN_ID } from "@/lib/billing/plans"
 const CHANNELS = [
   { id: "instagram", label: "Instagram" },
   { id: "facebook", label: "Facebook" },
-  { id: "whatsapp", label: "WhatsApp" },
   { id: "telegram", label: "Telegram" },
-  { id: "tiktok", label: "TikTok" },
 ] as const
 
 export function ChannelsStrip({ isAr }: { isAr: boolean }) {
@@ -37,7 +35,7 @@ export function ChannelsStrip({ isAr }: { isAr: boolean }) {
 
 export function HowItWorks({ isAr }: { isAr: boolean }) {
   const steps = [
-    { icon: Plug, title: isAr ? "اربط قنواتك" : "Connect your channels", desc: isAr ? "اربط إنستغرام وفيسبوك وواتساب وتيليجرام وتيك توك من لوحة واحدة، بدون كود." : "Link Instagram, Facebook, WhatsApp, Telegram and TikTok from one dashboard. No code." },
+    { icon: Plug, title: isAr ? "اربط قنواتك" : "Connect your channels", desc: isAr ? "اربط إنستغرام وفيسبوك وتيليجرام من لوحة واحدة، بدون كود." : "Link Instagram, Facebook and Telegram from one dashboard. No code." },
     { icon: Workflow, title: isAr ? "ابنِ أتمتتك" : "Build your automations", desc: isAr ? "حدد الكلمة المفتاحية أو المنشور، واكتب الرد أو اترك الذكاء الاصطناعي يجيب بصوت علامتك." : "Pick the keyword or post, write the reply, or let AI answer in your brand's voice." },
     { icon: Rocket, title: isAr ? "انمُ بتوصيات حقيقية" : "Grow with real insight", desc: isAr ? "توصيات يومية محسوبة من بياناتك الفعلية، ومساعد نمو يقترح ولا ينفذ إلا بموافقتك." : "Daily recommendations computed from your own data, and a Growth Agent that suggests and only acts when you confirm." },
   ]

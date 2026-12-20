@@ -322,7 +322,6 @@ function Inspector({
               <option value="story_mention">Story mention</option>
               <option value="ice_breaker">Ice breaker</option>
               <option value="website_visitor">Website visitor</option>
-              <option value="tiktok_dm">TikTok DM</option>
               <option value="ref">Ref link</option>
               <option value="order_status">Order status</option>
             </select>
@@ -352,10 +351,7 @@ function Inspector({
           <Field label="Media URL">
             <input className={input} value={String((data.media as { url?: string } | undefined)?.url || "")} onChange={(event) => onChange({ media: event.target.value ? { type: "image", url: event.target.value } : null })} />
           </Field>
-          <Field label="WhatsApp template">
-            <input className={input} value={String(data.templateName || "")} placeholder="Approved template name" onChange={(event) => onChange({ templateName: event.target.value })} />
-          </Field>
-          <p className="text-[11px] text-slate-400">Buttons and quick replies are hidden on channels that cannot send them. TikTok sends text only.</p>
+          <p className="text-[11px] text-slate-400">Buttons and quick replies are hidden on channels that cannot send them.</p>
         </>
       )}
       {type === "public_reply" && (

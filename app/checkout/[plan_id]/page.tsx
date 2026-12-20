@@ -77,7 +77,6 @@ export default async function CheckoutPage(props: {
     instapayNumber: destinations.instapay?.local ?? null,
     instapayInternational: destinations.instapay?.international ?? null,
     supportEmail: brand.supportEmail,
-    supportWhatsapp: brand.whatsappSupport || null,
   }
 
   return (

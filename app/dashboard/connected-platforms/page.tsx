@@ -150,7 +150,7 @@ function ChannelsPageContent() {
                 Let the client connect it
               </h4>
               <p className="text-[11.5px] text-[var(--t3)]">
-                Send your client a secure link. They log in to Meta or TikTok themselves; no passwords shared with your team. Link expires in 72h.
+                Send your client a secure link. They log in to Meta themselves; no passwords shared with your team. Link expires in 72h.
               </p>
             </div>
           </div>

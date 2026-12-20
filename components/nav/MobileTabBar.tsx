@@ -65,10 +65,8 @@ export function MobileTabBar({
       icon: MessageCircle,
       href: "/dashboard/connected-platforms",
       children: [
-        { id: "whatsapp", label: "WhatsApp", href: "/dashboard/platforms/whatsapp" },
         { id: "instagram", label: "Instagram", href: "/dashboard/platforms/instagram" },
         { id: "messenger", label: "Messenger", href: "/dashboard/platforms/facebook" },
-        { id: "tiktok", label: "TikTok", href: "/dashboard/platforms/tiktok" },
         { id: "telegram", label: "Telegram", href: "/dashboard/platforms/telegram" },
       ],
     },

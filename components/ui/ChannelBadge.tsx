@@ -2,15 +2,13 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import {
   InstagramIcon,
-  WhatsAppIcon,
   FacebookIcon,
   MessengerIcon,
-  TikTokIcon,
   TelegramIcon,
   WebChatIcon,
 } from "@/components/icons/PlatformIcons"
 
-export type ChannelType = "instagram" | "whatsapp" | "facebook" | "messenger" | "tiktok" | "telegram" | "webchat"
+export type ChannelType = "instagram" | "facebook" | "messenger" | "telegram" | "webchat"
 
 interface ChannelBadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   channel: ChannelType | string
@@ -22,10 +20,6 @@ const channelMap: Record<string, { label: string; component: React.ComponentType
     label: "Instagram",
     component: InstagramIcon,
   },
-  whatsapp: {
-    label: "WhatsApp",
-    component: WhatsAppIcon,
-  },
   facebook: {
     label: "Facebook",
     component: FacebookIcon,
@@ -33,10 +27,6 @@ const channelMap: Record<string, { label: string; component: React.ComponentType
   messenger: {
     label: "Messenger",
     component: MessengerIcon,
-  },
-  tiktok: {
-    label: "TikTok",
-    component: TikTokIcon,
   },
   telegram: {
     label: "Telegram",

@@ -65,13 +65,13 @@ export function classify(pathname: string, method: string): TierRule {
   const rule = (tier: Tier): TierRule => ({ tier, ...TIERS[tier] })
 
   if (has(p, /^\/api\/cron\//)) return rule("cron")
-  if (has(p, /^\/api\/(instagram|facebook|whatsapp|tiktok)\/webhook$/) || has(p, /^\/api\/telegram\/webhook\//)) return rule("webhook")
+  if (has(p, /^\/api\/(instagram|facebook)\/webhook$/) || has(p, /^\/api\/telegram\/webhook\//)) return rule("webhook")
   if (has(p, /^\/api\/payments\/(paymob|tap|stripe)$/) || has(p, /^\/api\/meta\/(deauthorize|data-deletion)$/)) return rule("webhook")
   if (has(p, /^\/api\/webhooks\/whop$/)) return rule("webhook")
   if (!read && has(p, /^\/api\/(payments\/manual|ai-agent\/knowledge)$/)) return rule("upload")
   if (
     has(p, /^\/api\/auth\//) ||
-    has(p, /^\/api\/(instagram|facebook|tiktok)\/(auth|callback|test-login)$/) ||
+    has(p, /^\/api\/(instagram|facebook)\/(auth|callback|test-login)$/) ||
     has(p, /^\/api\/team\/accept$/) ||
     has(p, /^\/api\/newsletter\/subscribe$/) ||
     has(p, /^\/api\/data-deletion\/status$/) ||

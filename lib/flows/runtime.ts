@@ -6,10 +6,6 @@ import type { Db, NormalizedInbound, OutboundContent, SendContext } from "@/lib/
 import { RetryableInboundError, failurePlan, DEFAULT_MAX_ATTEMPTS } from "@/lib/event-pipeline"
 import { contactFromRow } from "@/lib/contacts"
 import { openAccessToken } from "@/lib/token-crypto"
-import { tiktokMessagingEnabled } from "@/lib/tiktok/config"
-import { readTikTokSettings } from "@/lib/tiktok/settings"
-import { readTikTokWindow, recordTikTokBusinessSend } from "@/lib/tiktok/windows"
-import { sendWhatsAppTemplate } from "@/lib/whatsapp/templates"
 import {
   applyIncoming,
   delayIdempotencyKey,
@@ -129,7 +125,6 @@ export async function dispatchFlowTriggers(
     throw error
   }
   const flows = data || []
-  const tiktokEnabled = tiktokMessagingEnabled()
 
   for (const event of events) {
     const contact = await loadContact(supabase, tenant.userId, event.channel, event.contactExternalId)
@@ -147,7 +142,7 @@ export async function dispatchFlowTriggers(
         continue
       }
       const trigger = asTrigger(flow.trigger)
-      if (!triggerMatches(trigger, event, { tiktokEnabled, firstSeen, referral: event.referral })) continue
+      if (!triggerMatches(trigger, event, { firstSeen, referral: event.referral })) continue
       const eventId = event.messageId || event.commentId || `${event.kind}:${event.text}`
       await insertJob(supabase, {
         user_id: tenant.userId,
@@ -413,7 +408,6 @@ async function processStartJob(supabase: Db, job: any): Promise<void> {
     commentId: payload.commentId || undefined,
     inboundJustNow: true,
   }
-  const approved = await templateApproved(supabase, job.user_id, graph)
   const result = applyIncoming({
     graph,
     run,
@@ -422,8 +416,6 @@ async function processStartJob(supabase: Db, job: any): Promise<void> {
     now: Date.now(),
     deliveredNodeIds: deliveredOf(run),
     random: Math.random,
-    tiktokEnabled: tiktokMessagingEnabled(),
-    templateApproved: approved,
     catalog: await loadCatalog(supabase, job.user_id, graph),
   })
   await commitResult(supabase, job, flow.data, result, payload.accountRef || null)
@@ -462,8 +454,6 @@ async function processResumeJob(supabase: Db, job: any): Promise<void> {
     expectedStepToken: job.step_token || run.stepToken,
     deliveredNodeIds: deliveredOf(run),
     random: Math.random,
-    tiktokEnabled: tiktokMessagingEnabled(),
-    templateApproved: await templateApproved(supabase, job.user_id, asGraph(version.data.graph)),
     catalog: await loadCatalog(supabase, job.user_id, asGraph(version.data.graph)),
   })
   if (result.stale) return
@@ -522,7 +512,6 @@ async function continueAi(supabase: Db, row: any, job: any): Promise<void> {
     expectedStepToken: run.stepToken,
     deliveredNodeIds: deliveredOf(run),
     random: Math.random,
-    tiktokEnabled: tiktokMessagingEnabled(),
   })
   await commitResult(supabase, job, flow.data, result, job.payload?.accountRef || null)
 }
@@ -748,7 +737,7 @@ async function sendFlowMessage(
   flow: any,
   run: FlowRunState,
   content: OutboundContent,
-  sender: { token: string; senderRef?: string; tiktokRegion?: string | null } | null,
+  sender: { token: string; senderRef?: string } | null,
   effect: Extract<FlowEffect, { type: "send" }>,
 ): Promise<void> {
   const channel = run.channel === "facebook" ? "messenger" : run.channel
@@ -756,40 +745,16 @@ async function sendFlowMessage(
     await recordOutbound(supabase, job, run, previewOf(content))
     return
   }
-  if (effect.templateName && channel === "whatsapp" && sender.senderRef) {
-    const outcome = await sendWhatsAppTemplate(fetch, {
-      phoneNumberId: sender.senderRef,
-      accessToken: sender.token,
-      to: run.contactExternalId,
-      name: effect.templateName,
-      language: effect.templateLanguage || "en",
-    })
-    if (!outcome.ok) throw new RetryableInboundError(outcome.error || "template send failed")
-    await recordOutbound(supabase, job, run, effect.templateName)
-    return
-  }
   const adapter = getAdapter(channel)
   if (!adapter) return
-  const tiktokWindow = channel === "tiktok" && sender.senderRef
-    ? await readTikTokWindow(supabase, sender.senderRef, run.contactExternalId)
-    : undefined
   const ctx: SendContext = {
     accessToken: sender.token,
     recipientId: run.contactExternalId,
     senderRef: sender.senderRef,
     messagingType: effect.messagingType === "MESSAGE_TAG" ? "MESSAGE_TAG" : "RESPONSE",
     tag: effect.tag,
-    tiktokRegion: channel === "tiktok" ? (sender.tiktokRegion ?? null) : undefined,
-    tiktokWindow,
   }
-  const outcome = await deliverContent(adapter, ctx, content)
-  if (channel === "tiktok" && !outcome.ok) {
-    console.warn("[tiktok] flow send blocked:", outcome.error)
-    return
-  }
-  if (channel === "tiktok" && outcome.ok && tiktokWindow && sender.senderRef) {
-    await recordTikTokBusinessSend(supabase, sender.senderRef, run.contactExternalId, tiktokWindow)
-  }
+  await deliverContent(adapter, ctx, content)
   await recordOutbound(supabase, job, run, previewOf(content))
 }
 
@@ -819,7 +784,7 @@ async function loadSender(
   userId: string | number,
   channel: string,
   accountRef?: string | null,
-): Promise<{ token: string; senderRef?: string; tiktokRegion?: string | null } | null> {
+): Promise<{ token: string; senderRef?: string } | null> {
   if (channel === "webchat" || channel === "bio") return { token: "webchat" }
   if (channel === "instagram") {
     const { data } = await supabase.from("users").select("access_token, page_id, business_account_id").eq("id", userId).maybeSingle()
@@ -844,20 +809,7 @@ async function loadSender(
   } catch {
     token = row.access_token
   }
-  const settings = platform === "tiktok" ? readTikTokSettings(row.metadata) : null
-  return { token, senderRef: row.page_id || undefined, tiktokRegion: settings ? settings.region : undefined }
-}
-
-async function templateApproved(supabase: Db, userId: string | number, graph: FlowGraph): Promise<boolean> {
-  const names = graph.nodes.map((node) => node.data?.templateName).filter((name): name is string => typeof name === "string" && name.length > 0)
-  if (names.length === 0) return false
-  const { data, error } = await supabase
-    .from("whatsapp_templates")
-    .select("name, status")
-    .eq("user_id", userId)
-    .in("name", names)
-  if (error || !Array.isArray(data)) return false
-  return data.some((row: any) => String(row.status || "").toUpperCase() === "APPROVED")
+  return { token, senderRef: row.page_id || undefined }
 }
 
 async function bumpStats(supabase: Db, flowId: string, effects: FlowEffect[]): Promise<void> {
@@ -892,8 +844,6 @@ async function processBroadcastJob(supabase: Db, job: any): Promise<void> {
     lastInboundAt: contact?.last_inbound_at || null,
     optedIn: contact?.opted_in === true,
     optedOut: contact?.opted_out === true,
-    templateName: broadcast.template_name,
-    templateApproved: broadcast.template_name ? await templateIsApproved(supabase, job.user_id, broadcast.template_name) : false,
     messageTag: broadcast.message_tag,
   })
   if (!decision.allowed) {
@@ -912,16 +862,7 @@ async function processBroadcastJob(supabase: Db, job: any): Promise<void> {
     broadcastId: broadcast.id,
   })
   const sender = await loadSender(supabase, job.user_id, job.channel, null)
-  if (broadcast.template_name && job.channel === "whatsapp" && sender?.senderRef) {
-    const outcome = await sendWhatsAppTemplate(fetch, {
-      phoneNumberId: sender.senderRef,
-      accessToken: sender.token,
-      to: job.contact_external_id,
-      name: broadcast.template_name,
-      language: broadcast.template_language || "en",
-    })
-    if (!outcome.ok) throw new RetryableInboundError(outcome.error || "broadcast template failed")
-  } else if (sender && job.channel !== "webchat") {
+  if (sender && job.channel !== "webchat") {
     const adapter = getAdapter(job.channel)
     if (adapter) {
       await deliverContent(adapter, {
@@ -937,16 +878,6 @@ async function processBroadcastJob(supabase: Db, job: any): Promise<void> {
     .from("broadcast_recipients")
     .update({ status: "sent", sent_at: new Date().toISOString() })
     .eq("idempotency_key", job.idempotency_key)
-}
-
-async function templateIsApproved(supabase: Db, userId: string | number, name: string): Promise<boolean> {
-  const { data } = await supabase
-    .from("whatsapp_templates")
-    .select("status")
-    .eq("user_id", userId)
-    .eq("name", name)
-    .limit(1)
-  return String(data?.[0]?.status || "").toUpperCase() === "APPROVED"
 }
 
 async function processSequenceJob(supabase: Db, job: any): Promise<void> {
@@ -973,23 +904,13 @@ async function processSequenceJob(supabase: Db, job: any): Promise<void> {
     lastInboundAt: contact?.last_inbound_at || null,
     optedIn: contact?.opted_in === true,
     optedOut: false,
-    templateName: step.templateName || null,
-    templateApproved: step.templateName ? await templateIsApproved(supabase, job.user_id, step.templateName) : false,
     messageTag: step.messageTag || null,
   })
   if (decision.allowed) {
     const sender = await loadSender(supabase, job.user_id, enrollment.channel, null)
     const content: OutboundContent = { message: step.text || "" }
     if (sender && enrollment.channel !== "webchat" && enrollment.channel !== "bio") {
-      if (step.templateName && enrollment.channel === "whatsapp" && sender.senderRef) {
-        await sendWhatsAppTemplate(fetch, {
-          phoneNumberId: sender.senderRef,
-          accessToken: sender.token,
-          to: enrollment.contact_external_id,
-          name: step.templateName,
-          language: step.templateLanguage || "en",
-        })
-      } else {
+      {
         const adapter = getAdapter(enrollment.channel)
         if (adapter) {
           await deliverContent(adapter, {

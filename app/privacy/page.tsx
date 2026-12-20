@@ -35,7 +35,7 @@ export default function PrivacyPage() {
                         <ul className="list-disc ps-6 space-y-2 mt-2">
                             <li><strong className="text-white">Account information:</strong> your email address, username, and authentication credentials (managed through Supabase Auth, including optional Google sign-in), and the plan you choose.</li>
                             <li><strong className="text-white">Workspace data you type in:</strong> automation rules, flows, broadcasts, product catalog, and knowledge-base text.</li>
-                            <li><strong className="text-white">Connected platform data:</strong> when you connect Instagram, Facebook, WhatsApp, or TikTok, we store the account or page identifiers and the access tokens those platforms issue. Tokens are encrypted at rest. We also store the automation rules you create and the message content those platforms send to our webhooks — including comments, direct messages, and story interactions — so they can appear in your inbox and trigger your automations.</li>
+                            <li><strong className="text-white">Connected platform data:</strong> when you connect Instagram, Facebook, or Telegram, we store the account or page identifiers and the access tokens those platforms issue. Tokens are encrypted at rest. We also store the automation rules you create and the message content those platforms send to our webhooks — including comments, direct messages, and story interactions — so they can appear in your inbox and trigger your automations.</li>
                             <li><strong className="text-white">Contacts:</strong> display name, handle, phone, or email when a person sends that information in a message.</li>
                             <li><strong className="text-white">Telegram bot data:</strong> if you connect a Telegram bot, we store the bot token you provide and the messages your bot receives and sends through {BRAND.short}.</li>
                             <li><strong className="text-white">AI keys (BYOK):</strong> if you connect your own AI provider keys (&quot;Bring Your Own Key&quot; — e.g. Gemini, OpenAI, Anthropic, OpenRouter), those API keys are stored so {BRAND.short} can make AI calls on your behalf. They are never displayed back in full in the dashboard.</li>
@@ -59,9 +59,9 @@ export default function PrivacyPage() {
                     </section>
 
                     <section>
-                        <h2 className="text-2xl font-bold text-white mb-4">3. Meta, WhatsApp, and TikTok</h2>
+                        <h2 className="text-2xl font-bold text-white mb-4">3. Meta and Telegram</h2>
                         <p>
-                            Instagram, Facebook, WhatsApp, and TikTok are separate controllers for the data they hold.
+                            Instagram, Facebook, and Telegram are separate controllers for the data they hold.
                             {BRAND.name} receives only what their APIs deliver after you grant the permissions listed in the
                             app review. Disconnecting a channel, or removing the connection in platform settings, stops new
                             deliveries. The data-deletion instructions and confirmation page are at{" "}
@@ -93,8 +93,7 @@ export default function PrivacyPage() {
                         <ul className="list-disc ps-6 space-y-2 mt-2">
                             <li><strong className="text-white">Supabase</strong> — database hosting, authentication, and storage. Your account data, connected-platform tokens, message content, and BYOK keys are stored in Supabase (Postgres).</li>
                             <li><strong className="text-white">Paymob and Tap</strong> — card payment processing where offered. Card details are entered on the provider&apos;s secure checkout; we receive only customer identifiers, subscription status, and payment confirmation.</li>
-                            <li><strong className="text-white">Meta (Facebook, Instagram, and WhatsApp)</strong> — when you connect Facebook or Instagram, our dashboard loads the Facebook JavaScript SDK (connect.facebook.net) on Connected Platforms to run the OAuth login dialog. When connected, message and comment data flows through Meta&apos;s APIs to run your automations.</li>
-                            <li><strong className="text-white">TikTok</strong> — business account identifiers, tokens, comments, and messages delivered through TikTok Business API.</li>
+                            <li><strong className="text-white">Meta (Facebook and Instagram)</strong> — when you connect Facebook or Instagram, our dashboard loads the Facebook JavaScript SDK (connect.facebook.net) on Connected Platforms to run the OAuth login dialog. When connected, message and comment data flows through Meta&apos;s APIs to run your automations.</li>
                             <li><strong className="text-white">Telegram</strong> — bot tokens and messages processed via Telegram Bot API.</li>
                             <li><strong className="text-white">AI providers</strong> — message content is sent to your configured AI provider: Groq (platform default for auto-replies), or your BYOK keys (Google Gemini, OpenRouter, Anthropic, OpenAI). Only the text required to generate the specific reply is sent.</li>
                             <li><strong className="text-white">Sentry</strong> — application error monitoring and crash diagnostics. We do not send message bodies, passwords, or access tokens in error reports.</li>

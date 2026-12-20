@@ -25,8 +25,6 @@ export interface EngineInput {
   expectedStepToken?: string | null
   deliveredNodeIds?: string[]
   random?: () => number
-  tiktokEnabled?: boolean
-  templateApproved?: boolean
   catalog?: CatalogProduct[]
 }
 
@@ -371,8 +369,6 @@ function walk(
       delivered,
       now: input.now,
       inboundJustNow,
-      tiktokEnabled: input.tiktokEnabled !== false,
-      templateApproved: input.templateApproved === true,
       commentId: input.signal.commentId || run.context.commentId,
       catalog: input.catalog || [],
     })
@@ -394,8 +390,6 @@ function execNode(input: {
   delivered: Set<string>
   now: number
   inboundJustNow: boolean
-  tiktokEnabled: boolean
-  templateApproved: boolean
   commentId?: string
   catalog: CatalogProduct[]
 }): "continue" | "stop" | "hold" {
@@ -528,7 +522,6 @@ function execNode(input: {
         lastInboundAt: contact.lastInboundAt,
         inboundJustNow: input.inboundJustNow,
         optedIn: contact.optedIn,
-        tiktokEnabled: input.tiktokEnabled,
       })
       if (!decision.allowed) {
         effects.push({ type: "blocked", nodeId: node.id, reason: decision.reason || "outside_window" })
@@ -576,7 +569,6 @@ function execNode(input: {
         lastInboundAt: contact.lastInboundAt,
         inboundJustNow: input.inboundJustNow,
         optedIn: contact.optedIn,
-        tiktokEnabled: input.tiktokEnabled,
       })
       if (!decision.allowed) {
         effects.push({ type: "blocked", nodeId: node.id, reason: decision.reason || "outside_window" })
@@ -604,16 +596,12 @@ function execNode(input: {
       run.currentNodeId = node.id
       return "hold"
     }
-    const templateName = data.templateName ? String(data.templateName) : undefined
     const decision = flowSendAllowed({
       channel: run.channel,
       now: input.now,
       lastInboundAt: contact.lastInboundAt,
       inboundJustNow: input.inboundJustNow,
       optedIn: contact.optedIn,
-      templateName,
-      templateApproved: input.templateApproved || data.templateApproved === true,
-      tiktokEnabled: input.tiktokEnabled,
     })
     if (!decision.allowed) {
       effects.push({ type: "blocked", nodeId: node.id, reason: decision.reason || "outside_window" })
@@ -628,11 +616,7 @@ function execNode(input: {
     }
     if (!input.delivered.has(node.id)) {
       const content = shapeContent(run.channel, data, contact, run.context)
-      effects.push({
-        ...sendEffect(node.id, content, decision),
-        templateName,
-        templateLanguage: data.templateLanguage ? String(data.templateLanguage) : undefined,
-      })
+      effects.push(sendEffect(node.id, content, decision))
     }
     effects.push({ type: "stat", nodeId: node.id, stat: "run" })
     const buttons = [...asButtons(data.buttons), ...asButtons(data.quickReplies)]

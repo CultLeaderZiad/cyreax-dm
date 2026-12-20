@@ -85,7 +85,7 @@ export function NotificationsSettingsSection() {
                   New lead captured
                 </span>
                 <span className="text-[11px] text-[var(--t3)] block">
-                  Receive an instant notice when an Instagram or TikTok lead enters your CRM.
+                  Receive an instant notice when an Instagram lead enters your CRM.
                 </span>
               </div>
               <button

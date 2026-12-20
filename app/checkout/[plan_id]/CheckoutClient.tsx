@@ -18,7 +18,6 @@ export interface CheckoutData {
   instapayNumber: string | null
   instapayInternational: string | null
   supportEmail: string
-  supportWhatsapp: string | null
 }
 
 type Method = "wallet" | "instapay"
@@ -198,16 +197,6 @@ export default function CheckoutClient({ data }: { data: CheckoutData }) {
       <a href={supportHref(reference)} className="text-[#e5a93c] hover:underline" dir="ltr">
         {data.supportEmail}
       </a>
-      {data.supportWhatsapp && (
-        <a
-          href={`https://wa.me/${data.supportWhatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(`Payment ${reference || ""}`)}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-[#e5a93c] hover:underline"
-        >
-          WhatsApp
-        </a>
-      )}
     </div>
   )
 

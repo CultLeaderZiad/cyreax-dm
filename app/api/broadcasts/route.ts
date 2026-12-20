@@ -8,12 +8,6 @@ import { evaluateBroadcastCompliance, isBroadcastTag } from "@/lib/flows/policy"
 import { isMissingTable, workspaceSession } from "@/lib/flows/session"
 import { accountIdForProfile, assertWithinLimit, incrementMeter, limitPayload, loadAccount, PlanLimitError } from "@/lib/billing/enforce"
 
-async function approved(supabase: any, userId: string | number, name: string | null | undefined): Promise<boolean> {
-  if (!name) return false
-  const { data } = await supabase.from("whatsapp_templates").select("status").eq("user_id", userId).eq("name", name).limit(1)
-  return String(data?.[0]?.status || "").toUpperCase() === "APPROVED"
-}
-
 export async function GET(request: NextRequest) {
   try {
     const session = await workspaceSession(request)
@@ -62,8 +56,6 @@ export async function POST(request: NextRequest) {
       channel,
       segment,
       content: body.content || { message: String(body.text || "") },
-      template_name: body.templateName || null,
-      template_language: body.templateLanguage || null,
       message_tag: messageTag || null,
       status: "draft",
       scheduled_at: body.scheduledAt || null,
@@ -79,7 +71,6 @@ export async function POST(request: NextRequest) {
     const contacts = await session.supabase.from("contacts").select("*").eq("user_id", session.userId).limit(2000)
     if (contacts.error) throw contacts.error
     const rows = (contacts.data || []).map(contactFromRow)
-    const templateOk = await approved(session.supabase, session.userId, body.templateName)
     const now = Date.now()
     const scheduledAt = body.scheduledAt ? Date.parse(body.scheduledAt) : now
     const plan = planBroadcast(
@@ -100,8 +91,6 @@ export async function POST(request: NextRequest) {
         now,
         scheduledAt,
         perMinute: Number(body.perMinute) || 30,
-        templateName: body.templateName || null,
-        templateApproved: templateOk,
         messageTag: messageTag || null,
       },
       (contact) =>
@@ -111,8 +100,6 @@ export async function POST(request: NextRequest) {
           lastInboundAt: contact.lastInboundAt,
           optedIn: contact.optedIn,
           optedOut: contact.optedOut,
-          templateName: body.templateName || null,
-          templateApproved: templateOk,
           messageTag: messageTag || null,
         }),
     )

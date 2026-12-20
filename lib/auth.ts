@@ -299,7 +299,7 @@ export async function requireUser(request?: NextRequest): Promise<
  * linked Instagram `users` row (if it exists), WITHOUT requiring it.
  *
  * Use this for routes that should work for ALL connected platforms
- * (Facebook, Telegram, WhatsApp) but may also need Instagram data.
+ * (Facebook, Telegram) but may also need Instagram data.
  *
  * Business tables key by `igUser.id` (int64). If igUser is null, the
  * route should fall back to platform_connections or return gracefully.

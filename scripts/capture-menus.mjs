@@ -76,7 +76,7 @@ const MOCK_CONVERSATIONS = [
     recipient_id: "lena_j",
     last_message_preview: "AI: Sent sizing guide",
     last_message_at: new Date(Date.now() - 1000 * 60 * 45).toISOString(),
-    platform: "whatsapp",
+    platform: "telegram",
     unread_count: 0,
   },
 ]

@@ -27,7 +27,6 @@ export const FLOW_TRIGGER_TYPES = [
   "story_reaction",
   "ice_breaker",
   "website_visitor",
-  "tiktok_dm",
   "ref",
   "order_status",
 ] as const
@@ -45,8 +44,6 @@ export interface FlowTrigger {
   iceBreakerId?: string | null
   question?: string | null
   refCode?: string | null
-  /** TikTok DM intent name: price, link, or hello. Matches the phrases in lib/tiktok/intents.ts. */
-  intent?: string | null
   reaction?: string | null
   /** Website visitor trigger fires only for a contact seen for the first time. */
   firstOnly?: boolean
@@ -123,8 +120,6 @@ export interface SendEffect {
   type: "send"
   nodeId: string
   content: OutboundContent
-  templateName?: string
-  templateLanguage?: string
   messagingType?: "RESPONSE" | "MESSAGE_TAG"
   tag?: "HUMAN_AGENT"
 }

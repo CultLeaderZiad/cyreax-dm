@@ -4,7 +4,7 @@
  *   bootstrap scripts; moving to nonces needs every page to render dynamically.
  *   Foreign script hosts, plugins and <base> hijacking are still blocked.
  * - img-src allows any https host: DMs, comments and profile pictures come
- *   from Meta/TikTok CDNs whose hostnames rotate.
+ *   from Meta CDNs whose hostnames rotate.
  * - connect-src lists what the browser itself calls: this app, Supabase
  *   (REST + realtime websocket), Vercel Analytics, Sentry and Meta's SDK.
  */
@@ -44,7 +44,7 @@ function contentSecurityPolicy() {
     'worker-src': ["'self'", 'blob:'],
     'object-src': ["'none'"],
     'base-uri': ["'self'"],
-    'form-action': ["'self'", 'https://www.facebook.com', 'https://www.instagram.com', 'https://www.tiktok.com'],
+    'form-action': ["'self'", 'https://www.facebook.com', 'https://www.instagram.com'],
     'frame-ancestors': ["'none'"],
   }
   const policy = Object.entries(directives).map(([key, values]) => `${key} ${values.join(' ')}`)

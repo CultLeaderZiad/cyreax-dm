@@ -44,7 +44,7 @@ export default function DataDeletionClient() {
         <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white tracking-tight">Data deletion</h1>
         <p>Last updated: September 30, 2026</p>
         <p>
-          {BRAND.name} stores the Instagram, Facebook, WhatsApp, and TikTok connection you authorize, plus the conversations and contacts that connection receives. You can disconnect a channel in the dashboard. Meta can also call our deletion callback when you remove {BRAND.name} from your Facebook settings.
+          {BRAND.name} stores the Instagram, Facebook, and Telegram connection you authorize, plus the conversations and contacts that connection receives. You can disconnect a channel in the dashboard. Meta can also call our deletion callback when you remove {BRAND.name} from your Facebook settings.
         </p>
         <section className="space-y-2">
           <h2 className="text-2xl font-bold text-white">Remove {BRAND.name} from Meta</h2>

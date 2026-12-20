@@ -139,9 +139,7 @@ export default function GrowthPage() {
             <select className={input} value={refForm.channel} onChange={(event) => setRefForm({ ...refForm, channel: event.target.value })}>
               <option value="instagram">ig.me</option>
               <option value="messenger">m.me</option>
-              <option value="whatsapp">wa.me</option>
               <option value="telegram">t.me</option>
-              <option value="tiktok">tiktok.me</option>
             </select>
           </Field>
           <Field label="Username or phone">

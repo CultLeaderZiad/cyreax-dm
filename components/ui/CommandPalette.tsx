@@ -129,11 +129,11 @@ const NAV_ITEMS: CommandItem[] = [
   {
     id: "nav-channels",
     label: "Channels",
-    description: "Connect and monitor Instagram, WhatsApp, Messenger, TikTok, Telegram",
+    description: "Connect and monitor Instagram, Messenger, Telegram",
     icon: Share2,
     href: "/dashboard/connected-platforms",
     group: "navigation",
-    keywords: ["platforms", "instagram", "whatsapp", "messenger", "tiktok", "telegram", "connect"],
+    keywords: ["platforms", "instagram", "messenger", "telegram", "connect"],
   },
   {
     id: "nav-billing",
@@ -198,11 +198,11 @@ const ACTION_ITEMS: CommandItem[] = [
   {
     id: "action-connect-channel",
     label: "Connect a channel",
-    description: "Add Instagram, WhatsApp or another platform",
+    description: "Add Instagram, Messenger or another platform",
     icon: Share2,
     href: "/dashboard/connected-platforms",
     group: "actions",
-    keywords: ["platform", "connect", "instagram", "whatsapp"],
+    keywords: ["platform", "connect", "instagram"],
   },
   {
     id: "action-invite-member",

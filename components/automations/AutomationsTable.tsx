@@ -96,7 +96,7 @@ export function AutomationsTable({
                       <div className="flex items-center gap-1.5 text-[11px] text-[var(--t3)] flex-wrap">
                         {(
                           <>
-                            {rule.platform === "telegram" || rule.platform === "whatsapp" || rule.platform === "webchat" ? (
+                            {rule.platform === "telegram" || rule.platform === "webchat" ? (
                               <Send className="w-3 h-3 text-[var(--t3)] shrink-0" />
                             ) : rule.trigger_source === "comment" ? (
                               <MessageCircle className="w-3 h-3 text-[var(--t3)] shrink-0" />
@@ -108,7 +108,7 @@ export function AutomationsTable({
                               <Star className="w-3 h-3 text-[var(--t3)] shrink-0" />
                             )}
                             <span>
-                              {rule.platform === "telegram" || rule.platform === "whatsapp" || rule.platform === "webchat"
+                              {rule.platform === "telegram" || rule.platform === "webchat"
                                 ? keywords.length > 0
                                   ? "Message contains"
                                   : "Any incoming message"

@@ -13,7 +13,7 @@ import { storyEventKey } from "@/lib/channel-ids"
  * follow. Tests exercise them without a database.
  */
 
-export type InboundPlatform = "instagram" | "facebook" | "whatsapp" | "telegram" | "tiktok" | "webchat"
+export type InboundPlatform = "instagram" | "facebook" | "telegram" | "webchat"
 
 export type QueueStatus = "pending" | "processing" | "done" | "dead"
 
@@ -114,27 +114,6 @@ export function splitInboundEvents(
     ]
   }
 
-  if (platform === "tiktok") {
-    const openId = body?.user_openid || "unknown"
-    let content = body?.content
-    if (typeof content === "string") {
-      try {
-        content = JSON.parse(content)
-      } catch {
-        content = null
-      }
-    }
-    const id = content?.message_id || content?.comment_id || payloadHash(body)
-    return [
-      {
-        platform,
-        idempotencyKey: `tiktok:${body?.event || "event"}:${id}`,
-        accountKey: `tiktok:${openId}`,
-        payload: body,
-      },
-    ]
-  }
-
   if (platform === "webchat") {
     const widget = body?.widget_id || "unknown"
     const id = body?.message_id || payloadHash(body)
@@ -146,62 +125,6 @@ export function splitInboundEvents(
         payload: body,
       },
     ]
-  }
-
-  if (platform === "whatsapp") {
-    const pieces: InboundPiece[] = []
-    for (const entry of body?.entry || []) {
-      for (const change of entry?.changes || []) {
-        const value = change?.value || {}
-        const phone = value?.metadata?.phone_number_id || entry?.id || "unknown"
-        const accountKey = `whatsapp:${phone}`
-        for (const message of value?.messages || []) {
-          const id = message?.id ? String(message.id) : payloadHash(message)
-          pieces.push({
-            platform,
-            idempotencyKey: `whatsapp:message:${id}`,
-            accountKey,
-            payload: {
-              object: body?.object || "whatsapp_business_account",
-              entry: [
-                {
-                  id: entry?.id,
-                  changes: [
-                    {
-                      field: change?.field || "messages",
-                      value: { ...value, messages: [message], statuses: undefined },
-                    },
-                  ],
-                },
-              ],
-            },
-          })
-        }
-        for (const status of value?.statuses || []) {
-          const id = `${status?.id || "status"}:${status?.status || ""}:${status?.timestamp || payloadHash(status)}`
-          pieces.push({
-            platform,
-            idempotencyKey: `whatsapp:status:${id}`,
-            accountKey,
-            payload: {
-              object: body?.object || "whatsapp_business_account",
-              entry: [
-                {
-                  id: entry?.id,
-                  changes: [
-                    {
-                      field: "messages",
-                      value: { metadata: value?.metadata, statuses: [status] },
-                    },
-                  ],
-                },
-              ],
-            },
-          })
-        }
-      }
-    }
-    return pieces.length > 0 ? pieces : [wholePiece(platform, body, "whatsapp:unknown")]
   }
 
   const pieces: InboundPiece[] = []

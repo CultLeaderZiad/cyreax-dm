@@ -13,8 +13,7 @@ that id to `published_version_id` and sets `status = live`. A run keeps the
 `version_id` it started on.
 
 Triggers: keyword DM, comment on one Reel or any post, story reply, story
-mention, story reaction, ice breaker, new website visitor, TikTok DM (only
-when `TIKTOK_MESSAGING_ENABLED` is on), and a ref code from a growth link.
+mention, story reaction, ice breaker, new website visitor, and a ref code from a growth link.
 
 Steps: send (text, https media, buttons, quick replies, shaped per channel),
 public comment reply, condition (tag, custom field, channel, follower when
@@ -22,7 +21,7 @@ known), add or remove tag, set field, smart delay, AI agent step, human
 handoff, HTTPS webhook, and jump. A jump to itself fails. A cycle stops at
 32 steps.
 
-TikTok sends text only. WhatsApp keeps at most three buttons. Public replies
+Public replies
 run on Instagram and Messenger.
 
 The canvas shows each node's run and click counts from `flow_node_stats`.
@@ -56,10 +55,7 @@ Flow replies (not broadcasts):
 
 - Instagram and Messenger use `RESPONSE` inside 24 hours and `HUMAN_AGENT`
   through 7 days.
-- WhatsApp free-form is allowed inside 24 hours. Outside it, the step needs
-  an approved template and `contacts.opted_in`.
 - Telegram and website chat have no window.
-- TikTok uses a 48-hour window and stays off unless the messaging flag is set.
 
 Opt-out words (`stop`, `unsubscribe`, `opt out`, `cancel`, `إلغاء`, `الغاء`,
 `توقف`, `ايقاف`, `إيقاف`, and the `OPT_OUT` payload) cancel runs, pending
@@ -84,14 +80,13 @@ unchanged.
 ## Broadcasts and sequences
 
 `/dashboard/broadcasts` sends to a segment of tags, fields, and channel.
-WhatsApp broadcasts always need an approved template and an opted-in contact,
-including inside 24 hours. Instagram and Messenger send inside 24 hours.
+Instagram and Messenger send inside 24 hours.
 `HUMAN_AGENT` is the only tag Meta still accepts, and only through 7 days.
 `ACCOUNT_UPDATE`, `POST_PURCHASE_UPDATE`, and `CONFIRMED_EVENT_UPDATE` were
 retired on 27 April 2026 and are rejected.
 See https://developers.facebook.com/docs/messenger-platform/send-messages/.
 Telegram and website chat
-send freely. TikTok broadcasts are refused. Opted-out contacts are skipped.
+send freely. Opted-out contacts are skipped.
 
 Jobs are spaced at `60000 / perMinute` (1–600 per minute) and drained with the
 flow queue. Opens move when that contact messages again. Clicks move when a
@@ -109,7 +104,7 @@ and a live flow for one Reel.
 `/b/{slug}` collects an email or phone into a contact on channel `bio` and
 can enqueue one flow start. The page is public.
 
-Ref links build `ig.me`, `m.me`, `wa.me`, `t.me`, and `tiktok.me` URLs with a code. The
+Ref links build `ig.me`, `m.me`, and `t.me` URLs with a code. The
 matching trigger is case-insensitive, including `/start CODE` and the
 referral field on an open-thread event. The API returns an SVG QR code.
 

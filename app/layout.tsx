@@ -30,17 +30,17 @@ export const metadata: Metadata = {
     default: `${BRAND.name} - ${BRAND.tagline}`,
     template: `%s | ${BRAND.name}`,
   },
-  description: `${BRAND.name} — Automate your DMs across Instagram, Messenger, WhatsApp, and Telegram with AI-powered conversation intelligence.`,
+  description: `${BRAND.name} — Automate your DMs across Instagram, Messenger, and Telegram with AI-powered conversation intelligence.`,
   openGraph: {
     title: `${BRAND.name} - ${BRAND.tagline}`,
-    description: "Automate your DMs across Instagram, Messenger, WhatsApp, and Telegram with AI-powered conversation intelligence.",
+    description: "Automate your DMs across Instagram, Messenger, and Telegram with AI-powered conversation intelligence.",
     siteName: BRAND.name,
     images: [{ url: "/brand/cyreax-logo.png", width: 1200, height: 630, alt: BRAND.name }],
   },
   twitter: {
     card: "summary_large_image",
     title: `${BRAND.name} - ${BRAND.tagline}`,
-    description: "Automate your DMs across Instagram, Messenger, WhatsApp, and Telegram with AI-powered conversation intelligence.",
+    description: "Automate your DMs across Instagram, Messenger, and Telegram with AI-powered conversation intelligence.",
     images: ["/brand/cyreax-logo.png"],
   },
   icons: {

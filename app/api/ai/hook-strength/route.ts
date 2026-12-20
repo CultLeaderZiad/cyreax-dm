@@ -69,7 +69,7 @@ export async function POST(request: NextRequest) {
         messages: [
           {
             role: "system",
-            content: `You are a ruthless short-form video hook doctor (Instagram Reels / TikTok).
+            content: `You are a ruthless short-form video hook doctor (Instagram Reels).
 Analyse the provided caption and its opening line. Return ONLY valid JSON with this exact shape:
 {"score": 0-100, "verdict": "strong"|"average"|"weak", "strengths": ["..."], "problems": ["..."], "rewrites": ["...", "...", "..."]}
 Rules:

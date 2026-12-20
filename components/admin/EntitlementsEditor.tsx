@@ -11,7 +11,7 @@ export function defaultLimitsFor(catalogPlanId: string | null | undefined): Plan
 }
 
 const NUMBERS: Array<{ key: "channels" | "contacts" | "aiReplies" | "aiRequests" | "broadcasts" | "workspaces" | "seats"; label: string; hint: string }> = [
-  { key: "channels", label: "Channels", hint: "Connected Instagram / Facebook / WhatsApp / Telegram / TikTok accounts" },
+  { key: "channels", label: "Channels", hint: "Connected Instagram / Facebook / Telegram accounts" },
   { key: "contacts", label: "Contacts", hint: "People the inbox can store" },
   { key: "aiReplies", label: "AI replies / month", hint: "Automatic replies to customer messages" },
   { key: "aiRequests", label: "AI requests / month", hint: "Recommendations, the Growth Agent and analytics (not auto-replies)" },

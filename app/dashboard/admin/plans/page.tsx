@@ -51,9 +51,7 @@ interface Plan {
   platforms: {
     instagram: boolean
     facebook: boolean
-    whatsapp: boolean
     telegram: boolean
-    tiktok: boolean
   }
 }
 
@@ -86,9 +84,7 @@ const EMPTY_FORM = {
   platforms: {
     instagram: true,
     facebook: true,
-    whatsapp: false,
     telegram: false,
-    tiktok: false,
   }
 }
 
@@ -189,10 +185,8 @@ export default function DashboardAdminPlansPage() {
       platforms: plan.platforms || {
         instagram: true,
         facebook: true,
-        whatsapp: false,
-        telegram: false,
-        tiktok: false,
-      }
+            telegram: false,
+          }
     })
     setDialogOpen(true)
   }

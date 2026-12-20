@@ -6,12 +6,6 @@ import { instagramNeedsReconnect } from "@/lib/instagram-token"
 import { isPlaceholderToken, openAccessToken } from "@/lib/token-crypto"
 import { FACEBOOK_GRAPH_BASE } from "@/lib/graph"
 import { unsubscribeInstagramAccount } from "@/lib/meta/subscriptions"
-import { metadataWithoutRegistrationPin } from "@/lib/whatsapp/embedded-signup"
-import {
-  releaseWhatsAppConnection,
-  shouldUnsubscribeWaba,
-  wabaIdFromConnection,
-} from "@/lib/whatsapp/connect"
 
 export async function GET(request: NextRequest) {
   const result = await requireSessionUser(request)
@@ -38,7 +32,7 @@ export async function GET(request: NextRequest) {
     })
   }
 
-  // Fetch platform connections (Facebook, Telegram, WhatsApp, Messenger).
+  // Fetch platform connections (Facebook, Telegram, Messenger).
   //
   // IMPORTANT: platform_connections.user_id is BIGINT (users.id). This used to
   // pass [users.id, account UUID] in ONE .in() filter, which made PostgREST
@@ -93,7 +87,7 @@ export async function GET(request: NextRequest) {
       id: c.id,
       platform: c.platform,
       page_id: c.page_id,
-      metadata: metadataWithoutRegistrationPin(c.metadata) || { name: c.page_id },
+      metadata: c.metadata || { name: c.page_id },
       created_at: c.connected_at,
       // Set by /api/cron/meta-token-health (and the deauthorize callback) when Meta rejects the token.
       reconnect_required: Boolean((c.metadata as any)?.reconnect_required),
@@ -188,9 +182,7 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: "Connection not found or does not belong to your account" }, { status: 404 })
     }
 
-    if (row.platform === "whatsapp") {
-      await releaseStoredWhatsApp(supabase, row)
-    } else if (row.platform === "telegram") {
+    if (row.platform === "telegram") {
       try {
         const token = openAccessToken(row.access_token)
         if (token && !isPlaceholderToken(token)) {
@@ -255,41 +247,5 @@ export async function DELETE(request: NextRequest) {
   } catch (error) {
     console.error("DELETE Error:", error)
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 })
-  }
-}
-
-async function releaseStoredWhatsApp(supabase: any, row: any) {
-  try {
-    const token = openAccessToken(row.access_token)
-    if (!token || isPlaceholderToken(token)) {
-      console.error("[whatsapp] disconnect skipped Graph cleanup because the stored token could not be read")
-      return
-    }
-    const wabaId = wabaIdFromConnection(row)
-    let unsubscribe = false
-    if (wabaId) {
-      const { data: siblings, error: siblingError } = await supabase
-        .from("platform_connections")
-        .select("id, page_id, external_account_id, metadata")
-        .eq("platform", "whatsapp")
-        .eq("user_id", row.user_id)
-        .neq("id", row.id)
-      if (siblingError) {
-        console.error("[whatsapp] could not check sibling numbers; leaving the WABA subscribed:", siblingError)
-      } else {
-        unsubscribe = shouldUnsubscribeWaba(
-          (siblings || []).map((sibling: any) => wabaIdFromConnection(sibling)),
-          wabaId,
-        )
-      }
-    }
-    await releaseWhatsAppConnection({
-      accessToken: token,
-      phoneNumberId: row.page_id ? String(row.page_id) : null,
-      wabaId,
-      unsubscribe,
-    })
-  } catch (error) {
-    console.error("[whatsapp] disconnect cleanup failed:", error)
   }
 }

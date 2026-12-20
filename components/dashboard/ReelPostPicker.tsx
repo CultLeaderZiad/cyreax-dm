@@ -30,7 +30,6 @@ const PLATFORM_LABELS: Record<string, { label: string; icon: React.ReactNode; pl
   facebook: { label: "Facebook", icon: <Facebook className="w-4 h-4" />, placeholder: "Paste Facebook post or page URL..." },
   telegram: { label: "Telegram", icon: <Send className="w-4 h-4" />, placeholder: "Paste Telegram post link or channel URL..." },
   messenger: { label: "Messenger", icon: null, placeholder: "Paste message template URL..." },
-  whatsapp: { label: "WhatsApp", icon: null, placeholder: "Paste WhatsApp message link..." },
 }
 
 export function ReelPostPicker({

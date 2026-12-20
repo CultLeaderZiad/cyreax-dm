@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic'
 import { type NextRequest, NextResponse } from "next/server"
+import { BRAND } from "@/lib/brand"
 import { getSupabaseBypassClient } from "@/lib/supabase-server"
 import { forbidBelow, loadWorkspaceContext } from "@/lib/auth"
 import { sealAccessToken } from "@/lib/token-crypto"
@@ -111,7 +112,7 @@ export async function GET(request: NextRequest) {
   const clientSecret = process.env.FACEBOOK_APP_SECRET || process.env.META_APP_SECRET || process.env.INSTAGRAM_APP_SECRET
   const host = request.headers.get("x-forwarded-host") || request.headers.get("host")
   const proto = request.headers.get("x-forwarded-proto") || "https"
-  const currentOrigin = host ? `${proto}://${host}` : (process.env.NEXT_PUBLIC_APP_URL || "https://cyreax-dm.vercel.app")
+  const currentOrigin = host ? `${proto}://${host}` : BRAND.appUrl
   let redirectUri = `${currentOrigin}/api/facebook/callback`
   if (process.env.NEXT_PUBLIC_FACEBOOK_REDIRECT_URI && process.env.NEXT_PUBLIC_FACEBOOK_REDIRECT_URI.includes(host || "")) {
     redirectUri = process.env.NEXT_PUBLIC_FACEBOOK_REDIRECT_URI
