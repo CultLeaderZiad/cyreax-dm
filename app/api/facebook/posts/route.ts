@@ -76,7 +76,7 @@ export async function GET(request: NextRequest) {
       return res.json().catch(() => ({ error: { message: "Invalid response from Facebook" } }))
     }
     const [postsData, reelsData] = await Promise.all([
-      call("posts", "id,message,created_time,full_picture,permalink_url,attachments{media_type,unshimmed_url}"),
+      call("posts", "id,message,created_time,full_picture,permalink_url,attachments{media_type,unshimmed_url,target{id}}"),
       call("video_reels", "id,description,created_time,permalink_url,picture"),
     ])
 
