@@ -64,6 +64,7 @@ const PLATFORM_THEMES: Record<
     focusBorder: string
     sendBg: string
     sendText: string
+    outBubble: string
   }
 > = {
   instagram: {
@@ -74,6 +75,7 @@ const PLATFORM_THEMES: Record<
     placeholder: "Reply on Instagram DM…",
     focusBorder: "focus-within:border-pink-500/40",
     sendBg: "bg-[var(--t1)] text-[#09090B]",
+    outBubble: "bg-gradient-to-br from-[#6D28D9] to-[#B8327A] text-white border-transparent",
     sendText: "text-[#09090B]",
   },
   telegram: {
@@ -84,6 +86,7 @@ const PLATFORM_THEMES: Record<
     placeholder: "Send Telegram message (supports Markdown)…",
     focusBorder: "focus-within:border-cyan-500/40",
     sendBg: "bg-[#229ED9] text-white",
+    outBubble: "bg-[#17709F] text-white border-transparent",
     sendText: "text-white",
   },
   facebook: {
@@ -94,6 +97,7 @@ const PLATFORM_THEMES: Record<
     placeholder: "Reply on Messenger…",
     focusBorder: "focus-within:border-blue-500/40",
     sendBg: "bg-[#0084FF] text-white",
+    outBubble: "bg-[#0866FF] text-white border-transparent",
     sendText: "text-white",
   },
   messenger: {
@@ -104,6 +108,7 @@ const PLATFORM_THEMES: Record<
     placeholder: "Reply on Messenger…",
     focusBorder: "focus-within:border-blue-500/40",
     sendBg: "bg-[#0084FF] text-white",
+    outBubble: "bg-[#0866FF] text-white border-transparent",
     sendText: "text-white",
   },
   webchat: {
@@ -114,6 +119,7 @@ const PLATFORM_THEMES: Record<
     placeholder: "Reply to website visitor…",
     focusBorder: "focus-within:border-amber-500/40",
     sendBg: "bg-[var(--gold)] text-black",
+    outBubble: "bg-[var(--goldbg)] text-[var(--t1)] border-[var(--goldline)]",
     sendText: "text-black",
   },
 }
@@ -682,14 +688,15 @@ export function ChatWindow({
                 </span>
                 <div
                   dir={isArabic ? "rtl" : "auto"}
+                  data-keep-dark={isMe && !isAi && platformTheme.outBubble.includes("text-white") ? true : undefined}
                   className={cn(
                     "rounded-2xl px-4 py-2.5 text-[15px] leading-[1.6] border break-words",
                     isArabic && "font-arabic",
                     isAi
-                      ? "rounded-tr-xs bg-[var(--goldbg)] text-[var(--t1)] border-[var(--goldline)]"
+                      ? "rounded-ee-md bg-[var(--goldbg)] text-[var(--t1)] border-[var(--goldline)]"
                       : isMe
-                      ? "rounded-tr-xs bg-[var(--bubble-out)] text-[var(--t1)] border-[#2B3042]"
-                      : "rounded-tl-xs bg-[var(--s3)] text-[var(--t1)] border-[var(--line)]"
+                      ? cn("rounded-ee-md", platformTheme.outBubble)
+                      : "rounded-es-md bg-[var(--s3)] text-[var(--t1)] border-[var(--line)]"
                   )}
                 >
                   {msg.content}

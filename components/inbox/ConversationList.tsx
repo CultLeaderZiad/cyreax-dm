@@ -254,7 +254,7 @@ export function ConversationList({ userId, selectedId, onSelect }: ConversationL
       <div className="p-3 border-b border-[var(--line)] flex flex-col gap-2.5 shrink-0 bg-[var(--bg)]">
         {/* One inbox per channel: pick Instagram, Messenger, Telegram... or see them all */}
         {channelTabs.length > 0 && (
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[12px]" role="tablist" aria-label={tr("Channels")}>
+          <div className="flex flex-wrap items-center gap-1.5 text-[12px]" role="tablist" aria-label={tr("Channels")}>
             {[{ value: "all", label: isAr ? "الكل" : tr("All"), total: rawConversations.length, unread: rawConversations.filter((c: any) => c.unread && isOpen(c)).length }, ...channelTabs].map((tab) => {
               const active = selectedChannel === tab.value
               return (
@@ -302,7 +302,7 @@ export function ConversationList({ userId, selectedId, onSelect }: ConversationL
         </div>
 
         {/* Horizontally scrollable segmented control tabs / filter chips */}
-        <div className="flex items-center gap-1.5 p-1 bg-[var(--s2)] border border-[var(--line)] rounded-[8px] overflow-x-auto no-scrollbar text-[12px]">
+        <div className="grid grid-cols-3 gap-1 p-1 bg-[var(--s2)] border border-[var(--line)] rounded-[8px] text-[12px]">
           {[
             { id: "open", label: isAr ? "مفتوح" : "Open", count: counts.open },
             { id: "needs_human", label: isAr ? "تدخل بشري" : "Needs human", count: counts.needsHuman },
@@ -318,7 +318,7 @@ export function ConversationList({ userId, selectedId, onSelect }: ConversationL
                 type="button"
                 onClick={() => setActiveTab(tab.id as TabFilter)}
                 className={cn(
-                  "px-3 py-1.5 md:py-1 rounded-[6px] font-medium transition-colors cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap min-h-[32px]",
+                  "px-2.5 py-1.5 md:py-1 rounded-[6px] font-medium transition-colors cursor-pointer flex items-center justify-center gap-1 min-w-0 whitespace-nowrap min-h-[32px]",
                   isActive
                     ? "bg-[var(--s3)] text-[var(--t1)] shadow-xs"
                     : "text-[var(--t3)] hover:text-[var(--t2)] hover:bg-[var(--s3)]/50"
