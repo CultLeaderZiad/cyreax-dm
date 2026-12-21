@@ -177,7 +177,11 @@ export async function answerWithWorkspaceAgent(input: AgentTurnRequest): Promise
   const retrieved = await retrieve(input.supabase, input.userId, input.message, input.workspaceId)
   const detection = detectDialect(input.message)
   const system = buildAgentPrompt({ settings, detection, retrieved, goal: input.goal })
-  const history = (input.history || []).slice(-8).map((item) => ({
+  // Callers often include the message being answered as the last history turn.
+  const previous = [...(input.history || [])]
+  const last = previous[previous.length - 1]
+  if (last?.role === "user" && last.content.trim() === input.message.trim()) previous.pop()
+  const history = previous.slice(-8).map((item) => ({
     role: item.role,
     content: item.content.slice(0, 2000),
   }))

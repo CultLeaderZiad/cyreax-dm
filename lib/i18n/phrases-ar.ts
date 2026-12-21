@@ -438,6 +438,7 @@ export const arPhrases: Record<string, string> = {
   "Help & docs": "المساعدة والشرح",
   "Help & support": "المساعدة والدعم",
   "Here is what you now have:": "ده اللي بقى عندك دلوقتي:",
+  "Hi! I am your AI assistant. Ask me anything to test my answers.": "أهلاً بك! أنا المساعد الذكي الخاص بك. اسألني أي سؤال لتجربة إجاباتي.",
   "Hide platform branding": "إخفاء علامة المنصة",
   "Hold to disconnect": "اضغط مطوّلًا للفصل",
   "Hold to revoke": "اضغط مطوّلًا للإلغاء",

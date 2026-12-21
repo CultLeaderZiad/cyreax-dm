@@ -27,7 +27,7 @@ export function AiPlaygroundDialog({
   const [messages, setMessages] = useState<ChatTurn[]>([
     {
       role: "assistant",
-      content: "أهلاً بك! أنا المساعد الذكي الخاص بك. اسألني أي سؤال لتجربة إجاباتي.",
+      content: "Hi! I am your AI assistant. Ask me anything to test my answers.",
     },
   ])
   const [input, setInput] = useState("")
@@ -209,7 +209,7 @@ export function AiPlaygroundDialog({
                       : "bg-[var(--s2)] border border-[var(--line)] text-[var(--t1)] rounded-tl-none"
                   )}
                 >
-                  <p className="whitespace-pre-wrap">{m.content}</p>
+                  <p className="whitespace-pre-wrap">{idx === 0 ? tr("Hi! I am your AI assistant. Ask me anything to test my answers.") : m.content}</p>
 
                   {!isUser && (m.dialect || m.confidence !== undefined || (m.sources && m.sources.length > 0)) && (
                     <div className="pt-1.5 mt-1 border-t border-[var(--line)] flex items-center flex-wrap gap-1.5 text-[10px] text-[var(--t3)]">

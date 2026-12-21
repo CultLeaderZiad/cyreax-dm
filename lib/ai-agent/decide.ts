@@ -1,7 +1,7 @@
 import { detectDialect, type DialectDetection } from "@/lib/ai-agent/dialect"
-import { applyGuardrails, type AgentSettings } from "@/lib/ai-agent/guardrails"
+import { applyGuardrails, handoffLine, isSmallTalk, type AgentSettings } from "@/lib/ai-agent/guardrails"
 import { extractLeadFields } from "@/lib/ai-agent/qualify"
-import type { RetrievedChunk } from "@/lib/ai-agent/retrieve"
+import { computeLexicalOverlap, type RetrievedChunk } from "@/lib/ai-agent/retrieve"
 
 export interface AgentDecision {
   reply: string
@@ -28,14 +28,35 @@ export function parseModelPayload(raw: string | null): ModelPayload {
   if (!raw) return {}
   const start = raw.indexOf("{")
   const end = raw.lastIndexOf("}")
-  if (start < 0 || end <= start) return { reply: raw.trim() }
+  // A cut-off JSON answer must never reach the customer as text.
+  const asText = /^\s*(```(?:json)?\s*)?\{/i.test(raw) ? {} : { reply: raw.trim() }
+  if (start < 0 || end <= start) return asText
   try {
     const parsed = JSON.parse(raw.slice(start, end + 1))
-    if (!parsed || typeof parsed !== "object") return { reply: raw.trim() }
+    if (!parsed || typeof parsed !== "object") return asText
     return parsed as ModelPayload
   } catch {
-    return { reply: raw.trim() }
+    return asText
   }
+}
+
+const FILLER = new Set(
+  "a an the is are am do does did i you we my your me it to of in on for and or can could will would how what where when have has want please هل في من على عن الى إلى انا أنا انت عندكم عندك ممكن لو يا ما ايه إيه".split(" "),
+)
+
+/**
+ * The saved answer for a question the model could not handle. Only a Q&A entry
+ * whose question clearly matches: anything looser could send the wrong answer,
+ * or an internal note, to a customer.
+ */
+function savedAnswer(message: string, top: RetrievedChunk | undefined): string {
+  const match = top?.content.match(/^\s*(?:Q|س|السؤال):\s*([^\n]+)\n\s*(?:A|ج|الجواب|الإجابة):\s*([\s\S]+)$/i)
+  if (!match) return ""
+  const words = message
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((word) => word.length > 1 && !FILLER.has(word))
+  return computeLexicalOverlap(words.join(" "), match[1]) >= 0.6 ? match[2].trim() : ""
 }
 
 /**
@@ -57,17 +78,12 @@ export function decideAgentTurn(input: {
 
   let rawReply = String(model.reply || "").trim()
   let confidence = Number(model.confidence ?? 0.8)
-  if (!rawReply && chosen.length > 0 && (chosen[0].similarity >= input.settings.minSimilarity)) {
-    const topContent = chosen[0].content
-    const parts = topContent.split(/\n\s*(?:A|الجواب|الإجابة|ج):\s*/i)
-    if (parts.length > 1) {
-      rawReply = parts.slice(1).join("\n").trim()
-    } else {
-      const answerMatch = topContent.match(/(?:A:|الجواب:|الإجابة:|ج:)\s*([^\n]+(?:\n[^\n]+)*)/i)
-      rawReply = answerMatch ? answerMatch[1].trim() : topContent
-    }
-    // High confidence for direct Q&A knowledge match so guardrails don't append handoff warnings
-    confidence = Math.max(0.85, chosen[0].similarity)
+  // No usable model reply (provider down, over quota, or broken output).
+  let unanswered = false
+  if (!rawReply) {
+    rawReply = savedAnswer(input.message, input.retrieved[0])
+    if (rawReply) confidence = 0.85
+    else unanswered = !isSmallTalk(input.message)
   }
 
   const guarded = applyGuardrails({
@@ -79,6 +95,14 @@ export function decideAgentTurn(input: {
     settings: input.settings,
     modelHandoff: model.handoff === true,
   })
+  if (unanswered && guarded.handoffReason !== "human_requested") {
+    Object.assign(guarded, {
+      reply: handoffLine(detection.dialect),
+      handoff: true,
+      handoffReason: "ai_unavailable",
+      offTopic: false,
+    })
+  }
   const fields = extractLeadFields(input.message, model.fields || {})
   const wanted = new Set(input.settings.qualifyFields.map((field) => field.toLowerCase()))
   const captured: Record<string, string> = {}
