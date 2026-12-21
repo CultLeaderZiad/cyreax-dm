@@ -17,7 +17,22 @@ export async function GET(request: NextRequest) {
       if (isMissingTable(error)) return NextResponse.json({ broadcasts: [], migration_required: true })
       throw error
     }
-    return NextResponse.json({ broadcasts: data || [] })
+    const rows = (data || []) as Array<{ id: string; stats?: Record<string, number> }>
+    // Live per-recipient statuses, so the list shows what actually happened rather than the numbers frozen at queue time.
+    const statusesById = new Map<string, string[]>()
+    if (rows.length) {
+      const recipients = await session.supabase.from("broadcast_recipients").select("broadcast_id, status").in("broadcast_id", rows.map((row) => row.id)).limit(20000)
+      for (const recipient of (recipients.data || []) as Array<{ broadcast_id: string; status: string }>) {
+        const list = statusesById.get(recipient.broadcast_id) || []
+        list.push(recipient.status)
+        statusesById.set(recipient.broadcast_id, list)
+      }
+    }
+    const broadcasts = rows.map((row) => {
+      const statuses = statusesById.get(row.id)
+      return statuses ? { ...row, stats: rollupBroadcast(statuses) } : row
+    })
+    return NextResponse.json({ broadcasts })
   } catch (error) {
     console.error("[broadcasts] GET", error)
     return NextResponse.json({ error: "Failed to load broadcasts" }, { status: 500 })
