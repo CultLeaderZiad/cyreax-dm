@@ -169,8 +169,9 @@ export default function FlowCanvas({
     if (publish) {
       const published = await fetch(`/api/flows/${flowId}/publish`, { method: "POST" })
       if (!published.ok) {
+        const body = await published.json().catch(() => ({}))
         setSaving(false)
-        setMessage("Saved, but publish failed")
+        setMessage(`Saved, but publish failed${body.error ? `: ${body.error}` : ""}`)
         return
       }
     }
@@ -195,8 +196,8 @@ export default function FlowCanvas({
   }
 
   return (
-    <div className="h-[calc(100vh-4rem)] flex flex-col bg-[#f4f5f7] text-slate-800">
-      <header className="h-14 shrink-0 border-b border-slate-200 bg-white/90 backdrop-blur flex items-center justify-between px-4 gap-3">
+    <div className="h-[calc(100vh-52px)] flex flex-col bg-[#f4f5f7] text-slate-800">
+      <header className="h-14 shrink-0 border-b border-slate-200 bg-white flex items-center justify-between px-4 gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <Link href="/dashboard/flows" className="text-xs text-slate-400 hover:text-slate-700">Flows</Link>
           <input value={title} onChange={(event) => setTitle(event.target.value)} className="text-sm font-semibold bg-transparent outline-none min-w-0" />
@@ -206,8 +207,8 @@ export default function FlowCanvas({
         </div>
         <div className="flex items-center gap-2">
           <span className="text-xs text-slate-400">{message}</span>
-          <button onClick={() => save(false)} disabled={saving} className="h-8 px-3 rounded-lg border border-slate-200 text-xs">Save</button>
-          <button onClick={() => save(true)} disabled={saving} className="h-8 px-3 rounded-lg bg-[#5b4dff] text-white text-xs font-medium">Publish changes</button>
+          <button onClick={() => save(false)} disabled={saving} className="h-8 px-3 rounded-lg border border-slate-200 text-xs disabled:opacity-60">Save</button>
+          <button onClick={() => save(true)} disabled={saving} className="h-8 px-3 rounded-lg bg-[var(--gold)] text-black text-xs font-medium disabled:opacity-60">Publish changes</button>
         </div>
       </header>
       <div className="flex-1 flex min-h-0">
@@ -227,12 +228,14 @@ export default function FlowCanvas({
             nodeTypes={flowNodeTypes}
             onNodeClick={(_event, node) => setSelected(node.id)}
             fitView
+            fitViewOptions={{ padding: 0.3, maxZoom: 1 }}
+            minZoom={0.2}
             proOptions={{ hideAttribution: true }}
           >
             <Background gap={18} size={1.4} color="#d5d8e0" />
             <Controls />
           </ReactFlow>
-          <div className="absolute start-4 bottom-16 bg-white rounded-2xl shadow border border-slate-200 px-4 py-3 text-xs">
+          <div className="absolute start-4 top-4 z-10 bg-white rounded-2xl shadow border border-slate-200 px-4 py-3 text-xs">
             <div className="text-[10px] uppercase tracking-wider text-slate-400 mb-2">Flow performance</div>
             <div className="flex gap-4">
               <Metric label="Runs" value={performance.runs} />
@@ -286,7 +289,7 @@ function defaultData(type: FlowNodeType): Record<string, unknown> {
   if (type === "smart_delay") return { delayMs: 2 * 60 * 60 * 1000, respectWindow: true, skipIfReplied: true }
   if (type === "ai_agent") return { agentName: "Assistant", goal: "Answer the question and offer the next step.", sendReply: true }
   if (type === "handoff") return { reason: "Needs a person" }
-  if (type === "webhook") return { url: "https://example.com/hook", method: "POST", body: "{\"id\":\"{{external_id}}\"}" }
+  if (type === "webhook") return { url: "", method: "POST", body: "{\"id\":\"{{external_id}}\"}" }
   if (type === "jump") return { targetId: "" }
   if (type === "product_card") return { productIds: [], text: "" }
   if (type === "capture_order") return { productIds: [] }
@@ -387,7 +390,7 @@ function Inspector({
       )}
       {type === "webhook" && (
         <Field label="HTTPS URL">
-          <input className={input} value={String(data.url || "")} onChange={(event) => onChange({ url: event.target.value, method: "POST" })} />
+          <input className={input} value={String(data.url || "")} placeholder="https://your-server.com/hook" onChange={(event) => onChange({ url: event.target.value, method: "POST" })} />
         </Field>
       )}
       {(type === "product_card" || type === "capture_order") && (

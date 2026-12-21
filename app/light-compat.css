@@ -35,7 +35,6 @@
 :root:not(.dark):not(.gold) .bg-white\/40:not([data-keep-dark] *) { background-color: rgba(17, 24, 39, 0.140); }
 :root:not(.dark):not(.gold) .bg-white\/5:not([data-keep-dark] *) { background-color: rgba(17, 24, 39, 0.030); }
 :root:not(.dark):not(.gold) .bg-white\/60:not([data-keep-dark] *) { background-color: rgba(17, 24, 39, 0.140); }
-:root:not(.dark):not(.gold) .bg-white\/90:not([data-keep-dark] *) { background-color: rgba(17, 24, 39, 0.140); }
 :root:not(.dark):not(.gold) .bg-white\/\[0\.01\]:not([data-keep-dark] *) { background-color: rgba(17, 24, 39, 0.025); }
 :root:not(.dark):not(.gold) .bg-white\/\[0\.02\]:not([data-keep-dark] *) { background-color: rgba(17, 24, 39, 0.025); }
 :root:not(.dark):not(.gold) .bg-white\/\[0\.03\]:not([data-keep-dark] *) { background-color: rgba(17, 24, 39, 0.025); }
