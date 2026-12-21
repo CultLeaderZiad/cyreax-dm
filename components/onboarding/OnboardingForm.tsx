@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { toast } from "sonner"
+import { useTr } from "@/lib/i18n/useTr"
 
 type Fields = { fullName: string; company: string; instagramUsername: string; facebookId: string; telegramBotToken: string }
 type Errors = Partial<Record<keyof Fields | "channels", string>>
@@ -13,9 +14,10 @@ type Errors = Partial<Record<keyof Fields | "channels", string>>
 const GUIDE = "/guides/connect"
 
 function Help({ anchor }: { anchor: string }) {
+  const { tr } = useTr()
   return (
     <a href={`${GUIDE}#${anchor}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--gold)] hover:underline">
-      <HelpCircle className="size-3.5" /> How do I find it?
+      <HelpCircle className="size-3.5" /> {tr("How do I find it?")}
     </a>
   )
 }
@@ -26,6 +28,7 @@ function Help({ anchor }: { anchor: string }) {
  * least one channel is required; the Telegram token is stored sealed.
  */
 export function OnboardingForm({ initial }: { initial?: Partial<Fields> }) {
+  const { tr } = useTr()
   const [values, setValues] = useState<Fields>({ fullName: "", company: "", instagramUsername: "", facebookId: "", telegramBotToken: "", ...initial })
   const [errors, setErrors] = useState<Errors>({})
   const [busy, setBusy] = useState(false)
@@ -72,9 +75,9 @@ export function OnboardingForm({ initial }: { initial?: Partial<Fields> }) {
     <div className="flex min-h-screen items-center justify-center bg-[var(--bg)] p-4 text-[var(--t1)]">
       <form onSubmit={submit} className="w-full max-w-lg space-y-5 rounded-2xl border border-[var(--line)] bg-[var(--s1)] p-7 motion-fade-in-up">
         <div className="space-y-1">
-          <h1 className="text-xl font-semibold">Tell us about your accounts</h1>
+          <h1 className="text-xl font-semibold">{tr("Tell us about your accounts")}</h1>
           <p className="text-[13.5px] leading-relaxed text-[var(--t2)]">
-            Your payment is confirmed and your account is approved. We connect your accounts for you: send us the details below, we review them, then we send you an invitation to accept on Instagram and Facebook. It takes about two minutes.
+            {tr("Your payment is confirmed and your account is approved. We connect your accounts for you: send us the details below, we review them, then we send you an invitation to accept on Instagram and Facebook. It takes about two minutes.")}
           </p>
         </div>
 
@@ -90,7 +93,7 @@ export function OnboardingForm({ initial }: { initial?: Partial<Fields> }) {
         <Button type="submit" disabled={busy} className="w-full">
           {busy ? <Loader2 className="size-4 animate-spin" /> : "Send my details"}
         </Button>
-        <p className="text-center text-[11.5px] text-[var(--t3)]">Add at least one channel. You can send the others later.</p>
+        <p className="text-center text-[11.5px] text-[var(--t3)]">{tr("Add at least one channel. You can send the others later.")}</p>
       </form>
     </div>
   )

@@ -3,26 +3,28 @@
 import React, { useState } from "react"
 import { Sun, Moon, Laptop, Palette, Check } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { useTr } from "@/lib/i18n/useTr"
 
 export function AppearanceSettingsSection() {
+  const { tr } = useTr()
   const [selectedTheme, setSelectedTheme] = useState<"dark" | "system" | "light">("dark")
   const [accentColor, setAccentColor] = useState<"gold" | "zinc">("gold")
 
   return (
     <div className="max-w-4xl space-y-6 text-[var(--t1)]">
       <div>
-        <h2 className="text-[18px] font-semibold text-[var(--t1)]">Appearance & Theme</h2>
+        <h2 className="text-[18px] font-semibold text-[var(--t1)]">{tr("Appearance & Theme")}</h2>
         <p className="text-[13px] text-[var(--t3)] mt-1">
-          Customize the visual interface and display preferences for your workspace.
+          {tr("Customize the visual interface and display preferences for your workspace.")}
         </p>
       </div>
 
       {/* Theme Selection */}
       <div className="bg-[var(--s1)] border border-[var(--line)] rounded-[16px] p-5 space-y-4">
         <div>
-          <h3 className="text-[14px] font-medium text-[var(--t1)]">Theme Mode</h3>
+          <h3 className="text-[14px] font-medium text-[var(--t1)]">{tr("Theme Mode")}</h3>
           <p className="text-[12px] text-[var(--t3)]">
-            Select your preferred color scheme. Dark mode is optimized for high-contrast restrained gold aesthetics.
+            {tr("Select your preferred color scheme. Dark mode is optimized for high-contrast restrained gold aesthetics.")}
           </p>
         </div>
 
@@ -64,9 +66,9 @@ export function AppearanceSettingsSection() {
       {/* Accent Color */}
       <div className="bg-[var(--s1)] border border-[var(--line)] rounded-[16px] p-5 space-y-4">
         <div>
-          <h3 className="text-[14px] font-medium text-[var(--t1)]">Accent Hue</h3>
+          <h3 className="text-[14px] font-medium text-[var(--t1)]">{tr("Accent Hue")}</h3>
           <p className="text-[12px] text-[var(--t3)]">
-            Restrained gold (#D6AE5C) accent without glow or neon.
+            {tr("Restrained gold (#D6AE5C) accent without glow or neon.")}
           </p>
         </div>
 

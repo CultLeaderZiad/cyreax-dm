@@ -4,6 +4,7 @@ import React from "react"
 import Link from "next/link"
 import { useWorkspaceUsage } from "@/hooks/use-workspace-usage"
 import { cn } from "@/lib/utils"
+import { useTr } from "@/lib/i18n/useTr"
 
 interface UsageAlertChipProps {
   message?: string
@@ -19,6 +20,7 @@ export function UsageAlertChip({
   upgradeHref = "/dashboard/billing",
   className,
 }: UsageAlertChipProps) {
+  const { tr } = useTr()
   const { usage, isLoading } = useWorkspaceUsage()
 
   const alert = usage?.alerts
@@ -57,7 +59,7 @@ export function UsageAlertChip({
         href={upgradeHref}
         className="text-[12.5px] font-semibold text-[var(--gold)] hover:text-[var(--gold2)] hover:underline shrink-0 transition-colors"
       >
-        Upgrade
+        {tr("Upgrade")}
       </Link>
     </div>
   )

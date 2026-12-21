@@ -26,6 +26,7 @@ import {
 import { cn } from "@/lib/utils"
 import { useWorkspaceUsage } from "@/hooks/use-workspace-usage"
 import { useLanguage } from "@/lib/i18n/LanguageContext"
+import { useTr } from "@/lib/i18n/useTr"
 import { BRAND } from "@/lib/brand"
 import useSWR from "swr"
 
@@ -48,6 +49,7 @@ export function MobileDrawer({
 }: MobileDrawerProps) {
   const pathname = usePathname()
   const { language } = useLanguage()
+  const { tr } = useTr()
   const isRtl = language === "ar"
 
   const drawerRef = useRef<HTMLDivElement>(null)
@@ -164,7 +166,7 @@ export function MobileDrawer({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Navigation drawer"
+      aria-label={tr("Navigation drawer")}
       className="fixed inset-0 z-50 flex md:hidden select-none"
     >
       {/* 50% Scrim Backdrop */}
@@ -208,14 +210,14 @@ export function MobileDrawer({
                     className="w-6 h-6 object-contain"
                   />
                   <span className="font-bold tracking-tight text-[15px] text-[var(--t1)]">
-                    CYREAX <span className="text-[var(--gold)]">DM</span>
+                    {tr("CYREAX")} <span className="text-[var(--gold)]">DM</span>
                   </span>
                 </div>
 
                 <button
                   type="button"
                   onClick={onClose}
-                  aria-label="Close drawer"
+                  aria-label={tr("Close drawer")}
                   className="w-8 h-8 rounded-[6px] text-[var(--t3)] hover:text-[var(--t1)] hover:bg-[var(--s2)] flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" />
@@ -241,7 +243,7 @@ export function MobileDrawer({
               </div>
 
               {/* Primary Navigation Items (44px tall each) */}
-              <nav className="space-y-1 pt-1" aria-label="Drawer links">
+              <nav className="space-y-1 pt-1" aria-label={tr("Drawer links")}>
                 {/* Inbox */}
                 <Link
                   href="/dashboard/inbox"
@@ -254,7 +256,7 @@ export function MobileDrawer({
                 >
                   <div className="flex items-center gap-3">
                     <MessageSquare className="w-4 h-4 text-[var(--t3)]" />
-                    <span>Inbox</span>
+                    <span>{tr("Inbox")}</span>
                   </div>
                   {unreadCount > 0 && (
                     <span className="px-2 py-0.5 rounded-full bg-[var(--s3)] border border-[var(--line2)] font-mono text-[11px] text-[var(--t2)] font-semibold">
@@ -277,7 +279,7 @@ export function MobileDrawer({
                   >
                     <div className="flex items-center gap-3">
                       <Zap className="w-4 h-4 text-[var(--t3)]" />
-                      <span>Automations</span>
+                      <span>{tr("Automations")}</span>
                     </div>
                     <ChevronDown
                       className={cn(
@@ -310,7 +312,7 @@ export function MobileDrawer({
                                 aria-hidden="true"
                               />
                             )}
-                            <span>{sub.label}</span>
+                            <span>{tr(sub.label)}</span>
                           </Link>
                         )
                       })}
@@ -329,7 +331,7 @@ export function MobileDrawer({
                   )}
                 >
                   <Sparkles className="w-4 h-4 text-[var(--gold)]" />
-                  <span>AI agent</span>
+                  <span>{tr("AI agent")}</span>
                 </Link>
 
                 {/* Contacts */}
@@ -343,7 +345,7 @@ export function MobileDrawer({
                   )}
                 >
                   <Users className="w-4 h-4 text-[var(--t3)]" />
-                  <span>Contacts</span>
+                  <span>{tr("Contacts")}</span>
                 </Link>
 
                 {/* Billing */}
@@ -357,7 +359,7 @@ export function MobileDrawer({
                   )}
                 >
                   <CreditCard className="w-4 h-4 text-[var(--t3)]" />
-                  <span>Billing</span>
+                  <span>{tr("Billing")}</span>
                 </Link>
 
                 {/* Settings with Slide-in Trigger */}
@@ -368,7 +370,7 @@ export function MobileDrawer({
                 >
                   <div className="flex items-center gap-3">
                     <Settings className="w-4 h-4 text-[var(--t3)]" />
-                    <span>Settings</span>
+                    <span>{tr("Settings")}</span>
                   </div>
                   <ChevronRight className="w-4 h-4 text-[var(--t3)]" />
                 </button>
@@ -380,7 +382,7 @@ export function MobileDrawer({
               {/* Compact AI-Replies Usage Meter */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className="text-[var(--t3)] font-medium">AI replies</span>
+                  <span className="text-[var(--t3)] font-medium">{tr("AI replies")}</span>
                   <span className="font-mono text-[var(--t2)] font-semibold tabular-nums">
                     {formattedAiUsed} / {formattedAiLimit}
                   </span>
@@ -416,7 +418,7 @@ export function MobileDrawer({
                   <button
                     type="button"
                     onClick={() => setUserMenuOpen(!userMenuOpen)}
-                    aria-label="User menu"
+                    aria-label={tr("User menu")}
                     className="w-7 h-7 rounded-[6px] text-[var(--t3)] hover:text-[var(--t1)] hover:bg-[var(--s2)] flex items-center justify-center transition-colors cursor-pointer shrink-0"
                   >
                     <MoreHorizontal className="w-4 h-4" />
@@ -432,7 +434,7 @@ export function MobileDrawer({
                         className="w-full h-8 px-2.5 rounded-[5px] text-[12px] text-[var(--red)] hover:bg-[var(--redbg)] flex items-center gap-2 transition-colors cursor-pointer"
                       >
                         <LogOut className="w-3.5 h-3.5" />
-                        <span>Log out</span>
+                        <span>{tr("Log out")}</span>
                       </button>
                     )}
                   </div>
@@ -461,13 +463,13 @@ export function MobileDrawer({
                   className="p-1 rounded-[6px] text-[var(--t2)] hover:text-[var(--t1)] hover:bg-[var(--s2)] flex items-center gap-1.5 text-[12.5px] font-medium transition-colors cursor-pointer"
                 >
                   <ArrowLeft className="w-4 h-4" />
-                  <span>Back to menu</span>
+                  <span>{tr("Back to menu")}</span>
                 </button>
               </div>
 
               <div className="pt-1">
                 <h4 className="text-[11px] font-mono uppercase tracking-wider text-[var(--t3)] font-semibold px-2 mb-2">
-                  Settings
+                  {tr("Settings")}
                 </h4>
                 <div className="space-y-1">
                   {SETTINGS_SUB_LINKS.map((item) => {
@@ -485,7 +487,7 @@ export function MobileDrawer({
                         )}
                       >
                         <Icon className="w-4 h-4 text-[var(--t3)]" />
-                        <span>{item.label}</span>
+                        <span>{tr(item.label)}</span>
                       </Link>
                     )
                   })}

@@ -12,6 +12,7 @@ import { NotificationDropdown } from "./NotificationDropdown"
 import { OnboardingNavBadge } from "./OnboardingNavBadge"
 import { useWorkspaceUsage } from "@/hooks/use-workspace-usage"
 import { ChevronRight, ChevronDown, MoreHorizontal } from "lucide-react"
+import { useTr } from "@/lib/i18n/useTr"
 
 export interface SidebarTreeProps {
   className?: string
@@ -36,6 +37,7 @@ export function SidebarTree({
   onLogout,
   onNavigate,
 }: SidebarTreeProps) {
+  const { tr, trf } = useTr()
   const pathname = usePathname()
   const router = useRouter()
   const { usage } = useWorkspaceUsage()
@@ -157,7 +159,7 @@ export function SidebarTree({
   const usedReplies = usage?.used?.aiReplies ?? 0
   const maxReplies = usage?.limits?.aiReplies ?? 0
   const usagePercent = Math.min(Math.round((usedReplies / Math.max(maxReplies, 1)) * 100), 100)
-  const planLabel = usage?.plan?.name || (plan ? plan.toUpperCase() : "Pro")
+  const planLabel = usage?.plan?.name || (plan ? plan.toUpperCase() : null)
   const workspaceTitle = usage?.workspace?.name || "Workspace"
 
   const parentHeight = isDrawer ? "h-[42px]" : "h-[34px]"
@@ -175,14 +177,14 @@ export function SidebarTree({
       <div className="p-3.5 space-y-3 shrink-0">
         <div className="flex items-center gap-2.5 px-1.5 pt-0.5">
           <BrandLogo variant="mark" size="sm" />
-          <span className="font-semibold text-[14px] text-[var(--t1)] tracking-tight">CYREAX DM</span>
+          <span className="font-semibold text-[14px] text-[var(--t1)] tracking-tight">{tr("CYREAX DM")}</span>
         </div>
         <WorkspaceSwitcher />
       </div>
 
       {/* Main Navigation Tree */}
       <nav
-        aria-label="Main"
+        aria-label={tr("Main")}
         ref={treeRef}
         onKeyDown={handleKeyDown}
         className="flex-1 overflow-y-auto px-3 py-1 space-y-0.5"
@@ -249,11 +251,11 @@ export function SidebarTree({
                         )}
                       />
                     )}
-                    <span className="text-[13px] truncate">{item.label}</span>
+                    <span className="text-[13px] truncate">{tr(item.label)}</span>
                   </div>
                   <button
                     type="button"
-                    aria-label={isOpen ? `Collapse ${item.label}` : `Expand ${item.label}`}
+                    aria-label={`${isOpen ? tr("Collapse") : tr("Expand")} ${tr(item.label)}`}
                     onClick={(e) => {
                       e.stopPropagation()
                       toggleExpand(item.id)
@@ -290,7 +292,7 @@ export function SidebarTree({
                         )}
                       />
                     )}
-                    <span className="text-[13px] truncate">{item.label}</span>
+                    <span className="text-[13px] truncate">{tr(item.label)}</span>
                   </div>
                   {/* No placeholder counts: the unread badge only renders a real number. */}
                 </Link>
@@ -350,7 +352,7 @@ export function SidebarTree({
                             "focus-visible:outline-2 focus-visible:outline-[var(--gold2)] focus-visible:outline-offset-1"
                           )}
                         >
-                          <span className="text-[12.5px] truncate">{child.label}</span>
+                          <span className="text-[12.5px] truncate">{tr(child.label)}</span>
                           {child.id === "onboarding" && <OnboardingNavBadge />}
                         </Link>
                       </div>
@@ -369,7 +371,7 @@ export function SidebarTree({
         {maxReplies > 0 && (
         <div className="bg-[var(--s2)] border border-[var(--line2)] rounded-[10px] p-2.5 space-y-1.5">
           <div className="flex items-center justify-between text-[11px]">
-            <span className="text-[var(--t3)] font-medium">AI replies</span>
+            <span className="text-[var(--t3)] font-medium">{tr("AI replies")}</span>
             <span className="font-mono tabular-nums text-[var(--t2)]">
               {usedReplies.toLocaleString()} / {maxReplies.toLocaleString()}
             </span>
@@ -400,7 +402,7 @@ export function SidebarTree({
                 {username}
               </span>
               <span className="text-[10.5px] text-[var(--t3)] truncate leading-tight">
-                {planLabel} plan
+                {planLabel ? trf("{plan} plan", { plan: planLabel }) : tr("No plan")}
               </span>
             </div>
           </div>
@@ -419,7 +421,7 @@ export function SidebarTree({
             >
               <button
                 type="button"
-                aria-label="Account options"
+                aria-label={tr("Account options")}
                 className="size-7 rounded-[6px] text-[var(--t3)] hover:text-[var(--t1)] hover:bg-[var(--s2)] flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--gold2)]"
               >
                 <MoreHorizontal className="size-4" />

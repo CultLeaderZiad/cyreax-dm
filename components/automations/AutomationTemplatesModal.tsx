@@ -4,6 +4,7 @@ import React, { useEffect } from "react"
 import { X, Sparkles, ArrowRight, Zap } from "lucide-react"
 import { ChannelBadge } from "@/components/ui/ChannelBadge"
 import { Button } from "@/components/ui/button"
+import { useTr } from "@/lib/i18n/useTr"
 
 export interface TemplateItem {
   id: string
@@ -65,6 +66,7 @@ export function AutomationTemplatesModal({
   onClose,
   onSelectTemplate,
 }: AutomationTemplatesModalProps) {
+  const { tr } = useTr()
   useEffect(() => {
     if (!isOpen) return
     const onKey = (event: KeyboardEvent) => {
@@ -86,20 +88,20 @@ export function AutomationTemplatesModal({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Automation templates"
+        aria-label={tr("Automation templates")}
         className="w-full max-w-xl rounded-xl border border-[var(--line)] bg-[var(--s1)] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150">
         {/* Header */}
         <div className="p-4 border-b border-[var(--line)] flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-[var(--gold)]" />
             <h3 className="text-sm font-semibold text-[var(--t1)]">
-              Pre-built Automation Templates
+              {tr("Pre-built Automation Templates")}
             </h3>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={tr("Close")}
             className="p-1 rounded-[4px] text-[var(--t3)] hover:text-[var(--t1)] hover:bg-[var(--s2)] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -147,7 +149,7 @@ export function AutomationTemplatesModal({
                 size="sm"
                 className="h-[28px] px-2.5 text-[11.5px] font-medium gap-1 shrink-0"
               >
-                <span>Use template</span>
+                <span>{tr("Use template")}</span>
                 <ArrowRight className="w-3 h-3 text-[var(--t3)]" />
               </Button>
             </div>

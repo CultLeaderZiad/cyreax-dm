@@ -16,6 +16,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog"
+import { useTr } from "@/lib/i18n/useTr"
 
 interface ModelFact {
   id: string
@@ -54,6 +55,7 @@ export function ModelKeyPicker({
   mode?: "summary" | "full"
   onManageKeys?: () => void
 }) {
+  const { tr } = useTr()
   const [dialogOpen, setDialogOpen] = useState(false)
   const [isByokActive, setIsByokActive] = useState(true)
   const [byokProvider, setByokProvider] = useState("Groq")
@@ -64,7 +66,7 @@ export function ModelKeyPicker({
 
   const handleSaveKey = () => {
     if (!apiKeyInput.trim()) {
-      toast.error("Please enter an API key")
+      toast.error(tr("Please enter an API key"))
       return
     }
     const last4 = apiKeyInput.trim().slice(-4) || "1a2b"
@@ -97,7 +99,7 @@ export function ModelKeyPicker({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <h3 className="text-[13.5px] font-semibold text-[var(--t1)] tracking-tight">
-              Model
+              {tr("Model")}
             </h3>
             {isByokActive ? (
               <Pill variant="gold" dot={false}>
@@ -120,7 +122,7 @@ export function ModelKeyPicker({
             className="h-[26px] px-2 text-[11px] font-medium gap-1 text-[var(--gold2)]"
           >
             <KeyRound className="w-3 h-3 text-[var(--gold)]" />
-            <span>Manage keys</span>
+            <span>{tr("Manage keys")}</span>
           </Button>
         </div>
 
@@ -129,9 +131,9 @@ export function ModelKeyPicker({
           <table className="w-full text-start text-[11.5px] border-collapse">
             <thead>
               <tr className="border-b border-[var(--line)] text-[10.5px] font-mono uppercase text-[var(--t3)]">
-                <th className="pb-2 font-medium">Provider</th>
-                <th className="pb-2 font-medium">Context</th>
-                <th className="pb-2 font-medium text-end">Price / 1M tokens</th>
+                <th className="pb-2 font-medium">{tr("Provider")}</th>
+                <th className="pb-2 font-medium">{tr("Context")}</th>
+                <th className="pb-2 font-medium text-end">{tr("Price / 1M tokens")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--line)]">
@@ -151,7 +153,7 @@ export function ModelKeyPicker({
                       <span>{p.name}</span>
                       {p.isDefault && (
                         <span className="font-mono text-[9.5px] px-1 py-0.2 rounded bg-[var(--s3)] text-[var(--t3)] border border-[var(--line2)] leading-none">
-                          Default
+                          {tr("Default")}
                         </span>
                       )}
                     </td>
@@ -169,7 +171,7 @@ export function ModelKeyPicker({
         </div>
 
         <p className="text-[10.5px] text-[var(--t4)] font-mono">
-          Models run strictly in verified stateless inference modes with zero persistent training retention.
+          {tr("Models run strictly in verified stateless inference modes with zero persistent training retention.")}
         </p>
 
         {/* BYOK Dialog */}
@@ -177,32 +179,32 @@ export function ModelKeyPicker({
           <DialogContent className="sm:max-w-md bg-[var(--s1)] border-[var(--line)] text-[var(--t1)]">
             <DialogHeader>
               <DialogTitle className="text-sm font-semibold">
-                Bring your own model key (BYOK)
+                {tr("Bring your own model key (BYOK)")}
               </DialogTitle>
               <DialogDescription className="text-xs text-[var(--t3)]">
-                Use your own provider API key to pay infrastructure costs directly.
+                {tr("Use your own provider API key to pay infrastructure costs directly.")}
               </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-3 py-2">
               <div>
                 <label className="text-[11.5px] text-[var(--t2)] font-medium block mb-1">
-                  Provider
+                  {tr("Provider")}
                 </label>
                 <select
                   value={selectedProvider}
                   onChange={(e) => setSelectedProvider(e.target.value)}
                   className="w-full h-8 bg-[var(--s2)] border border-[var(--line)] rounded-[6px] px-2.5 text-xs text-[var(--t1)] focus:outline-none"
                 >
-                  <option value="groq">Groq (Llama 3.3)</option>
-                  <option value="gemini">Google Gemini 2.0</option>
-                  <option value="anthropic">Anthropic Claude</option>
+                  <option value="groq">{tr("Groq (Llama 3.3)")}</option>
+                  <option value="gemini">{tr("Google Gemini 2.0")}</option>
+                  <option value="anthropic">{tr("Anthropic Claude")}</option>
                 </select>
               </div>
 
               <div>
                 <label className="text-[11.5px] text-[var(--t2)] font-medium block mb-1">
-                  API key
+                  {tr("API key")}
                 </label>
                 <input
                   type="password"
@@ -221,7 +223,7 @@ export function ModelKeyPicker({
                 onClick={() => setDialogOpen(false)}
                 className="h-[28px] text-xs"
               >
-                Cancel
+                {tr("Cancel")}
               </Button>
               <Button
                 variant="default"
@@ -229,7 +231,7 @@ export function ModelKeyPicker({
                 onClick={handleSaveKey}
                 className="h-[28px] text-xs"
               >
-                Save key
+                {tr("Save key")}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -247,7 +249,7 @@ export function ModelKeyPicker({
           <div>
             <h3 className="text-sm font-semibold text-[var(--t1)] flex items-center gap-2">
               <Key className="w-4 h-4 text-[var(--gold)]" />
-              <span>Provider & API Key Configuration</span>
+              <span>{tr("Provider & API Key Configuration")}</span>
             </h3>
             <p className="text-xs text-[var(--t3)] mt-0.5">
               Securely configure your custom LLM provider credentials or use {BRAND.name} default routing.
@@ -273,11 +275,11 @@ export function ModelKeyPicker({
                   {byokProvider}
                 </span>
                 <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--s3)] text-emerald-400 border border-[var(--line)]">
-                  Active
+                  {tr("Active")}
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-xs text-[var(--t3)]">Masked key:</span>
+                <span className="text-xs text-[var(--t3)]">{tr("Masked key:")}</span>
                 <span className="font-mono text-xs text-[var(--t1)] tracking-wider">
                   {maskedKey}
                 </span>
@@ -292,7 +294,7 @@ export function ModelKeyPicker({
                 className="h-[28px] text-xs font-medium gap-1"
               >
                 <RefreshCw className="w-3 h-3 text-[var(--t3)]" />
-                <span>Replace key</span>
+                <span>{tr("Replace key")}</span>
               </Button>
               <Button
                 variant="secondary"
@@ -301,7 +303,7 @@ export function ModelKeyPicker({
                 className="h-[28px] text-xs font-medium gap-1 text-red-400 hover:text-red-300"
               >
                 <Trash2 className="w-3 h-3" />
-                <span>Remove key</span>
+                <span>{tr("Remove key")}</span>
               </Button>
             </div>
           </div>
@@ -312,7 +314,7 @@ export function ModelKeyPicker({
               Using {BRAND.name} managed inference infrastructure
             </p>
             <p className="text-[11.5px] text-[var(--t3)] max-w-md mx-auto">
-              Your agents run seamlessly on high-throughput managed clusters. Add your own provider key anytime to route requests directly.
+              {tr("Your agents run seamlessly on high-throughput managed clusters. Add your own provider key anytime to route requests directly.")}
             </p>
             <Button
               variant="default"
@@ -330,10 +332,10 @@ export function ModelKeyPicker({
       <div className="rounded-xl border border-[var(--line)] bg-[var(--s1)] p-5 space-y-4">
         <div>
           <h3 className="text-sm font-semibold text-[var(--t1)]">
-            Verified Provider Specifications
+            {tr("Verified Provider Specifications")}
           </h3>
           <p className="text-xs text-[var(--t3)] mt-0.5">
-            Real token pricing and context window metrics. Ratings are strictly based on verified facts.
+            {tr("Real token pricing and context window metrics. Ratings are strictly based on verified facts.")}
           </p>
         </div>
 
@@ -341,9 +343,9 @@ export function ModelKeyPicker({
           <table className="w-full text-start text-xs border-collapse">
             <thead>
               <tr className="border-b border-[var(--line)] text-[11px] font-mono uppercase text-[var(--t3)]">
-                <th className="pb-2.5 font-medium">Provider & Model</th>
-                <th className="pb-2.5 font-medium">Context Window</th>
-                <th className="pb-2.5 font-medium text-end">Input / Output per 1M</th>
+                <th className="pb-2.5 font-medium">{tr("Provider & Model")}</th>
+                <th className="pb-2.5 font-medium">{tr("Context Window")}</th>
+                <th className="pb-2.5 font-medium text-end">{tr("Input / Output per 1M")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--line)]">
@@ -363,7 +365,7 @@ export function ModelKeyPicker({
                       <span>{p.name}</span>
                       {p.isDefault && (
                         <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--goldbg)] text-[var(--gold2)] border border-[var(--goldline)] leading-none">
-                          Default
+                          {tr("Default")}
                         </span>
                       )}
                     </td>
@@ -386,32 +388,32 @@ export function ModelKeyPicker({
         <DialogContent className="sm:max-w-md bg-[var(--s1)] border-[var(--line)] text-[var(--t1)]">
           <DialogHeader>
             <DialogTitle className="text-sm font-semibold">
-              Bring your own model key (BYOK)
+              {tr("Bring your own model key (BYOK)")}
             </DialogTitle>
             <DialogDescription className="text-xs text-[var(--t3)]">
-              Use your own provider API key to pay infrastructure costs directly.
+              {tr("Use your own provider API key to pay infrastructure costs directly.")}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-3 py-2">
             <div>
               <label className="text-[11.5px] text-[var(--t2)] font-medium block mb-1">
-                Provider
+                {tr("Provider")}
               </label>
               <select
                 value={selectedProvider}
                 onChange={(e) => setSelectedProvider(e.target.value)}
                 className="w-full h-8 bg-[var(--s2)] border border-[var(--line)] rounded-[6px] px-2.5 text-xs text-[var(--t1)] focus:outline-none"
               >
-                <option value="groq">Groq (Llama 3.3)</option>
-                <option value="gemini">Google Gemini 2.0</option>
-                <option value="anthropic">Anthropic Claude</option>
+                <option value="groq">{tr("Groq (Llama 3.3)")}</option>
+                <option value="gemini">{tr("Google Gemini 2.0")}</option>
+                <option value="anthropic">{tr("Anthropic Claude")}</option>
               </select>
             </div>
 
             <div>
               <label className="text-[11.5px] text-[var(--t2)] font-medium block mb-1">
-                API key
+                {tr("API key")}
               </label>
               <input
                 type="password"
@@ -430,7 +432,7 @@ export function ModelKeyPicker({
               onClick={() => setDialogOpen(false)}
               className="h-[28px] text-xs"
             >
-              Cancel
+              {tr("Cancel")}
             </Button>
             <Button
               variant="default"
@@ -438,7 +440,7 @@ export function ModelKeyPicker({
               onClick={handleSaveKey}
               className="h-[28px] text-xs"
             >
-              Save key
+              {tr("Save key")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -448,7 +450,7 @@ export function ModelKeyPicker({
       <ConfirmDialog
         open={isConfirmRemoveOpen}
         onOpenChange={setIsConfirmRemoveOpen}
-        title="Remove Custom API Key"
+        title={tr("Remove Custom API Key")}
         description={`Are you sure you want to remove your custom key? The workspace will revert to ${BRAND.name} default managed inference.`}
         confirmLabel="Remove key"
         variant="destructive"

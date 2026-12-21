@@ -38,6 +38,7 @@ import {
   type ActivityEvent,
 } from "@/lib/ui/eventLabels"
 import { cn } from "@/lib/utils"
+import { useTr } from "@/lib/i18n/useTr"
 
 interface DashboardStats {
   kpis?: OverviewKpis
@@ -86,6 +87,7 @@ interface DashboardStats {
 }
 
 export default function DashboardOverviewPage() {
+  const { tr } = useTr()
   const { username, userId, isLoading: isSessionLoading } = useInstagramSession()
   const { t, language } = useLanguage()
   const isAr = language === "ar"
@@ -136,7 +138,7 @@ export default function DashboardOverviewPage() {
 
   // Date range label
   const dateRangeLabel = useMemo(() => {
-    if (dateRange === "today") return isAr ? "اليوم" : "Today"
+    if (dateRange === "today") return isAr ? "اليوم" : tr("Today")
     if (dateRange === "30d") return isAr ? "آخر 30 يوم" : "Last 30 days"
     // The real last 7 days, ending today.
     const end = new Date()
@@ -274,7 +276,7 @@ export default function DashboardOverviewPage() {
       {/* ─── KPI Row (4 Equal Cards) ─── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         <KPICard
-          label={t.conversations || "Conversations"}
+          label={t.conversations || tr("Conversations")}
           value={convs.toLocaleString()}
           {...asDelta(percentDelta(convs, kpis?.conversations.previous ?? 0))}
         />
@@ -410,7 +412,7 @@ export default function DashboardOverviewPage() {
                   <div className="flex items-center gap-2.5">
                     <CardTitle className="text-[13px]">{t.activity || "Activity"}</CardTitle>
                     <Pill variant="green" className="text-[10px] h-[18px]">
-                      Live
+                      {tr("Live")}
                     </Pill>
                   </div>
                   <SegmentedControl
@@ -418,10 +420,10 @@ export default function DashboardOverviewPage() {
                     value={activityFilter}
                     onChange={setActivityFilter}
                     options={[
-                      { value: "all", label: isAr ? "الكل" : "All" },
+                      { value: "all", label: isAr ? "الكل" : tr("All") },
                       { value: "ai", label: "AI" },
                       { value: "team", label: isAr ? "الفريق" : "Team" },
-                      { value: "orders", label: isAr ? "الطلبات" : "Orders" },
+                      { value: "orders", label: isAr ? "الطلبات" : tr("Orders") },
                     ]}
                   />
                 </CardHeader>

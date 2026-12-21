@@ -6,8 +6,10 @@ import { fetcher } from "@/lib/fetcher"
 import { Button } from "@/components/ui/button"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
+import { useTr } from "@/lib/i18n/useTr"
 
 export function NotificationsSettingsSection() {
+  const { tr } = useTr()
   const { data, mutate } = useSWR("/api/notifications/settings", fetcher)
 
   const [leadAlerts, setLeadAlerts] = useState(true)
@@ -43,13 +45,13 @@ export function NotificationsSettingsSection() {
       })
 
       if (res.ok) {
-        toast.success("Notification preferences saved")
+        toast.success(tr("Notification preferences saved"))
         mutate()
       } else {
-        toast.error("Failed to save notification preferences")
+        toast.error(tr("Failed to save notification preferences"))
       }
     } catch {
-      toast.error("Network error saving preferences")
+      toast.error(tr("Network error saving preferences"))
     } finally {
       setSaving(false)
     }
@@ -59,10 +61,10 @@ export function NotificationsSettingsSection() {
     <div className="space-y-8 select-none">
       <div className="space-y-1">
         <h1 className="text-[20px] font-bold text-[var(--t1)] tracking-tight">
-          Notifications
+          {tr("Notifications")}
         </h1>
         <p className="text-[12.5px] text-[var(--t2)]">
-          Manage how and when the platform alerts you about messages, leads, and usage.
+          {tr("Manage how and when the platform alerts you about messages, leads, and usage.")}
         </p>
       </div>
 
@@ -70,10 +72,10 @@ export function NotificationsSettingsSection() {
         <div className="pt-2 grid grid-cols-1 md:grid-cols-[190px_1fr] gap-6 items-start">
           <div className="space-y-1">
             <h3 className="text-[13px] font-semibold text-[var(--t1)]">
-              Email alerts
+              {tr("Email alerts")}
             </h3>
             <p className="text-[11.5px] text-[var(--t3)] leading-relaxed">
-              Real-time notices delivered directly to your agency email inbox.
+              {tr("Real-time notices delivered directly to your agency email inbox.")}
             </p>
           </div>
 
@@ -82,10 +84,10 @@ export function NotificationsSettingsSection() {
             <div className="rounded-lg border border-[var(--line)] bg-[var(--s1)] p-4 flex items-center justify-between">
               <div className="space-y-0.5">
                 <span className="text-[12.5px] font-medium text-[var(--t1)] block">
-                  New lead captured
+                  {tr("New lead captured")}
                 </span>
                 <span className="text-[11px] text-[var(--t3)] block">
-                  Receive an instant notice when an Instagram lead enters your CRM.
+                  {tr("Receive an instant notice when an Instagram lead enters your CRM.")}
                 </span>
               </div>
               <button
@@ -111,10 +113,10 @@ export function NotificationsSettingsSection() {
             <div className="rounded-lg border border-[var(--line)] bg-[var(--s1)] p-4 flex items-center justify-between">
               <div className="space-y-0.5">
                 <span className="text-[12.5px] font-medium text-[var(--t1)] block">
-                  AI handoff alert
+                  {tr("AI handoff alert")}
                 </span>
                 <span className="text-[11px] text-[var(--t3)] block">
-                  Alert your team when the AI agent pauses automated replies and requests human assistance.
+                  {tr("Alert your team when the AI agent pauses automated replies and requests human assistance.")}
                 </span>
               </div>
               <button
@@ -140,10 +142,10 @@ export function NotificationsSettingsSection() {
             <div className="rounded-lg border border-[var(--line)] bg-[var(--s1)] p-4 flex items-center justify-between">
               <div className="space-y-0.5">
                 <span className="text-[12.5px] font-medium text-[var(--t1)] block">
-                  AI reply balance alert
+                  {tr("AI reply balance alert")}
                 </span>
                 <span className="text-[11px] text-[var(--t3)] block">
-                  Alert your team when monthly AI replies reach 80% of current plan limit.
+                  {tr("Alert your team when monthly AI replies reach 80% of current plan limit.")}
                 </span>
               </div>
               <button
@@ -169,10 +171,10 @@ export function NotificationsSettingsSection() {
             <div className="rounded-lg border border-[var(--line)] bg-[var(--s1)] p-4 flex items-center justify-between">
               <div className="space-y-0.5">
                 <span className="text-[12.5px] font-medium text-[var(--t1)] block">
-                  Weekly performance summary
+                  {tr("Weekly performance summary")}
                 </span>
                 <span className="text-[11px] text-[var(--t3)] block">
-                  A Monday digest summarizing all client conversations, conversions, and revenue.
+                  {tr("A Monday digest summarizing all client conversations, conversions, and revenue.")}
                 </span>
               </div>
               <button

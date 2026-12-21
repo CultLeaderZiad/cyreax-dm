@@ -11,6 +11,7 @@ import { GlobalUpdatesListener } from "@/components/layout/GlobalUpdatesListener
 import { WebVitalsReporter } from "@/components/performance/WebVitalsReporter"
 
 import { LanguageProvider } from "@/lib/i18n/LanguageContext"
+import { RuntimeTranslator } from "@/lib/i18n/RuntimeTranslator"
 import { VoxelArcBackdrop } from "@/components/ui/voxel-arc"
 import { ErrorBoundary } from "@/components/ui/error-boundary"
 import { SWRProvider } from "@/components/swr-provider"
@@ -86,8 +87,9 @@ export default function RootLayout({
       </head>
       <body className="font-sans antialiased bg-[var(--bg)] text-[var(--t1)]" suppressHydrationWarning>
         <ErrorBoundary>
-          <SkipLink />
           <LanguageProvider>
+            <SkipLink />
+            <RuntimeTranslator />
             <ThemeProvider>
               <SWRProvider>
                 <VoxelArcBackdrop />

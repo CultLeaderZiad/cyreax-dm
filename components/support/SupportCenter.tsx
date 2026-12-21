@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { Loader2, Plus, Send } from "lucide-react"
 import { toast } from "sonner"
 import { MACHINES, stateLabel } from "@/lib/state/machines"
+import { useTr } from "@/lib/i18n/useTr"
 
 interface Ticket {
   id: string
@@ -39,6 +40,7 @@ const when = (iso: string | null | undefined) => {
 }
 
 export function SupportCenter({ admin = false }: { admin?: boolean }) {
+  const { tr } = useTr()
   const router = useRouter()
   const params = useSearchParams()
   const selected = params.get("ticket")
@@ -82,7 +84,7 @@ export function SupportCenter({ admin = false }: { admin?: boolean }) {
       const res = await fetch("/api/support/tickets", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) })
       const json = await res.json().catch(() => ({}))
       if (!res.ok) return toast.error(json.error || "Could not open the ticket")
-      toast.success("Ticket opened. We'll reply here.")
+      toast.success(tr("Ticket opened. We'll reply here."))
       setCreating(false)
       setForm({ subject: "", category: "bug", body: "", paymentReference: "" })
       await loadList()
@@ -110,7 +112,7 @@ export function SupportCenter({ admin = false }: { admin?: boolean }) {
   async function setStatus(status: string) {
     if (!thread) return
     const res = await fetch(`/api/support/tickets/${thread.ticket.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }) })
-    if (!res.ok) return toast.error("Could not update the ticket")
+    if (!res.ok) return toast.error(tr("Could not update the ticket"))
     await Promise.all([loadThread(thread.ticket.id), loadList()])
   }
 
@@ -125,7 +127,7 @@ export function SupportCenter({ admin = false }: { admin?: boolean }) {
         </div>
         {!admin && (
           <button onClick={() => { setCreating(true); router.push(base) }} className="inline-flex items-center gap-2 bg-[var(--gold)] hover:bg-[var(--gold2)] text-black font-semibold text-sm px-4 py-2 rounded-lg">
-            <Plus className="w-4 h-4" /> New ticket
+            <Plus className="w-4 h-4" /> {tr("New ticket")}
           </button>
         )}
       </div>
@@ -135,7 +137,7 @@ export function SupportCenter({ admin = false }: { admin?: boolean }) {
           {tickets === null ? (
             <div className="p-6 flex justify-center"><Loader2 className="w-5 h-5 animate-spin text-[var(--t3)]" /></div>
           ) : tickets.length === 0 ? (
-            <p className="p-6 text-sm text-[var(--t3)]">No tickets yet.</p>
+            <p className="p-6 text-sm text-[var(--t3)]">{tr("No tickets yet.")}</p>
           ) : (
             <ul className="divide-y divide-white/5">
               {tickets.map((t) => (
@@ -160,20 +162,20 @@ export function SupportCenter({ admin = false }: { admin?: boolean }) {
         <section className="border border-[var(--line)] rounded-2xl bg-[var(--s2)] p-5 min-h-[420px]">
           {creating && !admin ? (
             <form onSubmit={createTicket} className="space-y-4">
-              <h2 className="text-lg font-semibold">New ticket</h2>
+              <h2 className="text-lg font-semibold">{tr("New ticket")}</h2>
               <div className="grid sm:grid-cols-[1fr_180px] gap-3">
-                <input className={field} placeholder="Subject" maxLength={160} value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} required />
+                <input className={field} placeholder={tr("Subject")} maxLength={160} value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} required />
                 <select className={field} value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
-                  <option value="bug">Bug / something broken</option>
-                  <option value="payment">Payment</option>
-                  <option value="account">Account</option>
-                  <option value="other">Other</option>
+                  <option value="bug">{tr("Bug / something broken")}</option>
+                  <option value="payment">{tr("Payment")}</option>
+                  <option value="account">{tr("Account")}</option>
+                  <option value="other">{tr("Other")}</option>
                 </select>
               </div>
               {form.category === "payment" && (
-                <input className={field} dir="ltr" placeholder="Payment reference (CX-XXXXXX), optional" value={form.paymentReference} onChange={(e) => setForm({ ...form, paymentReference: e.target.value })} />
+                <input className={field} dir="ltr" placeholder={tr("Payment reference (CX-XXXXXX), optional")} value={form.paymentReference} onChange={(e) => setForm({ ...form, paymentReference: e.target.value })} />
               )}
-              <textarea className={`${field} min-h-40`} placeholder="What happened? What did you expect? Steps to reproduce help a lot." maxLength={5000} value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} required />
+              <textarea className={`${field} min-h-40`} placeholder={tr("What happened? What did you expect? Steps to reproduce help a lot.")} maxLength={5000} value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} required />
               <button disabled={busy} className="inline-flex items-center gap-2 bg-[var(--gold)] hover:bg-[var(--gold2)] text-black font-semibold text-sm px-4 py-2 rounded-lg disabled:opacity-50">
                 {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />} Send
               </button>
@@ -196,7 +198,7 @@ export function SupportCenter({ admin = false }: { admin?: boolean }) {
                       {Object.keys(STATUS_LABEL).map((s) => <option key={s} value={s}>{STATUS_LABEL_ADMIN[s]}</option>)}
                     </select>
                   ) : thread.ticket.status !== "closed" ? (
-                    <button onClick={() => setStatus("closed")} className="text-xs text-[var(--t2)] hover:text-white border border-[var(--line)] rounded-lg px-2 py-1">Close ticket</button>
+                    <button onClick={() => setStatus("closed")} className="text-xs text-[var(--t2)] hover:text-white border border-[var(--line)] rounded-lg px-2 py-1">{tr("Close ticket")}</button>
                   ) : null}
                 </div>
               </div>
@@ -215,8 +217,8 @@ export function SupportCenter({ admin = false }: { admin?: boolean }) {
               </ul>
               {(admin || thread.ticket.status !== "closed") && (
                 <form onSubmit={sendReply} className="flex gap-2 items-end border-t border-[var(--line)] pt-3">
-                  <textarea className={`${field} min-h-[44px]`} rows={2} placeholder="Write a reply…" maxLength={5000} value={reply} onChange={(e) => setReply(e.target.value)} />
-                  <button disabled={busy || !reply.trim()} aria-label="Send reply" className="h-[44px] px-4 rounded-lg bg-[var(--gold)] text-black disabled:opacity-50">
+                  <textarea className={`${field} min-h-[44px]`} rows={2} placeholder={tr("Write a reply…")} maxLength={5000} value={reply} onChange={(e) => setReply(e.target.value)} />
+                  <button disabled={busy || !reply.trim()} aria-label={tr("Send reply")} className="h-[44px] px-4 rounded-lg bg-[var(--gold)] text-black disabled:opacity-50">
                     {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                   </button>
                 </form>

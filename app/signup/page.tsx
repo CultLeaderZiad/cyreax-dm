@@ -11,8 +11,11 @@ import { Mail } from "lucide-react"
 import { BrandLogo } from "@/components/ui/BrandLogo"
 import { FrontBackground } from "@/components/layout/FrontBackground"
 import { PasswordInput } from "@/components/ui/password-input"
+import { useTr } from "@/lib/i18n/useTr"
+import { TRIAL_DAYS } from "@/lib/billing/plans"
 
 function SignupForm() {
+  const { tr, trf } = useTr()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [agreeTerms, setAgreeTerms] = useState(false)
@@ -91,17 +94,20 @@ function SignupForm() {
           </div>
           <div className="space-y-2">
             <h2 className="text-2xl font-bold tracking-tight text-white">
-              Check your email
+              {tr("Check your email")}
             </h2>
             <p className="text-sm text-zinc-400">
-              We sent a confirmation link to <span className="text-white font-medium">{email}</span>. Click the link to activate your account and start your 7-day trial.
+              {trf("We sent a confirmation link to {email}. Click the link to activate your account and start your {days}-day trial.", {
+                email: <span className="text-white font-medium">{email}</span>,
+                days: TRIAL_DAYS,
+              })}
             </p>
           </div>
           <Link
             href={`/login${carry}`}
             className="inline-flex items-center justify-center w-full rounded-xl bg-[#e5a93c] hover:bg-[#d4952b] py-2.5 px-4 text-xs font-bold uppercase tracking-wider font-mono-ui text-black transition-all shadow-lg shadow-[#e5a93c]/20"
           >
-            Return to login
+            {tr("Return to login")}
           </Link>
         </div>
       </div>
@@ -120,10 +126,10 @@ function SignupForm() {
             <BrandLogo variant="wordmark" size="md" />
           </div>
           <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-white">
-            Start your free trial
+            {tr("Start your free trial")}
           </h2>
           <p className="mt-1.5 text-xs text-zinc-400">
-            Get 7 days of full access. No credit card required.
+            {trf("Get {days} days of full access. No credit card required.", { days: TRIAL_DAYS })}
           </p>
         </div>
         <form className="mt-6 space-y-5" onSubmit={handleEmailSignup}>
@@ -135,7 +141,7 @@ function SignupForm() {
           <div className="space-y-3">
             <div>
               <label htmlFor="email-address" className="sr-only">
-                Email address
+                {tr("Email address")}
               </label>
               <input
                 id="email-address"
@@ -144,14 +150,14 @@ function SignupForm() {
                 autoComplete="email"
                 required
                 className="w-full rounded-xl border border-white/10 bg-white/[0.04] py-2.5 px-3.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#e5a93c]/50 focus:ring-1 focus:ring-[#e5a93c]/40 transition-all"
-                placeholder="Email address"
+                placeholder={tr("Email address")}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
             </div>
             <div>
               <label htmlFor="password" className="sr-only">
-                Password
+                {tr("Password")}
               </label>
               <PasswordInput
                 id="password"
@@ -159,7 +165,7 @@ function SignupForm() {
                 autoComplete="new-password"
                 required
                 minLength={6}
-                placeholder="Password (min 6 characters)"
+                placeholder={tr("Password (min 6 characters)")}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
@@ -181,14 +187,14 @@ function SignupForm() {
               />
               <span className="text-xs text-zinc-400 leading-relaxed">
                 I agree to the{" "}
-                <Link href="/terms" target="_blank" className="text-[#e5a93c] hover:underline">Terms of Service</Link>{" "}
+                <Link href="/terms" target="_blank" className="text-[#e5a93c] hover:underline">{tr("Terms of Service")}</Link>{" "}
                 and{" "}
-                <Link href="/privacy" target="_blank" className="text-[#e5a93c] hover:underline">Privacy Policy</Link>
+                <Link href="/privacy" target="_blank" className="text-[#e5a93c] hover:underline">{tr("Privacy Policy")}</Link>
               </span>
             </label>
             {agreeError && (
               <p id="agree-error" role="alert" className="text-[11px] text-red-400 ps-7">
-                You must agree to the Terms and Privacy Policy before creating an account.
+                {tr("You must agree to the Terms and Privacy Policy before creating an account.")}
               </p>
             )}
           </div>
@@ -210,7 +216,7 @@ function SignupForm() {
               <div className="w-full border-t border-white/[0.08]" />
             </div>
             <div className="relative flex justify-center text-xs">
-              <span className="bg-[#0b0c10] px-3 text-zinc-500 font-mono-ui uppercase tracking-wider">Or continue with</span>
+              <span className="bg-[#0b0c10] px-3 text-zinc-500 font-mono-ui uppercase tracking-wider">{tr("Or continue with")}</span>
             </div>
           </div>
 
@@ -239,7 +245,7 @@ function SignupForm() {
                   fill="#34A853"
                 />
               </svg>
-              Google
+              {tr("Google")}
             </button>
           </div>
         </div>
@@ -247,7 +253,7 @@ function SignupForm() {
         <p className="mt-8 text-center text-xs text-zinc-400">
           Already have an account?{" "}
           <Link href={`/login${carry}`} className="font-semibold text-[#e5a93c] hover:text-[#d4952b] transition-colors">
-            Log in
+            {tr("Log in")}
           </Link>
         </p>
       </div>
@@ -256,8 +262,9 @@ function SignupForm() {
 }
 
 export default function SignupPage() {
+  const { tr, trf } = useTr()
   return (
-    <Suspense fallback={<div className="flex min-h-screen items-center justify-center">Loading...</div>}>
+    <Suspense fallback={<div className="flex min-h-screen items-center justify-center">{tr("Loading...")}</div>}>
       <SignupForm />
     </Suspense>
   )

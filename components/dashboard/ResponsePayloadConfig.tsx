@@ -8,6 +8,7 @@ import {
 import { TagInput } from "@/components/ui/tag-input"
 import type { ProButton, QuickReplyOption } from "@/lib/types"
 import { cn } from "@/lib/utils"
+import { useTr } from "@/lib/i18n/useTr"
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
   return (
@@ -114,11 +115,12 @@ export function ResponsePayloadConfig({
   setCopySuggestions,
   handleAcceptCopy,
 }: ResponsePayloadConfigProps) {
+  const { tr } = useTr()
   return (
     <>
       {triggerSource === "comment" && (
         <div className="space-y-2">
-          <FieldLabel>Flow direction</FieldLabel>
+          <FieldLabel>{tr("Flow direction")}</FieldLabel>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             {[
               { key: "both" as const, label: "Reply + DM" },
@@ -145,9 +147,9 @@ export function ResponsePayloadConfig({
 
       {triggerSource === "comment" && replyMode !== "dm_only" && (
         <div className="space-y-2 bg-[var(--s1)] p-4 rounded-xl border border-[var(--line)]">
-          <FieldLabel>Public comments rotation</FieldLabel>
+          <FieldLabel>{tr("Public comments rotation")}</FieldLabel>
           <p className="text-[11.5px] text-[var(--t3)] mb-2">
-            Add multiple phrases. We rotate them dynamically to look natural.
+            {tr("Add multiple phrases. We rotate them dynamically to look natural.")}
           </p>
           <TagInput
             value={publicReplies}
@@ -160,7 +162,7 @@ export function ResponsePayloadConfig({
       {replyMode !== "public_only" && (
         <div className="space-y-5 pt-2">
           <div className="space-y-2">
-            <FieldLabel>Direct message format</FieldLabel>
+            <FieldLabel>{tr("Direct message format")}</FieldLabel>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               {[
                 { key: "text" as const, icon: <MessageCircle className="w-4 h-4" />, label: "Text only" },
@@ -188,14 +190,14 @@ export function ResponsePayloadConfig({
           {/* ── Text message ── */}
           {type === "text" && (
             <div className="space-y-2">
-              <FieldLabel>DM message text</FieldLabel>
+              <FieldLabel>{tr("DM message text")}</FieldLabel>
               <textarea
                 value={messageText}
                 onChange={(e) => setMessageText(e.target.value)}
                 rows={4}
                 maxLength={1000}
                 className="w-full bg-[var(--s2)] border border-[var(--line)] rounded-xl px-3.5 py-3 text-xs text-[var(--t1)] placeholder:text-[var(--t4)] resize-none focus:outline-none focus:border-[var(--line2)] transition-colors"
-                placeholder="Type the message to send in DMs..."
+                placeholder={tr("Type the message to send in DMs...")}
               />
               <div className="flex items-center justify-between mt-1">
                 <button
@@ -209,7 +211,7 @@ export function ResponsePayloadConfig({
                   ) : (
                     <Sparkles className="w-3.5 h-3.5 text-[var(--gold)]" />
                   )}
-                  <span>Generate AI alternatives</span>
+                  <span>{tr("Generate AI alternatives")}</span>
                 </button>
                 <p className="font-mono text-[10.5px] text-[var(--t4)] text-end">
                   {messageText.length}/1000
@@ -219,7 +221,7 @@ export function ResponsePayloadConfig({
               {copySuggestions.length > 0 && (
                 <div className="mt-3 space-y-2">
                   <div className="flex items-center justify-between text-xs text-[var(--t3)] px-1">
-                    <span>AI suggestions</span>
+                    <span>{tr("AI suggestions")}</span>
                     <button
                       type="button"
                       onClick={() => setCopySuggestions([])}
@@ -240,7 +242,7 @@ export function ResponsePayloadConfig({
                           onClick={() => handleAcceptCopy(s)}
                           className="text-[11px] font-semibold text-black bg-[var(--gold)] px-3 py-1 rounded-[5px] hover:brightness-105 cursor-pointer"
                         >
-                          Apply
+                          {tr("Apply")}
                         </button>
                       </div>
                     </div>
@@ -254,7 +256,7 @@ export function ResponsePayloadConfig({
           {type === "card" && (
             <div className="space-y-4">
               <div className="space-y-3">
-                <FieldLabel>Card configuration</FieldLabel>
+                <FieldLabel>{tr("Card configuration")}</FieldLabel>
                 <div className="flex gap-1.5 bg-[var(--s2)] p-1 rounded-lg w-max border border-[var(--line)] mb-2">
                   {(["modern", "classic", "minimal"] as const).map((style) => (
                     <button
@@ -272,11 +274,11 @@ export function ResponsePayloadConfig({
                     </button>
                   ))}
                 </div>
-                <TextField value={cardTitle} onChange={setCardTitle} placeholder="Card main title" />
+                <TextField value={cardTitle} onChange={setCardTitle} placeholder={tr("Card main title")} />
                 <TextField
                   value={cardSubtitle}
                   onChange={setCardSubtitle}
-                  placeholder="Subtitle description (optional)"
+                  placeholder={tr("Subtitle description (optional)")}
                 />
               </div>
               <div className="space-y-2.5">
@@ -288,7 +290,7 @@ export function ResponsePayloadConfig({
                     disabled={buttons.length >= 3}
                     className="font-mono text-[11px] text-[var(--t3)] hover:text-[var(--t1)] disabled:opacity-40 flex items-center gap-1 transition-colors cursor-pointer"
                   >
-                    <Plus className="w-3 h-3" /> Add button
+                    <Plus className="w-3 h-3" /> {tr("Add button")}
                   </button>
                 </div>
                 {buttons.map((btn) => (
@@ -300,15 +302,15 @@ export function ResponsePayloadConfig({
                       value={btn.title}
                       onChange={(e) => updateButton(btn.id, "title", e.target.value)}
                       className="h-8 text-xs w-full sm:flex-1 bg-[var(--s2)] border border-[var(--line)] rounded-md px-2.5 text-[var(--t1)] placeholder:text-[var(--t4)] focus:outline-none"
-                      placeholder="Button label"
+                      placeholder={tr("Button label")}
                     />
                     <select
                       value={btn.type}
                       onChange={(e) => updateButton(btn.id, "type", e.target.value)}
                       className="h-8 text-[11px] w-full sm:w-auto bg-[var(--s2)] border border-[var(--line)] rounded-md px-2 text-[var(--t2)] focus:outline-none"
                     >
-                      <option value="web_url">Open link</option>
-                      <option value="postback">Trigger flow</option>
+                      <option value="web_url">{tr("Open link")}</option>
+                      <option value="postback">{tr("Trigger flow")}</option>
                     </select>
                     <div className="flex gap-2 w-full sm:flex-1">
                       <input
@@ -337,7 +339,7 @@ export function ResponsePayloadConfig({
           {type === "media" && (
             <div className="space-y-4">
               <div className="space-y-2">
-                <FieldLabel>Select file type</FieldLabel>
+                <FieldLabel>{tr("Select file type")}</FieldLabel>
                 <div className="grid grid-cols-3 gap-2">
                   {(["image", "video", "audio"] as const).map((m) => (
                     <button
@@ -359,12 +361,12 @@ export function ResponsePayloadConfig({
               <TextField
                 value={mediaUrl}
                 onChange={setMediaUrl}
-                placeholder="Link to public media file (e.g. mp4, jpg)"
+                placeholder={tr("Link to public media file (e.g. mp4, jpg)")}
               />
               <TextField
                 value={messageText}
                 onChange={setMessageText}
-                placeholder="Optional caption message to send after..."
+                placeholder={tr("Optional caption message to send after...")}
               />
             </div>
           )}
@@ -380,7 +382,7 @@ export function ResponsePayloadConfig({
                   disabled={quickReplies.length >= 4}
                   className="font-mono text-[11px] text-[var(--t3)] hover:text-[var(--t1)] disabled:opacity-40 flex items-center gap-1 transition-colors cursor-pointer"
                 >
-                  <Plus className="w-3 h-3" /> Add chip
+                  <Plus className="w-3 h-3" /> {tr("Add chip")}
                 </button>
               </div>
               {quickReplies.length > 0 && (
@@ -411,7 +413,7 @@ export function ResponsePayloadConfig({
           {/* ── A/B Testing Variants ── */}
           <div className="space-y-3 pt-2 border-t border-[var(--line)] mt-6">
             <div className="flex items-center justify-between pb-2">
-              <FieldLabel>A/B test variants (optional)</FieldLabel>
+              <FieldLabel>{tr("A/B test variants (optional)")}</FieldLabel>
               <button
                 type="button"
                 onClick={() =>
@@ -419,7 +421,7 @@ export function ResponsePayloadConfig({
                 }
                 className="font-mono text-[11px] text-[var(--gold)] hover:text-white flex items-center gap-1 transition-colors cursor-pointer"
               >
-                <Plus className="w-3 h-3" /> Add variant
+                <Plus className="w-3 h-3" /> {tr("Add variant")}
               </button>
             </div>
             {variants.length > 0 && (
@@ -445,11 +447,11 @@ export function ResponsePayloadConfig({
                         }
                         rows={2}
                         className="w-full bg-[var(--s2)] border border-[var(--line)] rounded-lg px-3 py-2 text-xs text-[var(--t1)] placeholder:text-[var(--t4)] resize-none focus:outline-none"
-                        placeholder="Alternative message text..."
+                        placeholder={tr("Alternative message text...")}
                       />
                       <div className="flex items-center gap-2">
                         <span className="text-[10.5px] text-[var(--t3)] font-mono">
-                          Traffic weight (%)
+                          {tr("Traffic weight (%)")}
                         </span>
                         <input
                           type="number"

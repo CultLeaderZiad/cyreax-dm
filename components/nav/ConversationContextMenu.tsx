@@ -14,12 +14,13 @@ import {
   AlertTriangle,
 } from "lucide-react"
 import { toast } from "sonner"
+import { useTr } from "@/lib/i18n/useTr"
 
 export interface ConversationContextMenuProps {
   children: React.ReactNode
   conversationId?: string
   contactName?: string
-  /** The customer on the other end, so "Pause AI" can find their contact record. */
+  /** The customer on the other end, so tr("Pause AI") can find their contact record. */
   recipientId?: string
   platform?: string
   status?: string | null
@@ -47,6 +48,7 @@ export function ConversationContextMenu({
   onChanged,
   isFocused = false,
 }: ConversationContextMenuProps) {
+  const { tr } = useTr()
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
   const assignedToMe = Boolean(myAccountId && assignedTo === myAccountId)
   const resolved = status === "resolved"
@@ -90,7 +92,7 @@ export function ConversationContextMenu({
       body: JSON.stringify({ channel, externalId: recipientId, displayName: contactName, bot_paused: !botPaused }),
     }).catch(() => null)
     if (!res?.ok) {
-      toast.error("Could not change the AI setting for this chat")
+      toast.error(tr("Could not change the AI setting for this chat"))
       return
     }
     toast.success(botPaused ? "AI resumed for this chat" : "AI paused for this chat. A person replies now.")
@@ -106,7 +108,7 @@ export function ConversationContextMenu({
     if (!conversationId) return
     const res = await fetch(`/api/inbox/conversations/${conversationId}`, { method: "DELETE" }).catch(() => null)
     if (!res?.ok) {
-      toast.error("Could not delete the conversation")
+      toast.error(tr("Could not delete the conversation"))
       return
     }
     toast.success(`Deleted conversation with ${contactName}`)
@@ -162,7 +164,7 @@ export function ConversationContextMenu({
             >
               <div className="flex items-center gap-2.5">
                 <CornerUpLeft className="size-[17px] text-[var(--t2)]" />
-                <span>Reply</span>
+                <span>{tr("Reply")}</span>
               </div>
               <span className="text-[11px] font-mono text-[var(--t3)]">R</span>
             </ContextMenu.Item>
@@ -198,7 +200,7 @@ export function ConversationContextMenu({
             >
               <div className="flex items-center gap-2.5">
                 <Clock className="size-[17px] text-[var(--t2)]" />
-                <span>Snooze 1 hour</span>
+                <span>{tr("Snooze 1 hour")}</span>
               </div>
             </ContextMenu.Item>
             <ContextMenu.Item
@@ -207,7 +209,7 @@ export function ConversationContextMenu({
             >
               <div className="flex items-center gap-2.5">
                 <Clock className="size-[17px] text-[var(--t2)]" />
-                <span>Snooze until tomorrow</span>
+                <span>{tr("Snooze until tomorrow")}</span>
               </div>
               <span className="text-[11px] font-mono text-[var(--t3)]">H</span>
             </ContextMenu.Item>
@@ -234,7 +236,7 @@ export function ConversationContextMenu({
             >
               <div className="flex items-center gap-2.5">
                 <Trash2 className="size-[17px] text-[var(--red)]" />
-                <span className="font-medium">Delete conversation</span>
+                <span className="font-medium">{tr("Delete conversation")}</span>
               </div>
               <span className="text-[11px] font-mono text-[var(--red)]">⌫</span>
             </ContextMenu.Item>
@@ -253,7 +255,7 @@ export function ConversationContextMenu({
               </div>
               <div>
                 <Dialog.Title className="text-[15px] font-semibold text-[var(--t1)]">
-                  Delete conversation
+                  {tr("Delete conversation")}
                 </Dialog.Title>
                 <Dialog.Description className="text-[12px] text-[var(--t2)] mt-0.5">
                   Are you sure you want to delete the conversation with {contactName}? This action cannot be undone.
@@ -267,7 +269,7 @@ export function ConversationContextMenu({
                   type="button"
                   className="px-3.5 py-2 rounded-[10px] bg-[var(--s2)] hover:bg-[var(--s3)] text-[12.5px] font-medium text-[var(--t2)] hover:text-[var(--t1)] transition-colors cursor-pointer"
                 >
-                  Cancel
+                  {tr("Cancel")}
                 </button>
               </Dialog.Close>
               <button
@@ -275,7 +277,7 @@ export function ConversationContextMenu({
                 onClick={handleConfirmDelete}
                 className="px-3.5 py-2 rounded-[10px] bg-[var(--red)] hover:bg-red-600 text-[12.5px] font-medium text-white transition-colors cursor-pointer"
               >
-                Delete
+                {tr("Delete")}
               </button>
             </div>
           </Dialog.Content>

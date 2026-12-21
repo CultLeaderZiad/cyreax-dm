@@ -7,18 +7,20 @@ import { fetcher } from "@/lib/fetcher"
 import Link from "next/link"
 import { Loader2 } from "lucide-react"
 import type { FlowGraph } from "@/lib/flows/types"
+import { useTr } from "@/lib/i18n/useTr"
 
 const Canvas = dynamic(() => import("@/components/flows/FlowCanvas"), { ssr: false })
 
 export default function FlowEditorPage({ params }: { params: Promise<{ id: string }> }) {
+  const { tr } = useTr()
   const { id } = use(params)
   const { data, error, mutate, isLoading } = useSWR(`/api/flows/${id}`, fetcher)
   if (!isLoading && (error || !data?.flow)) {
     return (
       <div role="alert" className="mx-auto max-w-md py-24 text-center space-y-3">
-        <p className="text-sm font-semibold">This flow could not be loaded.</p>
+        <p className="text-sm font-semibold">{tr("This flow could not be loaded.")}</p>
         <p className="text-xs text-neutral-500">{String((error as Error | undefined)?.message || "It may have been deleted.")}</p>
-        <Link href="/dashboard/flows" className="inline-block text-xs underline">Back to flows</Link>
+        <Link href="/dashboard/flows" className="inline-block text-xs underline">{tr("Back to flows")}</Link>
       </div>
     )
   }

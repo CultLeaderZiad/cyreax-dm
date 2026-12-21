@@ -22,6 +22,7 @@ import {
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 import { BRAND } from "@/lib/brand"
+import { useTr } from "@/lib/i18n/useTr"
 
 type TabKey = "agents" | "knowledge" | "insights" | "models"
 
@@ -33,6 +34,7 @@ function resolveTab(raw: string | null): TabKey {
 }
 
 function AiAgentContent() {
+  const { tr } = useTr()
   const router = useRouter()
   const searchParams = useSearchParams()
   const rawTab = searchParams?.get("tab")
@@ -68,7 +70,7 @@ function AiAgentContent() {
 
   const handleCreateAgent = async () => {
     if (!newAgentName.trim()) {
-      toast.error("Please enter an agent name")
+      toast.error(tr("Please enter an agent name"))
       return
     }
     try {
@@ -87,10 +89,10 @@ function AiAgentContent() {
         setIsNewAgentOpen(false)
         setNewAgentName("")
       } else {
-        toast.error("Failed to create agent")
+        toast.error(tr("Failed to create agent"))
       }
     } catch {
-      toast.error("Network error creating agent")
+      toast.error(tr("Network error creating agent"))
     }
   }
 
@@ -102,7 +104,7 @@ function AiAgentContent() {
         <div className="flex items-center justify-between flex-wrap gap-4 pt-1">
           <div className="space-y-1">
             <h1 className="text-[20px] font-bold text-[var(--t1)] tracking-tight">
-              AI Agent
+              {tr("AI Agent")}
             </h1>
             <p className="text-[12.5px] text-[var(--t3)]">
               Agents answer DMs in the customer&apos;s dialect, using only this workspace&apos;s knowledge.
@@ -117,7 +119,7 @@ function AiAgentContent() {
               className="h-[32px] px-3.5 text-[12px] font-medium gap-1.5 cursor-pointer"
             >
               <Play className="w-3.5 h-3.5 text-[var(--gold)] fill-current" />
-              <span>Test in playground</span>
+              <span>{tr("Test in playground")}</span>
             </Button>
 
             <Button
@@ -127,7 +129,7 @@ function AiAgentContent() {
               className="h-[32px] px-3.5 text-[12px] font-medium gap-1.5 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>New agent</span>
+              <span>{tr("New agent")}</span>
             </Button>
           </div>
         </div>
@@ -135,10 +137,10 @@ function AiAgentContent() {
         {/* 4 Tabs Navigation: Agents · Knowledge · Insights · Model & keys */}
         <div className="flex items-center gap-1 border-b border-[var(--line)] pb-px">
           {[
-            { id: "agents" as const, label: "Agents", count: "3" },
-            { id: "knowledge" as const, label: "Knowledge", count: "14" },
-            { id: "insights" as const, label: "Insights", count: null },
-            { id: "models" as const, label: "Model & keys", count: null },
+            { id: "agents" as const, label: tr("Agents"), count: "3" },
+            { id: "knowledge" as const, label: tr("Knowledge"), count: "14" },
+            { id: "insights" as const, label: tr("Insights"), count: null },
+            { id: "models" as const, label: tr("Model & keys"), count: null },
           ].map((tab) => {
             const isActive = activeTab === tab.id
             return (
@@ -229,16 +231,16 @@ function AiAgentContent() {
           <DialogHeader>
             <DialogTitle className="text-sm font-semibold flex items-center gap-2">
               <Bot className="w-4 h-4 text-[var(--gold)]" />
-              <span>Configure New Agent</span>
+              <span>{tr("Configure New Agent")}</span>
             </DialogTitle>
             <DialogDescription className="text-xs text-[var(--t3)]">
-              Create an AI persona to handle incoming conversations across your connected platforms.
+              {tr("Create an AI persona to handle incoming conversations across your connected platforms.")}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-3.5 py-2">
             <div>
-              <label className="text-xs text-[var(--t3)] block mb-1">Agent Name</label>
+              <label className="text-xs text-[var(--t3)] block mb-1">{tr("Agent Name")}</label>
               <input
                 type="text"
                 value={newAgentName}
@@ -249,21 +251,21 @@ function AiAgentContent() {
             </div>
 
             <div>
-              <label className="text-xs text-[var(--t3)] block mb-1">Agent Focus</label>
+              <label className="text-xs text-[var(--t3)] block mb-1">{tr("Agent Focus")}</label>
               <select
                 value={newAgentRole}
                 onChange={(e) => setNewAgentRole(e.target.value)}
                 className="w-full h-8 px-3 rounded-lg bg-[var(--s2)] border border-[var(--line)] text-xs text-[var(--t1)] focus:outline-none focus:border-[var(--gold)]"
               >
-                <option value="Sales & Inquiries">Sales & Product Inquiries</option>
-                <option value="Customer Support">Customer Support & FAQs</option>
-                <option value="Order Tracking">Order & Delivery Tracking</option>
-                <option value="Lead Qualification">Lead Qualification</option>
+                <option value="Sales & Inquiries">{tr("Sales & Product Inquiries")}</option>
+                <option value="Customer Support">{tr("Customer Support & FAQs")}</option>
+                <option value="Order Tracking">{tr("Order & Delivery Tracking")}</option>
+                <option value="Lead Qualification">{tr("Lead Qualification")}</option>
               </select>
             </div>
 
             <div>
-              <label className="text-xs text-[var(--t3)] block mb-1">Tone of Voice</label>
+              <label className="text-xs text-[var(--t3)] block mb-1">{tr("Tone of Voice")}</label>
               <div className="grid grid-cols-3 gap-2">
                 {[
                   { id: "friendly", label: "Friendly" },
@@ -295,7 +297,7 @@ function AiAgentContent() {
               onClick={() => setIsNewAgentOpen(false)}
               className="h-8 text-xs cursor-pointer"
             >
-              Cancel
+              {tr("Cancel")}
             </Button>
             <Button
               variant="default"
@@ -303,7 +305,7 @@ function AiAgentContent() {
               onClick={handleCreateAgent}
               className="h-8 text-xs font-medium cursor-pointer"
             >
-              Create & Activate
+              {tr("Create & Activate")}
             </Button>
           </DialogFooter>
         </DialogContent>

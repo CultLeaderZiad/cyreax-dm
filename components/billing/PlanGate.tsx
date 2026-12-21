@@ -7,6 +7,7 @@ import { formatEgp, type DbPlan } from "@/components/billing/PlansComparisonRow"
 import { Button } from "@/components/ui/button"
 import { PlansGrid, normalizeApiPlans } from "@/components/pricing/PlansGrid"
 import { TRIAL_PLAN_ID } from "@/lib/billing/plans"
+import { useTr } from "@/lib/i18n/useTr"
 
 /**
  * Shown instead of the dashboard when the free trial (or a paid period) has
@@ -25,6 +26,7 @@ export function PlanGate({
   onLogout: () => void
   email?: string | null
 }) {
+  const { tr } = useTr()
   const { data, error, isLoading } = useSWR<Array<DbPlan & { feature_lines?: string[] }>>("/api/plans", fetcher, {
     revalidateOnFocus: true,
   })
@@ -38,7 +40,7 @@ export function PlanGate({
             {reason === "trial" ? "Your free trial has ended" : "Your subscription has ended"}
           </h1>
           <p className="text-[13.5px] text-[var(--t2)]">
-            Your data is safe. Choose a plan to keep your automations and AI running, or log out.
+            {tr("Your data is safe. Choose a plan to keep your automations and AI running, or log out.")}
           </p>
         </div>
 
@@ -46,7 +48,7 @@ export function PlanGate({
           <div className="h-40 rounded-xl border border-[var(--line)] bg-[var(--s1)] animate-pulse" />
         ) : error || plans.length === 0 ? (
           <p role="status" className="text-center text-[13px] text-[var(--t3)] rounded-xl border border-[var(--line)] bg-[var(--s1)] p-6">
-            Plans could not be loaded. Refresh in a moment, or contact support.
+            {tr("Plans could not be loaded. Refresh in a moment, or contact support.")}
           </p>
         ) : (
           <PlansGrid plans={normalizeApiPlans(data)} featuredId={(plans.find((p) => (p as any).catalog_plan_id === TRIAL_PLAN_ID) || plans[Math.floor(plans.length / 2)])?.id} isAr={false} t={{}} mode="dashboard" />
@@ -54,7 +56,7 @@ export function PlanGate({
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
           <Button variant="secondary" size="sm" onClick={() => window.location.reload()} className="gap-2">
-            <RefreshCw className="size-3.5" /> I already paid, refresh
+            <RefreshCw className="size-3.5" /> {tr("I already paid, refresh")}
           </Button>
           <Button variant="secondary" size="sm" onClick={onLogout} className="gap-2">
             <LogOut className="size-3.5" /> Log out{email ? ` (${email})` : ""}

@@ -15,6 +15,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog"
+import { useTr } from "@/lib/i18n/useTr"
 
 interface QaItem {
   id: string
@@ -38,6 +39,7 @@ export function KnowledgePanel({
   mode?: "summary" | "full"
   onAddSource?: () => void
 }) {
+  const { tr } = useTr()
   const [isDragging, setIsDragging] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -63,7 +65,7 @@ export function KnowledgePanel({
             icon: s.kind === "website" ? Globe : s.kind === "product" ? Package : FileText,
             name: s.title,
             statusText: s.created_at ? new Date(s.created_at).toLocaleDateString() : "synced",
-            pill: <Pill variant="green" dot={false}>Synced</Pill>,
+            pill: <Pill variant="green" dot={false}>{tr("Synced")}</Pill>,
           }))
           setSources(apiSources)
 
@@ -119,7 +121,7 @@ export function KnowledgePanel({
         toast.success(`Uploaded ${file.name} to knowledge base`)
         loadKnowledge()
       } catch (err) {
-        toast.error("Upload error")
+        toast.error(tr("Upload error"))
       }
     }
   }
@@ -138,7 +140,7 @@ export function KnowledgePanel({
         toast.success(`Uploaded ${file.name} to knowledge base`)
         loadKnowledge()
       } catch (err) {
-        toast.error("Upload error")
+        toast.error(tr("Upload error"))
       }
     }
   }
@@ -155,10 +157,10 @@ export function KnowledgePanel({
           body: editingQa.answer,
         }),
       })
-      toast.success("Q&A updated in knowledge base")
+      toast.success(tr("Q&A updated in knowledge base"))
       loadKnowledge()
     } catch {
-      toast.error("Failed to update Q&A")
+      toast.error(tr("Failed to update Q&A"))
     }
     setEditingQa(null)
   }
@@ -169,10 +171,10 @@ export function KnowledgePanel({
       await fetch(`/api/ai-agent/knowledge?id=${encodeURIComponent(deletingQaId)}`, {
         method: "DELETE",
       })
-      toast.success("Q&A entry removed from knowledge base")
+      toast.success(tr("Q&A entry removed from knowledge base"))
       loadKnowledge()
     } catch {
-      toast.error("Failed to delete Q&A")
+      toast.error(tr("Failed to delete Q&A"))
     }
     setDeletingQaId(null)
   }
@@ -192,13 +194,13 @@ export function KnowledgePanel({
         }),
       })
       if (res.ok) {
-        toast.success("Added new Q&A entry to workspace knowledge")
+        toast.success(tr("Added new Q&A entry to workspace knowledge"))
         loadKnowledge()
       } else {
-        toast.error("Could not save Q&A")
+        toast.error(tr("Could not save Q&A"))
       }
     } catch {
-      toast.error("Network error saving knowledge")
+      toast.error(tr("Network error saving knowledge"))
     }
 
     setNewQuestion("")
@@ -221,7 +223,7 @@ export function KnowledgePanel({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <h3 className="text-[13.5px] font-semibold text-[var(--t1)] tracking-tight">
-              Knowledge
+              {tr("Knowledge")}
             </h3>
             <span className="font-mono text-[10.5px] px-1.5 py-0.5 rounded-[4px] bg-[var(--s2)] text-[var(--t2)] border border-[var(--line)] leading-none">
               {sources.length} sources
@@ -246,8 +248,8 @@ export function KnowledgePanel({
         <div className="space-y-2">
           {sources.length === 0 ? (
             <div className="py-4 text-center text-xs text-[var(--t3)] rounded-lg border border-dashed border-[var(--line)] bg-[var(--s2)]/40 p-3">
-              <p className="text-[11.5px] text-[var(--t2)] font-medium">No knowledge documents yet</p>
-              <p className="text-[10.5px] text-[var(--t3)]">Upload PDFs, catalogs, or policy files below</p>
+              <p className="text-[11.5px] text-[var(--t2)] font-medium">{tr("No knowledge documents yet")}</p>
+              <p className="text-[10.5px] text-[var(--t3)]">{tr("Upload PDFs, catalogs, or policy files below")}</p>
             </div>
           ) : (
             sources.map((src) => {
@@ -301,10 +303,10 @@ export function KnowledgePanel({
         >
           <Upload className="w-4 h-4 text-[var(--t3)] mx-auto mb-1.5" />
           <p className="text-[12px] font-medium text-[var(--t1)]">
-            Drop PDFs, price lists or chat exports
+            {tr("Drop PDFs, price lists or chat exports")}
           </p>
           <p className="text-[10.5px] text-[var(--t3)] font-mono">
-            Arabic and English · up to 20 MB
+            {tr("Arabic and English · up to 20 MB")}
           </p>
         </div>
       </div>
@@ -315,10 +317,10 @@ export function KnowledgePanel({
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div>
               <h3 className="text-sm font-semibold text-[var(--t1)]">
-                Q&A Knowledge Base
+                {tr("Q&A Knowledge Base")}
               </h3>
               <p className="text-xs text-[var(--t3)]">
-                The agent answers DMs using exact answers defined below.
+                {tr("The agent answers DMs using exact answers defined below.")}
               </p>
             </div>
 
@@ -339,7 +341,7 @@ export function KnowledgePanel({
             <input
               value={qaSearch}
               onChange={(e) => setQaSearch(e.target.value)}
-              placeholder="Search knowledge questions, answers, or tags..."
+              placeholder={tr("Search knowledge questions, answers, or tags...")}
               className="w-full h-8 ps-8 pe-3 bg-[var(--s2)] border border-[var(--line)] rounded-lg text-xs text-[var(--t1)] placeholder:text-[var(--t4)] focus:outline-none"
             />
           </div>
@@ -354,9 +356,9 @@ export function KnowledgePanel({
               ) : (
                 <div className="py-8 text-center text-xs text-[var(--t3)] rounded-lg border border-dashed border-[var(--line)] bg-[var(--s2)]/30 p-6 my-2">
                   <div className="w-8 h-8 rounded-full bg-[var(--gold)]/10 text-[var(--gold)] flex items-center justify-center mx-auto mb-2 font-mono text-xs">?</div>
-                  <p className="font-semibold text-[var(--t1)] mb-1 text-[13px]">No Q&A entries yet</p>
+                  <p className="font-semibold text-[var(--t1)] mb-1 text-[13px]">{tr("No Q&A entries yet")}</p>
                   <p className="text-[11.5px] text-[var(--t3)] max-w-sm mx-auto mb-3.5 leading-relaxed">
-                    Add customer questions and your approved answers. The AI agent will respond to customer inquiries across all channels using this exact knowledge.
+                    {tr("Add customer questions and your approved answers. The AI agent will respond to customer inquiries across all channels using this exact knowledge.")}
                   </p>
                   <Button
                     variant="default"
@@ -400,7 +402,7 @@ export function KnowledgePanel({
                       type="button"
                       onClick={() => setEditingQa(qa)}
                       className="p-1 text-[var(--t3)] hover:text-[var(--t1)] rounded hover:bg-[var(--s3)] transition-colors cursor-pointer"
-                      title="Edit Q&A"
+                      title={tr("Edit Q&A")}
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                     </button>
@@ -408,7 +410,7 @@ export function KnowledgePanel({
                       type="button"
                       onClick={() => setDeletingQaId(qa.id)}
                       className="p-1 text-[var(--t3)] hover:text-red-400 rounded hover:bg-[var(--s3)] transition-colors cursor-pointer"
-                      title="Delete Q&A"
+                      title={tr("Delete Q&A")}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -425,10 +427,10 @@ export function KnowledgePanel({
         <DialogContent className="sm:max-w-md bg-[var(--s1)] border-[var(--line)] text-[var(--t1)]">
           <DialogHeader>
             <DialogTitle className="text-sm font-semibold">
-              Edit Q&A Entry
+              {tr("Edit Q&A Entry")}
             </DialogTitle>
             <DialogDescription className="text-xs text-[var(--t3)]">
-              Modify the question, category, or automated response.
+              {tr("Modify the question, category, or automated response.")}
             </DialogDescription>
           </DialogHeader>
 
@@ -436,7 +438,7 @@ export function KnowledgePanel({
             <div className="space-y-3 py-2">
               <div>
                 <label className="text-[11.5px] text-[var(--t2)] font-medium block mb-1">
-                  Category
+                  {tr("Category")}
                 </label>
                 <input
                   value={editingQa.category}
@@ -449,7 +451,7 @@ export function KnowledgePanel({
 
               <div>
                 <label className="text-[11.5px] text-[var(--t2)] font-medium block mb-1">
-                  Question
+                  {tr("Question")}
                 </label>
                 <input
                   dir="auto"
@@ -463,7 +465,7 @@ export function KnowledgePanel({
 
               <div>
                 <label className="text-[11.5px] text-[var(--t2)] font-medium block mb-1">
-                  Answer
+                  {tr("Answer")}
                 </label>
                 <textarea
                   dir="auto"
@@ -485,7 +487,7 @@ export function KnowledgePanel({
               onClick={() => setEditingQa(null)}
               className="h-[28px] text-xs"
             >
-              Cancel
+              {tr("Cancel")}
             </Button>
             <Button
               variant="default"
@@ -493,7 +495,7 @@ export function KnowledgePanel({
               onClick={handleSaveEditQa}
               className="h-[28px] text-xs"
             >
-              Save changes
+              {tr("Save changes")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -504,29 +506,29 @@ export function KnowledgePanel({
         <DialogContent className="sm:max-w-md bg-[var(--s1)] border-[var(--line)] text-[var(--t1)]">
           <DialogHeader>
             <DialogTitle className="text-sm font-semibold">
-              Add new Q&A Entry
+              {tr("Add new Q&A Entry")}
             </DialogTitle>
             <DialogDescription className="text-xs text-[var(--t3)]">
-              Teach the agent how to answer this customer query.
+              {tr("Teach the agent how to answer this customer query.")}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-3 py-2">
             <div>
               <label className="text-[11.5px] text-[var(--t2)] font-medium block mb-1">
-                Category
+                {tr("Category")}
               </label>
               <input
                 value={newCategory}
                 onChange={(e) => setNewCategory(e.target.value)}
-                placeholder="Shipping, Pricing, Policies..."
+                placeholder={tr("Shipping, Pricing, Policies...")}
                 className="w-full h-8 bg-[var(--s2)] border border-[var(--line)] rounded-[6px] px-2.5 text-xs text-[var(--t1)] focus:outline-none"
               />
             </div>
 
             <div>
               <label className="text-[11.5px] text-[var(--t2)] font-medium block mb-1">
-                Customer Question
+                {tr("Customer Question")}
               </label>
               <input
                 dir="auto"
@@ -539,7 +541,7 @@ export function KnowledgePanel({
 
             <div>
               <label className="text-[11.5px] text-[var(--t2)] font-medium block mb-1">
-                Agent Response
+                {tr("Agent Response")}
               </label>
               <textarea
                 dir="auto"
@@ -559,7 +561,7 @@ export function KnowledgePanel({
               onClick={() => setIsAddQaOpen(false)}
               className="h-[28px] text-xs"
             >
-              Cancel
+              {tr("Cancel")}
             </Button>
             <Button
               variant="default"
@@ -568,7 +570,7 @@ export function KnowledgePanel({
               disabled={!newQuestion.trim() || !newAnswer.trim()}
               className="h-[28px] text-xs"
             >
-              Add entry
+              {tr("Add entry")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -578,8 +580,8 @@ export function KnowledgePanel({
       <ConfirmDialog
         open={Boolean(deletingQaId)}
         onOpenChange={(open) => !open && setDeletingQaId(null)}
-        title="Delete Q&A Entry"
-        description="Are you sure you want to delete this question and answer? The agent will no longer be able to use this knowledge."
+        title={tr("Delete Q&A Entry")}
+        description={tr("Are you sure you want to delete this question and answer? The agent will no longer be able to use this knowledge.")}
         confirmLabel="Delete entry"
         variant="destructive"
         onConfirm={handleDeleteQa}

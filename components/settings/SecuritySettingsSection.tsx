@@ -8,8 +8,10 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog"
 import { getSupabaseBrowserClient } from "@/lib/supabase-client"
 import { toast } from "sonner"
 import { useRouter } from "next/navigation"
+import { useTr } from "@/lib/i18n/useTr"
 
 export function SecuritySettingsSection() {
+  const { tr } = useTr()
   const [browserLabel, setBrowserLabel] = React.useState("")
   React.useEffect(() => {
     // Read from this browser itself; no location is guessed.
@@ -47,7 +49,7 @@ export function SecuritySettingsSection() {
       if (error) {
         setPasswordError(error.message)
       } else {
-        toast.success("Password updated")
+        toast.success(tr("Password updated"))
         setNewPassword("")
         setConfirmPassword("")
       }
@@ -62,10 +64,10 @@ export function SecuritySettingsSection() {
     setLoggingOut(true)
     try {
       await fetch("/api/auth/logout", { method: "POST" })
-      toast.success("Signed out of all sessions")
+      toast.success(tr("Signed out of all sessions"))
       router.push("/login")
     } catch {
-      toast.error("Error signing out")
+      toast.error(tr("Error signing out"))
     } finally {
       setLoggingOut(false)
       setLogoutAllOpen(false)
@@ -76,10 +78,10 @@ export function SecuritySettingsSection() {
     <div className="space-y-8 select-none">
       <div className="space-y-1">
         <h1 className="text-[20px] font-bold text-[var(--t1)] tracking-tight">
-          Security
+          {tr("Security")}
         </h1>
         <p className="text-[12.5px] text-[var(--t2)]">
-          Manage your password, active sessions, and multi-factor credentials.
+          {tr("Manage your password, active sessions, and multi-factor credentials.")}
         </p>
       </div>
 
@@ -88,10 +90,10 @@ export function SecuritySettingsSection() {
         <div className="pt-2 grid grid-cols-1 md:grid-cols-[190px_1fr] gap-6 items-start">
           <div className="space-y-1">
             <h3 className="text-[13px] font-semibold text-[var(--t1)]">
-              Password
+              {tr("Password")}
             </h3>
             <p className="text-[11.5px] text-[var(--t3)] leading-relaxed">
-              Ensure your account is protected with a unique, long passphrase.
+              {tr("Ensure your account is protected with a unique, long passphrase.")}
             </p>
           </div>
 
@@ -101,7 +103,7 @@ export function SecuritySettingsSection() {
                 htmlFor="new-password"
                 className="text-[11.5px] text-[var(--t2)] font-medium block"
               >
-                New password
+                {tr("New password")}
               </label>
               <PasswordInput
                 id="new-password"
@@ -120,7 +122,7 @@ export function SecuritySettingsSection() {
                 htmlFor="confirm-password"
                 className="text-[11.5px] text-[var(--t2)] font-medium block"
               >
-                Confirm password
+                {tr("Confirm password")}
               </label>
               <PasswordInput
                 id="confirm-password"
@@ -157,10 +159,10 @@ export function SecuritySettingsSection() {
         <div className="pt-6 grid grid-cols-1 md:grid-cols-[190px_1fr] gap-6 items-start">
           <div className="space-y-1">
             <h3 className="text-[13px] font-semibold text-[var(--t1)]">
-              Sessions
+              {tr("Sessions")}
             </h3>
             <p className="text-[11.5px] text-[var(--t3)] leading-relaxed">
-              If you suspect unapproved access, sign out from all browser devices.
+              {tr("If you suspect unapproved access, sign out from all browser devices.")}
             </p>
           </div>
 
@@ -168,7 +170,7 @@ export function SecuritySettingsSection() {
             <div className="rounded-lg border border-[var(--line)] bg-[var(--s2)] p-3.5 flex items-center justify-between">
               <div className="space-y-0.5">
                 <span className="text-[12px] font-medium text-[var(--t1)] block">
-                  Current session
+                  {tr("Current session")}
                 </span>
                 <span className="text-[11px] text-[var(--t3)] font-mono block">
                   {browserLabel || "This browser"}
@@ -184,7 +186,7 @@ export function SecuritySettingsSection() {
               onClick={() => setLogoutAllOpen(true)}
               className="h-[30px] text-xs font-medium"
             >
-              Sign out everywhere
+              {tr("Sign out everywhere")}
             </Button>
           </div>
         </div>
@@ -193,8 +195,8 @@ export function SecuritySettingsSection() {
       <ConfirmDialog
         open={logoutAllOpen}
         onOpenChange={setLogoutAllOpen}
-        title="Sign out of all sessions?"
-        description="You will be disconnected on all devices, including mobile and other active browsers."
+        title={tr("Sign out of all sessions?")}
+        description={tr("You will be disconnected on all devices, including mobile and other active browsers.")}
         confirmLabel="Sign out everywhere"
         cancelLabel="Cancel"
         loading={loggingOut}

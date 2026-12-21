@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { CreditCard, Loader2 } from "lucide-react"
+import { useTr } from "@/lib/i18n/useTr"
 
 /**
  * "Pay with card". Asks our server for a Whop checkout tied to the
@@ -22,6 +23,7 @@ export default function WhopCardOption({
   priceText: string | null
   available: boolean
 }) {
+  const { tr } = useTr()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -51,7 +53,7 @@ export default function WhopCardOption({
     <section className="p-6 border border-white/10 rounded-2xl bg-white/[0.02] space-y-4">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 className="text-lg font-bold">Pay with card</h2>
+          <h2 className="text-lg font-bold">{tr("Pay with card")}</h2>
           <p className="text-sm text-neutral-400 mt-1">
             {planName}
             {priceText ? <> · <span dir="ltr">{priceText}</span></> : null}
@@ -71,11 +73,11 @@ export default function WhopCardOption({
             Pay with card
           </button>
           <p className="text-xs text-neutral-500">
-            Secure card checkout. Your plan activates as soon as the payment is confirmed.
+            {tr("Secure card checkout. Your plan activates as soon as the payment is confirmed.")}
           </p>
         </>
       ) : (
-        <p role="status" className="text-sm text-neutral-400">Card payment is temporarily unavailable for this plan.</p>
+        <p role="status" className="text-sm text-neutral-400">{tr("Card payment is temporarily unavailable for this plan.")}</p>
       )}
       {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
     </section>

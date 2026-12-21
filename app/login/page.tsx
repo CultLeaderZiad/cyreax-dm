@@ -12,8 +12,10 @@ import { FrontBackground } from "@/components/layout/FrontBackground"
 import { PasswordInput } from "@/components/ui/password-input"
 import { BrandLogo } from "@/components/ui/BrandLogo"
 import { BRAND } from "@/lib/brand"
+import { useTr } from "@/lib/i18n/useTr"
 
 export default function LoginPage() {
+  const { tr } = useTr()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState<string | null>(null)
@@ -35,8 +37,8 @@ export default function LoginPage() {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="text-center space-y-4 max-w-md p-8">
-          <h1 className="text-2xl font-bold text-red-500">Application Configuration Error</h1>
-          <p className="text-neutral-400">This application is not properly configured. Please contact the administrator.</p>
+          <h1 className="text-2xl font-bold text-red-500">{tr("Application Configuration Error")}</h1>
+          <p className="text-neutral-400">{tr("This application is not properly configured. Please contact the administrator.")}</p>
         </div>
       </div>
     )
@@ -93,7 +95,7 @@ export default function LoginPage() {
             <BrandLogo variant="wordmark" size="md" />
           </div>
           <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-white">
-            Log in to your account
+            {tr("Log in to your account")}
           </h2>
           <p className="mt-1.5 text-xs text-zinc-400">
             Welcome back to {BRAND.name} automation suite.
@@ -108,7 +110,7 @@ export default function LoginPage() {
           <div className="space-y-3">
             <div>
               <label htmlFor="email-address" className="sr-only">
-                Email address
+                {tr("Email address")}
               </label>
               <input
                 id="email-address"
@@ -117,7 +119,7 @@ export default function LoginPage() {
                 autoComplete="email"
                 required
                 className="w-full rounded-xl border border-white/10 bg-white/[0.04] py-2.5 px-3.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#e5a93c]/50 focus:ring-1 focus:ring-[#e5a93c]/40 transition-all"
-                placeholder="Email address"
+                placeholder={tr("Email address")}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
@@ -125,7 +127,7 @@ export default function LoginPage() {
             <div>
               <div className="flex items-center justify-end mb-1">
                 <Link href="/forgot-password" className="text-xs text-[#e5a93c] hover:text-[#d4952b] transition-colors font-mono-ui">
-                  Forgot your password?
+                  {tr("Forgot your password?")}
                 </Link>
               </div>
               <PasswordInput
@@ -133,7 +135,7 @@ export default function LoginPage() {
                 name="password"
                 autoComplete="current-password"
                 required
-                placeholder="Password"
+                placeholder={tr("Password")}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
@@ -157,7 +159,7 @@ export default function LoginPage() {
               <div className="w-full border-t border-white/[0.08]" />
             </div>
             <div className="relative flex justify-center text-xs">
-              <span className="bg-[#0b0c10] px-3 text-zinc-500 font-mono-ui uppercase tracking-wider">Or continue with</span>
+              <span className="bg-[#0b0c10] px-3 text-zinc-500 font-mono-ui uppercase tracking-wider">{tr("Or continue with")}</span>
             </div>
           </div>
 
@@ -185,7 +187,7 @@ export default function LoginPage() {
                   fill="#34A853"
                 />
               </svg>
-              Google
+              {tr("Google")}
             </button>
           </div>
         </div>
@@ -193,7 +195,7 @@ export default function LoginPage() {
         <p className="mt-8 text-center text-xs text-zinc-400">
           Don&apos;t have an account?{" "}
           <Link href={`/signup${carry}`} className="font-semibold text-[#e5a93c] hover:text-[#d4952b] transition-colors">
-            Start free trial
+            {tr("Start free trial")}
           </Link>
         </p>
       </div>

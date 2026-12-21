@@ -6,8 +6,10 @@ import { getSupabaseBrowserClient } from "@/lib/supabase-client"
 import BackToHome from "@/components/ui/back-to-home"
 import { FrontBackground } from "@/components/layout/FrontBackground"
 import { BrandLogo } from "@/components/ui/BrandLogo"
+import { useTr } from "@/lib/i18n/useTr"
 
 export default function ForgotPasswordPage() {
+  const { tr } = useTr()
   const [email, setEmail] = useState("")
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
@@ -21,8 +23,8 @@ export default function ForgotPasswordPage() {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="text-center space-y-4 max-w-md p-8">
-          <h1 className="text-2xl font-bold text-red-500">Application Configuration Error</h1>
-          <p className="text-neutral-400">This application is not properly configured. Please contact the administrator.</p>
+          <h1 className="text-2xl font-bold text-red-500">{tr("Application Configuration Error")}</h1>
+          <p className="text-neutral-400">{tr("This application is not properly configured. Please contact the administrator.")}</p>
         </div>
       </div>
     )
@@ -58,7 +60,7 @@ export default function ForgotPasswordPage() {
             <BrandLogo variant="wordmark" size="md" />
           </div>
           <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-white">
-            Reset your password
+            {tr("Reset your password")}
           </h2>
           <p className="mt-1.5 text-xs text-zinc-400">
             Enter your email address and we&apos;ll send you a link to reset your password.
@@ -79,7 +81,7 @@ export default function ForgotPasswordPage() {
             <div className="space-y-3">
               <div>
                 <label htmlFor="email-address" className="sr-only">
-                  Email address
+                  {tr("Email address")}
                 </label>
                 <input
                   id="email-address"
@@ -88,7 +90,7 @@ export default function ForgotPasswordPage() {
                   autoComplete="email"
                   required
                   className="w-full rounded-xl border border-white/10 bg-white/[0.04] py-2.5 px-3.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#e5a93c]/50 focus:ring-1 focus:ring-[#e5a93c]/40 transition-all"
-                  placeholder="Email address"
+                  placeholder={tr("Email address")}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
@@ -108,9 +110,9 @@ export default function ForgotPasswordPage() {
         )}
 
         <div className="mt-8 flex items-center justify-center gap-1.5 text-xs text-zinc-400">
-          <span>Remember your password?</span>
+          <span>{tr("Remember your password?")}</span>
           <Link href="/login" className="font-semibold text-[#e5a93c] hover:text-[#d4952b] transition-colors">
-            Back to login
+            {tr("Back to login")}
           </Link>
         </div>
       </div>

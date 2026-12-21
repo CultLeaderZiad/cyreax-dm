@@ -4,6 +4,7 @@ import * as React from 'react'
 import { createPortal } from 'react-dom'
 import { XIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useTr } from "@/lib/i18n/useTr"
 
 interface SheetContextValue {
   open: boolean
@@ -168,6 +169,7 @@ function SheetContent({
   side = 'right',
   ...props
 }: SheetContentProps) {
+  const { tr } = useTr()
   const { open, setOpen } = useSheet()
 
   React.useEffect(() => {
@@ -221,7 +223,7 @@ function SheetContent({
           className="absolute top-4 end-4 rounded-md p-1 text-neutral-400 hover:text-white transition-colors hover:bg-white/10 focus:outline-hidden focus:ring-2 focus:ring-[#e5a93c]"
         >
           <XIcon className="w-4 h-4" />
-          <span className="sr-only">Close</span>
+          <span className="sr-only">{tr("Close")}</span>
         </button>
       </div>
     </SheetPortal>

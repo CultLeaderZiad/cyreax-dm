@@ -3,6 +3,7 @@
 import ReflectiveCard from "@/components/reactbits/ReflectiveCard"
 import { PlanCardBody } from "@/components/billing/PlanCardBody"
 import { ChannelBadge } from "@/components/ui/ChannelBadge"
+import { useTr } from "@/lib/i18n/useTr"
 
 /**
  * The plan cards, drawn exactly once. The pricing page, the landing page, the
@@ -31,12 +32,13 @@ export function makeTranslateFeature(t: any, isAr: boolean) {
 }
 
 export function PlatformIcons({ plan }: { plan: any }) {
+  const { tr } = useTr()
     const p = plan?.platforms || { instagram: true, facebook: true, telegram: false }
     return (
       <div className="flex items-center gap-2 mt-6 pt-6 border-t border-white/10">
-        {p.instagram && <ChannelBadge channel="instagram" size="sm" title="Instagram" />}
-        {p.facebook && <ChannelBadge channel="facebook" size="sm" title="Facebook" />}
-        {p.telegram && <ChannelBadge channel="telegram" size="sm" title="Telegram" />}
+        {p.instagram && <ChannelBadge channel="instagram" size="sm" title={tr("Instagram")} />}
+        {p.facebook && <ChannelBadge channel="facebook" size="sm" title={tr("Facebook")} />}
+        {p.telegram && <ChannelBadge channel="telegram" size="sm" title={tr("Telegram")} />}
       </div>
     )
   }

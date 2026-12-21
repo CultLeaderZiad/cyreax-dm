@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import { Loader2 } from "lucide-react"
 import { FrontBackground } from "@/components/layout/FrontBackground"
+import { useTr } from "@/lib/i18n/useTr"
 
 /**
  * Starts the free trial of the plan the visitor picked. Needs an account:
@@ -12,6 +13,7 @@ import { FrontBackground } from "@/components/layout/FrontBackground"
  * decides whether the trial is allowed (one per account) and for how long.
  */
 export default function StartTrialPage() {
+  const { tr } = useTr()
   const { plan_id: planId } = useParams<{ plan_id: string }>()
   const router = useRouter()
   const [message, setMessage] = useState<string | null>(null)
@@ -44,17 +46,17 @@ export default function StartTrialPage() {
       <div className="relative z-10 w-full max-w-md space-y-5 rounded-2xl border border-white/10 bg-[#0d0e13] p-8 text-center">
         {message ? (
           <>
-            <h1 className="text-xl font-semibold">We could not start the trial</h1>
+            <h1 className="text-xl font-semibold">{tr("We could not start the trial")}</h1>
             <p className="text-sm text-neutral-300">{message}</p>
             <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
-              <Link href={`/checkout/${planId}`} className="rounded-xl bg-[#e5a93c] px-5 py-3 text-sm font-bold text-black hover:bg-[#d4952b]">Subscribe now</Link>
-              <Link href="/dashboard" className="rounded-xl bg-white/10 px-5 py-3 text-sm font-bold hover:bg-white/20">Go to dashboard</Link>
+              <Link href={`/checkout/${planId}`} className="rounded-xl bg-[#e5a93c] px-5 py-3 text-sm font-bold text-black hover:bg-[#d4952b]">{tr("Subscribe now")}</Link>
+              <Link href="/dashboard" className="rounded-xl bg-white/10 px-5 py-3 text-sm font-bold hover:bg-white/20">{tr("Go to dashboard")}</Link>
             </div>
           </>
         ) : (
           <>
             <Loader2 className="mx-auto size-8 animate-spin text-[#e5a93c]" />
-            <p className="text-sm text-neutral-300">Starting your free trial...</p>
+            <p className="text-sm text-neutral-300">{tr("Starting your free trial...")}</p>
           </>
         )}
       </div>

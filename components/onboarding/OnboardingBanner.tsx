@@ -3,12 +3,14 @@
 import useSWR from "swr"
 import { Clock, MailCheck } from "lucide-react"
 import { fetcher } from "@/lib/fetcher"
+import { useTr } from "@/lib/i18n/useTr"
 
 /**
  * After approval: connect channels while the admin finishes the manual link,
  * then the invitation to accept. Disappears once connected.
  */
 export function OnboardingBanner({ status }: { status: string | null }) {
+  const { tr } = useTr()
   const active = status === "approved" || status === "link_sent"
   const { data } = useSWR<{ message?: string | null }>(active ? "/api/onboarding" : null, fetcher, { revalidateOnFocus: true })
   if (!active) return null
@@ -18,7 +20,7 @@ export function OnboardingBanner({ status }: { status: string | null }) {
       <div role="status" className="relative z-20 flex min-h-10 items-center justify-center gap-3 border-b border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-[12.5px] text-[var(--t1)]">
         <MailCheck className="size-4 shrink-0 text-emerald-400" />
         <span>
-          <strong>Action needed:</strong> we sent you an invitation. Open Instagram and Facebook and accept it so we can finish connecting your accounts.
+          <strong>{tr("Action needed:")}</strong> we sent you an invitation. Open Instagram and Facebook and accept it so we can finish connecting your accounts.
           {data?.message ? <span className="ms-1 text-[var(--t2)]">{data.message}</span> : null}
         </span>
       </div>

@@ -13,8 +13,10 @@ import ConnectPlatformEmptyState from "@/components/dashboard/ConnectPlatformEmp
 import useSWR, { mutate as globalMutate } from "swr"
 import { fetcher } from "@/lib/fetcher"
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet"
+import { useTr } from "@/lib/i18n/useTr"
 
 function InboxContent() {
+  const { tr } = useTr()
   const router = useRouter()
   const searchParams = useSearchParams()
   const cParam = searchParams.get("c")
@@ -149,7 +151,7 @@ function InboxContent() {
   if (!userId) {
     return (
       <div className="h-[100dvh] md:h-[calc(100vh-52px)] bg-[var(--bg)] p-6 flex items-center justify-center">
-        <ConnectPlatformEmptyState description="Connect your Instagram, Messenger, or Telegram channel to use the unified inbox." />
+        <ConnectPlatformEmptyState description={tr("Connect your Instagram, Messenger, or Telegram channel to use the unified inbox.")} />
       </div>
     )
   }
@@ -233,7 +235,7 @@ function InboxContent() {
             {/* Mobile Bottom Sheet drag handle */}
             <div className="w-10 h-1 bg-[var(--line3)] rounded-full mx-auto my-2.5 shrink-0" />
             <SheetHeader className="sr-only">
-              <SheetTitle>Contact details & copilot</SheetTitle>
+              <SheetTitle>{tr("Contact details & copilot")}</SheetTitle>
             </SheetHeader>
             <div className="flex-1 overflow-y-auto min-h-0">
               <CustomerCopilotRail
@@ -254,7 +256,7 @@ function InboxContent() {
             className="p-0 w-[320px] bg-[var(--s1)] border-s border-[var(--line)] h-full overflow-hidden flex flex-col focus:outline-none"
           >
             <SheetHeader className="sr-only">
-              <SheetTitle>Conversation context</SheetTitle>
+              <SheetTitle>{tr("Conversation context")}</SheetTitle>
             </SheetHeader>
             <div className="flex-1 overflow-y-auto min-h-0">
               <CustomerCopilotRail

@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
+import { useTr } from "@/lib/i18n/useTr"
 
 interface State {
   isActive: boolean
@@ -24,6 +25,7 @@ interface State {
  * the admin role on save.
  */
 export function AnnouncementsSettingsSection() {
+  const { tr } = useTr()
   const [state, setState] = useState<State | null>(null)
   const [saving, setSaving] = useState(false)
 
@@ -39,7 +41,7 @@ export function AnnouncementsSettingsSection() {
     setSaving(true)
     try {
       const res = await fetch("/api/admin/settings/banner", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(state) })
-      if (res.ok) toast.success("Saved. Visitors see the change within a minute.")
+      if (res.ok) toast.success(tr("Saved. Visitors see the change within a minute."))
       else toast.error((await res.json().catch(() => ({}))).error || "Could not save")
     } finally {
       setSaving(false)
@@ -51,24 +53,24 @@ export function AnnouncementsSettingsSection() {
   return (
     <div className="max-w-3xl space-y-6 text-[var(--t1)]">
       <div>
-        <h2 className="text-[18px] font-semibold">Announcements</h2>
-        <p className="mt-1 text-[13px] text-[var(--t3)]">Choose what visitors see on the public pages. Each one has its own switch.</p>
+        <h2 className="text-[18px] font-semibold">{tr("Announcements")}</h2>
+        <p className="mt-1 text-[13px] text-[var(--t3)]">{tr("Choose what visitors see on the public pages. Each one has its own switch.")}</p>
       </div>
 
       <section className="space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--s1)] p-5">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h3 className="text-[14px] font-medium">Top bar</h3>
-            <p className="text-[12px] text-[var(--t3)]">A one-line message above every public page.</p>
+            <h3 className="text-[14px] font-medium">{tr("Top bar")}</h3>
+            <p className="text-[12px] text-[var(--t3)]">{tr("A one-line message above every public page.")}</p>
           </div>
-          <Switch checked={state.isActive} onCheckedChange={(v) => setState({ ...state, isActive: v })} aria-label="Show the top bar" />
+          <Switch checked={state.isActive} onCheckedChange={(v) => setState({ ...state, isActive: v })} aria-label={tr("Show the top bar")} />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="bar-message">Message</Label>
+          <Label htmlFor="bar-message">{tr("Message")}</Label>
           <Input id="bar-message" value={state.message} maxLength={300} onChange={(e) => setState({ ...state, message: e.target.value })} />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="bar-link">Link (optional)</Label>
+          <Label htmlFor="bar-link">{tr("Link (optional)")}</Label>
           <Input id="bar-link" value={state.link} maxLength={300} placeholder="/pricing" onChange={(e) => setState({ ...state, link: e.target.value })} />
         </div>
       </section>
@@ -76,13 +78,13 @@ export function AnnouncementsSettingsSection() {
       <section className="space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--s1)] p-5">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h3 className="text-[14px] font-medium">Latest updates on the home page</h3>
+            <h3 className="text-[14px] font-medium">{tr("Latest updates on the home page")}</h3>
             <p className="text-[12px] text-[var(--t3)]">The &quot;Latest Updates&quot; block under the features. Off by default.</p>
           </div>
-          <Switch checked={state.showUpdates} onCheckedChange={(v) => setState({ ...state, showUpdates: v })} aria-label="Show the latest updates block" />
+          <Switch checked={state.showUpdates} onCheckedChange={(v) => setState({ ...state, showUpdates: v })} aria-label={tr("Show the latest updates block")} />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="updates-content">Content (Markdown)</Label>
+          <Label htmlFor="updates-content">{tr("Content (Markdown)")}</Label>
           <Textarea id="updates-content" rows={8} value={state.content} onChange={(e) => setState({ ...state, content: e.target.value })} placeholder={"# What is new\n\n- Item one"} />
         </div>
       </section>

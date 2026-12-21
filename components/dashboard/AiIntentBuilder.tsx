@@ -2,6 +2,7 @@
 
 import React from "react"
 import { Sparkles, Loader2 } from "lucide-react"
+import { useTr } from "@/lib/i18n/useTr"
 
 interface AiIntentBuilderProps {
   intentDescription: string
@@ -16,11 +17,12 @@ export function AiIntentBuilder({
   parsingIntent,
   handleParseIntent,
 }: AiIntentBuilderProps) {
+  const { tr } = useTr()
   return (
     <div className="bg-neutral-900/60 border border-white/5 rounded-2xl p-4 md:px-8">
       <div className="flex flex-col gap-2">
         <label className="text-sm font-bold text-white flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-[#e5a93c]" /> Describe what you want
+          <Sparkles className="w-4 h-4 text-[#e5a93c]" /> {tr("Describe what you want")}
         </label>
         <p className="text-xs text-neutral-400">
           Tell our AI what you want to automate (e.g., &quot;when people comment &apos;price&apos;, send them my price list&quot;) and we&apos;ll set up the form for you.
@@ -29,7 +31,7 @@ export function AiIntentBuilder({
           <input
             value={intentDescription}
             onChange={(e) => setIntentDescription(e.target.value)}
-            placeholder="Describe your automation..."
+            placeholder={tr("Describe your automation...")}
             className="flex-1 h-10 bg-white/[0.02] border border-white/10 rounded-xl px-4 text-sm text-white placeholder:text-neutral-600 focus:outline-none focus:border-[#e5a93c]/50 transition-all"
             onKeyDown={(e) => e.key === "Enter" && handleParseIntent()}
           />

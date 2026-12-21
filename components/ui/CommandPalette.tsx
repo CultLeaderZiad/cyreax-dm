@@ -27,6 +27,7 @@ import {
   X,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { useTr } from "@/lib/i18n/useTr"
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
@@ -235,6 +236,7 @@ const GROUP_LABELS: Record<string, string> = {
 /* ------------------------------------------------------------------ */
 
 export function CommandPalette() {
+  const { tr } = useTr()
   const [mounted, setMounted] = useState(false)
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
@@ -360,7 +362,7 @@ export function CommandPalette() {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Command palette"
+      aria-label={tr("Command palette")}
       className="fixed inset-0 z-[9998] flex items-start justify-center pt-[min(18vh,140px)] px-4"
     >
       {/* Backdrop */}
@@ -386,13 +388,13 @@ export function CommandPalette() {
                 setSelectedIndex(0)
               }}
               onKeyDown={handleInputKeyDown}
-              placeholder="Search or jump to..."
+              placeholder={tr("Search or jump to...")}
               className="flex-1 bg-transparent text-[14px] text-[var(--t1)] placeholder:text-[var(--t3)] outline-none h-full"
               autoComplete="off"
               spellCheck={false}
             />
             <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono rounded-[4px] bg-[var(--s3)] border border-[var(--line2)] text-[var(--t3)]">
-              ESC
+              {tr("ESC")}
             </kbd>
           </div>
 
@@ -414,7 +416,7 @@ export function CommandPalette() {
                   {/* Group Label */}
                   <div className="px-4 pt-2 pb-1">
                     <span className="text-[10.5px] font-medium uppercase tracking-[0.06em] text-[var(--t4)]">
-                      {group.label}
+                      {tr(group.label)}
                     </span>
                   </div>
 
@@ -463,7 +465,7 @@ export function CommandPalette() {
                                   : "text-[var(--t1)] font-medium"
                               )}
                             >
-                              {item.label}
+                              {tr(item.label)}
                             </span>
                             {isCurrent && (
                               <span className="text-[10px] font-mono text-[var(--t4)] shrink-0">
@@ -473,7 +475,7 @@ export function CommandPalette() {
                           </div>
                           {item.description && (
                             <p className="text-[11px] text-[var(--t3)] truncate mt-0.5">
-                              {item.description}
+                              {tr(item.description)}
                             </p>
                           )}
                         </div>

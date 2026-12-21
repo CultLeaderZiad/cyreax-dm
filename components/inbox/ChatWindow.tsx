@@ -33,6 +33,7 @@ import { displayName as getDisplayName } from "@/lib/ui/contactName"
 import { getWindowCountdown } from "@/lib/ui/eventLabels"
 import { useLanguage } from "@/lib/i18n/LanguageContext"
 import { ContactAvatar, avatarSrc } from "@/components/ui/ContactAvatar"
+import { useTr } from "@/lib/i18n/useTr"
 
 interface ChatWindowProps {
   conversationId: string | null
@@ -143,6 +144,7 @@ export function ChatWindow({
   onInsertTextIntoComposer,
   onOpenContextRail,
 }: ChatWindowProps) {
+  const { tr } = useTr()
   const { language } = useLanguage()
   const isAr = language === "ar"
 
@@ -370,7 +372,7 @@ export function ChatWindow({
   // Rewrite the draft in a friendly Egyptian dialect with AI. The agent reviews it before sending.
   const handleRewriteInEgyptian = async () => {
     if (!inputText.trim()) {
-      toast.info("Type a response first to polish in Egyptian dialect")
+      toast.info(tr("Type a response first to polish in Egyptian dialect"))
       return
     }
     setRewriting(true)
@@ -386,9 +388,9 @@ export function ChatWindow({
         return
       }
       setInputText(data.text)
-      toast.success("Rewritten. Review it before you send.")
+      toast.success(tr("Rewritten. Review it before you send."))
     } catch {
-      toast.error("Network error while rewriting")
+      toast.error(tr("Network error while rewriting"))
     } finally {
       setRewriting(false)
     }
@@ -488,9 +490,9 @@ export function ChatWindow({
           <MessageSquare className="w-6 h-6" />
         </div>
         <div className="max-w-xs">
-          <h3 className="text-sm font-semibold text-[var(--t1)] mb-1">Select a conversation</h3>
+          <h3 className="text-sm font-semibold text-[var(--t1)] mb-1">{tr("Select a conversation")}</h3>
           <p className="text-xs text-[var(--t3)] leading-relaxed">
-            Choose a thread from the inbox to read, copilot draft, or resolve live.
+            {tr("Choose a thread from the inbox to read, copilot draft, or resolve live.")}
           </p>
         </div>
       </div>
@@ -556,7 +558,7 @@ export function ChatWindow({
           </button>
         </div>
 
-        {/* Right: Status Pill inline-end (gold-outline "AI paused" / "AI handling" / "Resolved") */}
+        {/* Right: Status Pill inline-end (gold-outline "AI paused" / tr("AI handling") / "Resolved") */}
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
@@ -569,7 +571,7 @@ export function ChatWindow({
                 : "border border-[var(--gold)] bg-[var(--gold)] text-[#09090B] hover:opacity-90"
             )}
           >
-            <span>{botPaused ? "AI paused" : "AI handling"}</span>
+            <span>{botPaused ? "AI paused" : tr("AI handling")}</span>
           </button>
 
           {/* Desktop Resolve Button */}
@@ -588,7 +590,7 @@ export function ChatWindow({
             <button
               type="button"
               onClick={onOpenContextRail}
-              aria-label="Conversation context"
+              aria-label={tr("Conversation context")}
               className="hidden sm:flex lg:hidden w-8 h-8 rounded-[6px] text-[var(--t3)] hover:text-[var(--t1)] hover:bg-[var(--s2)] items-center justify-center transition-colors cursor-pointer"
             >
               <Info className="w-4 h-4" />
@@ -628,7 +630,7 @@ export function ChatWindow({
               onClick={() => mutateMessages()}
               className="px-3.5 py-1.5 rounded-[6px] bg-[var(--s2)] border border-[var(--line)] text-[12px] text-[var(--t1)] hover:bg-[var(--s3)] transition-colors cursor-pointer"
             >
-              Retry
+              {tr("Retry")}
             </button>
           </div>
         ) : messages.length === 0 ? (
@@ -649,7 +651,7 @@ export function ChatWindow({
               <span>{platformTheme.subtitle}</span>
             </p>
             <div className="mt-4 px-3.5 py-2 rounded-full bg-[var(--s2)] border border-[var(--line)] text-[11.5px] text-[var(--t3)] max-w-sm">
-              No messages exchanged yet in this conversation. Type a message below to start chatting.
+              {tr("No messages exchanged yet in this conversation. Type a message below to start chatting.")}
             </div>
           </div>
         ) : (
@@ -718,7 +720,7 @@ export function ChatWindow({
             <div className="flex items-center gap-1.5 text-[12.5px] truncate">
               <span className="text-[var(--gold)] font-medium flex items-center gap-1 shrink-0">
                 <Sparkles className="w-3.5 h-3.5 text-[var(--gold)]" />
-                <span>Copilot</span>
+                <span>{tr("Copilot")}</span>
               </span>
               <span className="text-[var(--t3)] truncate">· {copilotSuggestion.intent}</span>
             </div>
@@ -726,7 +728,7 @@ export function ChatWindow({
             <button
               type="button"
               onClick={() => setCopilotDismissed(true)}
-              aria-label="Dismiss suggestion"
+              aria-label={tr("Dismiss suggestion")}
               className="w-11 h-11 -my-2.5 -me-2.5 rounded-full text-[var(--t3)] hover:text-[var(--t1)] hover:bg-[var(--s2)] flex items-center justify-center transition-colors cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" />
@@ -746,7 +748,7 @@ export function ChatWindow({
             }}
             dir="rtl"
             className="mt-2.5 p-3 rounded-lg bg-[var(--s2)] border border-[var(--line)] text-[14px] sm:text-[15px] leading-[1.6] text-[var(--t1)] font-arabic cursor-pointer hover:bg-[var(--s3)] transition-colors active:scale-[0.99] focus:outline-none focus:ring-1 focus:ring-[var(--gold)]"
-            title="Tap to insert suggestion into reply box"
+            title={tr("Tap to insert suggestion into reply box")}
           >
             {copilotSuggestion.text}
           </div>
@@ -758,7 +760,7 @@ export function ChatWindow({
         <div className="absolute bottom-24 start-4 end-4 md:left-auto md:right-4 md:w-80 bg-[var(--s2)] border border-[var(--line)] rounded-xl shadow-2xl p-2 z-50 animate-in fade-in zoom-in-95 duration-150">
           <div className="px-2.5 py-1.5 text-[11px] font-mono text-[var(--t3)] uppercase tracking-wider flex items-center justify-between border-b border-[var(--line)] mb-1">
             <span className="flex items-center gap-1.5 text-[var(--gold)]">
-              <Zap className="w-3 h-3" /> Quick Automations
+              <Zap className="w-3 h-3" /> {tr("Quick Automations")}
             </span>
             <button
               type="button"
@@ -785,7 +787,7 @@ export function ChatWindow({
             ))}
             {automations.length === 0 && (
               <div className="px-3 py-4 text-center text-[var(--t3)] text-xs">
-                No automations configured yet.
+                {tr("No automations configured yet.")}
               </div>
             )}
           </div>
@@ -802,7 +804,7 @@ export function ChatWindow({
               onClick={() => handleSendMessage(lastFailedText || inputText)}
               className="underline font-medium hover:text-white cursor-pointer ms-2"
             >
-              Retry
+              {tr("Retry")}
             </button>
           </div>
         )}
@@ -860,8 +862,8 @@ export function ChatWindow({
               type="button"
               onClick={() => setInputText((prev) => prev + " 👋")}
               className="p-1.5 rounded-[5px] text-[var(--t3)] hover:text-[var(--t1)] hover:bg-[var(--s3)] transition-colors cursor-pointer"
-              title="Insert emoji"
-              aria-label="Insert emoji"
+              title={tr("Insert emoji")}
+              aria-label={tr("Insert emoji")}
             >
               <Smile className="w-3.5 h-3.5" />
             </button>
@@ -872,8 +874,8 @@ export function ChatWindow({
                 textareaRef.current?.focus()
               }}
               className="p-1.5 rounded-[5px] text-[var(--t3)] hover:text-[var(--t1)] hover:bg-[var(--s3)] transition-colors cursor-pointer"
-              title="Insert payment link"
-              aria-label="Insert payment link"
+              title={tr("Insert payment link")}
+              aria-label={tr("Insert payment link")}
             >
               <ShoppingCart className="w-3.5 h-3.5" />
             </button>
@@ -881,8 +883,8 @@ export function ChatWindow({
               type="button"
               onClick={() => setIsAutomationOpen(!isAutomationOpen)}
               className="p-1.5 rounded-[5px] text-[var(--t3)] hover:text-[var(--gold)] hover:bg-[var(--s3)] transition-colors cursor-pointer"
-              title="Quick automations"
-              aria-label="Quick automations"
+              title={tr("Quick automations")}
+              aria-label={tr("Quick automations")}
             >
               <Zap className="w-3.5 h-3.5" />
             </button>
@@ -891,7 +893,7 @@ export function ChatWindow({
               onClick={handleRewriteInEgyptian}
               disabled={rewriting}
               className="h-[24px] disabled:opacity-60 px-2 rounded-[5px] border border-[var(--line)] bg-[var(--s1)] hover:bg-[var(--s3)] text-[11px] font-medium text-[var(--t2)] hover:text-[var(--gold2)] flex items-center gap-1.5 transition-colors cursor-pointer ms-1"
-              title="Rewrite message in friendly Egyptian dialect"
+              title={tr("Rewrite message in friendly Egyptian dialect")}
             >
               {rewriting ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3 text-[var(--gold)]" />}
               <span>{rewriting ? "Rewriting..." : "Rewrite in Egyptian"}</span>

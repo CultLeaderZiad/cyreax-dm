@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { X, Clock, AlertTriangle } from "lucide-react"
 import { TRIAL_GRACE_MS, trialPhase } from "@/lib/billing/plans"
+import { useTr } from "@/lib/i18n/useTr"
 
 function countdown(ms: number): string {
   const total = Math.max(0, Math.floor(ms / 1000))
@@ -18,6 +19,7 @@ function countdown(ms: number): string {
  * grace window that cannot be dismissed, because access stops when it ends.
  */
 export function TrialBanner({ plan, trialEndsAt, graceEndsAt }: { plan: string; trialEndsAt: string | null; graceEndsAt?: string | null }) {
+  const { tr, trf } = useTr()
   const [dismissed, setDismissed] = useState(true)
   const [now, setNow] = useState<number | null>(null)
 
@@ -46,10 +48,12 @@ export function TrialBanner({ plan, trialEndsAt, graceEndsAt }: { plan: string; 
       <div role="alert" className="relative z-20 flex min-h-10 select-none items-center justify-center gap-3 border-b border-[var(--gold)]/40 bg-[var(--gold)]/15 px-4 py-2 text-[12.5px] text-[var(--t1)]">
         <AlertTriangle className="size-4 shrink-0 text-[var(--gold)]" />
         <span>
-          Your free trial has ended. Subscribe within <strong className="font-mono tabular-nums">{countdown(end + graceMs - now)}</strong> to keep your automations running.
+          {trf("Your free trial has ended. Subscribe within {time} to keep your automations running.", {
+            time: <strong className="font-mono tabular-nums">{countdown(end + graceMs - now)}</strong>,
+          })}
         </span>
         <Link href="/dashboard/billing" className="rounded-md bg-[var(--gold)] px-3 py-1 text-[12px] font-semibold text-black transition-colors hover:bg-[var(--gold2)]">
-          Choose a plan
+          {tr("Choose a plan")}
         </Link>
       </div>
     )
@@ -62,13 +66,19 @@ export function TrialBanner({ plan, trialEndsAt, graceEndsAt }: { plan: string; 
       <div className="mx-auto flex items-center gap-2">
         <Clock className="size-3.5 shrink-0 text-[var(--t3)]" />
         <span>
-          Your trial has <strong className="font-mono text-[var(--t1)]">{days} {days === 1 ? "day" : "days"}</strong> remaining.
+          {trf("Your trial has {days} remaining.", {
+            days: (
+              <strong className="font-mono text-[var(--t1)]">
+                {days === 1 ? tr("1 day") : tr("{n} days").replace("{n}", String(days))}
+              </strong>
+            ),
+          })}
         </span>
         <Link
           href="/dashboard/billing"
           className="ms-2 rounded-[4px] border border-[var(--line2)] bg-[var(--s3)] px-2.5 py-0.5 text-[11.5px] font-medium text-[var(--t1)] transition-colors hover:bg-[var(--s4)]"
         >
-          Choose a plan
+          {tr("Choose a plan")}
         </Link>
       </div>
       <button
@@ -77,7 +87,7 @@ export function TrialBanner({ plan, trialEndsAt, graceEndsAt }: { plan: string; 
           setDismissed(true)
           try { sessionStorage.setItem("trial_banner_dismissed", "true") } catch {}
         }}
-        aria-label="Dismiss trial banner"
+        aria-label={tr("Dismiss trial banner")}
         className="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[4px] text-[var(--t3)] transition-colors hover:bg-[var(--s3)] hover:text-[var(--t1)]"
       >
         <X className="size-3.5" />

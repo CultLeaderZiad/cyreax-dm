@@ -10,6 +10,7 @@ import { ChannelBadge, type ChannelType } from "@/components/ui/ChannelBadge"
 import { BRAND } from "@/lib/brand"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
+import { useTr } from "@/lib/i18n/useTr"
 
 interface BroadcastStats {
   queued?: number
@@ -55,6 +56,7 @@ function formatNumber(value: number) {
 }
 
 export default function BroadcastsPage() {
+  const { tr } = useTr()
   const { data, mutate, isLoading, error } = useSWR("/api/broadcasts", fetcher)
   const sequences = useSWR("/api/sequences", fetcher)
   const [seqForm, setSeqForm] = useState({
@@ -104,7 +106,7 @@ export default function BroadcastsPage() {
       }))
       .filter((step) => step.text)
     if (!seqForm.name.trim() || steps.length === 0) {
-      toast.error("Add a name and at least one step with a message")
+      toast.error(tr("Add a name and at least one step with a message"))
       return
     }
     setSeqSubmitting(true)
@@ -124,7 +126,7 @@ export default function BroadcastsPage() {
       setSeqOpen(false)
       sequences.mutate()
     } catch {
-      toast.error("Network error creating the sequence")
+      toast.error(tr("Network error creating the sequence"))
     } finally {
       setSeqSubmitting(false)
     }
@@ -133,7 +135,7 @@ export default function BroadcastsPage() {
   async function handleSendBroadcast(e?: React.FormEvent) {
     if (e) e.preventDefault()
     if (!form.name.trim() || !form.text.trim()) {
-      toast.error("Please fill in the campaign name and message")
+      toast.error(tr("Please fill in the campaign name and message"))
       return
     }
 
@@ -182,7 +184,7 @@ export default function BroadcastsPage() {
       }
     } catch {
       setIsSubmitting(false)
-      toast.error("Network error queuing broadcast")
+      toast.error(tr("Network error queuing broadcast"))
     }
   }
 
@@ -193,10 +195,10 @@ export default function BroadcastsPage() {
         <div className="flex items-center justify-between flex-wrap gap-4 pt-1">
           <div className="space-y-1">
             <h1 className="text-[20px] font-bold text-[var(--t1)] tracking-tight">
-              Broadcasts & Drip Campaigns
+              {tr("Broadcasts & Drip Campaigns")}
             </h1>
             <p className="text-[12.5px] text-[var(--t3)]">
-              Send compliant mass messages across Instagram, Messenger, and Telegram.
+              {tr("Send compliant mass messages across Instagram, Messenger, and Telegram.")}
             </p>
           </div>
 
@@ -205,9 +207,9 @@ export default function BroadcastsPage() {
         {/* Tab Switcher */}
         <div className="flex items-center gap-1 border-b border-[var(--line)] pb-px">
           {[
-            { id: "campaigns" as const, label: "Campaigns", count: broadcasts.length },
-            { id: "new" as const, label: "New broadcast", count: null },
-            { id: "sequences" as const, label: "Drip Sequences", count: sequenceRows.length },
+            { id: "campaigns" as const, label: tr("Campaigns"), count: broadcasts.length },
+            { id: "new" as const, label: tr("New broadcast"), count: null },
+            { id: "sequences" as const, label: tr("Drip Sequences"), count: sequenceRows.length },
           ].map((tab) => {
             const isActive = activeTab === tab.id
             return (
@@ -240,9 +242,9 @@ export default function BroadcastsPage() {
             <div className="p-3.5 rounded-xl border border-[var(--goldline)] bg-[var(--goldbg)] flex items-start gap-3">
               <ShieldCheck className="w-4 h-4 text-[var(--gold)] shrink-0 mt-0.5" />
               <div className="text-[12px] text-[var(--t2)] leading-relaxed space-y-1">
-                <span className="font-semibold text-[var(--t1)] block">Compliance & Policy Rules</span>
+                <span className="font-semibold text-[var(--t1)] block">{tr("Compliance & Policy Rules")}</span>
                 <p>
-                  Instagram & Messenger allow messaging contacts within the active 24-hour window, or up to 7 days with the HUMAN_AGENT tag.
+                  {tr("Instagram & Messenger allow messaging contacts within the active 24-hour window, or up to 7 days with the HUMAN_AGENT tag.")}
                 </p>
               </div>
             </div>
@@ -250,10 +252,10 @@ export default function BroadcastsPage() {
             {/* Campaign Summary Stats */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               {[
-                { label: "Broadcasts", value: formatNumber(broadcasts.length) },
-                { label: "Messages sent", value: formatNumber(totals.sent) },
-                { label: "Delivery rate", value: attempted > 0 ? `${Math.round((totals.sent / attempted) * 100)}%` : "—" },
-                { label: "Opted out", value: formatNumber(totals.optedOut) },
+                { label: tr("Broadcasts"), value: formatNumber(broadcasts.length) },
+                { label: tr("Messages sent"), value: formatNumber(totals.sent) },
+                { label: tr("Delivery rate"), value: attempted > 0 ? `${Math.round((totals.sent / attempted) * 100)}%` : "—" },
+                { label: tr("Opted out"), value: formatNumber(totals.optedOut) },
               ].map((s, idx) => (
                 <div key={idx} className="p-3.5 rounded-xl border border-[var(--line)] bg-[var(--s1)] space-y-1">
                   <span className="text-[11.5px] text-[var(--t3)] font-medium">{s.label}</span>
@@ -276,9 +278,9 @@ export default function BroadcastsPage() {
             ) : error ? (
               <div className="rounded-xl border border-[var(--line)] bg-[var(--s1)] p-8 text-center space-y-3">
                 <AlertCircle className="w-5 h-5 text-[var(--red)] mx-auto" />
-                <p className="text-xs text-[var(--t3)]">Could not load your broadcasts.</p>
+                <p className="text-xs text-[var(--t3)]">{tr("Could not load your broadcasts.")}</p>
                 <Button variant="secondary" size="sm" onClick={() => mutate()} className="h-8 text-xs">
-                  Try again
+                  {tr("Try again")}
                 </Button>
               </div>
             ) : broadcasts.length === 0 ? (
@@ -287,13 +289,13 @@ export default function BroadcastsPage() {
                   <Layers className="w-5 h-5" />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-sm font-semibold text-[var(--t1)]">No broadcasts yet</h3>
+                  <h3 className="text-sm font-semibold text-[var(--t1)]">{tr("No broadcasts yet")}</h3>
                   <p className="text-xs text-[var(--t3)] max-w-sm mx-auto">
-                    Compose a broadcast campaign to reach all segmented contacts across your connected channels.
+                    {tr("Compose a broadcast campaign to reach all segmented contacts across your connected channels.")}
                   </p>
                 </div>
                 <Button variant="default" size="sm" onClick={() => setActiveTab("new")} className="h-8 text-xs font-medium">
-                  Create first broadcast
+                  {tr("Create first broadcast")}
                 </Button>
               </div>
             ) : (
@@ -338,11 +340,11 @@ export default function BroadcastsPage() {
             <div className="grid grid-cols-1 lg:grid-cols-[1.3fr_1fr] gap-6">
               {/* Left Column: Form */}
               <div className="rounded-xl border border-[var(--line)] bg-[var(--s1)] p-5 space-y-4">
-                <h3 className="text-sm font-semibold text-[var(--t1)]">Campaign Details</h3>
+                <h3 className="text-sm font-semibold text-[var(--t1)]">{tr("Campaign Details")}</h3>
 
                 <div className="space-y-3.5">
                   <div>
-                    <label className="text-xs text-[var(--t3)] block mb-1">Campaign Name</label>
+                    <label className="text-xs text-[var(--t3)] block mb-1">{tr("Campaign Name")}</label>
                     <input
                       type="text"
                       value={form.name}
@@ -354,44 +356,44 @@ export default function BroadcastsPage() {
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="text-xs text-[var(--t3)] block mb-1">Target Channel</label>
+                      <label className="text-xs text-[var(--t3)] block mb-1">{tr("Target Channel")}</label>
                       <select
                         value={form.channel}
                         onChange={(e) => setForm({ ...form, channel: e.target.value })}
                         className="w-full h-9 px-3 rounded-lg bg-[var(--s2)] border border-[var(--line)] text-xs text-[var(--t1)] focus:outline-none focus:border-[var(--gold)]"
                       >
-                        <option value="instagram">Instagram Direct</option>
-                        <option value="messenger">Facebook Messenger</option>
-                        <option value="telegram">Telegram Channel/Bot</option>
+                        <option value="instagram">{tr("Instagram Direct")}</option>
+                        <option value="messenger">{tr("Facebook Messenger")}</option>
+                        <option value="telegram">{tr("Telegram Channel/Bot")}</option>
                       </select>
                     </div>
 
                     <div>
-                      <label className="text-xs text-[var(--t3)] block mb-1">Contact Tag Filter</label>
+                      <label className="text-xs text-[var(--t3)] block mb-1">{tr("Contact Tag Filter")}</label>
                       <input
                         type="text"
                         value={form.tag}
                         onChange={(e) => setForm({ ...form, tag: e.target.value })}
-                        placeholder="Leave empty for all contacts"
+                        placeholder={tr("Leave empty for all contacts")}
                         className="w-full h-9 px-3 rounded-lg bg-[var(--s2)] border border-[var(--line)] text-xs text-[var(--t1)] focus:outline-none focus:border-[var(--gold)]"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="text-xs text-[var(--t3)] block mb-1">Broadcast Message</label>
+                    <label className="text-xs text-[var(--t3)] block mb-1">{tr("Broadcast Message")}</label>
                     <textarea
                       rows={4}
                       value={form.text}
                       onChange={(e) => setForm({ ...form, text: e.target.value })}
-                      placeholder="Write the message that will be broadcasted to your customers..."
+                      placeholder={tr("Write the message that will be broadcasted to your customers...")}
                       className="w-full p-3 rounded-lg bg-[var(--s2)] border border-[var(--line)] text-xs text-[var(--t1)] focus:outline-none focus:border-[var(--gold)] resize-none"
                     />
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="text-xs text-[var(--t3)] block mb-1">Sending Speed</label>
+                      <label className="text-xs text-[var(--t3)] block mb-1">{tr("Sending Speed")}</label>
                       <select
                         value={form.perMinute}
                         onChange={(e) => setForm({ ...form, perMinute: e.target.value })}
@@ -404,7 +406,7 @@ export default function BroadcastsPage() {
                     </div>
 
                     <div>
-                      <label className="text-xs text-[var(--t3)] block mb-1">Schedule Dispatch</label>
+                      <label className="text-xs text-[var(--t3)] block mb-1">{tr("Schedule Dispatch")}</label>
                       <input
                         type="datetime-local"
                         value={form.scheduledAt}
@@ -421,7 +423,7 @@ export default function BroadcastsPage() {
                       onClick={() => setActiveTab("campaigns")}
                       className="h-8 text-xs cursor-pointer"
                     >
-                      Cancel
+                      {tr("Cancel")}
                     </Button>
                     <Button
                       variant="default"
@@ -441,7 +443,7 @@ export default function BroadcastsPage() {
               <div className="space-y-4">
                 <div className="rounded-xl border border-[var(--line)] bg-[var(--s1)] p-5 space-y-3.5">
                   <div className="flex items-center justify-between">
-                    <h4 className="text-xs font-semibold text-[var(--t1)]">Direct Message Preview</h4>
+                    <h4 className="text-xs font-semibold text-[var(--t1)]">{tr("Direct Message Preview")}</h4>
                     <ChannelBadge channel={(form.channel as ChannelType) || "instagram"} size="sm" />
                   </div>
 
@@ -455,9 +457,9 @@ export default function BroadcastsPage() {
                         {form.text ? (
                           <p className="whitespace-pre-wrap">{form.text}</p>
                         ) : (
-                          <p className="text-[var(--t4)] italic">Your message text will appear here...</p>
+                          <p className="text-[var(--t4)] italic">{tr("Your message text will appear here...")}</p>
                         )}
-                        <span className="text-[10px] text-[var(--t4)] block text-end mt-1">Just now</span>
+                        <span className="text-[10px] text-[var(--t4)] block text-end mt-1">{tr("Just now")}</span>
                       </div>
                     </div>
                   </div>
@@ -478,11 +480,11 @@ export default function BroadcastsPage() {
           <div className="space-y-4 animate-in fade-in duration-200">
             <div className="flex items-center justify-between gap-3">
               <p className="text-xs text-[var(--t3)] max-w-xl">
-                Timed follow-ups (for example day 1, day 3, day 7). Contacts who opt out stop receiving them.
+                {tr("Timed follow-ups (for example day 1, day 3, day 7). Contacts who opt out stop receiving them.")}
               </p>
               <Button variant="secondary" size="sm" onClick={() => setSeqOpen((open) => !open)} className="h-8 text-xs font-medium gap-1 shrink-0">
                 <Plus className="w-3.5 h-3.5" />
-                <span>New drip sequence</span>
+                <span>{tr("New drip sequence")}</span>
               </Button>
             </div>
 
@@ -490,7 +492,7 @@ export default function BroadcastsPage() {
               <div className="rounded-xl border border-[var(--line)] bg-[var(--s1)] p-5 space-y-3.5">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-xs text-[var(--t3)] block mb-1">Sequence name</label>
+                    <label className="text-xs text-[var(--t3)] block mb-1">{tr("Sequence name")}</label>
                     <input
                       type="text"
                       value={seqForm.name}
@@ -499,22 +501,22 @@ export default function BroadcastsPage() {
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-[var(--t3)] block mb-1">Channel</label>
+                    <label className="text-xs text-[var(--t3)] block mb-1">{tr("Channel")}</label>
                     <select
                       value={seqForm.channel}
                       onChange={(e) => setSeqForm({ ...seqForm, channel: e.target.value })}
                       className="w-full h-9 px-3 rounded-lg bg-[var(--s2)] border border-[var(--line)] text-xs text-[var(--t1)] focus:outline-none focus:border-[var(--gold)]"
                     >
-                      <option value="instagram">Instagram Direct</option>
-                      <option value="messenger">Facebook Messenger</option>
-                      <option value="telegram">Telegram</option>
+                      <option value="instagram">{tr("Instagram Direct")}</option>
+                      <option value="messenger">{tr("Facebook Messenger")}</option>
+                      <option value="telegram">{tr("Telegram")}</option>
                     </select>
                   </div>
                 </div>
                 {seqForm.steps.map((step, index) => (
                   <div key={index} className="grid grid-cols-[110px_1fr_auto] gap-2 items-start">
                     <div>
-                      <label className="text-xs text-[var(--t3)] block mb-1">Wait (days)</label>
+                      <label className="text-xs text-[var(--t3)] block mb-1">{tr("Wait (days)")}</label>
                       <input
                         type="number"
                         min={0}
@@ -546,16 +548,16 @@ export default function BroadcastsPage() {
                 <div className="flex items-center justify-between gap-3 flex-wrap">
                   <Button variant="secondary" size="sm" onClick={() => setSeqForm({ ...seqForm, steps: [...seqForm.steps, { days: "1", text: "" }] })} className="h-8 text-xs gap-1">
                     <Plus className="w-3.5 h-3.5" />
-                    <span>Add step</span>
+                    <span>{tr("Add step")}</span>
                   </Button>
                   <label className="flex items-center gap-2 text-xs text-[var(--t2)] cursor-pointer">
                     <input type="checkbox" checked={seqForm.enroll} onChange={(e) => setSeqForm({ ...seqForm, enroll: e.target.checked })} />
-                    <span>Go live and enroll my existing contacts on this channel now</span>
+                    <span>{tr("Go live and enroll my existing contacts on this channel now")}</span>
                   </label>
                 </div>
                 <div className="flex justify-end gap-2.5">
                   <Button variant="secondary" size="sm" onClick={() => setSeqOpen(false)} className="h-8 text-xs">
-                    Cancel
+                    {tr("Cancel")}
                   </Button>
                   <Button size="sm" disabled={seqSubmitting} onClick={handleCreateSequence} className="h-8 text-xs font-medium">
                     {seqSubmitting ? "Saving..." : seqForm.enroll ? "Save and go live" : "Save as draft"}
@@ -565,13 +567,13 @@ export default function BroadcastsPage() {
             )}
 
             {sequences.error ? (
-              <div className="rounded-xl border border-[var(--line)] bg-[var(--s1)] p-6 text-center text-xs text-[var(--t3)]">Could not load your sequences.</div>
+              <div className="rounded-xl border border-[var(--line)] bg-[var(--s1)] p-6 text-center text-xs text-[var(--t3)]">{tr("Could not load your sequences.")}</div>
             ) : sequenceRows.length === 0 && !seqOpen ? (
               <div className="rounded-xl border border-[var(--line)] bg-[var(--s1)] p-6 text-center space-y-2">
                 <div className="w-10 h-10 rounded-full bg-[var(--s2)] border border-[var(--line)] flex items-center justify-center mx-auto text-[var(--gold)]">
                   <Clock className="w-5 h-5" />
                 </div>
-                <h3 className="text-sm font-semibold text-[var(--t1)]">No drip sequences yet</h3>
+                <h3 className="text-sm font-semibold text-[var(--t1)]">{tr("No drip sequences yet")}</h3>
               </div>
             ) : (
               <div className="grid gap-2.5">

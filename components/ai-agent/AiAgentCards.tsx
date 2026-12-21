@@ -16,6 +16,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog"
+import { useTr } from "@/lib/i18n/useTr"
 
 export interface AgentItem {
   id: string
@@ -34,6 +35,7 @@ export function AiAgentCards({
 }: {
   onNewAgent?: () => void
 }) {
+  const { tr } = useTr()
   const [agents, setAgents] = useState<AgentItem[]>([])
   const [editingAgent, setEditingAgent] = useState<AgentItem | null>(null)
   const [editName, setEditName] = useState("")
@@ -95,10 +97,10 @@ export function AiAgentCards({
       if (res.ok) {
         toast.success(checked ? "Agent activated and live" : "Agent paused")
       } else {
-        toast.error("Failed to update AI Agent status")
+        toast.error(tr("Failed to update AI Agent status"))
       }
     } catch {
-      toast.error("Network error updating AI Agent")
+      toast.error(tr("Network error updating AI Agent"))
     }
   }
 
@@ -121,12 +123,12 @@ export function AiAgentCards({
         }),
       })
       if (res.ok) {
-        toast.success("Agent settings updated")
+        toast.success(tr("Agent settings updated"))
       } else {
-        toast.info("Agent settings saved locally")
+        toast.info(tr("Agent settings saved locally"))
       }
     } catch {
-      toast.info("Agent settings saved locally")
+      toast.info(tr("Agent settings saved locally"))
     }
     setAgents((prev) =>
       prev.map((a) =>
@@ -140,12 +142,12 @@ export function AiAgentCards({
     return (
       <EmptyState
         icon={Bot}
-        badge="Agents"
-        title="No AI agent yet"
-        description="Create one to answer DMs from your knowledge."
+        badge={tr("Agents")}
+        title={tr("No AI agent yet")}
+        description={tr("Create one to answer DMs from your knowledge.")}
         action={{
-          label: "New agent",
-          onClick: onNewAgent || (() => toast.info("Creating new AI Agent...")),
+          label: tr("New agent"),
+          onClick: onNewAgent || (() => toast.info(tr("Creating new AI Agent..."))),
         }}
       />
     )
@@ -175,11 +177,11 @@ export function AiAgentCards({
                     </h3>
                     {agent.status === "live" ? (
                       <Pill variant="green" dot>
-                        Live
+                        {tr("Live")}
                       </Pill>
                     ) : (
                       <Pill variant="neutral" dot={false}>
-                        Paused
+                        {tr("Paused")}
                       </Pill>
                     )}
                   </div>
@@ -244,14 +246,14 @@ export function AiAgentCards({
               Edit {editingAgent?.name}
             </DialogTitle>
             <DialogDescription className="text-xs text-[var(--t3)]">
-              Adjust agent identity and routing handoff rules.
+              {tr("Adjust agent identity and routing handoff rules.")}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-3 py-2">
             <div>
               <label className="text-[11.5px] text-[var(--t2)] font-medium block mb-1">
-                Agent name
+                {tr("Agent name")}
               </label>
               <input
                 value={editName}
@@ -262,7 +264,7 @@ export function AiAgentCards({
 
             <div>
               <label className="text-[11.5px] text-[var(--t2)] font-medium block mb-1">
-                Handoff and scope instructions
+                {tr("Handoff and scope instructions")}
               </label>
               <textarea
                 rows={3}
@@ -280,7 +282,7 @@ export function AiAgentCards({
               onClick={() => setEditingAgent(null)}
               className="h-[28px] text-xs"
             >
-              Cancel
+              {tr("Cancel")}
             </Button>
             <Button
               variant="default"
@@ -288,7 +290,7 @@ export function AiAgentCards({
               onClick={handleSaveEdit}
               className="h-[28px] text-xs"
             >
-              Save changes
+              {tr("Save changes")}
             </Button>
           </DialogFooter>
         </DialogContent>

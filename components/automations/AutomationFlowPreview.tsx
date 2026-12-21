@@ -8,21 +8,23 @@ import { Tag } from "@/components/ui/Tag"
 import { ChannelBadge } from "@/components/ui/ChannelBadge"
 import Link from "next/link"
 import type { Automation } from "@/lib/types"
+import { useTr } from "@/lib/i18n/useTr"
 
 interface AutomationFlowPreviewProps {
   automation: Automation | null
 }
 
 export function AutomationFlowPreview({ automation }: AutomationFlowPreviewProps) {
+  const { tr } = useTr()
   if (!automation) {
     return (
       <div className="h-full flex flex-col items-center justify-center p-8 text-center bg-[var(--s1)] border-s border-[var(--line)] select-none">
         <div className="w-10 h-10 rounded-xl bg-[var(--s2)] border border-[var(--line)] flex items-center justify-center text-[var(--t3)] mb-3">
           <GitBranch className="w-5 h-5" />
         </div>
-        <h4 className="text-sm font-semibold text-[var(--t1)] mb-1">Select an automation</h4>
+        <h4 className="text-sm font-semibold text-[var(--t1)] mb-1">{tr("Select an automation")}</h4>
         <p className="text-xs text-[var(--t3)] max-w-xs leading-relaxed">
-          Choose a rule from the table to inspect its trigger conditions, public replies, and DM branch logic.
+          {tr("Choose a rule from the table to inspect its trigger conditions, public replies, and DM branch logic.")}
         </p>
       </div>
     )
@@ -87,15 +89,15 @@ export function AutomationFlowPreview({ automation }: AutomationFlowPreviewProps
         <div className="flex items-center gap-2">
           {isDraft ? (
             <Pill variant="amber" dot={false}>
-              Draft
+              {tr("Draft")}
             </Pill>
           ) : isActive ? (
             <Pill variant="green" dot>
-              Live
+              {tr("Live")}
             </Pill>
           ) : (
             <Pill variant="neutral" dot={false}>
-              Paused
+              {tr("Paused")}
             </Pill>
           )}
           <span className="text-[11px] text-[var(--t3)] font-mono">
@@ -110,7 +112,7 @@ export function AutomationFlowPreview({ automation }: AutomationFlowPreviewProps
               size="sm"
               className="h-[28px] px-2.5 text-[11.5px] font-medium gap-1"
             >
-              <span>Open builder</span>
+              <span>{tr("Open builder")}</span>
               <ExternalLink className="w-3 h-3 text-[var(--t3)]" />
             </Button>
           </Link>
@@ -131,7 +133,7 @@ export function AutomationFlowPreview({ automation }: AutomationFlowPreviewProps
                 <div className="font-mono text-[14px] font-semibold text-[var(--t1)] tabular-nums">
                   {stats.runs}
                 </div>
-                <div className="text-[10.5px] text-[var(--t3)] font-mono mt-0.5">Runs</div>
+                <div className="text-[10.5px] text-[var(--t3)] font-mono mt-0.5">{tr("Runs")}</div>
               </div>
             )}
 
@@ -140,7 +142,7 @@ export function AutomationFlowPreview({ automation }: AutomationFlowPreviewProps
                 <div className="font-mono text-[14px] font-semibold text-[var(--t1)] tabular-nums">
                   {stats.leads}
                 </div>
-                <div className="text-[10.5px] text-[var(--t3)] font-mono mt-0.5">Leads</div>
+                <div className="text-[10.5px] text-[var(--t3)] font-mono mt-0.5">{tr("Leads")}</div>
               </div>
             )}
 
@@ -149,7 +151,7 @@ export function AutomationFlowPreview({ automation }: AutomationFlowPreviewProps
                 <div className="font-mono text-[14px] font-semibold text-[var(--t1)] tabular-nums">
                   {stats.sales}
                 </div>
-                <div className="text-[10.5px] text-[var(--t3)] font-mono mt-0.5">Attributed sales</div>
+                <div className="text-[10.5px] text-[var(--t3)] font-mono mt-0.5">{tr("Attributed sales")}</div>
               </div>
             )}
           </div>
@@ -159,7 +161,7 @@ export function AutomationFlowPreview({ automation }: AutomationFlowPreviewProps
       {/* Flow visualizer */}
       {!isSupportedType ? (
         <div className="p-6 text-center text-xs text-[var(--t3)]">
-          Preview not available for this type yet
+          {tr("Preview not available for this type yet")}
         </div>
       ) : (
         <div className="p-4 space-y-3 flex-1">
@@ -198,7 +200,7 @@ export function AutomationFlowPreview({ automation }: AutomationFlowPreviewProps
               <div className="space-y-1.5">
                 <div className="flex items-center gap-1.5 font-mono text-[10.5px] font-semibold text-[var(--t3)]">
                   <MessageSquare className="w-3 h-3" />
-                  <span>Public reply</span>
+                  <span>{tr("Public reply")}</span>
                 </div>
 
                 <div className="rounded-xl border border-[var(--line)] bg-[var(--s2)] p-3">
@@ -220,7 +222,7 @@ export function AutomationFlowPreview({ automation }: AutomationFlowPreviewProps
               <div className="space-y-1.5">
                 <div className="flex items-center gap-1.5 font-mono text-[10.5px] font-semibold text-[var(--t3)]">
                   <Send className="w-3 h-3" />
-                  <span>Send DM</span>
+                  <span>{tr("Send DM")}</span>
                 </div>
 
                 <div className="rounded-xl border border-[var(--line)] bg-[var(--s3)] p-3 space-y-2.5">

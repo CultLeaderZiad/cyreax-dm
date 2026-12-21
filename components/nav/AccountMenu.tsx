@@ -20,6 +20,7 @@ import {
 } from "lucide-react"
 import useSWR from "swr"
 import { fetcher } from "@/lib/fetcher"
+import { useTr } from "@/lib/i18n/useTr"
 
 export interface AccountMenuProps {
   children: React.ReactNode
@@ -34,10 +35,11 @@ export function AccountMenu({
   children,
   username = "Workspace owner",
   email,
-  plan = "Pro",
+  plan,
   workspaceName = "Workspace",
   onLogout,
 }: AccountMenuProps) {
+  const { tr, trf } = useTr()
   const router = useRouter()
   const { theme, setTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
@@ -90,7 +92,7 @@ export function AccountMenu({
                 {username}
               </span>
               <span className="text-[11px] text-[var(--t3)] truncate leading-tight">
-                {plan} plan · {workspaceName}
+                {plan ? trf("{plan} plan", { plan }) : tr("No plan")} · {workspaceName}
               </span>
             </div>
           </div>
@@ -102,7 +104,7 @@ export function AccountMenu({
           >
             <div className="flex items-center gap-2.5">
               <User className="size-[17px] text-[var(--t2)]" />
-              <span>Profile</span>
+              <span>{tr("Profile")}</span>
             </div>
             <span className="text-[11px] font-mono text-[var(--t3)]">⇧⌘P</span>
           </DropdownMenu.Item>
@@ -114,7 +116,7 @@ export function AccountMenu({
           >
             <div className="flex items-center gap-2.5">
               <LayoutGrid className="size-[17px] text-[var(--t2)]" />
-              <span>Switch workspace</span>
+              <span>{tr("Switch workspace")}</span>
             </div>
             <ChevronRight className="size-4 text-[var(--t3)]" />
           </DropdownMenu.Item>
@@ -126,7 +128,7 @@ export function AccountMenu({
           >
             <div className="flex items-center gap-2.5">
               <Bell className="size-[17px] text-[var(--t2)]" />
-              <span>Notifications</span>
+              <span>{tr("Notifications")}</span>
             </div>
             {unreadCount > 0 ? (
               <span className="min-w-[16px] h-4 px-1 rounded-full bg-[var(--gold)] text-black text-[10px] font-mono font-bold flex items-center justify-center tabular-nums leading-none">
@@ -138,7 +140,7 @@ export function AccountMenu({
           {/* Theme Toggle (Light / Dark / Gold / System) */}
           <div className="px-2 py-1.5 rounded-[12px] my-0.5">
             <div className="flex items-center justify-between px-1 mb-1.5 text-xs text-[var(--t2)] font-medium">
-              <span>Theme</span>
+              <span>{tr("Theme")}</span>
               <span className="text-[11px] font-mono text-[var(--t3)] capitalize">
                 {mounted ? theme : "system"}
               </span>
@@ -153,11 +155,11 @@ export function AccountMenu({
                     ? "bg-[var(--gold)] text-black font-semibold shadow-xs"
                     : "text-[var(--t3)] hover:text-[var(--t1)] hover:bg-[var(--s3)]"
                 )}
-                title="Light mode"
-                aria-label="Light mode"
+                title={tr("Light mode")}
+                aria-label={tr("Light mode")}
               >
                 <Sun className="size-3.5" />
-                <span className="text-[11px]">Light</span>
+                <span className="text-[11px]">{tr("Light")}</span>
               </button>
               <button
                 type="button"
@@ -168,11 +170,11 @@ export function AccountMenu({
                     ? "bg-[var(--gold)] text-black font-semibold shadow-xs"
                     : "text-[var(--t3)] hover:text-[var(--t1)] hover:bg-[var(--s3)]"
                 )}
-                title="Dark mode"
-                aria-label="Dark mode"
+                title={tr("Dark mode")}
+                aria-label={tr("Dark mode")}
               >
                 <Moon className="size-3.5" />
-                <span className="text-[11px]">Dark</span>
+                <span className="text-[11px]">{tr("Dark")}</span>
               </button>
               <button
                 type="button"
@@ -183,11 +185,11 @@ export function AccountMenu({
                     ? "bg-[var(--gold)] text-black font-semibold shadow-xs"
                     : "text-[var(--t3)] hover:text-[var(--t1)] hover:bg-[var(--s3)]"
                 )}
-                title="Gold premium theme"
-                aria-label="Gold premium theme"
+                title={tr("Gold premium theme")}
+                aria-label={tr("Gold premium theme")}
               >
                 <Crown className="size-3.5" />
-                <span className="text-[11px]">Gold</span>
+                <span className="text-[11px]">{tr("Gold")}</span>
               </button>
               <button
                 type="button"
@@ -198,11 +200,11 @@ export function AccountMenu({
                     ? "bg-[var(--gold)] text-black font-semibold shadow-xs"
                     : "text-[var(--t3)] hover:text-[var(--t1)] hover:bg-[var(--s3)]"
                 )}
-                title="System theme"
-                aria-label="System theme"
+                title={tr("System theme")}
+                aria-label={tr("System theme")}
               >
                 <Monitor className="size-3.5" />
-                <span className="text-[11px]">System</span>
+                <span className="text-[11px]">{tr("System")}</span>
               </button>
             </div>
           </div>
@@ -214,7 +216,7 @@ export function AccountMenu({
           >
             <div className="flex items-center gap-2.5">
               <Sliders className="size-[17px] text-[var(--t2)]" />
-              <span>Settings</span>
+              <span>{tr("Settings")}</span>
             </div>
             <span className="text-[11px] font-mono text-[var(--t3)]">⌘,</span>
           </DropdownMenu.Item>
@@ -226,7 +228,7 @@ export function AccountMenu({
           >
             <div className="flex items-center gap-2.5">
               <HelpCircle className="size-[17px] text-[var(--t2)]" />
-              <span>Help & docs</span>
+              <span>{tr("Help & docs")}</span>
             </div>
             <span className="text-[11px] font-mono text-[var(--t3)]">?</span>
           </DropdownMenu.Item>
@@ -240,7 +242,7 @@ export function AccountMenu({
             className="h-[40px] rounded-[12px] px-3 flex items-center gap-2.5 text-[13px] text-[var(--red)] hover:bg-[var(--redbg)] focus:bg-[var(--redbg)] focus:outline-none cursor-pointer transition-colors"
           >
             <LogOut className="size-[17px] text-[var(--red)]" />
-            <span className="font-medium">Sign out</span>
+            <span className="font-medium">{tr("Sign out")}</span>
           </DropdownMenu.Item>
         </DropdownMenu.Content>
       </DropdownMenu.Portal>

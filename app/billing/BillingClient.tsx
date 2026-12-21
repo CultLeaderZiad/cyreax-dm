@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation"
 import { Shield, Zap, Star, AlertCircle, ArrowUpRight, CheckCircle, XCircle, Mail } from "lucide-react"
 import { toast } from "sonner"
 import { brand } from "@/lib/brand"
+import { useTr } from "@/lib/i18n/useTr"
 
 
 type PlanType = "trial" | "monthly" | "one_time" | "expired"
@@ -40,6 +41,7 @@ const PLAN_INFO = {
 }
 
 export default function BillingPage() {
+  const { tr } = useTr()
   let supabase: ReturnType<typeof getSupabaseBrowserClient> | null = null
   let configError = false
   try {
@@ -87,7 +89,7 @@ export default function BillingPage() {
   if (configError || !supabase) {
     return (
       <div className="min-h-screen flex items-center justify-center px-6">
-        <p className="font-mono text-sm text-neutral-400 text-center">Billing is unavailable until the Supabase environment variables are set.</p>
+        <p className="font-mono text-sm text-neutral-400 text-center">{tr("Billing is unavailable until the Supabase environment variables are set.")}</p>
       </div>
     )
   }
@@ -95,7 +97,7 @@ export default function BillingPage() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="font-mono text-neutral-500">Loading...</div>
+        <div className="font-mono text-neutral-500">{tr("Loading...")}</div>
       </div>
     )
   }
@@ -115,12 +117,12 @@ export default function BillingPage() {
           <button onClick={() => router.push("/dashboard")} className="font-mono text-xs text-neutral-500 hover:text-white mb-8 flex items-center gap-2 transition-colors">
             ← Back to Dashboard
           </button>
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-white mb-2">Billing & Plans</h1>
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-white mb-2">{tr("Billing & Plans")}</h1>
           <p className="text-neutral-500 font-mono text-sm">@{user.username}</p>
         </div>
 
         <div className="border border-white/[0.08] rounded-2xl p-8 bg-white/[0.02] mb-8">
-          <p className="font-mono text-xs text-neutral-500 uppercase tracking-wider mb-4">Current Plan</p>
+          <p className="font-mono text-xs text-neutral-500 uppercase tracking-wider mb-4">{tr("Current Plan")}</p>
           <div className="flex items-center gap-4 mb-4">
             <div className={`p-3 rounded-xl border border-white/10 ${planInfo.color} bg-white/[0.03]`}>
               <PlanIcon className="w-6 h-6" />
@@ -136,7 +138,7 @@ export default function BillingPage() {
               <p className={`font-mono text-sm font-bold ${daysLeft <= 1 ? "text-red-400" : "text-blue-400"}`}>
                 {daysLeft <= 0 ? "Trial expired!" : `${daysLeft} day${daysLeft !== 1 ? "s" : ""} remaining in your trial`}
               </p>
-              <p className="font-mono text-xs text-neutral-500 mt-1">Upgrade before your trial ends to keep your automations running.</p>
+              <p className="font-mono text-xs text-neutral-500 mt-1">{tr("Upgrade before your trial ends to keep your automations running.")}</p>
             </div>
           )}
         </div>
@@ -145,17 +147,16 @@ export default function BillingPage() {
 
         {(user.plan === "trial" || user.plan === "expired") && (
           <div className="border border-white/[0.08] rounded-2xl p-8 bg-white/[0.02] mb-8 space-y-4">
-            <p className="font-mono text-xs text-neutral-500 uppercase tracking-wider">Upgrade your plan</p>
+            <p className="font-mono text-xs text-neutral-500 uppercase tracking-wider">{tr("Upgrade your plan")}</p>
             <p className="text-sm text-neutral-400">
-              Pay from any Egyptian e-wallet (Vodafone Cash, Etisalat Cash, Orange Cash and others) or InstaPay,
-              then upload the transfer screenshot. Your plan is activated after we review it.
+              {tr("Pay from any Egyptian e-wallet (Vodafone Cash, Etisalat Cash, Orange Cash and others) or InstaPay, then upload the transfer screenshot. Your plan is activated after we review it.")}
             </p>
             <a
               href="/pricing"
               className="inline-flex items-center gap-2 bg-[#e5a93c] hover:bg-[#d4952b] text-black font-mono text-sm font-bold py-3 px-6 rounded-xl transition-colors"
             >
               <Zap className="w-4 h-4" />
-              Choose a plan
+              {tr("Choose a plan")}
             </a>
           </div>
         )}

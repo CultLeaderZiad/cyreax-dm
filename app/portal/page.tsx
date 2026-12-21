@@ -2,8 +2,10 @@
 
 import useSWR from "swr"
 import { fetcher } from "@/lib/fetcher"
+import { useTr } from "@/lib/i18n/useTr"
 
 export default function PortalPage() {
+  const { tr } = useTr()
   const overview = useSWR("/api/agency/overview", fetcher)
   const agency = useSWR("/api/agency", fetcher)
   const brand = agency.data?.agency
@@ -29,7 +31,7 @@ export default function PortalPage() {
             <p className="text-sm text-neutral-300">AI replies {client.kpis.aiReplies} · handoffs {client.kpis.handoffs}</p>
           </article>
         ))}
-        {clients.length === 0 && <p className="text-sm text-neutral-400">No client workspaces yet.</p>}
+        {clients.length === 0 && <p className="text-sm text-neutral-400">{tr("No client workspaces yet.")}</p>}
       </div>
     </div>
   )

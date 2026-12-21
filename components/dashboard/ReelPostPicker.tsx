@@ -2,6 +2,7 @@
 
 import React from "react"
 import { Loader2, Globe, Film, Check, Link2, Facebook, Send } from "lucide-react"
+import { useTr } from "@/lib/i18n/useTr"
 
 interface ReelPostPickerProps {
   loadingReels: boolean
@@ -53,6 +54,7 @@ export function ReelPostPicker({
   onPageChange,
   notice = null,
 }: ReelPostPickerProps) {
+  const { tr } = useTr()
   const isInstagram = platform === "instagram"
   const platformInfo = PLATFORM_LABELS[platform] || PLATFORM_LABELS.instagram
 
@@ -87,13 +89,13 @@ export function ReelPostPicker({
         <>
           {platform === "facebook" && pages.length > 0 && (
             <div>
-              <FieldLabel>Facebook Page</FieldLabel>
+              <FieldLabel>{tr("Facebook Page")}</FieldLabel>
               {pages.length > 1 ? (
                 <select
                   value={pageId}
                   onChange={(event) => onPageChange?.(event.target.value)}
                   className="w-full h-10 rounded-xl border border-white/10 bg-white/[0.02] px-3 text-xs text-white"
-                  aria-label="Facebook Page"
+                  aria-label={tr("Facebook Page")}
                 >
                   {pages.map((page) => (
                     <option key={page.id} value={page.id} className="bg-black">{page.name}</option>
@@ -177,7 +179,7 @@ export function ReelPostPicker({
           ) : !loadingReels && (
             <div className="p-4 rounded-xl border border-dashed border-white/10 bg-white/[0.01] text-center">
               <p className="text-xs text-neutral-400">No recent {platformInfo.label} posts found.</p>
-              <p className="text-[10px] text-neutral-500 mt-0.5">You can target all posts above or paste a specific post URL below.</p>
+              <p className="text-[10px] text-neutral-500 mt-0.5">{tr("You can target all posts above or paste a specific post URL below.")}</p>
             </div>
           )}
         </>
@@ -228,7 +230,7 @@ export function ReelPostPicker({
                     {selectedReel.author_name || selectedReel.author || `${platformInfo.label} Post`}
                   </p>
                   <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#10b981]/15 text-[#10b981] text-[9px] font-mono-ui font-semibold border border-[#10b981]/30">
-                    <Check className="w-2.5 h-2.5 stroke-[3]" /> Target Confirmed
+                    <Check className="w-2.5 h-2.5 stroke-[3]" /> {tr("Target Confirmed")}
                   </span>
                 </div>
                 <p className="text-[10px] font-mono-ui text-neutral-400 mt-0.5">
@@ -246,7 +248,7 @@ export function ReelPostPicker({
               }}
               className="text-[10px] text-neutral-500 hover:text-red-400 transition-colors px-2 py-1 rounded-md hover:bg-white/5"
             >
-              Clear
+              {tr("Clear")}
             </button>
           </div>
 

@@ -16,6 +16,7 @@ import {
 import "@xyflow/react/dist/style.css"
 import { flowNodeTypes, nodeSummary } from "@/components/flows/FlowNodes"
 import type { FlowGraph, FlowNodeType } from "@/lib/flows/types"
+import { useTr } from "@/lib/i18n/useTr"
 
 const PALETTE: Array<{ type: FlowNodeType; label: string }> = [
   { type: "send_message", label: "Message" },
@@ -118,6 +119,7 @@ export default function FlowCanvas({
   performance: { runs: number; waiting: number; completed: number; clicks: number }
   onSaved: () => void
 }) {
+  const { tr } = useTr()
   const [nodes, setNodes, onNodesChange] = useNodesState(toFlowNodes(graph, stats))
   const [edges, setEdges, onEdgesChange] = useEdgesState(toFlowEdges(graph))
   const [selected, setSelected] = useState<string | null>(graph.nodes[0]?.id || null)
@@ -199,7 +201,7 @@ export default function FlowCanvas({
     <div className="h-[calc(100vh-52px)] flex flex-col bg-[#f4f5f7] text-slate-800">
       <header className="h-14 shrink-0 border-b border-slate-200 bg-white flex items-center justify-between px-4 gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <Link href="/dashboard/flows" className="text-xs text-slate-400 hover:text-slate-700">Flows</Link>
+          <Link href="/dashboard/flows" className="text-xs text-slate-400 hover:text-slate-700">{tr("Flows")}</Link>
           <input value={title} onChange={(event) => setTitle(event.target.value)} className="text-sm font-semibold bg-transparent outline-none min-w-0" />
           <span className="text-[11px] uppercase tracking-wide text-slate-400">{channel}</span>
           <span className={`text-[11px] px-2 py-0.5 rounded-full ${live ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{live ? "Live" : status}</span>
@@ -207,8 +209,8 @@ export default function FlowCanvas({
         </div>
         <div className="flex items-center gap-2">
           <span className="text-xs text-slate-400">{message}</span>
-          <button onClick={() => save(false)} disabled={saving} className="h-8 px-3 rounded-lg border border-slate-200 text-xs disabled:opacity-60">Save</button>
-          <button onClick={() => save(true)} disabled={saving} className="h-8 px-3 rounded-lg bg-[var(--gold)] text-black text-xs font-medium disabled:opacity-60">Publish changes</button>
+          <button onClick={() => save(false)} disabled={saving} className="h-8 px-3 rounded-lg border border-slate-200 text-xs disabled:opacity-60">{tr("Save")}</button>
+          <button onClick={() => save(true)} disabled={saving} className="h-8 px-3 rounded-lg bg-[var(--gold)] text-black text-xs font-medium disabled:opacity-60">{tr("Publish changes")}</button>
         </div>
       </header>
       <div className="flex-1 flex min-h-0">
@@ -236,12 +238,12 @@ export default function FlowCanvas({
             <Controls />
           </ReactFlow>
           <div className="absolute start-4 top-4 z-10 bg-white rounded-2xl shadow border border-slate-200 px-4 py-3 text-xs">
-            <div className="text-[10px] uppercase tracking-wider text-slate-400 mb-2">Flow performance</div>
+            <div className="text-[10px] uppercase tracking-wider text-slate-400 mb-2">{tr("Flow performance")}</div>
             <div className="flex gap-4">
-              <Metric label="Runs" value={performance.runs} />
-              <Metric label="Waiting" value={performance.waiting} />
-              <Metric label="Completed" value={performance.completed} />
-              <Metric label="Clicks" value={performance.clicks} />
+              <Metric label={tr("Runs")} value={performance.runs} />
+              <Metric label={tr("Waiting")} value={performance.waiting} />
+              <Metric label={tr("Completed")} value={performance.completed} />
+              <Metric label={tr("Clicks")} value={performance.clicks} />
             </div>
           </div>
           <div className="absolute left-1/2 -translate-x-1/2 bottom-3 flex gap-1 bg-white border border-slate-200 rounded-2xl shadow px-2 py-1.5">
@@ -262,7 +264,7 @@ export default function FlowCanvas({
           {inspector && selectedNode ? (
             <Inspector nodeId={selectedNode.id} type={String(selectedNode.type)} data={inspector} onChange={patchSelected} />
           ) : (
-            <p className="text-sm text-slate-400">Select a step to edit it.</p>
+            <p className="text-sm text-slate-400">{tr("Select a step to edit it.")}</p>
           )}
         </aside>
       </div>
@@ -307,99 +309,100 @@ function Inspector({
   data: Record<string, unknown>
   onChange: (partial: Record<string, unknown>) => void
 }) {
+  const { tr } = useTr()
   const trigger = (data.trigger || {}) as Record<string, unknown>
   return (
     <div className="space-y-3 text-sm">
       <div>
-        <div className="text-[10px] uppercase tracking-wider text-slate-400">Step</div>
+        <div className="text-[10px] uppercase tracking-wider text-slate-400">{tr("Step")}</div>
         <div className="font-medium capitalize">{type.replace(/_/g, " ")}</div>
         <div className="text-[11px] text-slate-400 mt-1">{nodeId}</div>
       </div>
       {type === "trigger" && (
         <>
-          <Field label="Trigger">
+          <Field label={tr("Trigger")}>
             <select className={input} value={String(trigger.type || "keyword_dm")} onChange={(event) => onChange({ trigger: { ...trigger, type: event.target.value } })}>
-              <option value="keyword_dm">Keyword DM</option>
-              <option value="comment">Comment on a post</option>
-              <option value="story_reply">Story reply</option>
-              <option value="story_mention">Story mention</option>
-              <option value="ice_breaker">Ice breaker</option>
-              <option value="website_visitor">Website visitor</option>
-              <option value="ref">Ref link</option>
-              <option value="order_status">Order status</option>
+              <option value="keyword_dm">{tr("Keyword DM")}</option>
+              <option value="comment">{tr("Comment on a post")}</option>
+              <option value="story_reply">{tr("Story reply")}</option>
+              <option value="story_mention">{tr("Story mention")}</option>
+              <option value="ice_breaker">{tr("Ice breaker")}</option>
+              <option value="website_visitor">{tr("Website visitor")}</option>
+              <option value="ref">{tr("Ref link")}</option>
+              <option value="order_status">{tr("Order status")}</option>
             </select>
           </Field>
           {trigger.type === "order_status" ? (
-            <Field label="Order statuses">
+            <Field label={tr("Order statuses")}>
               <input className={input} value={String(trigger.keywords || "")} placeholder="paid, fulfilled, or any" onChange={(event) => onChange({ trigger: { ...trigger, keywords: event.target.value } })} />
             </Field>
           ) : (
-            <Field label="Keywords">
+            <Field label={tr("Keywords")}>
               <input className={input} value={String(trigger.keywords || "")} onChange={(event) => onChange({ trigger: { ...trigger, keywords: event.target.value, match: "keyword" } })} />
             </Field>
           )}
-          <Field label="Post or Reel id">
-            <input className={input} value={String(trigger.mediaId || "")} placeholder="Empty = any post" onChange={(event) => onChange({ trigger: { ...trigger, mediaId: event.target.value || null, anyPost: !event.target.value } })} />
+          <Field label={tr("Post or Reel id")}>
+            <input className={input} value={String(trigger.mediaId || "")} placeholder={tr("Empty = any post")} onChange={(event) => onChange({ trigger: { ...trigger, mediaId: event.target.value || null, anyPost: !event.target.value } })} />
           </Field>
-          <Field label="Ref code">
+          <Field label={tr("Ref code")}>
             <input className={input} value={String(trigger.refCode || "")} onChange={(event) => onChange({ trigger: { ...trigger, refCode: event.target.value } })} />
           </Field>
         </>
       )}
       {type === "send_message" && (
         <>
-          <Field label="Text">
+          <Field label={tr("Text")}>
             <textarea className={input} rows={4} value={String(data.text || "")} onChange={(event) => onChange({ text: event.target.value })} />
           </Field>
-          <Field label="Media URL">
+          <Field label={tr("Media URL")}>
             <input className={input} value={String((data.media as { url?: string } | undefined)?.url || "")} onChange={(event) => onChange({ media: event.target.value ? { type: "image", url: event.target.value } : null })} />
           </Field>
-          <p className="text-[11px] text-slate-400">Buttons and quick replies are hidden on channels that cannot send them.</p>
+          <p className="text-[11px] text-slate-400">{tr("Buttons and quick replies are hidden on channels that cannot send them.")}</p>
         </>
       )}
       {type === "public_reply" && (
-        <Field label="Variants, one per line">
+        <Field label={tr("Variants, one per line")}>
           <textarea className={input} rows={4} value={Array.isArray(data.variants) ? data.variants.join("\n") : ""} onChange={(event) => onChange({ variants: event.target.value.split("\n").map((line) => line.trim()).filter(Boolean) })} />
         </Field>
       )}
       {type === "condition" && (
-        <Field label="Tag must be present">
+        <Field label={tr("Tag must be present")}>
           <input className={input} value={String(((data.clauses as Array<{ tag?: string }> | undefined)?.[0]?.tag) || "")} onChange={(event) => onChange({ label: `Tag ${event.target.value}`, clauses: [{ type: "tag", tag: event.target.value, present: true }] })} />
         </Field>
       )}
       {(type === "add_tag" || type === "remove_tag") && (
-        <Field label="Tags">
+        <Field label={tr("Tags")}>
           <input className={input} value={Array.isArray(data.tags) ? data.tags.join(", ") : ""} onChange={(event) => onChange({ tags: event.target.value.split(",").map((tag) => tag.trim()).filter(Boolean) })} />
         </Field>
       )}
       {type === "set_field" && (
         <>
-          <Field label="Field"><input className={input} value={String(data.key || "")} onChange={(event) => onChange({ key: event.target.value })} /></Field>
-          <Field label="Value"><input className={input} value={String(data.value || "")} onChange={(event) => onChange({ value: event.target.value })} /></Field>
+          <Field label={tr("Field")}><input className={input} value={String(data.key || "")} onChange={(event) => onChange({ key: event.target.value })} /></Field>
+          <Field label={tr("Value")}><input className={input} value={String(data.value || "")} onChange={(event) => onChange({ value: event.target.value })} /></Field>
         </>
       )}
       {type === "smart_delay" && (
-        <Field label="Minutes">
+        <Field label={tr("Minutes")}>
           <input className={input} type="number" value={Math.round(Number(data.delayMs || 0) / 60000)} onChange={(event) => onChange({ delayMs: Number(event.target.value) * 60000, respectWindow: true, skipIfReplied: true })} />
         </Field>
       )}
       {type === "ai_agent" && (
-        <Field label="Goal">
+        <Field label={tr("Goal")}>
           <textarea className={input} rows={4} value={String(data.goal || "")} onChange={(event) => onChange({ goal: event.target.value })} />
         </Field>
       )}
       {type === "webhook" && (
-        <Field label="HTTPS URL">
+        <Field label={tr("HTTPS URL")}>
           <input className={input} value={String(data.url || "")} placeholder="https://your-server.com/hook" onChange={(event) => onChange({ url: event.target.value, method: "POST" })} />
         </Field>
       )}
       {(type === "product_card" || type === "capture_order") && (
-        <Field label="Product ids, comma separated">
-          <input className={input} value={Array.isArray(data.productIds) ? data.productIds.join(", ") : ""} placeholder="Empty sends the first 10" onChange={(event) => onChange({ productIds: event.target.value.split(",").map((id) => id.trim()).filter(Boolean) })} />
+        <Field label={tr("Product ids, comma separated")}>
+          <input className={input} value={Array.isArray(data.productIds) ? data.productIds.join(", ") : ""} placeholder={tr("Empty sends the first 10")} onChange={(event) => onChange({ productIds: event.target.value.split(",").map((id) => id.trim()).filter(Boolean) })} />
         </Field>
       )}
       {type === "jump" && (
-        <Field label="Target node id">
+        <Field label={tr("Target node id")}>
           <input className={input} value={String(data.targetId || "")} onChange={(event) => onChange({ targetId: event.target.value })} />
         </Field>
       )}

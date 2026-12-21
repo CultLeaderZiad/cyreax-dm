@@ -6,6 +6,7 @@ import { ArrowRight, Smartphone, Wallet } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { CopyButton } from "@/components/ui/CopyButton"
 import { MyPayments } from "@/components/billing/MyPayments"
+import { useTr } from "@/lib/i18n/useTr"
 
 export interface PaymentMethodCardProps {
   amount?: string
@@ -45,6 +46,7 @@ const STEPS: Record<Method, string[]> = {
  * No status is shown here that the server has not confirmed.
  */
 export function PaymentMethodCard(_props: PaymentMethodCardProps) {
+  const { tr } = useTr()
   const [method, setMethod] = useState<Method>("wallet")
   const [dest, setDest] = useState<Destinations | null>(null)
 
@@ -62,9 +64,9 @@ export function PaymentMethodCard(_props: PaymentMethodCardProps) {
 
   return (
     <div className="rounded-xl border border-[var(--line)] bg-[var(--s1)] p-5 space-y-4">
-      <h3 className="text-[14px] font-semibold text-[var(--t1)]">Payment method</h3>
+      <h3 className="text-[14px] font-semibold text-[var(--t1)]">{tr("Payment method")}</h3>
 
-      <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Payment method">
+      <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label={tr("Payment method")}>
         {available.map((m) => (
           <button
             key={m}
@@ -92,7 +94,7 @@ export function PaymentMethodCard(_props: PaymentMethodCardProps) {
 
       {unavailable ? (
         <p role="alert" className="rounded-xl border border-[var(--line)] bg-[var(--s2)] p-4 text-[12px] text-[var(--t2)]">
-          Payment temporarily unavailable. Please try again later or contact support.
+          {tr("Payment temporarily unavailable. Please try again later or contact support.")}
         </p>
       ) : (
       <div className="rounded-xl border border-[var(--line)] bg-[var(--s2)] p-4 space-y-3">
@@ -120,7 +122,7 @@ export function PaymentMethodCard(_props: PaymentMethodCardProps) {
           Choose plan &amp; upload proof <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
         </Link>
         <p className="text-[10.5px] text-[var(--t3)]">
-          Your plan activates after an admin reviews the transfer, usually within 24 hours.
+          {tr("Your plan activates after an admin reviews the transfer, usually within 24 hours.")}
         </p>
       </div>
       )}

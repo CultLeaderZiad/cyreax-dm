@@ -1,22 +1,26 @@
 "use client"
 
-import React, { useState, useEffect, useRef } from "react"
-import { Upload, User, Globe, Clock, Check } from "lucide-react"
+import React, { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { useLanguage } from "@/lib/i18n/LanguageContext"
 import { toast } from "sonner"
 import useSWR from "swr"
 import { fetcher } from "@/lib/fetcher"
+import { useTr } from "@/lib/i18n/useTr"
+
+const initialsOf = (value: string) => {
+  const parts = value.replace(/@.*/, "").split(/[\s._-]+/).filter(Boolean)
+  return ((parts[0]?.[0] || "") + (parts[1]?.[0] || parts[0]?.[1] || "")).toUpperCase() || "?"
+}
 
 export function ProfileSettingsSection() {
+  const { tr } = useTr()
   const { language, setLanguage } = useLanguage()
   const { data: meData, mutate } = useSWR("/api/auth/me", fetcher)
 
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
-  const [timezone, setTimezone] = useState("Africa/Cairo")
   const [saving, setSaving] = useState(false)
-  const fileInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     if (meData?.authenticated) {
@@ -39,13 +43,13 @@ export function ProfileSettingsSection() {
       })
 
       if (res.ok) {
-        toast.success("Profile saved")
+        toast.success(tr("Profile saved"))
         mutate()
       } else {
-        toast.error("Failed to update profile")
+        toast.error(tr("Failed to update profile"))
       }
     } catch {
-      toast.error("Network error saving profile")
+      toast.error(tr("Network error saving profile"))
     } finally {
       setSaving(false)
     }
@@ -55,10 +59,10 @@ export function ProfileSettingsSection() {
     <div className="space-y-8 select-none">
       <div className="space-y-1">
         <h1 className="text-[20px] font-bold text-[var(--t1)] tracking-tight">
-          Profile
+          {tr("Profile")}
         </h1>
         <p className="text-[12.5px] text-[var(--t2)]">
-          Manage your personal details and how your agency teammates see you.
+          {tr("Manage your personal details and how your agency teammates see you.")}
         </p>
       </div>
 
@@ -67,41 +71,20 @@ export function ProfileSettingsSection() {
         <div className="pt-2 grid grid-cols-1 md:grid-cols-[190px_1fr] gap-6 items-start">
           <div className="space-y-1">
             <h3 className="text-[13px] font-semibold text-[var(--t1)]">
-              Personal info
+              {tr("Personal info")}
             </h3>
             <p className="text-[11.5px] text-[var(--t3)] leading-relaxed">
-              Your name and photo appear on internal team notes and customer conversations.
+              {tr("Your name and photo appear on internal team notes and customer conversations.")}
             </p>
           </div>
 
           <div className="space-y-4 max-w-xl">
-            {/* Avatar & Upload */}
+            {/* Avatar: initials of the real name */}
             <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-full bg-[#E9C77E] text-black font-semibold text-lg flex items-center justify-center shrink-0">
-                ZS
+              <div className="w-14 h-14 rounded-full bg-[#E9C77E] text-black font-semibold text-lg flex items-center justify-center shrink-0" aria-hidden="true">
+                {initialsOf(name || email)}
               </div>
-              <div className="space-y-1">
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={() => toast.success("Profile photo updated")}
-                />
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="h-[28px] text-[11.5px] gap-1.5"
-                >
-                  <Upload className="w-3.5 h-3.5" />
-                  <span>Change photo</span>
-                </Button>
-                <p className="text-[11px] text-[var(--t3)]">
-                  JPG, GIF or PNG. 1MB max.
-                </p>
-              </div>
+              <p className="text-[11.5px] text-[var(--t3)] leading-relaxed">{tr("Your initials are shown until profile photos are supported.")}</p>
             </div>
 
             {/* Name */}
@@ -110,7 +93,7 @@ export function ProfileSettingsSection() {
                 htmlFor="profile-name"
                 className="text-[11.5px] text-[var(--t2)] font-medium block"
               >
-                Full name
+                {tr("Full name")}
               </label>
               <input
                 id="profile-name"
@@ -128,18 +111,18 @@ export function ProfileSettingsSection() {
                 htmlFor="profile-email"
                 className="text-[11.5px] text-[var(--t2)] font-medium block"
               >
-                Email address
+                {tr("Email address")}
               </label>
               <div className="h-[34px] rounded-[6px] bg-[var(--s2)]/50 border border-[var(--line)] px-3 flex items-center justify-between">
                 <span className="font-mono text-[12px] text-[var(--t2)]">
                   <bdi dir="ltr">{email}</bdi>
                 </span>
                 <span className="text-[10.5px] text-[var(--t3)] font-mono">
-                  Read-only
+                  {tr("Read-only")}
                 </span>
               </div>
               <p className="text-[11px] text-[var(--t3)]">
-                Email address is tied to your primary Google authentication.
+                {tr("Email address is tied to your primary Google authentication.")}
               </p>
             </div>
           </div>
@@ -149,10 +132,10 @@ export function ProfileSettingsSection() {
         <div className="pt-6 grid grid-cols-1 md:grid-cols-[190px_1fr] gap-6 items-start">
           <div className="space-y-1">
             <h3 className="text-[13px] font-semibold text-[var(--t1)]">
-              Preferences
+              {tr("Preferences")}
             </h3>
             <p className="text-[11.5px] text-[var(--t3)] leading-relaxed">
-              Default language and timezone for reporting timestamps.
+              {tr("Default language and timezone for reporting timestamps.")}
             </p>
           </div>
 
@@ -163,7 +146,7 @@ export function ProfileSettingsSection() {
                 htmlFor="profile-language"
                 className="text-[11.5px] text-[var(--t2)] font-medium block"
               >
-                Interface language
+                {tr("Interface language")}
               </label>
               <select
                 id="profile-language"
@@ -171,29 +154,8 @@ export function ProfileSettingsSection() {
                 onChange={(e) => setLanguage(e.target.value as "en" | "ar")}
                 className="w-full h-[34px] rounded-[6px] bg-[var(--s2)] border border-[var(--line2)] px-3 text-[12.5px] text-[var(--t1)] outline-none cursor-pointer"
               >
-                <option value="en">English (United States)</option>
-                <option value="ar">العربية (Egypt &amp; MENA)</option>
-              </select>
-            </div>
-
-            {/* Timezone */}
-            <div className="space-y-1.5">
-              <label
-                htmlFor="profile-timezone"
-                className="text-[11.5px] text-[var(--t2)] font-medium block"
-              >
-                Timezone
-              </label>
-              <select
-                id="profile-timezone"
-                value={timezone}
-                onChange={(e) => setTimezone(e.target.value)}
-                className="w-full h-[34px] rounded-[6px] bg-[var(--s2)] border border-[var(--line2)] px-3 text-[12.5px] text-[var(--t1)] outline-none cursor-pointer font-mono text-[12px]"
-              >
-                <option value="Africa/Cairo">Africa/Cairo (UTC+02:00 / UTC+03:00)</option>
-                <option value="Asia/Riyadh">Asia/Riyadh (UTC+03:00)</option>
-                <option value="Asia/Dubai">Asia/Dubai (UTC+04:00)</option>
-                <option value="Europe/London">Europe/London (UTC+00:00)</option>
+                <option value="en">{tr("English (United States)")}</option>
+                <option value="ar">العربية</option>
               </select>
             </div>
 
@@ -205,7 +167,7 @@ export function ProfileSettingsSection() {
                 disabled={saving}
                 className="h-[30px] px-4 text-xs font-semibold"
               >
-                {saving ? "Saving..." : "Save changes"}
+                {saving ? tr("Saving...") : tr("Save changes")}
               </Button>
             </div>
           </div>

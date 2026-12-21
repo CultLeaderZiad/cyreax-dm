@@ -6,6 +6,7 @@ import { Download, Loader2, Search, Users } from "lucide-react"
 import { fetcher } from "@/lib/fetcher"
 import { useInstagramSession } from "@/hooks/use-instagram-session"
 import { EmptyState } from "@/components/ui/EmptyState"
+import { useTr } from "@/lib/i18n/useTr"
 
 interface ContactRow {
   id: string
@@ -24,6 +25,7 @@ interface ContactRow {
 }
 
 export default function ContactsPage() {
+  const { tr } = useTr()
   const { userId, isLoading } = useInstagramSession()
   const [query, setQuery] = useState("")
   const [tag, setTag] = useState("")
@@ -64,15 +66,15 @@ export default function ContactsPage() {
     <div className="p-4 md:p-8 max-w-6xl mx-auto space-y-5">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-white">Contacts</h1>
-          <p className="text-sm text-neutral-400 mt-1">One person per channel. Tags, fields, and the bot pause live here.</p>
+          <h1 className="text-2xl font-semibold text-white">{tr("Contacts")}</h1>
+          <p className="text-sm text-neutral-400 mt-1">{tr("One person per channel. Tags, fields, and the bot pause live here.")}</p>
         </div>
         <a
           href={`/api/contacts/export?${exportParams.toString()}`}
           className="inline-flex items-center gap-2 text-sm px-3 py-2 rounded-lg border border-white/10 text-neutral-200 hover:bg-white/5"
         >
           <Download className="w-4 h-4" />
-          Export CSV
+          {tr("Export CSV")}
         </a>
       </div>
 
@@ -82,7 +84,7 @@ export default function ContactsPage() {
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search name, tag, email, phone"
+            placeholder={tr("Search name, tag, email, phone")}
             className="w-full bg-black/40 border border-white/10 rounded-xl ps-10 pe-3 py-2 text-sm text-white"
           />
         </div>
@@ -91,7 +93,7 @@ export default function ContactsPage() {
           onChange={(event) => setTag(event.target.value)}
           className="bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-sm text-white"
         >
-          <option value="">All tags</option>
+          <option value="">{tr("All tags")}</option>
           {tags.map((item) => (
             <option key={item} value={item}>{item}</option>
           ))}
@@ -99,24 +101,24 @@ export default function ContactsPage() {
       </div>
 
       {data?.migration_required && (
-        <p className="text-sm text-amber-200/90">Run the phase 3 SQL migration before contacts can be stored.</p>
+        <p className="text-sm text-amber-200/90">{tr("Run the phase 3 SQL migration before contacts can be stored.")}</p>
       )}
 
       {loading ? (
         <Loader2 className="w-5 h-5 animate-spin text-white/30" />
       ) : contacts.length === 0 ? (
-        <EmptyState icon={Users} title="No contacts yet" description="People who message or comment on a connected channel show up here." />
+        <EmptyState icon={Users} title={tr("No contacts yet")} description={tr("People who message or comment on a connected channel show up here.")} />
       ) : (
         <div className="overflow-x-auto border border-white/10 rounded-2xl">
           <table className="w-full text-sm text-start">
             <thead className="text-neutral-500 text-xs uppercase">
               <tr>
-                <th className="px-4 py-3">Contact</th>
-                <th className="px-4 py-3">Channel</th>
-                <th className="px-4 py-3">Tags</th>
-                <th className="px-4 py-3">Source</th>
-                <th className="px-4 py-3">Last seen</th>
-                <th className="px-4 py-3">Bot</th>
+                <th className="px-4 py-3">{tr("Contact")}</th>
+                <th className="px-4 py-3">{tr("Channel")}</th>
+                <th className="px-4 py-3">{tr("Tags")}</th>
+                <th className="px-4 py-3">{tr("Source")}</th>
+                <th className="px-4 py-3">{tr("Last seen")}</th>
+                <th className="px-4 py-3">{tr("Bot")}</th>
               </tr>
             </thead>
             <tbody>

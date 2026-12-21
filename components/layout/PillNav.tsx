@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation"
 import { useLanguage } from "@/lib/i18n/LanguageContext"
 import { BRAND } from "@/lib/brand"
 import "./PillNav.css"
+import { useTr } from "@/lib/i18n/useTr"
 
 export type PillNavItem = {
   label: string
@@ -33,6 +34,7 @@ export function PillNav({
   className = "",
   onMobileMenuClick,
 }: PillNavProps) {
+  const { tr } = useTr()
   const pathname = usePathname()
   const { language, setLanguage, t } = useLanguage()
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
@@ -126,7 +128,7 @@ export function PillNav({
 
   return (
     <div className="pill-nav-container">
-      <nav className={`pill-nav ${className}`} aria-label="Primary">
+      <nav className={`pill-nav ${className}`} aria-label={tr("Primary")}>
         {/* Left: HLX Logo with App Icon */}
         <Link
           href="/"

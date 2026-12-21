@@ -10,6 +10,7 @@ import { fetcher } from "@/lib/fetcher"
 import { useLanguage } from "@/lib/i18n/LanguageContext"
 import { EmptyState } from "@/components/ui/EmptyState"
 import { Button } from "@/components/ui/button"
+import { useTr } from "@/lib/i18n/useTr"
 
 function timeAgo(isoString: string | null): string {
     if (!isoString) return "Never"
@@ -22,6 +23,7 @@ function timeAgo(isoString: string | null): string {
 }
 
 export function AnalyticsDashboardView() {
+  const { tr } = useTr()
     const router = useRouter()
     const { t } = useLanguage()
     const { userId, isLoading: isSessionLoading } = useInstagramSession()
@@ -62,7 +64,7 @@ export function AnalyticsDashboardView() {
             const data = await res.json()
             if (data.themes) mutateThemes(data, false)
             if (data.error) toast.error(data.error)
-            else toast.success("Comment themes refreshed!")
+            else toast.success(tr("Comment themes refreshed!"))
         } catch {
             // silent
         } finally {
@@ -77,7 +79,7 @@ export function AnalyticsDashboardView() {
             const data = await res.json()
             if (data.faqs) mutateFaqs(data, false)
             if (data.error) toast.error(data.error)
-            else toast.success("FAQ suggestions refreshed!")
+            else toast.success(tr("FAQ suggestions refreshed!"))
         } catch {
             // silent
         } finally {
@@ -96,10 +98,10 @@ export function AnalyticsDashboardView() {
             if (res.ok) {
                 mutateFaqs((prev: any) => ({ ...prev, faqs: prev?.faqs?.filter((f: any) => f.id !== faqId) }), false)
             } else {
-                toast.error("Failed to dismiss")
+                toast.error(tr("Failed to dismiss"))
             }
         } catch {
-            toast.error("Failed to dismiss")
+            toast.error(tr("Failed to dismiss"))
         } finally {
             setDismissingFaqId(null)
         }
@@ -129,7 +131,7 @@ export function AnalyticsDashboardView() {
                 toast.error(data.error)
             }
         } catch (error) {
-            toast.error("Failed to generate AI Insights")
+            toast.error(tr("Failed to generate AI Insights"))
         } finally {
             setLoading(false)
         }
@@ -143,7 +145,7 @@ export function AnalyticsDashboardView() {
                 <EmptyState
                     icon={Activity}
                     badge="Integrations required"
-                    title="Connect your platforms"
+                    title={tr("Connect your platforms")}
                     description="Connect at least one social channel (Instagram, Facebook, or Telegram) to view live analytics, engagement metrics, and AI performance insights."
                     action={{
                         label: "Connect platforms",
@@ -162,7 +164,7 @@ export function AnalyticsDashboardView() {
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2 text-[var(--gold)]">
                             <Sparkles className="w-4 h-4" />
-                            <h3 className="text-sm font-semibold text-[var(--t1)]">AI performance insights</h3>
+                            <h3 className="text-sm font-semibold text-[var(--t1)]">{tr("AI performance insights")}</h3>
                         </div>
                         <Button
                             variant="secondary"
@@ -182,7 +184,7 @@ export function AnalyticsDashboardView() {
                         </div>
                     ) : (
                         <div className="text-xs text-[var(--t3)] flex items-center justify-center min-h-[70px] border border-dashed border-[var(--line2)] rounded-lg">
-                            Click generate to get AI-powered insights on your account performance.
+                            {tr("Click generate to get AI-powered insights on your account performance.")}
                         </div>
                     )}
                 </div>
@@ -192,7 +194,7 @@ export function AnalyticsDashboardView() {
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2 text-[var(--gold)]">
                             <MessageCircle className="w-4 h-4" />
-                            <h3 className="text-sm font-semibold text-[var(--t1)]">What people are asking (comments)</h3>
+                            <h3 className="text-sm font-semibold text-[var(--t1)]">{tr("What people are asking (comments)")}</h3>
                         </div>
                         <div className="flex items-center gap-3">
                             {themesLastAnalyzed && (
@@ -208,7 +210,7 @@ export function AnalyticsDashboardView() {
                                 className="h-[26px] px-2.5 text-[11px] gap-1"
                             >
                                 <RefreshCw className={`w-3 h-3 ${themesRefreshing ? "animate-spin" : ""}`} />
-                                <span>Refresh</span>
+                                <span>{tr("Refresh")}</span>
                             </Button>
                         </div>
                     </div>
@@ -219,8 +221,8 @@ export function AnalyticsDashboardView() {
                         </div>
                     ) : themes.length === 0 ? (
                         <div className="text-center py-6 border border-dashed border-[var(--line2)] rounded-lg">
-                            <p className="text-xs text-[var(--t3)]">Not enough comments analyzed yet to detect themes.</p>
-                            <p className="text-[11px] text-[var(--t4)] mt-0.5">Themes cluster automatically as people comment on your automated posts.</p>
+                            <p className="text-xs text-[var(--t3)]">{tr("Not enough comments analyzed yet to detect themes.")}</p>
+                            <p className="text-[11px] text-[var(--t4)] mt-0.5">{tr("Themes cluster automatically as people comment on your automated posts.")}</p>
                         </div>
                     ) : (
                         <div className="grid gap-3 sm:grid-cols-2">
@@ -255,7 +257,7 @@ export function AnalyticsDashboardView() {
                                         className="h-[28px] text-[11px] gap-1 font-medium w-full"
                                     >
                                         <Zap className="w-3 h-3 text-[var(--gold)]" />
-                                        <span>Turn into automation</span>
+                                        <span>{tr("Turn into automation")}</span>
                                     </Button>
                                 </div>
                             ))}
@@ -268,7 +270,7 @@ export function AnalyticsDashboardView() {
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2 text-[var(--gold)]">
                             <Send className="w-4 h-4" />
-                            <h3 className="text-sm font-semibold text-[var(--t1)]">Frequent questions detected (inbox)</h3>
+                            <h3 className="text-sm font-semibold text-[var(--t1)]">{tr("Frequent questions detected (inbox)")}</h3>
                         </div>
                         <div className="flex items-center gap-3">
                             {faqsLastAnalyzed && (
@@ -284,7 +286,7 @@ export function AnalyticsDashboardView() {
                                 className="h-[26px] px-2.5 text-[11px] gap-1"
                             >
                                 <RefreshCw className={`w-3 h-3 ${faqsRefreshing ? "animate-spin" : ""}`} />
-                                <span>Refresh</span>
+                                <span>{tr("Refresh")}</span>
                             </Button>
                         </div>
                     </div>
@@ -295,8 +297,8 @@ export function AnalyticsDashboardView() {
                         </div>
                     ) : faqs.length === 0 ? (
                         <div className="text-center py-6 border border-dashed border-[var(--line2)] rounded-lg">
-                            <p className="text-xs text-[var(--t3)]">No repeated questions detected yet in your inbox.</p>
-                            <p className="text-[11px] text-[var(--t4)] mt-0.5">When users ask similar questions in DMs, AI suggests instant auto-responses here.</p>
+                            <p className="text-xs text-[var(--t3)]">{tr("No repeated questions detected yet in your inbox.")}</p>
+                            <p className="text-[11px] text-[var(--t4)] mt-0.5">{tr("When users ask similar questions in DMs, AI suggests instant auto-responses here.")}</p>
                         </div>
                     ) : (
                         <div className="grid gap-3">
@@ -310,7 +312,7 @@ export function AnalyticsDashboardView() {
                                             </span>
                                         </div>
                                         <p className="text-xs text-[var(--t3)]">
-                                            <span className="text-[var(--t4)] font-mono">Suggested reply: </span>
+                                            <span className="text-[var(--t4)] font-mono">{tr("Suggested reply:")} </span>
                                             &ldquo;{faq.suggested_answer}&rdquo;
                                         </p>
                                     </div>
@@ -322,14 +324,14 @@ export function AnalyticsDashboardView() {
                                             className="h-[28px] text-[11px] gap-1 font-medium"
                                         >
                                             <Zap className="w-3 h-3 text-[var(--gold)]" />
-                                            <span>Create auto-reply</span>
+                                            <span>{tr("Create auto-reply")}</span>
                                         </Button>
                                         <button
                                             type="button"
                                             onClick={() => handleDismissFaq(faq.id)}
                                             disabled={dismissingFaqId === faq.id}
                                             className="text-[var(--t3)] hover:text-[var(--t1)] p-1 rounded hover:bg-[var(--s3)] transition-colors cursor-pointer"
-                                            title="Dismiss suggestion"
+                                            title={tr("Dismiss suggestion")}
                                         >
                                             <X className="w-3.5 h-3.5" />
                                         </button>
@@ -345,7 +347,7 @@ export function AnalyticsDashboardView() {
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2 text-[var(--gold)]">
                             <Filter className="w-4 h-4" />
-                            <h3 className="text-sm font-semibold text-[var(--t1)]">Conversion funnel (real data)</h3>
+                            <h3 className="text-sm font-semibold text-[var(--t1)]">{tr("Conversion funnel (real data)")}</h3>
                         </div>
                     </div>
 
@@ -383,11 +385,11 @@ export function AnalyticsDashboardView() {
                             })}
                         </div>
                     ) : (
-                        <p className="text-xs text-[var(--t3)]">No funnel data available yet.</p>
+                        <p className="text-xs text-[var(--t3)]">{tr("No funnel data available yet.")}</p>
                     )}
                     {Array.isArray(funnelData?.series) && funnelData.series.some((day: { sent: number; inbound: number; linkClicks: number }) => day.sent || day.inbound || day.linkClicks) && (
                         <div className="mt-4 pt-3 border-t border-[var(--line)] space-y-1.5">
-                            <p className="text-[10.5px] uppercase tracking-wider text-[var(--t3)] font-mono">Last 14 days</p>
+                            <p className="text-[10.5px] uppercase tracking-wider text-[var(--t3)] font-mono">{tr("Last 14 days")}</p>
                             {funnelData.series.filter((day: { sent: number; inbound: number; linkClicks: number }) => day.sent || day.inbound || day.linkClicks).map((day: { date: string; sent: number; inbound: number; linkClicks: number }) => (
                                 <div key={day.date} className="flex items-center justify-between text-xs font-mono text-[var(--t3)]">
                                     <span>{day.date}</span>

@@ -7,8 +7,10 @@ import { Button } from "@/components/ui/button"
 import { BRAND } from "@/lib/brand"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
+import { useTr } from "@/lib/i18n/useTr"
 
 export function WhiteLabelSettingsSection() {
+  const { tr } = useTr()
   const [customDomain, setCustomDomain] = useState("portal.cyreax-dm.com")
   const [senderEmail, setSenderEmail] = useState("reports@cyreax-dm.com")
   const [selectedColor, setSelectedColor] = useState("#0B0B0D")
@@ -45,13 +47,13 @@ export function WhiteLabelSettingsSection() {
         }),
       })
       if (res.ok) {
-        toast.success("White-label branding saved successfully!")
+        toast.success(tr("White-label branding saved successfully!"))
       } else {
         const data = await res.json()
         toast.info(data.error || "Settings saved")
       }
     } catch {
-      toast.error("Network error saving white-label settings")
+      toast.error(tr("Network error saving white-label settings"))
     } finally {
       setSaving(false)
     }
@@ -68,10 +70,10 @@ export function WhiteLabelSettingsSection() {
     <div className="space-y-8 select-none">
       <div className="space-y-1">
         <h1 className="text-[20px] font-bold text-[var(--t1)] tracking-tight">
-          White-label
+          {tr("White-label")}
         </h1>
         <p className="text-[12.5px] text-[var(--t2)]">
-          Your clients see your brand on the portal, reports and emails. The platform stays invisible.
+          {tr("Your clients see your brand on the portal, reports and emails. The platform stays invisible.")}
         </p>
       </div>
 
@@ -79,10 +81,10 @@ export function WhiteLabelSettingsSection() {
         <div className="pt-2 grid grid-cols-1 md:grid-cols-[190px_1fr] gap-6 items-start">
           <div className="space-y-1">
             <h3 className="text-[13px] font-semibold text-[var(--t1)]">
-              Branding
+              {tr("Branding")}
             </h3>
             <p className="text-[11.5px] text-[var(--t3)] leading-relaxed">
-              Custom domain, brand colors, reports sender, and agency asset settings.
+              {tr("Custom domain, brand colors, reports sender, and agency asset settings.")}
             </p>
           </div>
 
@@ -94,7 +96,7 @@ export function WhiteLabelSettingsSection() {
                   htmlFor="wl-custom-domain"
                   className="text-[11.5px] text-[var(--t2)] font-medium block"
                 >
-                  Custom domain
+                  {tr("Custom domain")}
                 </label>
                 <div className="h-[34px] rounded-[6px] bg-[var(--s2)] border border-[var(--line2)] flex items-center justify-between px-3 gap-2">
                   <input
@@ -105,9 +107,6 @@ export function WhiteLabelSettingsSection() {
                     className="font-mono text-[12px] text-[var(--t1)] bg-transparent outline-none flex-1"
                     placeholder="portal.youragency.com"
                   />
-                  <Pill variant="green" dot className="text-[10px] shrink-0">
-                    DNS verified · SSL active
-                  </Pill>
                 </div>
               </div>
 
@@ -115,7 +114,7 @@ export function WhiteLabelSettingsSection() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <span className="text-[11.5px] text-[var(--t2)] font-medium block">
-                    Logo
+                    {tr("Logo")}
                   </span>
                   <input
                     ref={logoInputRef}
@@ -141,18 +140,18 @@ export function WhiteLabelSettingsSection() {
                       onClick={() => logoInputRef.current?.click()}
                       className="text-[11px] text-[var(--t3)] hover:text-[var(--t1)] shrink-0 transition-colors cursor-pointer"
                     >
-                      Replace
+                      {tr("Replace")}
                     </button>
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
                   <span className="text-[11.5px] text-[var(--t2)] font-medium block">
-                    Brand color
+                    {tr("Brand color")}
                   </span>
                   <div
                     role="radiogroup"
-                    aria-label="Brand color swatches"
+                    aria-label={tr("Brand color swatches")}
                     className="h-[34px] flex items-center gap-2 px-1"
                   >
                     {swatches.map((swatch) => {
@@ -183,7 +182,7 @@ export function WhiteLabelSettingsSection() {
                   htmlFor="wl-sender-email"
                   className="text-[11.5px] text-[var(--t2)] font-medium block"
                 >
-                  Sender email for reports
+                  {tr("Sender email for reports")}
                 </label>
                 <div className="h-[34px] rounded-[6px] bg-[var(--s2)] border border-[var(--line2)] flex items-center justify-between px-3 gap-2">
                   <input
@@ -194,13 +193,6 @@ export function WhiteLabelSettingsSection() {
                     className="font-mono text-[12px] text-[var(--t1)] bg-transparent outline-none flex-1"
                     placeholder="reports@youragency.com"
                   />
-                  <button
-                    type="button"
-                    onClick={() => toast.success("SPF & DKIM verification initiated")}
-                    className="px-2 py-0.5 rounded-[4px] bg-[var(--amberbg)] text-[var(--amber)] border border-[rgba(245,165,36,0.25)] text-[10.5px] font-medium shrink-0 cursor-pointer"
-                  >
-                    Verify SPF
-                  </button>
                 </div>
               </div>
 
@@ -225,7 +217,7 @@ export function WhiteLabelSettingsSection() {
                     />
                   </button>
                   <span className="text-[12px] text-[var(--t1)]">
-                    Hide platform branding
+                    {tr("Hide platform branding")}
                   </span>
                 </label>
 
@@ -248,7 +240,7 @@ export function WhiteLabelSettingsSection() {
                     />
                   </button>
                   <span className="text-[12px] text-[var(--t1)]">
-                    Monthly PDF report
+                    {tr("Monthly PDF report")}
                   </span>
                 </label>
               </div>
@@ -271,7 +263,7 @@ export function WhiteLabelSettingsSection() {
             {/* Portal preview */}
             <div className="space-y-1.5">
               <span className="text-[11.5px] text-[var(--t3)] block">
-                Client portal preview
+                {tr("Client portal preview")}
               </span>
               <div className="rounded-[8px] bg-white text-neutral-900 border border-neutral-200 overflow-hidden shadow-xs p-3 space-y-2.5">
                 <div
@@ -285,44 +277,44 @@ export function WhiteLabelSettingsSection() {
                 <div className="grid grid-cols-2 gap-2 text-start">
                   <div className="p-1.5 rounded bg-neutral-50 border border-neutral-100">
                     <span className="text-[8.5px] text-neutral-500 uppercase font-mono block">
-                      Conversations
+                      {tr("Conversations")}
                     </span>
                     <span className="text-[13px] font-bold text-neutral-900 font-mono">
-                      1,284
+                      —
                     </span>
                   </div>
                   <div className="p-1.5 rounded bg-neutral-50 border border-neutral-100">
                     <span className="text-[8.5px] text-neutral-500 uppercase font-mono block">
-                      Leads
+                      {tr("Leads")}
                     </span>
                     <span className="text-[13px] font-bold text-neutral-900 font-mono">
-                      318
+                      —
                     </span>
                   </div>
                   <div className="p-1.5 rounded bg-neutral-50 border border-neutral-100">
                     <span className="text-[8.5px] text-neutral-500 uppercase font-mono block">
-                      AI handled
+                      {tr("AI handled")}
                     </span>
                     <span className="text-[13px] font-bold text-neutral-900 font-mono">
-                      71%
+                      —
                     </span>
                   </div>
                   <div className="p-1.5 rounded bg-neutral-50 border border-neutral-100">
                     <span className="text-[8.5px] text-neutral-500 uppercase font-mono block">
-                      Sales
+                      {tr("Sales")}
                     </span>
                     <span className="text-[13px] font-bold text-neutral-900 font-mono">
-                      EGP 21.6k
+                      —
                     </span>
                   </div>
                 </div>
 
                 <div className="pt-1 border-t border-neutral-100 flex items-center justify-between text-[9.5px]">
                   <span className="text-neutral-600 truncate max-w-[130px]">
-                    Approve: &ldquo;White Friday&rdquo; broadcast
+                    {tr("Approve a broadcast before it is sent")}
                   </span>
                   <span className="text-emerald-700 font-semibold shrink-0 cursor-pointer hover:underline">
-                    Approve →
+                    {tr("Approve →")}
                   </span>
                 </div>
               </div>

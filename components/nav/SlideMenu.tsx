@@ -20,6 +20,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react"
+import { useTr } from "@/lib/i18n/useTr"
 
 export interface SlideMenuItem {
   id: string
@@ -129,6 +130,7 @@ export function SlideMenu({
   onClose,
   onItemSelect,
 }: SlideMenuProps) {
+  const { tr } = useTr()
   const router = useRouter()
   // Stack of nested menus: [current items, parent items, ...]
   const [navStack, setNavStack] = useState<
@@ -147,7 +149,7 @@ export function SlideMenu({
       setSlideDirection("forward")
       setNavStack((prev) => [
         ...prev,
-        { title: item.label, items: item.children!, icon: item.icon },
+        { title: tr(item.label), items: item.children!, icon: item.icon },
       ])
     }
   }, [])
@@ -233,7 +235,7 @@ export function SlideMenu({
     <div
       ref={menuContainerRef}
       role="menu"
-      aria-label={currentLevel.title}
+      aria-label={tr(currentLevel.title)}
       onKeyDown={handleKeyDown}
       className={cn(
         "w-[280px] bg-[var(--s1)] border border-[var(--line)] rounded-[18px] p-[6px] shadow-[0_20px_40px_rgba(0,0,0,0.6)] select-none text-[var(--t1)] overflow-hidden",
@@ -247,7 +249,7 @@ export function SlideMenu({
             <button
               type="button"
               onClick={handlePop}
-              aria-label="Go back"
+              aria-label={tr("Go back")}
               className="size-7 -ms-1 rounded-[8px] hover:bg-[var(--s3)] text-[var(--t2)] hover:text-[var(--t1)] flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--gold2)]"
             >
               <ChevronLeft className="size-4" />
@@ -264,7 +266,7 @@ export function SlideMenu({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close menu"
+            aria-label={tr("Close menu")}
             className="size-6 rounded-[6px] hover:bg-[var(--s3)] text-[var(--t3)] hover:text-[var(--t1)] flex items-center justify-center transition-colors cursor-pointer"
           >
             <X className="size-3.5" />
@@ -318,7 +320,7 @@ export function SlideMenu({
                     item.isDestructive ? "text-[var(--red)] font-medium" : "text-[var(--t1)] font-normal"
                   )}
                 >
-                  {item.label}
+                  {tr(item.label)}
                 </span>
               </div>
 
