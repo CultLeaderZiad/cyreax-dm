@@ -1,4 +1,5 @@
 export const dynamic = 'force-dynamic'
+import { BRAND } from "@/lib/brand"
 import { NextResponse } from "next/server"
 import { requireSessionUser } from "@/lib/auth"
 import { getSupabaseBypassClient } from "@/lib/supabase-server"
@@ -99,6 +100,18 @@ export async function PUT(request: Request) {
 
         if (error) {
             return NextResponse.json({ error: error.message }, { status: 500 })
+        }
+
+        // The pipeline reads ai_agent_settings too, so both switches must agree.
+        if (enabled !== undefined) {
+            const { error: agentError } = await supabase
+                .from("ai_agent_settings")
+                .upsert({ user_id: userRowId, enabled: Boolean(enabled), persona_name: BRAND.name }, { onConflict: "user_id", ignoreDuplicates: true })
+            const { error: switchError } = await supabase
+                .from("ai_agent_settings")
+                .update({ enabled: Boolean(enabled) })
+                .eq("user_id", userRowId)
+            if (agentError || switchError) console.warn("[auto-reply] agent switch not synced:", (agentError || switchError)?.message)
         }
 
         return NextResponse.json({ success: true })
