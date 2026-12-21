@@ -25,6 +25,8 @@ import { CopyButton } from "@/components/ui/CopyButton"
 import { toast } from "sonner"
 import { useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
+import { TelegramGuide } from "@/components/channels/TelegramGuide"
+import { TELEGRAM_TOKEN_HELP, TELEGRAM_TOKEN_PATTERN } from "@/lib/telegram-token"
 import {
   Dialog,
   DialogContent,
@@ -122,6 +124,10 @@ export function ChannelCards({
       toast.error("Please enter a bot token from @BotFather")
       return
     }
+    if (!TELEGRAM_TOKEN_PATTERN.test(telegramToken.trim())) {
+      toast.error(TELEGRAM_TOKEN_HELP)
+      return
+    }
 
     setTelegramConnecting(true)
     try {
@@ -132,7 +138,7 @@ export function ChannelCards({
       })
       const data = await res.json()
       if (res.ok) {
-        toast.success(`Connected bot @${data.bot?.username || "TelegramBot"}!`)
+        toast.success(`Connected @${data.bot?.username || "your bot"}. Send it a message on Telegram to test.`)
         setTelegramModalOpen(false)
         setTelegramDisconnected(false)
         setTelegramToken("")
@@ -566,9 +572,7 @@ export function ChannelCards({
                 className="w-full h-8 bg-[var(--s2)] border border-[var(--line)] rounded-[6px] px-2.5 text-xs text-[var(--t1)] focus:outline-none"
               />
             </div>
-            <p className="text-[10.5px] text-[var(--t3)]">
-              Open <a href="https://t.me/BotFather" target="_blank" rel="noreferrer" className="text-[var(--gold)] underline">@BotFather</a> on Telegram, create a bot with <code className="bg-[var(--s2)] px-1 py-0.5 rounded">/newbot</code>, and paste the API token here.
-            </p>
+            <TelegramGuide />
           </div>
 
           <DialogFooter className="gap-2">

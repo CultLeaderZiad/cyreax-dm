@@ -39,7 +39,7 @@ describe("telegram webhook no longer needs the bot token in the URL", () => {
     const url = telegramWebhookUrl("https://app.test/", BOT)
     assert.equal(url, "https://app.test/api/telegram/webhook/123456789")
     assert.ok(!url.includes(TOKEN.split(":")[1]))
-    const connect = readFileSync("app/api/telegram/connect/route.ts", "utf8")
+    const connect = readFileSync("lib/telegram-connect.ts", "utf8")
     assert.doesNotMatch(connect, /webhook\/\$\{botToken\}/)
     assert.match(connect, /telegramWebhookSecret\(botToken\)/)
   })

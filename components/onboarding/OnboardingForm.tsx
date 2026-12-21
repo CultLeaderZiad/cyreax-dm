@@ -5,6 +5,7 @@ import { HelpCircle, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { toast } from "sonner"
 
 type Fields = { fullName: string; company: string; instagramUsername: string; facebookId: string; telegramBotToken: string }
 type Errors = Partial<Record<keyof Fields | "channels", string>>
@@ -40,7 +41,10 @@ export function OnboardingForm({ initial }: { initial?: Partial<Fields> }) {
       const res = await fetch("/api/onboarding", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(values) })
       const data = await res.json().catch(() => ({}))
       if (res.ok) {
-        window.location.reload()
+        // Show whether the Telegram bot went live before the page reloads into the waiting screen.
+        if (data.telegram?.connected) toast.success(`Telegram bot @${data.telegram.username} is connected and answering. Send it a message to test.`)
+        else if (data.telegram) toast.error(data.telegram.error || "We could not connect the Telegram bot yet.")
+        window.setTimeout(() => window.location.reload(), data.telegram ? 2200 : 0)
         return
       }
       setErrors(data.errors || {})
@@ -78,7 +82,7 @@ export function OnboardingForm({ initial }: { initial?: Partial<Fields> }) {
         {field("company", "Company or brand", { placeholder: "Company name", optional: true })}
         {field("instagramUsername", "Instagram username", { placeholder: "mybrand", optional: true, help: "instagram", hint: "Without the @. Needs a Business or Creator account." })}
         {field("facebookId", "Facebook Page ID", { placeholder: "105298374612345", optional: true, help: "facebook", hint: "A number, not the page name." })}
-        {field("telegramBotToken", "Telegram bot token", { placeholder: "123456789:ABC...", optional: true, help: "telegram", hint: "Only if you want a Telegram bot. We keep it encrypted." })}
+        {field("telegramBotToken", "Telegram bot token", { placeholder: "123456789:ABC...", optional: true, help: "telegram", hint: "Only if you want a Telegram bot. It connects the moment you send this form, and we keep the token encrypted." })}
 
         {errors.channels && <p className="rounded-lg border border-[var(--red)]/40 bg-[var(--red)]/10 p-3 text-[12.5px] text-[var(--red)]">{errors.channels}</p>}
         {message && !errors.channels && <p role="alert" className="text-[12.5px] text-[var(--red)]">{message}</p>}

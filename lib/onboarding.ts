@@ -4,6 +4,7 @@
  * here touches the database except `onboardingRequired`.
  */
 
+import { TELEGRAM_TOKEN_HELP, TELEGRAM_TOKEN_PATTERN } from "@/lib/telegram-token"
 import { isPlaceholderToken } from "@/lib/token-crypto"
 
 export type OnboardingStatus = "awaiting_access" | "access_granted" | "submitted" | "approved" | "link_sent" | "connected"
@@ -46,8 +47,8 @@ export function parseOnboarding(raw: unknown): { ok: true; value: OnboardingInpu
 
   const tgRaw = text(body.telegramBotToken, 120)
   let telegramBotToken: string | null = tgRaw || null
-  if (telegramBotToken && !/^\d{6,12}:[A-Za-z0-9_-]{30,50}$/.test(telegramBotToken)) {
-    errors.telegramBotToken = "That does not look like a bot token. It looks like 123456789:ABC... and comes from @BotFather."
+  if (telegramBotToken && !TELEGRAM_TOKEN_PATTERN.test(telegramBotToken)) {
+    errors.telegramBotToken = TELEGRAM_TOKEN_HELP
     telegramBotToken = null
   }
 
