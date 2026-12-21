@@ -5,6 +5,8 @@ import { getSupabaseBypassClient } from "@/lib/supabase-server"
 import { maskToken, parseOnboarding } from "@/lib/onboarding"
 import { openAccessToken, sealAccessToken } from "@/lib/token-crypto"
 import { notifyAdminOfOnboarding } from "@/lib/onboarding-notify"
+import { connectTelegramBot } from "@/lib/telegram-connect"
+import { ensureTenantProfile } from "@/lib/tenant-user"
 
 /** The signed-in customer's onboarding form: read it, submit it, correct it until the admin has connected them. */
 export async function GET(request: NextRequest) {
@@ -72,5 +74,19 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json({ error: "Could not save. Please try again." }, { status: 500 })
   }
   if (status === "access_granted") void notifyAdminOfOnboarding({ name: clean.fullName, company: clean.company, email: session.user.email || null })
-  return NextResponse.json({ ok: true })
+
+  // A new Telegram token needs nobody's approval: connect it now so the bot answers
+  // straight away. A failure here never undoes the saved form; the customer is told why.
+  let telegram: { connected: boolean; username?: string; error?: string } | undefined
+  if (clean.telegramBotToken && !keepToken) {
+    try {
+      const profile = session.igUser?.id ? session.igUser : await ensureTenantProfile(supabase, session.user, "telegram_managed", session.workspace?.id)
+      const result = await connectTelegramBot(supabase, { account: session.user, profileId: profile.id, botToken: clean.telegramBotToken })
+      telegram = result.ok ? { connected: true, username: result.bot.username } : { connected: false, error: result.error }
+    } catch (error) {
+      console.error("[onboarding] telegram connect failed:", error)
+      telegram = { connected: false, error: "We saved your details but could not connect the bot yet. We will connect it for you." }
+    }
+  }
+  return NextResponse.json({ ok: true, ...(telegram ? { telegram } : {}) })
 }

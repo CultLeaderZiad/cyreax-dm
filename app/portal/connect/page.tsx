@@ -3,6 +3,7 @@
 import { useState, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import { BRAND } from "@/lib/brand"
+import { TELEGRAM_TOKEN_HELP, TELEGRAM_TOKEN_PATTERN } from "@/lib/telegram-token"
 import {
   ShieldCheck,
   CheckCircle2,
@@ -39,6 +40,10 @@ function ConnectPortalContent() {
   const handleConnectTelegram = async () => {
     if (!tgToken.trim()) {
       toast.error("Please provide a valid bot token from @BotFather")
+      return
+    }
+    if (!TELEGRAM_TOKEN_PATTERN.test(tgToken.trim())) {
+      toast.error(TELEGRAM_TOKEN_HELP)
       return
     }
     setTgConnecting(true)

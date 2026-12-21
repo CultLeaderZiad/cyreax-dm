@@ -37,3 +37,29 @@ export async function notifyAdminOfAccessRequest(input: { email: string | null }
     // ignored on purpose
   }
 }
+
+/**
+ * Tells the CUSTOMER what to do next when the admin moves them along, so they
+ * do not have to keep the dashboard open. Best effort and secret-free: the
+ * mail only points at the dashboard and the connection guide.
+ */
+export async function notifyCustomerOfOnboardingStep(input: { email: string | null; step: "access_granted" | "link_sent"; note?: string | null }): Promise<void> {
+  if (!input.email) return
+  const base = BRAND.appUrl.replace(/\/+$/, "")
+  const note = input.note ? `<p>${esc(input.note)}</p>` : ""
+  const content =
+    input.step === "access_granted"
+      ? {
+          subject: `Your ${BRAND.name} account is approved: send your details`,
+          html: `<p>Your payment is confirmed and your account is approved.</p><p>Open your dashboard and send us your Instagram username, Facebook Page ID and, if you want one, your Telegram bot token. A Telegram bot starts working the moment you send it.</p><p><a href="${base}/dashboard">Open my dashboard</a> &middot; <a href="${base}/guides/connect">How to find these details</a></p>${note}`,
+        }
+      : {
+          subject: `Accept our invitation to finish connecting ${BRAND.name}`,
+          html: `<p>We have sent you an invitation. Open Instagram and Facebook, find it in your notifications and accept it. Then open your dashboard and press Connect.</p><p><a href="${base}/dashboard">Open my dashboard</a> &middot; <a href="${base}/guides/connect">Need help?</a></p>${note}`,
+        }
+  try {
+    await sendEmail({ to: input.email, ...content })
+  } catch {
+    // ignored on purpose: the dashboard banner is the source of truth
+  }
+}
