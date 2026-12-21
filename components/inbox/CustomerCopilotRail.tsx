@@ -24,6 +24,7 @@ import { cn } from "@/lib/utils"
 import { ChannelBadge, type ChannelType } from "@/components/ui/ChannelBadge"
 import { toast } from "sonner"
 import type { ContactRecord } from "@/lib/contacts"
+import { ContactAvatar, avatarSrc } from "@/components/ui/ContactAvatar"
 import { displayName as getDisplayName } from "@/lib/ui/contactName"
 
 type RailTab = "copilot" | "details" | "orders" | "notes"
@@ -45,6 +46,8 @@ interface CustomerCopilotRailProps {
   } | null
   botPaused: boolean
   onToggleBot: () => void
+  recipientAvatar?: string | null
+  conversationId?: string | null
   onInsertText?: (text: string) => void
 }
 
@@ -62,6 +65,8 @@ export function CustomerCopilotRail({
   contactContext,
   botPaused,
   onToggleBot,
+  recipientAvatar,
+  conversationId,
   onInsertText,
 }: CustomerCopilotRailProps) {
   const contact = contactContext?.contact
@@ -239,9 +244,7 @@ export function CustomerCopilotRail({
       {/* Mini Customer Header Bar */}
       <div className="p-3.5 border-b border-[var(--line)] flex items-center justify-between gap-3 bg-[var(--s1)] shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-9 h-9 rounded-full bg-[var(--s3)] border border-[var(--line2)] flex items-center justify-center font-mono text-[11.5px] font-semibold text-[var(--t1)] shrink-0 shadow-xs">
-            {initials}
-          </div>
+          <ContactAvatar name={displayName} src={avatarSrc(recipientAvatar, conversationId)} className="w-9 h-9 shadow-xs" textClassName="text-[11.5px] text-[var(--t1)]" />
           <div className="min-w-0">
             <h3 className="text-[13px] font-semibold text-[var(--t1)] truncate leading-tight">
               {displayName}

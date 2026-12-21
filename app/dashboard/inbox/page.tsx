@@ -10,7 +10,7 @@ import { MobileInboxView } from "@/components/mobile"
 import { Loader2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import ConnectPlatformEmptyState from "@/components/dashboard/ConnectPlatformEmptyState"
-import useSWR from "swr"
+import useSWR, { mutate as globalMutate } from "swr"
 import { fetcher } from "@/lib/fetcher"
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 
@@ -71,6 +71,13 @@ function InboxContent() {
       setSelectedRecipientId(recipientId)
       setSelectedPlatform(platform || "instagram")
 
+      // Opening the thread marks it read. Best effort: the unread dot just stays if it fails.
+      void fetch(`/api/inbox/conversations/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ markRead: true }),
+      }).then(() => globalMutate((key) => typeof key === "string" && key.startsWith("/api/inbox/conversations"))).catch(() => {})
+
       // Update URL with ?c={id} without scrolling or full page reload
       const url = new URL(window.location.href)
       url.searchParams.set("c", id)
@@ -97,6 +104,14 @@ function InboxContent() {
       : null,
     fetcher
   )
+
+  const selectedConversation = rawConversations.find((c: any) => String(c.id) === String(selectedConversationId)) as
+    | { recipient_avatar_url?: string | null; status?: string | null }
+    | undefined
+  const selectedAvatar = selectedConversation?.recipient_avatar_url || null
+  const refreshConversations = useCallback(() => {
+    void globalMutate((key) => typeof key === "string" && key.startsWith("/api/inbox/conversations"))
+  }, [])
 
   const botPaused = Boolean(contactContext?.contact?.bot_paused)
 
@@ -187,6 +202,9 @@ function InboxContent() {
           contactContext={contactContext}
           mutateContact={mutateContact}
           onOpenContextRail={() => setIsRailOpenMobile(true)}
+          recipientAvatar={selectedAvatar}
+          conversationStatus={selectedConversation?.status || null}
+          onConversationChanged={refreshConversations}
         />
       </div>
 
@@ -200,6 +218,8 @@ function InboxContent() {
           contactContext={contactContext}
           botPaused={botPaused}
           onToggleBot={handleToggleBot}
+          recipientAvatar={selectedAvatar}
+          conversationId={selectedConversationId}
         />
       </div>
 
@@ -223,6 +243,8 @@ function InboxContent() {
                 contactContext={contactContext}
                 botPaused={botPaused}
                 onToggleBot={handleToggleBot}
+                recipientAvatar={selectedAvatar}
+                conversationId={selectedConversationId}
               />
             </div>
           </SheetContent>
@@ -242,6 +264,8 @@ function InboxContent() {
                 contactContext={contactContext}
                 botPaused={botPaused}
                 onToggleBot={handleToggleBot}
+                recipientAvatar={selectedAvatar}
+                conversationId={selectedConversationId}
               />
             </div>
           </SheetContent>

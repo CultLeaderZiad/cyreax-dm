@@ -328,6 +328,22 @@ stateDiagram-v2
   connected --> [*]
 ```
 
+## inboxConversation — `conversations.status`
+
+Initial: `open`. Terminal: none.
+
+Written by: `app/api/inbox/conversations/[id]/route.ts`, `lib/channels/store.ts`
+
+```mermaid
+stateDiagram-v2
+  [*] --> open
+  open --> resolved
+  open --> snoozed
+  resolved --> open
+  snoozed --> open
+  snoozed --> resolved
+```
+
 ## aiAgentProposal — `ai_agent_proposals.status`
 
 Initial: `pending`. Terminal: `dismissed`, `failed`.

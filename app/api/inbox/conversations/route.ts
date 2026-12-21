@@ -65,8 +65,12 @@ export async function GET(request: NextRequest) {
         }
 
         // Enrich conversations with last message preview and bot_paused status
+        const nowMs = Date.now()
         const enriched = (conversations || []).map((c: any) => ({
             ...c,
+            unread: Boolean(c.last_inbound_at && (!c.last_read_at || Date.parse(c.last_inbound_at) > Date.parse(c.last_read_at))),
+            // A snooze that has run out is open again, with no job needed to flip it.
+            status: c.status === "snoozed" && c.snoozed_until && Date.parse(c.snoozed_until) <= nowMs ? "open" : c.status || "open",
             last_message_preview: lastMessages[c.id] || null,
             bot_paused: Boolean(
                 c.bot_paused ||

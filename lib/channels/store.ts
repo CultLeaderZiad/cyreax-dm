@@ -135,6 +135,8 @@ export async function ensureConversation(
     workspaceId?: string | null
     channelAccountId?: string | null
     externalThreadId?: string | null
+    /** True only for a message FROM the customer: it reopens a resolved or snoozed conversation. */
+    reopen?: boolean
   },
 ): Promise<ConversationRef | null> {
   let query = supabase
@@ -154,6 +156,12 @@ export async function ensureConversation(
     if (input.channelAccountId) patch.channel_account_id = input.channelAccountId
     if (input.externalThreadId) patch.external_thread_id = input.externalThreadId
     await supabase.from("conversations").update(patch).eq("id", existing.id)
+    // A new customer message reopens a resolved or snoozed conversation. Separate and
+    // best effort: before the status migration the columns do not exist.
+    if (input.reopen) {
+      await supabase.from("conversations").update({ last_inbound_at: now }).eq("id", existing.id)
+      await supabase.from("conversations").update({ status: "open", snoozed_until: null, resolved_at: null }).eq("id", existing.id).neq("status", "open")
+    }
     return existing
   }
   const inserted = await supabase
@@ -183,6 +191,7 @@ export async function ensureConversation(
       .maybeSingle()
     return retry.data || null
   }
+  if (inserted.data?.id && input.reopen) await supabase.from("conversations").update({ last_inbound_at: now }).eq("id", inserted.data.id)
   return inserted.data || null
 }
 
@@ -270,4 +279,33 @@ export async function attachTrackedLinks(
     map.set(destination, `${origin}/r/${inserted.data.code}`)
   }
   return contentWithTrackedUrls(content, map)
+}
+
+const AVATAR_RECHECK_MS = 12 * 3_600_000
+
+/**
+ * Keeps the customer's profile picture on the conversation. Meta picture URLs
+ * expire, so it is re-fetched at most every 12 hours, and only when a customer
+ * writes. Best effort: before the avatar migration the columns do not exist,
+ * and a failed lookup must never lose the message.
+ */
+export async function refreshConversationAvatar(
+  supabase: Db,
+  conversationId: string,
+  fetchProfile: () => Promise<{ picture?: string } | null>,
+  now = Date.now(),
+): Promise<void> {
+  try {
+    const current = await supabase.from("conversations").select("recipient_avatar_url, avatar_checked_at").eq("id", conversationId).maybeSingle()
+    if (current.error) return
+    const checked = current.data?.avatar_checked_at ? Date.parse(current.data.avatar_checked_at) : 0
+    if (current.data?.recipient_avatar_url && now - checked < AVATAR_RECHECK_MS) return
+    if (!current.data?.recipient_avatar_url && checked && now - checked < AVATAR_RECHECK_MS) return
+    const profile = await fetchProfile()
+    const patch: Record<string, unknown> = { avatar_checked_at: new Date(now).toISOString() }
+    if (profile?.picture) patch.recipient_avatar_url = profile.picture
+    await supabase.from("conversations").update(patch).eq("id", conversationId)
+  } catch {
+    // ignored on purpose, see above
+  }
 }

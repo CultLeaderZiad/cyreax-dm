@@ -113,7 +113,8 @@ export interface ChannelAdapter {
   sendList?(ctx: SendContext, list: OutboundList): Promise<SendOutcome>
   privateReply?(ctx: SendContext, text: string, quickReplies?: QuickReply[]): Promise<SendOutcome>
   publicReply?(ctx: SendContext, commentId: string, text: string): Promise<SendOutcome>
-  profile?(ctx: SendContext, externalId: string): Promise<{ name?: string; username?: string } | null>
+  /** `picture` is an https URL, or `tg:<file_id>` for Telegram (resolved server-side so the bot token never reaches a URL). */
+  profile?(ctx: SendContext, externalId: string): Promise<{ name?: string; username?: string; picture?: string } | null>
   markSeen?(ctx: SendContext, messageId?: string): Promise<void>
   typing?(ctx: SendContext, on: boolean): Promise<void>
 }
