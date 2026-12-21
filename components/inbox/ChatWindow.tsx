@@ -8,7 +8,6 @@ import {
   MessageSquare,
   Clock,
   Sparkles,
-  Paperclip,
   Smile,
   ShoppingCart,
   Zap,
@@ -19,7 +18,6 @@ import {
   X,
   Package,
   Info,
-  Plus,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Pill } from "@/components/ui/Pill"
@@ -185,6 +183,7 @@ export function ChatWindow({
 
 
   const [inputText, setInputText] = useState("")
+  const [rewriting, setRewriting] = useState(false)
   const [lastFailedText, setLastFailedText] = useState("")
   const [composerMode, setComposerMode] = useState<"reply" | "note">("reply")
   const [sending, setSending] = useState(false)
@@ -359,27 +358,31 @@ export function ChatWindow({
     }
   }
 
-  // Rewrite in Egyptian Dialect
-  const handleRewriteInEgyptian = () => {
+  // Rewrite the draft in a friendly Egyptian dialect with AI. The agent reviews it before sending.
+  const handleRewriteInEgyptian = async () => {
     if (!inputText.trim()) {
       toast.info("Type a response first to polish in Egyptian dialect")
       return
     }
-    let rewritten = inputText
-      .replace(/أهلاً وسهلاً بك/g, "أهلاً بيك يا فندم")
-      .replace(/كيف يمكنني مساعدتك/g, "أقدر أساعدك في إيه؟")
-      .replace(/بالتأكيد/g, "أكيد يا فندم من عيونا")
-      .replace(/هذا/g, "ده")
-      .replace(/هذه/g, "دي")
-      .replace(/ما هو/g, "إيه هو")
-      .replace(/سوف/g, "هنـ")
-      .replace(/شكراً جزيلاً/g, "تسلم وتحت أمرك في أي وقت")
-
-    if (rewritten === inputText) {
-      rewritten = `تمام يا فندم، ${inputText} ويوصلك في أسرع وقت إن شاء الله!`
+    setRewriting(true)
+    try {
+      const res = await fetch("/api/inbox/rewrite", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: inputText }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok || !data.text) {
+        toast.error(data.error || "Could not rewrite right now. Try again in a moment.")
+        return
+      }
+      setInputText(data.text)
+      toast.success("Rewritten. Review it before you send.")
+    } catch {
+      toast.error("Network error while rewriting")
+    } finally {
+      setRewriting(false)
     }
-    setInputText(rewritten)
-    toast.success("Rewritten in friendly Egyptian dialect")
   }
 
   // Toggle Bot Pause / Resume
@@ -789,15 +792,6 @@ export function ChatWindow({
 
         {/* Mobile Composer Row (+ Attach, Pill Input, Circular Send Button) */}
         <div className="flex items-end gap-2 max-w-full">
-          {/* + Attach Button (44px target) */}
-          <button
-            type="button"
-            onClick={() => toast.info("Attachment upload")}
-            aria-label="Attach file"
-            className="w-11 h-11 rounded-full text-[var(--t2)] hover:text-[var(--t1)] hover:bg-[var(--s2)] flex items-center justify-center transition-colors cursor-pointer shrink-0"
-          >
-            <Plus className="w-5 h-5" />
-          </button>
 
           {/* Pill Input (radius 22, --s2, auto-grows up to 5 lines then scrolls) */}
           <div className={cn(
@@ -847,15 +841,6 @@ export function ChatWindow({
           <div className="flex items-center gap-1">
             <button
               type="button"
-              onClick={() => toast.info("Attachment upload")}
-              className="p-1.5 rounded-[5px] text-[var(--t3)] hover:text-[var(--t1)] hover:bg-[var(--s3)] transition-colors cursor-pointer"
-              title="Attach file"
-              aria-label="Attach file"
-            >
-              <Paperclip className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
               onClick={() => setInputText((prev) => prev + " 👋")}
               className="p-1.5 rounded-[5px] text-[var(--t3)] hover:text-[var(--t1)] hover:bg-[var(--s3)] transition-colors cursor-pointer"
               title="Insert emoji"
@@ -887,11 +872,12 @@ export function ChatWindow({
             <button
               type="button"
               onClick={handleRewriteInEgyptian}
-              className="h-[24px] px-2 rounded-[5px] border border-[var(--line)] bg-[var(--s1)] hover:bg-[var(--s3)] text-[11px] font-medium text-[var(--t2)] hover:text-[var(--gold2)] flex items-center gap-1.5 transition-colors cursor-pointer ms-1"
+              disabled={rewriting}
+              className="h-[24px] disabled:opacity-60 px-2 rounded-[5px] border border-[var(--line)] bg-[var(--s1)] hover:bg-[var(--s3)] text-[11px] font-medium text-[var(--t2)] hover:text-[var(--gold2)] flex items-center gap-1.5 transition-colors cursor-pointer ms-1"
               title="Rewrite message in friendly Egyptian dialect"
             >
-              <Sparkles className="w-3 h-3 text-[var(--gold)]" />
-              <span>Rewrite in Egyptian</span>
+              {rewriting ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3 text-[var(--gold)]" />}
+              <span>{rewriting ? "Rewriting..." : "Rewrite in Egyptian"}</span>
             </button>
           </div>
 
