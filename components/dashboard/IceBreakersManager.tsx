@@ -16,8 +16,10 @@ import { useLanguage } from "@/lib/i18n/LanguageContext"
 import useSWR from "swr"
 import { fetcher } from "@/lib/fetcher"
 import { cn } from "@/lib/utils"
+import { useTr } from "@/lib/i18n/useTr"
 
 export function IceBreakersManager() {
+  const { tr } = useTr()
   const { userId, isLoading } = useInstagramSession()
   const [breakers, setBreakers] = useState<Partial<IceBreaker>[]>([])
   const [saving, setSaving] = useState(false)
@@ -101,7 +103,7 @@ export function IceBreakersManager() {
 
   const handleAdd = () => {
     if (breakers.length >= 4) {
-      toast.error("Maximum 4 ice breakers allowed by Instagram")
+      toast.error(tr("Maximum 4 ice breakers allowed by Instagram"))
       return
     }
     setBreakers([...breakers, { question: "", response: "" }])
@@ -125,7 +127,7 @@ export function IceBreakersManager() {
 
     // Validation
     if (breakers.some((b) => !b.question?.trim() || !b.response?.trim())) {
-      toast.error("Please fill in all fields")
+      toast.error(tr("Please fill in all fields"))
       return
     }
 
@@ -144,13 +146,13 @@ export function IceBreakersManager() {
             `Saved to DB, but Instagram sync failed: ${data.error?.message || "Rate limit or API error"}`
           )
         } else {
-          toast.success("Ice breakers saved and synced successfully")
+          toast.success(tr("Ice breakers saved and synced successfully"))
         }
       } else {
         toast.error(data.error || "Failed to save")
       }
     } catch {
-      toast.error("Error saving ice breakers")
+      toast.error(tr("Error saving ice breakers"))
     } finally {
       setSaving(false)
     }
@@ -169,7 +171,7 @@ export function IceBreakersManager() {
   if (!userId) {
     return (
       <div className="p-6 flex items-center justify-center">
-        <ConnectPlatformEmptyState description="You need to connect your professional Instagram account to manage ice breakers." />
+        <ConnectPlatformEmptyState description={tr("You need to connect your professional Instagram account to manage ice breakers.")} />
       </div>
     )
   }
@@ -220,7 +222,7 @@ export function IceBreakersManager() {
             ) : (
               <Save className="w-3.5 h-3.5" />
             )}
-            <span>Save & sync</span>
+            <span>{tr("Save & sync")}</span>
           </Button>
         </div>
       </div>
@@ -230,11 +232,11 @@ export function IceBreakersManager() {
         <div className="flex items-center gap-2 text-[var(--gold)]">
           <Brain className="w-4 h-4 text-[var(--gold)]" />
           <span className="text-[12.5px] font-semibold text-[var(--t1)]">
-            AI personality context
+            {tr("AI personality context")}
           </span>
         </div>
         <p className="text-[11.5px] text-[var(--t3)] leading-relaxed">
-          Tell AI about your brand, tone, products, and what to avoid when replying to ice breakers.
+          {tr("Tell AI about your brand, tone, products, and what to avoid when replying to ice breakers.")}
         </p>
         <Textarea
           value={aiContext}
@@ -279,12 +281,12 @@ export function IceBreakersManager() {
                 </div>
                 <div>
                   <label className="text-[11px] font-mono text-[var(--t3)] uppercase tracking-wider block mb-1">
-                    Auto-response
+                    {tr("Auto-response")}
                   </label>
                   <Textarea
                     value={item.response || ""}
                     onChange={(e) => handleChange(idx, "response", e.target.value)}
-                    placeholder="The reply users will receive when clicking this question..."
+                    placeholder={tr("The reply users will receive when clicking this question...")}
                     className="bg-[var(--s2)] border-[var(--line)] text-[12.5px] resize-none"
                     rows={2}
                   />
@@ -308,8 +310,8 @@ export function IceBreakersManager() {
           <EmptyState
             icon={MessageSquare}
             badge="Instagram direct"
-            title="No ice breakers configured"
-            description="Add interactive conversation prompts that appear when new visitors open your Instagram DM window."
+            title={tr("No ice breakers configured")}
+            description={tr("Add interactive conversation prompts that appear when new visitors open your Instagram DM window.")}
             action={{
               label: "Add first question",
               onClick: handleAdd,
@@ -332,7 +334,7 @@ export function IceBreakersManager() {
       <div className="rounded-xl border border-[var(--line)] bg-[var(--s1)] p-3.5 flex items-center gap-3 text-[11.5px] text-[var(--t3)]">
         <RefreshCw className="w-4 h-4 text-[var(--t3)] shrink-0" />
         <p>
-          Changes made here are automatically synced to your Instagram professional profile.
+          {tr("Changes made here are automatically synced to your Instagram professional profile.")}
         </p>
       </div>
 
@@ -343,8 +345,8 @@ export function IceBreakersManager() {
           onOpenChange={(open) => {
             if (!open) setDeleteIndex(null)
           }}
-          title="Delete ice breaker question?"
-          description="This question will be removed from your Instagram profile upon the next sync."
+          title={tr("Delete ice breaker question?")}
+          description={tr("This question will be removed from your Instagram profile upon the next sync.")}
           confirmLabel="Delete question"
           cancelLabel="Cancel"
           variant="destructive"

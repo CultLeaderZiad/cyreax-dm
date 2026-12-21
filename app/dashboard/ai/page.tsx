@@ -4,8 +4,10 @@ import { useState } from "react"
 import useSWR from "swr"
 import { Loader2 } from "lucide-react"
 import { fetcher } from "@/lib/fetcher"
+import { useTr } from "@/lib/i18n/useTr"
 
 export default function AiAgentPage() {
+  const { tr } = useTr()
   const settings = useSWR("/api/ai-agent/settings", fetcher)
   const sources = useSWR("/api/ai-agent/knowledge", fetcher)
   const logs = useSWR("/api/ai-agent/logs", fetcher)
@@ -95,35 +97,35 @@ export default function AiAgentPage() {
   return (
     <div className="p-4 md:p-8 max-w-6xl mx-auto space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-white">Arabic agent</h1>
+        <h1 className="text-2xl font-semibold text-white">{tr("Arabic agent")}</h1>
         <p className="text-sm text-neutral-400 mt-1">Answers in the customer&apos;s dialect, from this workspace&apos;s knowledge base.</p>
       </div>
-      {settings.data?.migration_required && <p className="text-sm text-amber-200/90">Run the phase 6 SQL migration before the agent can store a knowledge base.</p>}
+      {settings.data?.migration_required && <p className="text-sm text-amber-200/90">{tr("Run the phase 6 SQL migration before the agent can store a knowledge base.")}</p>}
       {note && <p className="text-sm text-neutral-300">{note}</p>}
       <section className="grid md:grid-cols-2 gap-4">
         <div className="border border-white/10 rounded-2xl p-4 space-y-3">
-          <h2 className="text-sm font-medium text-white">Persona</h2>
+          <h2 className="text-sm font-medium text-white">{tr("Persona")}</h2>
           <input className={field} placeholder={loaded?.personaName || "Assistant name"} value={personaName} onChange={(event) => setPersonaName(event.target.value)} />
           <textarea className={field} rows={4} placeholder={loaded?.persona || "Who the assistant is and what the business sells"} value={persona} onChange={(event) => setPersona(event.target.value)} />
           <select className={field} value={tone} onChange={(event) => setTone(event.target.value)}>
-            <option value="friendly">Friendly</option>
-            <option value="professional">Professional</option>
-            <option value="concise">Concise</option>
+            <option value="friendly">{tr("Friendly")}</option>
+            <option value="professional">{tr("Professional")}</option>
+            <option value="concise">{tr("Concise")}</option>
           </select>
-          <button type="button" onClick={saveSettings} className={button}>Save</button>
+          <button type="button" onClick={saveSettings} className={button}>{tr("Save")}</button>
         </div>
         <div className="border border-white/10 rounded-2xl p-4 space-y-3">
-          <h2 className="text-sm font-medium text-white">Knowledge</h2>
+          <h2 className="text-sm font-medium text-white">{tr("Knowledge")}</h2>
           <select className={field} value={kind} onChange={(event) => setKind(event.target.value)}>
             <option value="faq">FAQ</option>
-            <option value="product">Product</option>
-            <option value="policy">Policy</option>
+            <option value="product">{tr("Product")}</option>
+            <option value="policy">{tr("Policy")}</option>
           </select>
-          <input className={field} placeholder="Title or question" value={title} onChange={(event) => setTitle(event.target.value)} />
-          <textarea className={field} rows={3} placeholder="Answer, price, or policy" value={body} onChange={(event) => setBody(event.target.value)} />
-          <button type="button" onClick={addSource} className={button}>Add</button>
+          <input className={field} placeholder={tr("Title or question")} value={title} onChange={(event) => setTitle(event.target.value)} />
+          <textarea className={field} rows={3} placeholder={tr("Answer, price, or policy")} value={body} onChange={(event) => setBody(event.target.value)} />
+          <button type="button" onClick={addSource} className={button}>{tr("Add")}</button>
           <input className={field} placeholder="https://example.com/faq" value={url} onChange={(event) => setUrl(event.target.value)} />
-          <button type="button" onClick={importUrl} className={button}>Import URL</button>
+          <button type="button" onClick={importUrl} className={button}>{tr("Import URL")}</button>
           <input type="file" accept=".txt,.md,.csv,.pdf" className="text-xs text-neutral-400" onChange={(event) => event.target.files?.[0] && upload(event.target.files[0])} />
           <ul className="text-xs text-neutral-400 space-y-1 max-h-32 overflow-auto">
             {(sources.data?.sources || []).map((source: { id: string; kind: string; title: string }) => (
@@ -133,7 +135,7 @@ export default function AiAgentPage() {
         </div>
       </section>
       <section className="border border-white/10 rounded-2xl p-4 space-y-3">
-        <h2 className="text-sm font-medium text-white">Test chat</h2>
+        <h2 className="text-sm font-medium text-white">{tr("Test chat")}</h2>
         <div className="space-y-2 max-h-72 overflow-auto">
           {chat.map((item, index) => (
             <p key={index} className={item.role === "user" ? "text-sm text-white" : "text-sm text-neutral-300"}>{item.role === "user" ? "You" : "Agent"}: {item.content}</p>
@@ -141,11 +143,11 @@ export default function AiAgentPage() {
         </div>
         <div className="flex gap-2">
           <input className={field} value={message} placeholder="ازيك، السعر كام؟" onChange={(event) => setMessage(event.target.value)} onKeyDown={(event) => event.key === "Enter" && sendPlayground()} />
-          <button type="button" onClick={sendPlayground} className={button}>Send</button>
+          <button type="button" onClick={sendPlayground} className={button}>{tr("Send")}</button>
         </div>
       </section>
       <section className="border border-white/10 rounded-2xl overflow-hidden">
-        <h2 className="text-sm font-medium text-white px-4 py-3">Recent answers</h2>
+        <h2 className="text-sm font-medium text-white px-4 py-3">{tr("Recent answers")}</h2>
         {logs.isLoading ? <Loader2 className="w-4 h-4 m-4 animate-spin text-white/30" /> : (
           <table className="w-full text-sm text-start">
             <tbody>

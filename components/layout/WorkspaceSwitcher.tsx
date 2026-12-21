@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef } from "react"
 import { useLanguage } from "@/lib/i18n/LanguageContext"
+import { useTr } from "@/lib/i18n/useTr"
 import { ChevronsUpDown, Check, Plus, Loader2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
@@ -16,8 +17,11 @@ interface WorkspaceOption {
  * httpOnly cookie and on the account, so the next request is scoped to that
  * workspace instead of the oldest team seat.
  */
+const roleLabel = (r: string) => (r ? r.charAt(0).toUpperCase() + r.slice(1) : r)
+
 export function WorkspaceSwitcher() {
   const { t } = useLanguage()
+  const { tr } = useTr()
   const [workspaces, setWorkspaces] = useState<WorkspaceOption[]>([])
   const [activeId, setActiveId] = useState<string>("")
   const [open, setOpen] = useState(false)
@@ -159,10 +163,10 @@ export function WorkspaceSwitcher() {
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-[12.5px] font-semibold text-[var(--t1)] truncate leading-none">
-              {active.name}
+              {tr(active.name)}
             </p>
             <p className="text-[10.5px] text-[var(--t3)] truncate leading-none mt-1">
-              {active.role}
+              {tr(roleLabel(active.role))}
             </p>
           </div>
         </div>
@@ -189,7 +193,7 @@ export function WorkspaceSwitcher() {
                 >
                   <div className="min-w-0">
                     <p className="truncate leading-tight">{ws.name}</p>
-                    <p className="text-[10px] text-[var(--t3)] truncate leading-tight">{ws.role}</p>
+                    <p className="text-[10px] text-[var(--t3)] truncate leading-tight">{tr(roleLabel(ws.role))}</p>
                   </div>
                   {selected && <Check className="size-3 text-[var(--gold)] shrink-0" />}
                 </button>
@@ -224,7 +228,7 @@ export function WorkspaceSwitcher() {
                     }}
                     className="h-[24px] px-2 text-[11px] rounded-[4px] text-[var(--t3)] hover:text-[var(--t1)] transition-colors cursor-pointer"
                   >
-                    Cancel
+                    {tr("Cancel")}
                   </button>
                 </div>
               </form>

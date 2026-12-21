@@ -6,6 +6,7 @@ import {
   Image as ImageIcon, Image as PicIcon,
 } from "lucide-react"
 import type { ProButton, QuickReplyOption } from "@/lib/types"
+import { useTr } from "@/lib/i18n/useTr"
 
 /* ── Types ── */
 
@@ -96,6 +97,7 @@ export function RulePreviewPhone({
   setPhoneScale,
   platform,
 }: RulePreviewPhoneProps) {
+  const { tr } = useTr()
   if (replyMode === "public_only") return null
 
   const pv = PLATFORM_PREVIEW[platform] || PLATFORM_PREVIEW.instagram
@@ -105,7 +107,7 @@ export function RulePreviewPhone({
     <div className="hidden lg:block sticky top-6">
       <div className="flex items-center justify-between mb-3 px-1">
         <span className="font-mono text-[10.5px] text-[var(--t3)] font-medium">
-          Interactive preview
+          {tr("Interactive preview")}
         </span>
         <div className="flex items-center gap-1 bg-[var(--s2)] p-0.5 rounded-md border border-[var(--line)]">
           <button
@@ -115,7 +117,7 @@ export function RulePreviewPhone({
               phoneScale === "mini" ? "bg-[var(--s3)] text-[var(--t1)]" : "text-[var(--t3)] hover:text-[var(--t1)]"
             }`}
           >
-            Mini
+            {tr("Mini")}
           </button>
           <button
             type="button"
@@ -124,7 +126,7 @@ export function RulePreviewPhone({
               phoneScale === "pro" ? "bg-[var(--s3)] text-[var(--t1)]" : "text-[var(--t3)] hover:text-[var(--t1)]"
             }`}
           >
-            Pro
+            {tr("Pro")}
           </button>
           <button
             type="button"
@@ -135,7 +137,7 @@ export function RulePreviewPhone({
                 : "text-[var(--t3)] hover:text-[var(--t1)]"
             }`}
           >
-            Max
+            {tr("Max")}
           </button>
         </div>
       </div>
@@ -235,7 +237,7 @@ export function RulePreviewPhone({
             <>
               <div className="flex justify-end items-end gap-1.5 animate-in fade-in zoom-in-95 duration-200">
                 <div className={`${outgoingBubble} text-white rounded-2xl rounded-br-sm px-3.5 py-2 text-[13px] max-w-[80%] leading-snug`}>
-                  What is your name?
+                  {tr("What is your name?")}
                 </div>
               </div>
               <div className="flex justify-start items-end gap-2">
@@ -243,7 +245,7 @@ export function RulePreviewPhone({
                   U
                 </div>
                 <div className="bg-[#262626] text-white rounded-2xl rounded-bl-sm px-3.5 py-2 text-[13px] max-w-[75%] leading-snug">
-                  Customer name
+                  {tr("Customer name")}
                 </div>
               </div>
             </>
@@ -253,7 +255,7 @@ export function RulePreviewPhone({
             <>
               <div className="flex justify-end items-end gap-1.5 animate-in fade-in zoom-in-95 duration-200">
                 <div className={`${outgoingBubble} text-white rounded-2xl rounded-br-sm px-3.5 py-2 text-[13px] max-w-[80%] leading-snug`}>
-                  What is your phone number?
+                  {tr("What is your phone number?")}
                 </div>
               </div>
               <div className="flex justify-start items-end gap-2">
@@ -261,7 +263,7 @@ export function RulePreviewPhone({
                   U
                 </div>
                 <div className="bg-[#262626] text-white rounded-2xl rounded-bl-sm px-3.5 py-2 text-[13px] max-w-[75%] leading-snug font-mono">
-                  Customer phone number
+                  {tr("Customer phone number")}
                 </div>
               </div>
             </>
@@ -271,7 +273,7 @@ export function RulePreviewPhone({
             <>
               <div className="flex justify-end items-end gap-1.5 animate-in fade-in zoom-in-95 duration-200">
                 <div className={`${outgoingBubble} text-white rounded-2xl rounded-br-sm px-3.5 py-2 text-[13px] max-w-[80%] leading-snug`}>
-                  What is your email address?
+                  {tr("What is your email address?")}
                 </div>
               </div>
               <div className="flex justify-start items-end gap-2">
@@ -279,7 +281,7 @@ export function RulePreviewPhone({
                   U
                 </div>
                 <div className="bg-[#262626] text-white rounded-2xl rounded-bl-sm px-3.5 py-2 text-[13px] max-w-[75%] leading-snug">
-                  Customer email
+                  {tr("Customer email")}
                 </div>
               </div>
             </>
@@ -304,7 +306,7 @@ export function RulePreviewPhone({
                           {cardImage ? (
                             <img
                               src={cardImage}
-                              alt="Card Preview"
+                              alt={tr("Card Preview")}
                               className={
                                 cardStyle === "classic"
                                   ? "w-14 h-14 rounded-lg object-cover shrink-0"
@@ -371,7 +373,7 @@ export function RulePreviewPhone({
                         </div>
                       ) : (
                         <div className="border-t border-white/10 text-center py-2 text-[13px] text-neutral-500 font-medium italic">
-                          Button Link
+                          {tr("Button Link")}
                         </div>
                       )}
                     </div>
@@ -401,7 +403,7 @@ export function RulePreviewPhone({
           ) : (
             <div className="flex justify-end animate-pulse">
               <div className="border border-dashed border-white/15 bg-white/[0.01] rounded-2xl px-4 py-3 text-[10px] text-neutral-500 font-mono-ui italic text-center w-full">
-                Configure step 2 to build payload
+                {tr("Configure step 2 to build payload")}
               </div>
             </div>
           )}
@@ -429,11 +431,11 @@ export function RulePreviewPhone({
             <Camera className="w-5 h-5 text-white" />
           </div>
           <div className="flex-1 h-9 bg-[#262626] rounded-full px-4 flex items-center justify-between text-[13px] text-[#A8A8A8]">
-            <span>Message...</span>
+            <span>{tr("Message...")}</span>
             <div className="flex items-center gap-3 text-white">
               <Mic className="w-4 h-4 opacity-80" />
               <svg
-                aria-label="Sticker"
+                aria-label={tr("Sticker")}
                 className="w-5 h-5 opacity-80 fill-current"
                 viewBox="0 0 24 24"
               >

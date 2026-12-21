@@ -4,6 +4,7 @@ import React from "react"
 import useSWR from "swr"
 import { Pill } from "@/components/ui/Pill"
 import { fetcher } from "@/lib/fetcher"
+import { useTr } from "@/lib/i18n/useTr"
 
 export interface PaymentItem {
   id?: string
@@ -53,6 +54,7 @@ function toItem(p: ApiPayment): PaymentItem {
 }
 
 export function RecentPaymentsTable({ payments }: RecentPaymentsTableProps) {
+  const { tr } = useTr()
   const { data, isLoading } = useSWR<{ payments: ApiPayment[] }>(payments ? null : "/api/payments/manual", fetcher, {
     revalidateOnFocus: false,
   })
@@ -97,7 +99,7 @@ export function RecentPaymentsTable({ payments }: RecentPaymentsTableProps) {
     <div className="rounded-xl border border-[var(--line)] bg-[var(--s1)] overflow-hidden select-none space-y-0">
       <div className="p-4 border-b border-[var(--line)]">
         <h3 className="text-[13.5px] font-semibold text-[var(--t1)]">
-          Recent payments
+          {tr("Recent payments")}
         </h3>
       </div>
 
@@ -105,27 +107,27 @@ export function RecentPaymentsTable({ payments }: RecentPaymentsTableProps) {
         <div className="h-[72px] animate-pulse bg-[var(--s2)]/40" />
       ) : list.length === 0 ? (
         <div className="py-8 text-center">
-          <p className="text-[12.5px] text-[var(--t3)]">No payments yet.</p>
+          <p className="text-[12.5px] text-[var(--t3)]">{tr("No payments yet.")}</p>
         </div>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-start text-[12px] border-collapse" aria-label="Recent payments table">
+          <table className="w-full text-start text-[12px] border-collapse" aria-label={tr("Recent payments table")}>
             <thead>
               <tr className="border-b border-[var(--line)] bg-[var(--s2)]/40 font-mono text-[10.5px] uppercase tracking-wider text-[var(--t3)]">
                 <th scope="col" className="py-2.5 px-4 font-medium">
                   Date &amp; Plan
                 </th>
                 <th scope="col" className="py-2.5 px-3 font-medium">
-                  Method
+                  {tr("Method")}
                 </th>
                 <th scope="col" className="py-2.5 px-3 font-medium">
-                  Reference
+                  {tr("Reference")}
                 </th>
                 <th scope="col" className="py-2.5 px-3 font-medium">
-                  Status
+                  {tr("Status")}
                 </th>
                 <th scope="col" className="py-2.5 px-4 font-medium text-end">
-                  Amount
+                  {tr("Amount")}
                 </th>
               </tr>
             </thead>

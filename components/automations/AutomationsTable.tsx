@@ -17,6 +17,7 @@ import {
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
 import { cn } from "@/lib/utils"
 import type { Automation } from "@/lib/types"
+import { useTr } from "@/lib/i18n/useTr"
 
 interface AutomationsTableProps {
   automations: Automation[]
@@ -37,6 +38,7 @@ export function AutomationsTable({
   onDelete,
   onDuplicate,
 }: AutomationsTableProps) {
+  const { tr } = useTr()
   const [ruleToDelete, setRuleToDelete] = useState<Automation | null>(null)
 
   return (
@@ -45,11 +47,11 @@ export function AutomationsTable({
         <table className="w-full text-start text-[12px] border-collapse select-none">
           <thead className="sticky top-0 z-10 bg-[var(--s1)]">
             <tr className="border-b border-[var(--line)] bg-[var(--s2)]/70 font-mono text-[10.5px] uppercase tracking-wider text-[var(--t3)]">
-              <th className="py-2.5 px-4 font-medium">Automation</th>
-              <th className="py-2.5 px-3 font-medium">Channel</th>
-              <th className="py-2.5 px-3 font-medium text-end">Runs 7d</th>
-              <th className="py-2.5 px-4 font-medium text-center">Status</th>
-              <th className="py-2.5 px-3 font-medium text-end"><span className="sr-only">Actions</span></th>
+              <th className="py-2.5 px-4 font-medium">{tr("Automation")}</th>
+              <th className="py-2.5 px-3 font-medium">{tr("Channel")}</th>
+              <th className="py-2.5 px-3 font-medium text-end">{tr("Runs 7d")}</th>
+              <th className="py-2.5 px-4 font-medium text-center">{tr("Status")}</th>
+              <th className="py-2.5 px-3 font-medium text-end"><span className="sr-only">{tr("Actions")}</span></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--line)]">
@@ -151,7 +153,7 @@ export function AutomationsTable({
                   <td className="py-3 px-4 text-center" onClick={(e) => e.stopPropagation()}>
                     {isDraft ? (
                       <Pill variant="amber" dot={false} className="mx-auto">
-                        Draft
+                        {tr("Draft")}
                       </Pill>
                     ) : (
                       <div className="flex justify-center">
@@ -173,7 +175,7 @@ export function AutomationsTable({
                           type="button"
                           onClick={() => onEdit(rule)}
                           className="p-1 rounded-[4px] text-[var(--t3)] hover:text-[var(--t1)] hover:bg-[var(--s3)] cursor-pointer"
-                          title="Edit rule"
+                          title={tr("Edit rule")}
                           aria-label={`Edit ${rule.name}`}
                         >
                           <Pencil className="w-3.5 h-3.5" />
@@ -184,7 +186,7 @@ export function AutomationsTable({
                           type="button"
                           onClick={() => onDuplicate(rule)}
                           className="p-1 rounded-[4px] text-[var(--t3)] hover:text-[var(--t1)] hover:bg-[var(--s3)] cursor-pointer"
-                          title="Duplicate rule"
+                          title={tr("Duplicate rule")}
                           aria-label={`Duplicate ${rule.name}`}
                         >
                           <Copy className="w-3.5 h-3.5" />
@@ -195,7 +197,7 @@ export function AutomationsTable({
                           type="button"
                           onClick={() => setRuleToDelete(rule)}
                           className="p-1 rounded-[4px] text-[var(--t3)] hover:text-[var(--red)] hover:bg-[var(--s3)] cursor-pointer"
-                          title="Delete rule"
+                          title={tr("Delete rule")}
                           aria-label={`Delete ${rule.name}`}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -218,7 +220,7 @@ export function AutomationsTable({
             if (!open) setRuleToDelete(null)
           }}
           title={`Delete "${ruleToDelete.name}"?`}
-          description="This will permanently delete this automation rule and pause all triggers associated with it."
+          description={tr("This will permanently delete this automation rule and pause all triggers associated with it.")}
           confirmLabel="Delete automation"
           cancelLabel="Cancel"
           variant="destructive"

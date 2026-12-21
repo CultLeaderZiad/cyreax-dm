@@ -20,8 +20,10 @@ import { Pill } from "@/components/ui/Pill"
 import { Button } from "@/components/ui/button"
 import { toast } from "sonner"
 import Link from "next/link"
+import { useTr } from "@/lib/i18n/useTr"
 
 function ChannelsPageContent() {
+  const { tr } = useTr()
   const searchParams = useSearchParams()
   const { data: connectionsData, mutate: mutateConnections, isLoading } = useSWR(
     "/api/user/connections",
@@ -37,29 +39,29 @@ function ChannelsPageContent() {
     const warning = searchParams.get("warning")
 
     if (success) {
-      toast.success("Platform connected successfully!")
+      toast.success(tr("Platform connected successfully!"))
       mutateConnections()
       if (typeof window !== "undefined") {
         window.history.replaceState({}, document.title, window.location.pathname)
       }
     } else if (warning === "limit_channels") {
-      toast.warning("Some channels were skipped because your plan limit was reached. Upgrade to connect more.")
+      toast.warning(tr("Some channels were skipped because your plan limit was reached. Upgrade to connect more."))
       mutateConnections()
       if (typeof window !== "undefined") {
         window.history.replaceState({}, document.title, window.location.pathname)
       }
     } else if (error === "limit_channels") {
-      toast.error("Channels limit reached for your plan. Please upgrade to connect more channels.")
+      toast.error(tr("Channels limit reached for your plan. Please upgrade to connect more channels."))
       if (typeof window !== "undefined") {
         window.history.replaceState({}, document.title, window.location.pathname)
       }
     } else if (error === "token_failed") {
-      toast.error("Failed to authenticate with platform. Please try connecting again.")
+      toast.error(tr("Failed to authenticate with platform. Please try connecting again."))
       if (typeof window !== "undefined") {
         window.history.replaceState({}, document.title, window.location.pathname)
       }
     } else if (error === "no_facebook_profile") {
-      toast.error("No Facebook profile or pages found. Please ensure permissions were granted.")
+      toast.error(tr("No Facebook profile or pages found. Please ensure permissions were granted."))
       if (typeof window !== "undefined") {
         window.history.replaceState({}, document.title, window.location.pathname)
       }
@@ -86,7 +88,7 @@ function ChannelsPageContent() {
     const origin = typeof window !== "undefined" ? window.location.origin : BRAND.appUrl
     navigator.clipboard.writeText(`${origin}/portal/connect`)
     setCopiedLink(true)
-    toast.success("Client onboarding connect link copied (valid for 72h)")
+    toast.success(tr("Client onboarding connect link copied (valid for 72h)"))
     setTimeout(() => setCopiedLink(false), 2000)
   }
 
@@ -98,7 +100,7 @@ function ChannelsPageContent() {
         <div className="flex items-start justify-between gap-4 flex-wrap pt-1">
           <div className="space-y-1">
             <h1 className="text-[20px] font-bold text-[var(--t1)] tracking-tight">
-              Channels & Connected Platforms
+              {tr("Channels & Connected Platforms")}
             </h1>
             <p className="text-[12.5px] text-[var(--t3)]">
               Connect each channel once per client. {BRAND.name} watches tokens and webhooks so DMs never go missing.
@@ -122,7 +124,7 @@ function ChannelsPageContent() {
                   checkingHealth ? "animate-spin" : ""
                 }`}
               />
-              <span>Check health</span>
+              <span>{tr("Check health")}</span>
             </Button>
           </div>
         </div>
@@ -147,10 +149,10 @@ function ChannelsPageContent() {
             </div>
             <div className="min-w-0">
               <h4 className="text-[12.5px] font-semibold text-[var(--t1)] truncate">
-                Let the client connect it
+                {tr("Let the client connect it")}
               </h4>
               <p className="text-[11.5px] text-[var(--t3)]">
-                Send your client a secure link. They log in to Meta themselves; no passwords shared with your team. Link expires in 72h.
+                {tr("Send your client a secure link. They log in to Meta themselves; no passwords shared with your team. Link expires in 72h.")}
               </p>
             </div>
           </div>
@@ -178,10 +180,10 @@ function ChannelsPageContent() {
             </div>
             <div className="min-w-0">
               <h4 className="text-[12.5px] font-semibold text-[var(--t1)] truncate">
-                Webhook health
+                {tr("Webhook health")}
               </h4>
               <p className="text-[11.5px] text-[var(--t3)]">
-                Signatures verified on all channels · Active token verification and realtime webhook delivery
+                {tr("Signatures verified on all channels · Active token verification and realtime webhook delivery")}
               </p>
             </div>
           </div>
@@ -192,7 +194,7 @@ function ChannelsPageContent() {
               size="sm"
               className="h-[28px] px-3 text-[11.5px] font-medium gap-1 shrink-0"
             >
-              <span>Event log</span>
+              <span>{tr("Event log")}</span>
               <ArrowRight className="w-3 h-3 text-[var(--t3)]" />
             </Button>
           </Link>

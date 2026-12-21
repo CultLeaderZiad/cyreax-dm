@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
+import { useTr } from "@/lib/i18n/useTr"
 
 interface UsageMetric {
   metric: string
@@ -12,6 +13,7 @@ interface UsageMetric {
 }
 
 export function UsageNotice() {
+  const { tr } = useTr()
   const [warnings, setWarnings] = useState<UsageMetric[]>([])
 
   useEffect(() => {
@@ -42,7 +44,7 @@ export function UsageNotice() {
           ))}
         </ul>
         <Link href="/dashboard/usage" className="shrink-0 text-xs font-semibold text-white underline">
-          View usage
+          {tr("View usage")}
         </Link>
       </div>
     </div>

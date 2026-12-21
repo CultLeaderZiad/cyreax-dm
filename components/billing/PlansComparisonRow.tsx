@@ -7,6 +7,7 @@ import { PlansGrid, normalizeApiPlans } from "@/components/pricing/PlansGrid"
 import { TRIAL_PLAN_ID } from "@/lib/billing/plans"
 import { cn } from "@/lib/utils"
 import { fetcher } from "@/lib/fetcher"
+import { useTr } from "@/lib/i18n/useTr"
 
 /** A row of public.plans as /api/plans returns it. */
 export interface DbPlan {
@@ -44,6 +45,7 @@ export function formatEgp(value: number | null | undefined): string | null {
  * here is invented.
  */
 export function PlansComparisonRow({ currentPlanId = null, onSelectPlan, manualOption = false }: PlansComparisonRowProps) {
+  const { tr } = useTr()
   const [isAnnual, setIsAnnual] = useState(false)
   const router = useRouter()
   const { data, error, isLoading } = useSWR<DbPlan[]>("/api/plans", fetcher, { revalidateOnFocus: false })
@@ -60,7 +62,7 @@ export function PlansComparisonRow({ currentPlanId = null, onSelectPlan, manualO
     <section id="plans-section" aria-labelledby="plans-heading" className="space-y-4 select-none">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <h2 id="plans-heading" className="text-[16px] font-semibold text-[var(--t1)]">
-          Plans
+          {tr("Plans")}
         </h2>
         {hasYearly && (
           <div className="flex items-center p-0.5 rounded-[6px] bg-[var(--s2)] border border-[var(--line)] text-[11.5px]">

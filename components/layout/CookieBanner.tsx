@@ -4,10 +4,12 @@ import { useEffect, useState } from "react"
 import { usePathname } from "next/navigation"
 import Link from "next/link"
 import { Cookie } from "lucide-react"
+import { useTr } from "@/lib/i18n/useTr"
 
 const CONSENT_KEY = "cyreax-cookie-notice-dismissed"
 
 export function CookieBanner() {
+  const { tr } = useTr()
   const pathname = usePathname()
   const [visible, setVisible] = useState(false)
 
@@ -43,7 +45,7 @@ export function CookieBanner() {
   return (
     <div
       role="region"
-      aria-label="Cookie notice"
+      aria-label={tr("Cookie notice")}
       className="fixed bottom-4 start-4 end-4 sm:end-auto sm:max-w-md z-[60] rounded-xl border border-[var(--line2,#2C2C33)] bg-[var(--s2,#151519)]/95 backdrop-blur-xl shadow-xl p-3 sm:p-4 motion-fade-in-up"
     >
       <div className="flex items-center justify-between gap-3">
@@ -52,7 +54,7 @@ export function CookieBanner() {
           <span>
             Essential cookies only.{" "}
             <Link href="/cookies" className="text-[var(--t1,#EDEDEF)] underline hover:text-white">
-              Cookie Policy
+              {tr("Cookie Policy")}
             </Link>
           </span>
         </div>
@@ -61,7 +63,7 @@ export function CookieBanner() {
           onClick={dismiss}
           className="px-3 py-1 rounded-md bg-white/10 hover:bg-white/15 text-white text-xs font-medium transition-colors cursor-pointer shrink-0"
         >
-          Got it
+          {tr("Got it")}
         </button>
       </div>
     </div>

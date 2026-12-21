@@ -17,8 +17,10 @@ import Link from "next/link"
 import { BRAND } from "@/lib/brand"
 import { ChannelsStrip, FinalCta, HowItWorks, PlansTeaser } from "@/components/landing/LandingSections"
 import { Reveal, SpotlightCard } from "@/components/landing/motion"
+import { useTr } from "@/lib/i18n/useTr"
 
 export function LandingPage() {
+  const { tr } = useTr()
   const router = useRouter()
   const { t, language } = useLanguage()
   const isAr = language === "ar"
@@ -132,7 +134,7 @@ export function LandingPage() {
                 rel="noreferrer"
                 className="flex items-center gap-2 font-mono-ui text-sm text-neutral-300 border border-white/10 bg-black/40 hover:border-white/30 px-6 py-4 rounded-full transition-colors"
               >
-                <span>GitHub</span>
+                <span>{tr("GitHub")}</span>
               </a>
             )}
           </div>
@@ -164,11 +166,11 @@ export function LandingPage() {
                 <span className="w-3 h-3 rounded-full bg-emerald-500/80" />
                 <span className="font-mono-ui text-xs text-neutral-500 ms-2">live-funnel-simulator.ts</span>
                 <span className="text-[10px] uppercase font-mono-ui px-2 py-0.5 rounded bg-white/10 text-neutral-300 border border-white/10">
-                  Example
+                  {tr("Example")}
                 </span>
               </div>
               <span className="inline-flex items-center gap-1.5 text-[11px] font-mono-ui text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> Active Trigger
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> {tr("Active Trigger")}
               </span>
             </div>
 
@@ -418,7 +420,7 @@ export function LandingPage() {
                   rel="noreferrer"
                   className="flex items-center gap-2 bg-[#2AABEE] text-white font-mono-ui text-xs font-bold px-5 py-3 rounded-full hover:brightness-110 transition-all shadow-md"
                 >
-                  <Send className="w-3.5 h-3.5" /> Telegram
+                  <Send className="w-3.5 h-3.5" /> {tr("Telegram")}
                 </a>
               )}
               {BRAND.socials.github && (
@@ -428,7 +430,7 @@ export function LandingPage() {
                   rel="noreferrer"
                   className="flex items-center gap-2 border border-white/15 text-neutral-200 font-mono-ui text-xs font-bold px-5 py-3 rounded-full hover:border-white/40 transition-colors"
                 >
-                  GitHub
+                  {tr("GitHub")}
                 </a>
               )}
               {BRAND.socials.linkedin && (
@@ -438,7 +440,7 @@ export function LandingPage() {
                   rel="noreferrer"
                   className="flex items-center gap-2 border border-white/15 text-neutral-200 font-mono-ui text-xs font-bold px-5 py-3 rounded-full hover:border-white/40 transition-colors"
                 >
-                  LinkedIn
+                  {tr("LinkedIn")}
                 </a>
               )}
             </div>

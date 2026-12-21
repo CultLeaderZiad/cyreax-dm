@@ -4,6 +4,7 @@ import React from "react"
 import { cn } from "@/lib/utils"
 import { EmailPaymentIcon } from "@/components/icons/PaymentIcons"
 import { Mail } from "lucide-react"
+import { useTr } from "@/lib/i18n/useTr"
 
 export interface PaymentOption {
   id: string
@@ -44,10 +45,11 @@ export function PaymentMethodList({
   options = DEFAULT_METHODS,
   className,
 }: PaymentMethodListProps) {
+  const { tr } = useTr()
   return (
     <div
       role="radiogroup"
-      aria-label="Payment method selection"
+      aria-label={tr("Payment method selection")}
       className={cn("space-y-2 select-none", className)}
     >
       {options.map((item) => {
@@ -99,7 +101,7 @@ export function PaymentMethodList({
                 {item.id === "vodafone_cash" ? (
                   <img
                     src="/vodafone-cash.png"
-                    alt="Vodafone Cash"
+                    alt={tr("Vodafone Cash")}
                     className="h-4 w-auto object-contain"
                   />
                 ) : item.id === "email" ? (

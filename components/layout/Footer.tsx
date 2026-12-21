@@ -4,8 +4,10 @@ import Link from "next/link"
 import { useLanguage } from "@/lib/i18n/LanguageContext"
 import { BRAND } from "@/lib/brand"
 import { BrandLogo } from "@/components/ui/BrandLogo"
+import { useTr } from "@/lib/i18n/useTr"
 
 export function Footer() {
+  const { tr } = useTr()
   const { t, language } = useLanguage()
 
   const isAr = language === "ar"
@@ -35,7 +37,7 @@ export function Footer() {
             className="font-black fill-white text-[150px] tracking-[-0.035em] uppercase select-none"
             style={{ fontFamily: "inherit" }}
           >
-            CYREAX DM
+            {tr("CYREAX DM")}
           </text>
         </svg>
       </div>
@@ -61,7 +63,7 @@ export function Footer() {
                     rel="noopener noreferrer"
                     className="text-neutral-400 hover:text-white transition-colors flex items-center gap-1.5"
                   >
-                    <span>GitHub</span>
+                    <span>{tr("GitHub")}</span>
                   </a>
                 )}
                 {socials.linkedin && (
@@ -71,7 +73,7 @@ export function Footer() {
                     rel="noopener noreferrer"
                     className="text-neutral-400 hover:text-[#0A66C2] transition-colors flex items-center gap-1.5"
                   >
-                    <span>LinkedIn</span>
+                    <span>{tr("LinkedIn")}</span>
                   </a>
                 )}
                 {socials.telegram && (
@@ -81,7 +83,7 @@ export function Footer() {
                     rel="noopener noreferrer"
                     className="text-neutral-400 hover:text-[#2AABEE] transition-colors flex items-center gap-1.5"
                   >
-                    <span>Telegram</span>
+                    <span>{tr("Telegram")}</span>
                   </a>
                 )}
               </div>
@@ -242,7 +244,7 @@ export function Footer() {
                       rel="noopener noreferrer"
                       className="hover:text-neutral-300 transition-colors"
                     >
-                      GitHub
+                      {tr("GitHub")}
                     </a>
                   )}
                   {socials.linkedin && (
@@ -252,7 +254,7 @@ export function Footer() {
                       rel="noopener noreferrer"
                       className="hover:text-neutral-300 transition-colors"
                     >
-                      LinkedIn
+                      {tr("LinkedIn")}
                     </a>
                   )}
                   {socials.telegram && (

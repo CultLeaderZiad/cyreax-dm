@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils"
 import { NAV, type NavItem, filterNavByRole } from "@/lib/nav/config"
 import { BrandLogo } from "@/components/ui/BrandLogo"
 import { AccountMenu } from "./AccountMenu"
+import { useTr } from "@/lib/i18n/useTr"
 
 export interface IconRailProps {
   className?: string
@@ -27,6 +28,7 @@ export function IconRail({
   plan,
   onLogout,
 }: IconRailProps) {
+  const { tr } = useTr()
   const pathname = usePathname()
   const items = filterNavByRole(NAV, userRole)
 
@@ -42,14 +44,14 @@ export function IconRail({
         <div className="flex flex-col items-center space-y-4 shrink-0">
           <Link
             href="/dashboard"
-            aria-label="CYREAX DM Overview"
+            aria-label={tr("CYREAX DM Overview")}
             className="size-10 rounded-[10px] flex items-center justify-center hover:bg-[var(--s2)] transition-colors focus-visible:outline-2 focus-visible:outline-[var(--gold2)]"
           >
             <BrandLogo variant="mark" size="sm" />
           </Link>
 
           {/* Navigation Icon Buttons */}
-          <nav aria-label="Main navigation rail" className="flex flex-col items-center space-y-1.5">
+          <nav aria-label={tr("Main navigation rail")} className="flex flex-col items-center space-y-1.5">
             {items.map((item) => {
               const hasChildren = item.children && item.children.length > 0
               const Icon = item.icon
@@ -73,7 +75,7 @@ export function IconRail({
                         <DropdownMenu.Trigger asChild>
                           <button
                             type="button"
-                            aria-label={item.label}
+                            aria-label={tr(item.label)}
                             className={cn(
                               "relative size-[44px] rounded-[10px] flex items-center justify-center transition-colors cursor-pointer",
                               isActive
@@ -99,7 +101,7 @@ export function IconRail({
                           sideOffset={10}
                           className="z-50 px-2.5 py-1 rounded-[6px] bg-[#0C0C0E] border border-[var(--line)] text-[12px] font-medium text-[var(--t1)] shadow-lg animate-in fade-in-0 zoom-in-95"
                         >
-                          {item.label}
+                          {tr(item.label)}
                         </Tooltip.Content>
                       </Tooltip.Portal>
                     </Tooltip.Root>
@@ -113,7 +115,7 @@ export function IconRail({
                         className="z-50 w-[200px] bg-[#0C0C0E] border border-[var(--line)] rounded-[20px] p-2 shadow-[0_20px_40px_rgba(0,0,0,0.6)] text-[var(--t1)] select-none focus:outline-none animate-in fade-in-50 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 duration-120"
                       >
                         <div className="px-3 py-1.5 text-[11px] font-semibold text-[var(--t3)] uppercase tracking-wider">
-                          {item.label}
+                          {tr(item.label)}
                         </div>
                         <div className="space-y-0.5">
                           {item.children!.map((child) => {
@@ -141,7 +143,7 @@ export function IconRail({
                                     />
                                   )}
                                   <span className={cn(isChildRowActive && "ps-2")}>
-                                    {child.label}
+                                    {tr(child.label)}
                                   </span>
                                 </Link>
                               </DropdownMenu.Item>
@@ -159,7 +161,7 @@ export function IconRail({
                   <Tooltip.Trigger asChild>
                     <Link
                       href={item.href || "#"}
-                      aria-label={item.label}
+                      aria-label={tr(item.label)}
                       className={cn(
                         "relative size-[44px] rounded-[10px] flex items-center justify-center transition-colors cursor-pointer",
                         isActive
@@ -183,7 +185,7 @@ export function IconRail({
                       sideOffset={10}
                       className="z-50 px-2.5 py-1 rounded-[6px] bg-[#0C0C0E] border border-[var(--line)] text-[12px] font-medium text-[var(--t1)] shadow-lg animate-in fade-in-0 zoom-in-95"
                     >
-                      {item.label}
+                      {tr(item.label)}
                     </Tooltip.Content>
                   </Tooltip.Portal>
                 </Tooltip.Root>
@@ -202,7 +204,7 @@ export function IconRail({
           >
             <button
               type="button"
-              aria-label="User account options"
+              aria-label={tr("User account options")}
               className="size-10 rounded-full bg-[var(--s3)] border border-[var(--line2)] hover:border-[var(--line3)] flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--gold2)]"
             >
               <span className="text-[12px] font-semibold text-[var(--t1)] uppercase">

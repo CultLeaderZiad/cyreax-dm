@@ -23,8 +23,10 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog"
+import { useTr } from "@/lib/i18n/useTr"
 
 function ConnectPortalContent() {
+  const { tr } = useTr()
   const searchParams = useSearchParams()
   const token = searchParams.get("token") || ""
 
@@ -39,7 +41,7 @@ function ConnectPortalContent() {
   // Connect Telegram bot
   const handleConnectTelegram = async () => {
     if (!tgToken.trim()) {
-      toast.error("Please provide a valid bot token from @BotFather")
+      toast.error(tr("Please provide a valid bot token from @BotFather"))
       return
     }
     if (!TELEGRAM_TOKEN_PATTERN.test(tgToken.trim())) {
@@ -63,7 +65,7 @@ function ConnectPortalContent() {
         toast.error(data.error || "Failed to connect Telegram bot")
       }
     } catch {
-      toast.error("Network error connecting Telegram bot")
+      toast.error(tr("Network error connecting Telegram bot"))
     } finally {
       setTgConnecting(false)
     }
@@ -118,13 +120,13 @@ function ConnectPortalContent() {
             </div>
             <div>
               <div className="font-semibold text-sm tracking-wide text-white">{BRAND.name}</div>
-              <div className="text-[11px] text-neutral-400">Client Onboarding Portal</div>
+              <div className="text-[11px] text-neutral-400">{tr("Client Onboarding Portal")}</div>
             </div>
           </div>
 
           <div className="flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full text-[11px] text-emerald-400 font-mono">
             <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Secure 72h Token Link</span>
+            <span>{tr("Secure 72h Token Link")}</span>
           </div>
         </div>
       </header>
@@ -134,13 +136,13 @@ function ConnectPortalContent() {
         <div className="space-y-2 text-center md:text-left">
           <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#c9974c] bg-[#c9974c]/10 border border-[#c9974c]/20 px-2.5 py-1 rounded-full">
             <Sparkles className="w-3 h-3" />
-            <span>Fast & Private Setup</span>
+            <span>{tr("Fast & Private Setup")}</span>
           </div>
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-white">
-            Connect Your Channels
+            {tr("Connect Your Channels")}
           </h1>
           <p className="text-neutral-400 text-sm max-w-2xl leading-relaxed">
-            Authorize your official business accounts below. You log in directly with Meta or Telegram; your agency never sees or stores your personal passwords.
+            {tr("Authorize your official business accounts below. You log in directly with Meta or Telegram; your agency never sees or stores your personal passwords.")}
           </p>
         </div>
 
@@ -165,11 +167,11 @@ function ConnectPortalContent() {
                     {isDone ? (
                       <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
                         <CheckCircle2 className="w-3 h-3" />
-                        Connected
+                        {tr("Connected")}
                       </span>
                     ) : (
                       <span className="text-[11px] text-neutral-500 border border-white/5 bg-white/5 px-2 py-0.5 rounded-full">
-                        Ready
+                        {tr("Ready")}
                       </span>
                     )}
                   </div>
@@ -213,15 +215,15 @@ function ConnectPortalContent() {
       <Dialog open={tgModalOpen} onOpenChange={setTgModalOpen}>
         <DialogContent className="sm:max-w-md bg-[#0e1017] border-white/10 text-white">
           <DialogHeader>
-            <DialogTitle className="text-sm font-semibold">Connect Telegram Bot</DialogTitle>
+            <DialogTitle className="text-sm font-semibold">{tr("Connect Telegram Bot")}</DialogTitle>
             <DialogDescription className="text-xs text-neutral-400">
-              Paste the HTTP API token provided by @BotFather on Telegram.
+              {tr("Paste the HTTP API token provided by @BotFather on Telegram.")}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-3 py-2">
             <div>
-              <label className="text-xs text-neutral-300 block mb-1">Bot Token</label>
+              <label className="text-xs text-neutral-300 block mb-1">{tr("Bot Token")}</label>
               <input
                 type="password"
                 value={tgToken}
@@ -231,13 +233,13 @@ function ConnectPortalContent() {
               />
             </div>
             <p className="text-[11px] text-neutral-400">
-              Open <a href="https://t.me/BotFather" target="_blank" rel="noreferrer" className="text-[#c9974c] underline">@BotFather</a> on Telegram, type <code className="bg-white/10 px-1 py-0.5 rounded text-[10px]">/newbot</code>, follow the prompts, and paste the API token here.
+              {tr("Open")} <a href="https://t.me/BotFather" target="_blank" rel="noreferrer" className="text-[#c9974c] underline">@BotFather</a> on Telegram, type <code className="bg-white/10 px-1 py-0.5 rounded text-[10px]">/newbot</code>, follow the prompts, and paste the API token here.
             </p>
           </div>
 
           <DialogFooter className="gap-2">
             <Button variant="secondary" size="sm" onClick={() => setTgModalOpen(false)}>
-              Cancel
+              {tr("Cancel")}
             </Button>
             <Button variant="default" size="sm" onClick={handleConnectTelegram} disabled={tgConnecting}>
               {tgConnecting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Save Bot"}

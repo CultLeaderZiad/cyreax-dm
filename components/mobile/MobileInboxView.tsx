@@ -9,6 +9,7 @@ import { ContactAvatar, avatarSrc } from "@/components/ui/ContactAvatar"
 import { ChannelBadge, type ChannelType } from "@/components/ui/ChannelBadge"
 import { displayName as getDisplayName } from "@/lib/ui/contactName"
 import { ConversationContextMenu } from "@/components/nav"
+import { useTr } from "@/lib/i18n/useTr"
 
 export interface ConversationSummary {
   id: string
@@ -66,6 +67,7 @@ export function MobileInboxView({
   loading = false,
   className,
 }: MobileInboxViewProps) {
+  const { tr } = useTr()
   const { accountId } = useInstagramSession()
   const [activeChip, setActiveChip] = useState<string>("all")
   const [searchQuery, setSearchQuery] = useState("")
@@ -108,8 +110,8 @@ export function MobileInboxView({
     { id: "all", label: `All ${totalCount}` },
     ...presentChannels.map((ch) => ({ id: `channel:${ch}`, label: `${channelLabels[ch] || ch} ${openList.filter((c) => (c.platform === "facebook" ? "messenger" : c.platform || "instagram") === ch).length}` })),
     { id: "unread", label: `Unread ${openList.filter((c) => c.unread).length}` },
-    { id: "mine", label: "Mine" },
-    { id: "ai", label: "AI handling" },
+    { id: "mine", label: tr("Mine") },
+    { id: "ai", label: tr("AI handling") },
   ]
 
   return (
@@ -117,14 +119,14 @@ export function MobileInboxView({
       {/* Top Header */}
       <div className="px-4 pt-4 pb-2.5 flex items-center justify-between border-b border-[var(--line)]/50 shrink-0">
         <h1 className="text-[24px] font-bold text-[var(--t1)] tracking-tight leading-none">
-          Inbox
+          {tr("Inbox")}
         </h1>
 
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => setSearchOpen(!searchOpen)}
-            aria-label="Search conversations"
+            aria-label={tr("Search conversations")}
             className="w-9 h-9 rounded-[8px] text-[var(--t2)] hover:text-[var(--t1)] hover:bg-[var(--s2)] flex items-center justify-center transition-colors cursor-pointer"
           >
             <Search className="w-4 h-4" />
@@ -133,7 +135,7 @@ export function MobileInboxView({
             <button
               type="button"
               onClick={onNewConversation}
-              aria-label="New conversation"
+              aria-label={tr("New conversation")}
               className="w-9 h-9 rounded-[8px] text-[var(--t2)] hover:text-[var(--t1)] hover:bg-[var(--s2)] flex items-center justify-center transition-colors cursor-pointer"
             >
               <Plus className="w-4 h-4" />
@@ -149,7 +151,7 @@ export function MobileInboxView({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search conversations..."
+            placeholder={tr("Search conversations...")}
             autoFocus
             className="w-full h-8 px-3 rounded-[6px] bg-[var(--s2)] border border-[var(--line)] text-[12.5px] text-[var(--t1)] placeholder:text-[var(--t4)] focus:outline-none focus:border-[var(--line2)]"
           />
@@ -194,7 +196,7 @@ export function MobileInboxView({
         ) : filteredList.length === 0 ? (
           /* Empty state */
           <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
-            <p className="text-[14px] font-medium text-[var(--t2)]">No conversations</p>
+            <p className="text-[14px] font-medium text-[var(--t2)]">{tr("No conversations")}</p>
             <p className="text-[12px] text-[var(--t3)] mt-1">
               {activeChip === "unread"
                 ? "You're all caught up on unread messages."
@@ -295,7 +297,7 @@ export function MobileInboxView({
                     {isUnread ? (
                       <span
                         className="size-2 rounded-full bg-[var(--blue)] shadow-xs"
-                        aria-label="Unread message"
+                        aria-label={tr("Unread message")}
                       />
                     ) : (
                       <span className="size-2 opacity-0" aria-hidden="true" />

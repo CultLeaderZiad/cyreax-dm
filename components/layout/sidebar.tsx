@@ -29,6 +29,7 @@ import { BrandLogo } from "@/components/ui/BrandLogo"
 import { useLanguage } from "@/lib/i18n/LanguageContext"
 import { WorkspaceSwitcher } from "@/components/layout/WorkspaceSwitcher"
 import { BRAND } from "@/lib/brand"
+import { useTr } from "@/lib/i18n/useTr"
 
 interface SidebarProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "role"> {
   username?: string
@@ -54,6 +55,7 @@ export function Sidebar({
   onNavigate,
   ...props
 }: SidebarProps) {
+  const { tr } = useTr()
   const pathname = usePathname()
   const { t, language, setLanguage } = useLanguage()
   const [userMenuOpen, setUserMenuOpen] = useState(false)
@@ -159,7 +161,7 @@ export function Sidebar({
           >
             <span className="flex items-center gap-2">
               <Search className="size-3.5 shrink-0" />
-              <span>Search or jump to...</span>
+              <span>{tr("Search or jump to...")}</span>
             </span>
             <kbd className="px-1.5 py-0.5 text-[10px] font-mono rounded-[4px] bg-[var(--s3)] border border-[var(--line2)] text-[var(--t3)]">
               ⌘K
@@ -174,8 +176,8 @@ export function Sidebar({
               const event = new KeyboardEvent("keydown", { key: "k", metaKey: true })
               window.dispatchEvent(event)
             }}
-            title="Search (⌘K)"
-            aria-label="Search (⌘K)"
+            title={tr("Search (⌘K)")}
+            aria-label={tr("Search (⌘K)")}
             className="size-8 rounded-[6px] bg-[var(--s2)] border border-[var(--line)] flex items-center justify-center text-[var(--t3)] hover:text-[var(--t1)] hover:border-[var(--line2)] transition-colors cursor-pointer"
           >
             <Search className="size-4 shrink-0" />
@@ -244,7 +246,7 @@ export function Sidebar({
         {!collapsed ? (
           <div className="pt-4 pb-1 px-2.5">
             <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--t4)]">
-              WORKSPACE
+              {tr("WORKSPACE")}
             </p>
           </div>
         ) : (
@@ -285,7 +287,7 @@ export function Sidebar({
             {!collapsed ? (
               <div className="pt-4 pb-1 px-2.5">
                 <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--t4)]">
-                  ADMIN
+                  {tr("ADMIN")}
                 </p>
               </div>
             ) : (
@@ -305,7 +307,7 @@ export function Sidebar({
               )}
             >
               <Shield className="size-4 shrink-0 text-[var(--t3)]" />
-              {!collapsed && <span>Admin overview</span>}
+              {!collapsed && <span>{tr("Admin overview")}</span>}
             </Link>
           </>
         )}
@@ -331,7 +333,7 @@ export function Sidebar({
             {/* Plan Usage Meter */}
             <div className="p-2.5 rounded-[8px] bg-[var(--s2)] border border-[var(--line)] space-y-1.5">
               <div className="flex items-center justify-between text-[11px]">
-                <span className="text-[var(--t2)]">AI replies</span>
+                <span className="text-[var(--t2)]">{tr("AI replies")}</span>
                 <span className="font-mono text-[var(--t1)] tabular-nums">
                   {usedReplies.toLocaleString()} / {maxReplies >= 1000 ? `${maxReplies / 1000}k` : maxReplies}
                 </span>
@@ -355,7 +357,7 @@ export function Sidebar({
           <button
             type="button"
             onClick={() => setUserMenuOpen(!userMenuOpen)}
-            aria-label="User account menu"
+            aria-label={tr("User account menu")}
             className={cn(
               "rounded-[8px] bg-[var(--s2)] border border-[var(--line)] hover:border-[var(--line2)] transition-colors cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-[var(--t1)]",
               collapsed ? "size-9 flex items-center justify-center p-0" : "w-full flex items-center justify-between p-2 text-start"
@@ -408,7 +410,7 @@ export function Sidebar({
                   onClick={() => setUserMenuOpen(false)}
                 >
                   <HelpCircle className="size-3.5 text-[var(--t3)]" />
-                  <span>Help & support</span>
+                  <span>{tr("Help & support")}</span>
                 </a>
               )}
 
@@ -422,7 +424,7 @@ export function Sidebar({
               >
                 <span className="flex items-center gap-2.5">
                   <Globe className="size-3.5 text-[var(--t3)]" />
-                  <span>Language</span>
+                  <span>{tr("Language")}</span>
                 </span>
                 <span className="text-[11px] font-medium text-[var(--gold)]">
                   {language === "ar" ? "English" : "عربي"}
@@ -440,7 +442,7 @@ export function Sidebar({
                 className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[4px] text-[12px] text-[var(--red)] hover:bg-[var(--redbg)] transition-colors cursor-pointer"
               >
                 <LogOut className="size-3.5 text-[var(--red)]" />
-                <span>Log out</span>
+                <span>{tr("Log out")}</span>
               </button>
             </div>
           )}

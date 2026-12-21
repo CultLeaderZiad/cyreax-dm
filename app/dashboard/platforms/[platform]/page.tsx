@@ -26,6 +26,7 @@ import ConnectPlatformEmptyState from "@/components/dashboard/ConnectPlatformEmp
 import { toast } from "sonner"
 import type { Automation } from "@/lib/types"
 import { ChannelBadge } from "@/components/ui/ChannelBadge"
+import { useTr } from "@/lib/i18n/useTr"
 
 const PLATFORM_CONFIG: Record<string, { name: string; color: string; icon: string; description: string }> = {
   instagram: {
@@ -64,6 +65,7 @@ const COLOR_MAP: Record<string, { bg: string; text: string; border: string; badg
 }
 
 export default function PlatformDashboardPage() {
+  const { tr, trf } = useTr()
   const params = useParams()
   const router = useRouter()
   const platform = params.platform as string
@@ -135,7 +137,7 @@ export default function PlatformDashboardPage() {
       }
     } catch (err) {
       console.error("Disconnect failed:", err)
-      toast.error("Failed to disconnect")
+      toast.error(tr("Failed to disconnect"))
     } finally {
       setDeletingId(null)
       setPendingDisconnect(null)
@@ -157,7 +159,7 @@ export default function PlatformDashboardPage() {
       <div className="p-8 max-w-5xl mx-auto space-y-6">
         <div className="text-center py-12">
           <AlertTriangle className="w-12 h-12 text-yellow-500 mx-auto mb-4" />
-          <h2 className="text-xl font-bold text-white mb-2">Unknown Platform</h2>
+          <h2 className="text-xl font-bold text-white mb-2">{tr("Unknown Platform")}</h2>
           <p className="text-neutral-400 text-sm mb-6">
             &quot;{platform}&quot; is not a supported platform.
           </p>
@@ -165,7 +167,7 @@ export default function PlatformDashboardPage() {
             href="/dashboard/connected-platforms"
             className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-lg text-sm transition-colors"
           >
-            <ArrowLeft className="w-4 h-4" /> Back to Connected Platforms
+            <ArrowLeft className="w-4 h-4" /> {tr("Back to Connected Platforms")}
           </Link>
         </div>
       </div>
@@ -221,7 +223,7 @@ export default function PlatformDashboardPage() {
             className="flex items-center gap-2 px-4 py-2 bg-[#e5a93c] hover:bg-[#d4952b] text-black rounded-lg text-sm font-bold transition-all"
           >
             <Zap className="w-4 h-4" />
-            New Rule
+            {tr("New Rule")}
           </Link>
         </div>
       </div>
@@ -231,7 +233,7 @@ export default function PlatformDashboardPage() {
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-bold text-white flex items-center gap-2">
             <CheckCircle2 className="w-5 h-5 text-green-400" />
-            Connected Accounts
+            {tr("Connected Accounts")}
           </h2>
           <span className={`text-xs px-2 py-1 rounded-full ${colors.badge}`}>
             {displayedConnections.length} account{displayedConnections.length !== 1 ? "s" : ""}
@@ -245,7 +247,10 @@ export default function PlatformDashboardPage() {
         {platform === "telegram" && (
           <div className="mt-4 space-y-2">
             <p className="text-xs text-neutral-400 leading-relaxed">
-              Telegram bot automations listen to incoming user messages, commands (e.g. <code>/start</code>, <code>/help</code>), and question keywords. Replies and AI Agent conversations stream instantly via Telegram Webhooks.
+              {trf("Telegram bot automations listen to incoming user messages, commands (e.g. {start}, {help}), and question keywords. Replies and AI Agent conversations stream instantly via Telegram Webhooks.", {
+                start: <code>/start</code>,
+                help: <code>/help</code>,
+              })}
             </p>
             <div className="flex items-center gap-2 pt-1 flex-wrap">
               <Link
@@ -264,7 +269,7 @@ export default function PlatformDashboardPage() {
                 href="/dashboard/ai-engine"
                 className="text-xs px-2.5 py-1.5 rounded-lg bg-[#e5a93c]/20 hover:bg-[#e5a93c]/30 text-[#e5a93c] transition-colors"
               >
-                Configure AI Agent for Telegram
+                {tr("Configure AI Agent for Telegram")}
               </Link>
             </div>
           </div>
@@ -319,14 +324,14 @@ export default function PlatformDashboardPage() {
         <Card className="p-5 bg-[#0b0b0a] border-white/10">
           <div className="flex items-center gap-2 mb-3">
             <Zap className="w-4 h-4 text-[#e5a93c]" />
-            <span className="text-xs text-neutral-500 uppercase tracking-wider">Automations</span>
+            <span className="text-xs text-neutral-500 uppercase tracking-wider">{tr("Automations")}</span>
           </div>
           <p className="text-2xl font-bold font-mono text-white">{platformAutomations.length}</p>
         </Card>
         <Card className="p-5 bg-[#0b0b0a] border-white/10">
           <div className="flex items-center gap-2 mb-3">
             <Activity className="w-4 h-4 text-green-400" />
-            <span className="text-xs text-neutral-500 uppercase tracking-wider">Active</span>
+            <span className="text-xs text-neutral-500 uppercase tracking-wider">{tr("Active")}</span>
           </div>
           <p className="text-2xl font-bold font-mono text-white">
             {platformAutomations.filter((a) => a.is_active).length}
@@ -335,7 +340,7 @@ export default function PlatformDashboardPage() {
         <Card className="p-5 bg-[#0b0b0a] border-white/10">
           <div className="flex items-center gap-2 mb-3">
             <MessageCircle className="w-4 h-4 text-blue-400" />
-            <span className="text-xs text-neutral-500 uppercase tracking-wider">Messages</span>
+            <span className="text-xs text-neutral-500 uppercase tracking-wider">{tr("Messages")}</span>
           </div>
           <p className="text-2xl font-bold font-mono text-white">
             {statsData?.metrics?.messagesSent || 0}
@@ -344,7 +349,7 @@ export default function PlatformDashboardPage() {
         <Card className="p-5 bg-[#0b0b0a] border-white/10">
           <div className="flex items-center gap-2 mb-3">
             <Users className="w-4 h-4 text-purple-400" />
-            <span className="text-xs text-neutral-500 uppercase tracking-wider">Audience</span>
+            <span className="text-xs text-neutral-500 uppercase tracking-wider">{tr("Audience")}</span>
           </div>
           <p className="text-2xl font-bold font-mono text-white">
             {statsData?.metrics?.audienceReached || 0}
@@ -360,7 +365,7 @@ export default function PlatformDashboardPage() {
             {config.name} Automations
           </h2>
           <Link href={`/dashboard/automations?platform=${platform}`} className="text-xs text-[#e5a93c] hover:underline">
-            View All →
+            {tr("View All →")}
           </Link>
         </div>
         {isLoading ? (
@@ -402,7 +407,7 @@ export default function PlatformDashboardPage() {
               href={`/dashboard/automations?platform=${platform}`}
               className="inline-flex items-center gap-2 px-4 py-2 bg-white/5 hover:bg-white/10 text-white rounded-lg text-xs transition-colors"
             >
-              <Zap className="w-3.5 h-3.5" /> Create First Rule
+              <Zap className="w-3.5 h-3.5" /> {tr("Create First Rule")}
             </Link>
           </div>
         )}
@@ -412,7 +417,7 @@ export default function PlatformDashboardPage() {
       <div className="rounded-2xl border border-white/10 bg-[#0b0b0a] p-6">
         <h2 className="text-lg font-bold text-white flex items-center gap-2 mb-5">
           <BarChart3 className="w-5 h-5 text-[#e5a93c]" />
-          Recent Activity
+          {tr("Recent Activity")}
         </h2>
         {isLoading ? (
           <div className="flex justify-center py-8">
@@ -445,18 +450,18 @@ export default function PlatformDashboardPage() {
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
         <Link href={`/dashboard/automations?platform=${platform}`} className="p-5 rounded-2xl border border-white/10 bg-[#0b0b0a] hover:border-white/20 transition-colors group">
           <Zap className="w-6 h-6 text-neutral-400 group-hover:text-[#e5a93c] mb-3 transition-colors" />
-          <p className="text-sm text-white font-medium">Automations</p>
+          <p className="text-sm text-white font-medium">{tr("Automations")}</p>
           <p className="text-xs text-neutral-500">Manage rules for {config.name}</p>
         </Link>
         <Link href={`/dashboard/inbox?platform=${platform}`} className="p-5 rounded-2xl border border-white/10 bg-[#0b0b0a] hover:border-white/20 transition-colors group">
           <MessageCircle className="w-6 h-6 text-neutral-400 group-hover:text-[#e5a93c] mb-3 transition-colors" />
-          <p className="text-sm text-white font-medium">Inbox</p>
+          <p className="text-sm text-white font-medium">{tr("Inbox")}</p>
           <p className="text-xs text-neutral-500">View {config.name} conversations</p>
         </Link>
         <Link href="/dashboard/connected-platforms" className="p-5 rounded-2xl border border-white/10 bg-[#0b0b0a] hover:border-white/20 transition-colors group">
           <Settings className="w-6 h-6 text-neutral-400 group-hover:text-[#e5a93c] mb-3 transition-colors" />
-          <p className="text-sm text-white font-medium">Settings</p>
-          <p className="text-xs text-neutral-500">Manage connections</p>
+          <p className="text-sm text-white font-medium">{tr("Settings")}</p>
+          <p className="text-xs text-neutral-500">{tr("Manage connections")}</p>
         </Link>
       </div>
 

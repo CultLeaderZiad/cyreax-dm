@@ -6,8 +6,10 @@ import { Pill } from "@/components/ui/Pill"
 import { Button } from "@/components/ui/button"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
+import { useTr } from "@/lib/i18n/useTr"
 
 export function ClientPortalSettingsSection() {
+  const { tr } = useTr()
   const [allowApprovals, setAllowApprovals] = useState(true)
   const [showLiveMetrics, setShowLiveMetrics] = useState(true)
   const [allowExports, setAllowExports] = useState(false)
@@ -27,10 +29,10 @@ export function ClientPortalSettingsSection() {
     <div className="space-y-8 select-none">
       <div className="space-y-1">
         <h1 className="text-[20px] font-bold text-[var(--t1)] tracking-tight">
-          Client portal
+          {tr("Client portal")}
         </h1>
         <p className="text-[12.5px] text-[var(--t2)]">
-          Configure what your brand clients can access and approve inside their dedicated view.
+          {tr("Configure what your brand clients can access and approve inside their dedicated view.")}
         </p>
       </div>
 
@@ -38,10 +40,10 @@ export function ClientPortalSettingsSection() {
         <div className="pt-2 grid grid-cols-1 md:grid-cols-[190px_1fr] gap-6 items-start">
           <div className="space-y-1">
             <h3 className="text-[13px] font-semibold text-[var(--t1)]">
-              Portal access
+              {tr("Portal access")}
             </h3>
             <p className="text-[11.5px] text-[var(--t3)] leading-relaxed">
-              Live link your clients use to monitor conversations and approve broadcasts.
+              {tr("Live link your clients use to monitor conversations and approve broadcasts.")}
             </p>
           </div>
 
@@ -52,27 +54,27 @@ export function ClientPortalSettingsSection() {
                   {portalUrl}
                 </span>
                 <span className="text-[11px] text-[var(--t3)] block">
-                  Protected with client magic-link and OTP verification.
+                  {tr("Protected with client magic-link and OTP verification.")}
                 </span>
               </div>
               <Pill variant="green" dot>
-                Live
+                {tr("Live")}
               </Pill>
             </div>
 
             {/* Permissions Toggles */}
             <div className="space-y-3 pt-2">
               <span className="text-[12px] font-semibold text-[var(--t1)] block">
-                Client capabilities
+                {tr("Client capabilities")}
               </span>
 
               <div className="rounded-lg border border-[var(--line)] bg-[var(--s2)]/40 p-3.5 flex items-center justify-between">
                 <div>
                   <span className="text-[12px] font-medium text-[var(--t1)] block">
-                    Broadcast approval workflow
+                    {tr("Broadcast approval workflow")}
                   </span>
                   <span className="text-[11px] text-[var(--t3)] block">
-                    Require client sign-off before sending promotional blasts.
+                    {tr("Require client sign-off before sending promotional blasts.")}
                   </span>
                 </div>
                 <button
@@ -97,10 +99,10 @@ export function ClientPortalSettingsSection() {
               <div className="rounded-lg border border-[var(--line)] bg-[var(--s2)]/40 p-3.5 flex items-center justify-between">
                 <div>
                   <span className="text-[12px] font-medium text-[var(--t1)] block">
-                    Live analytics dashboard
+                    {tr("Live analytics dashboard")}
                   </span>
                   <span className="text-[11px] text-[var(--t3)] block">
-                    Show real-time ROI, conversation volume, and sales metrics.
+                    {tr("Show real-time ROI, conversation volume, and sales metrics.")}
                   </span>
                 </div>
                 <button
@@ -128,10 +130,10 @@ export function ClientPortalSettingsSection() {
                 type="button"
                 variant="primary"
                 size="sm"
-                onClick={() => toast.success("Client portal settings updated")}
+                onClick={() => toast.success(tr("Client portal settings updated"))}
                 className="h-[30px] px-4 text-xs font-semibold"
               >
-                Save portal settings
+                {tr("Save portal settings")}
               </Button>
             </div>
           </div>

@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button"
 import { AlertCircle, Loader2, ChevronLeft, ChevronDown } from "lucide-react"
 import { toast } from "sonner"
 import { fetcher } from "@/lib/fetcher"
+import { useTr } from "@/lib/i18n/useTr"
 
 interface BillingUsageResponse {
   plan?: {
@@ -52,8 +53,9 @@ interface BillingUsageResponse {
 }
 
 function BillingLoadingSkeleton() {
+  const { tr } = useTr()
   return (
-    <div className="space-y-6 animate-pulse" aria-label="Loading billing information">
+    <div className="space-y-6 animate-pulse" aria-label={tr("Loading billing information")}>
       <div className="space-y-1">
         <div className="h-6 w-32 bg-[var(--s2)] rounded-[4px]" />
         <div className="h-4 w-72 bg-[var(--s2)] rounded-[4px]" />
@@ -71,6 +73,7 @@ function BillingLoadingSkeleton() {
 }
 
 function BillingPageContent() {
+  const { tr } = useTr()
   const router = useRouter()
   const [isUpgrading, setIsUpgrading] = useState(false)
   const { usage } = useWorkspaceUsage()
@@ -78,7 +81,7 @@ function BillingPageContent() {
   // Invoices event from the TopBar
   useEffect(() => {
     const handleInvoicesOpen = () => {
-      toast.info("Opening Invoices and payment receipts")
+      toast.info(tr("Opening Invoices and payment receipts"))
     }
 
     window.addEventListener("cyreax:open-invoices", handleInvoicesOpen)
@@ -120,7 +123,7 @@ function BillingPageContent() {
               Couldn&apos;t load billing
             </h3>
             <p className="text-[12.5px] text-[var(--t3)]">
-              We were unable to fetch your subscription status and billing information.
+              {tr("We were unable to fetch your subscription status and billing information.")}
             </p>
           </div>
           <Button
@@ -129,7 +132,7 @@ function BillingPageContent() {
             onClick={() => mutate()}
             className="h-[30px] px-4 text-[12px] font-medium"
           >
-            Retry
+            {tr("Retry")}
           </Button>
         </div>
       </div>
@@ -137,7 +140,7 @@ function BillingPageContent() {
   }
 
   // Real plan name: the plans row that was bought, else the entitlement plan.
-  const planName = data?.displayPlan?.name || data?.plan?.name || "No plan"
+  const planName = data?.displayPlan?.name || data?.plan?.name || tr("No plan")
   const status = data?.status || "active"
   const interval = data?.interval || null
 
@@ -199,10 +202,10 @@ function BillingPageContent() {
             className="flex items-center gap-1.5 text-[15px] font-semibold text-[var(--t1)] hover:text-[var(--gold)] transition-colors"
           >
             <ChevronLeft className="w-5 h-5 text-[var(--t2)]" />
-            <span>Billing</span>
+            <span>{tr("Billing")}</span>
           </Link>
           <div className="flex items-center gap-1 text-[13px] text-[var(--t2)] font-medium">
-            <span>{usage?.workspace?.name || "Workspace"}</span>
+            <span>{usage?.workspace?.name || tr("Workspace")}</span>
             <ChevronDown className="w-3.5 h-3.5 text-[var(--t3)]" />
           </div>
         </header>
@@ -214,7 +217,7 @@ function BillingPageContent() {
           {/* CURRENT PLAN */}
           <div className="space-y-2">
             <h2 className="text-[11px] font-mono uppercase tracking-[0.06em] text-[var(--t3)] font-semibold">
-              CURRENT PLAN
+              {tr("CURRENT PLAN")}
             </h2>
             <PlanCard />
           </div>
@@ -222,15 +225,15 @@ function BillingPageContent() {
           {/* PAYMENT: real options only (card everywhere, wallet/InstaPay in Egypt) */}
           <div className="space-y-2">
             <h2 className="text-[11px] font-mono uppercase tracking-[0.06em] text-[var(--t3)] font-semibold">
-              PAYMENT
+              {tr("PAYMENT")}
             </h2>
             <div className="rounded-[12px] border border-[var(--line)] bg-[var(--s1)] p-4 space-y-2 text-[13px] text-[var(--t2)]">
               {data?.paymentProvider === "whop" ? (
                 <>
-                  <p>Paid by card.</p>
+                  <p>{tr("Paid by card.")}</p>
                   {data?.manageUrl && (
                     <a href={data.manageUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--gold2)]">
-                      Manage subscription
+                      {tr("Manage subscription")}
                     </a>
                   )}
                 </>
@@ -252,10 +255,10 @@ function BillingPageContent() {
               ? data?.displayPlan?.id === targetPlan.id
                 ? `Renew ${targetPlan.name}`
                 : `Choose ${targetPlan.name}`
-              : "See plans"
+              : tr("See plans")
           }
           priceText={targetPrice ? `${targetPrice}/mo` : ""}
-          methodName={data?.egyptian ? "Card, e-wallet or InstaPay" : "Card"}
+          methodName={data?.egyptian ? "Card, e-wallet or InstaPay" : tr("Card")}
           loading={isUpgrading}
           onClick={handleContinuePayment}
         />
@@ -266,10 +269,10 @@ function BillingPageContent() {
         {/* Header */}
         <div className="space-y-1">
           <h1 className="text-[20px] font-bold text-[var(--t1)] tracking-tight">
-            Billing
+            {tr("Billing")}
           </h1>
           <p className="text-[12.5px] text-[var(--t3)]">
-            Your plan, usage and payments.
+            {tr("Your plan, usage and payments.")}
           </p>
         </div>
 
@@ -293,7 +296,7 @@ function BillingPageContent() {
             <PaymentMethodCard />
           ) : (
             <div className="rounded-xl border border-[var(--line)] bg-[var(--s1)] p-5 space-y-3">
-              <h3 className="text-[14px] font-semibold text-[var(--t1)]">Payment</h3>
+              <h3 className="text-[14px] font-semibold text-[var(--t1)]">{tr("Payment")}</h3>
               <p className="text-[12.5px] text-[var(--t2)]">
                 {data?.paymentProvider === "whop"
                   ? "Your card subscription: update the card, see receipts or cancel with Manage subscription."
@@ -306,7 +309,7 @@ function BillingPageContent() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center h-[34px] px-4 rounded-[6px] bg-[var(--gold)] text-black font-semibold text-[12px] hover:bg-[var(--gold2)]"
                 >
-                  Manage subscription
+                  {tr("Manage subscription")}
                 </a>
               )}
             </div>

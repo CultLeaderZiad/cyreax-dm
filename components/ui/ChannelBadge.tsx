@@ -7,6 +7,7 @@ import {
   TelegramIcon,
   WebChatIcon,
 } from "@/components/icons/PlatformIcons"
+import { useTr } from "@/lib/i18n/useTr"
 
 export type ChannelType = "instagram" | "facebook" | "messenger" | "telegram" | "webchat"
 
@@ -39,6 +40,7 @@ const channelMap: Record<string, { label: string; component: React.ComponentType
 }
 
 export function ChannelBadge({ channel, size = "sm", className, ...props }: ChannelBadgeProps) {
+  const { tr } = useTr()
   const normChannel = channel ? channel.toLowerCase() : "instagram"
   const conf = channelMap[normChannel] || {
     label: channel || "Chat",
@@ -51,7 +53,7 @@ export function ChannelBadge({ channel, size = "sm", className, ...props }: Chan
   return (
     <span
       role="img"
-      aria-label={conf.label}
+      aria-label={tr(conf.label)}
       className={cn(
         "inline-flex items-center justify-center shrink-0 select-none overflow-hidden rounded-full shadow-xs transition-transform hover:scale-105",
         size === "sm" && "w-[18px] h-[18px]",

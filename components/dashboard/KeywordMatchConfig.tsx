@@ -4,6 +4,7 @@ import React from "react"
 import { Loader2, Sparkles, MessageSquare } from "lucide-react"
 import { TagInput } from "@/components/ui/tag-input"
 import { cn } from "@/lib/utils"
+import { useTr } from "@/lib/i18n/useTr"
 
 interface KeywordMatchConfigProps {
   triggerSource: "comment" | "dm" | "story"
@@ -88,19 +89,20 @@ export function KeywordMatchConfig({
   setIncludeReplies,
   needsKeywords,
 }: KeywordMatchConfigProps) {
+  const { tr } = useTr()
   return (
     <div className="space-y-4 pt-3 border-t border-[var(--line)]">
       {triggerSource === "comment" ? (
         <div className="space-y-2">
-          <FieldLabel>Keywords to match</FieldLabel>
+          <FieldLabel>{tr("Keywords to match")}</FieldLabel>
           <p className="text-[11.5px] text-[var(--t3)]">
             What keyword triggers this DM?{" "}
-            <span className="text-[var(--gold)] font-medium">Keep empty to reply to every comment.</span>
+            <span className="text-[var(--gold)] font-medium">{tr("Keep empty to reply to every comment.")}</span>
           </p>
           <TagInput
             value={triggers}
             onChange={setTriggers}
-            placeholder="Type keyword, press Enter (e.g. price)"
+            placeholder={tr("Type keyword, press Enter (e.g. price)")}
           />
           {triggers.length > 0 && (
             <div className="mt-2">
@@ -115,7 +117,7 @@ export function KeywordMatchConfig({
                 ) : (
                   <Sparkles className="w-3.5 h-3.5 text-[var(--gold)]" />
                 )}
-                <span>Improve with AI</span>
+                <span>{tr("Improve with AI")}</span>
               </button>
 
               {keywordSuggestions.length > 0 && (
@@ -132,14 +134,14 @@ export function KeywordMatchConfig({
                           onClick={() => handleAcceptKeywords(s)}
                           className="text-[11px] font-semibold text-black bg-[var(--gold)] px-3 py-1 rounded-[5px] hover:brightness-105 cursor-pointer"
                         >
-                          Apply
+                          {tr("Apply")}
                         </button>
                         <button
                           type="button"
                           onClick={() => setKeywordSuggestions([])}
                           className="text-[11px] font-medium text-[var(--t3)] bg-[var(--s3)] px-3 py-1 rounded-[5px] hover:text-[var(--t1)] cursor-pointer"
                         >
-                          Dismiss
+                          {tr("Dismiss")}
                         </button>
                       </div>
                     </div>
@@ -183,7 +185,7 @@ export function KeywordMatchConfig({
                 ) : (
                   <Sparkles className="w-3.5 h-3.5 text-[var(--gold)]" />
                 )}
-                <span>Improve with AI</span>
+                <span>{tr("Improve with AI")}</span>
               </button>
 
               {keywordSuggestions.length > 0 && (
@@ -200,14 +202,14 @@ export function KeywordMatchConfig({
                           onClick={() => handleAcceptKeywords(s)}
                           className="text-[11px] font-semibold text-black bg-[var(--gold)] px-3 py-1 rounded-[5px] hover:brightness-105 cursor-pointer"
                         >
-                          Apply
+                          {tr("Apply")}
                         </button>
                         <button
                           type="button"
                           onClick={() => setKeywordSuggestions([])}
                           className="text-[11px] font-medium text-[var(--t3)] bg-[var(--s3)] px-3 py-1 rounded-[5px] hover:text-[var(--t1)] cursor-pointer"
                         >
-                          Dismiss
+                          {tr("Dismiss")}
                         </button>
                       </div>
                     </div>
@@ -222,7 +224,7 @@ export function KeywordMatchConfig({
       {triggerSource === "comment" && triggers.length > 0 && (
         <ToggleRow
           icon={<MessageSquare className="w-4 h-4" />}
-          title="Check replies to comments"
+          title={tr("Check replies to comments")}
           sub="Normally only primary post comments trigger replies"
           on={includeReplies}
           onToggle={() => setIncludeReplies(!includeReplies)}

@@ -15,6 +15,7 @@ import { ReelPostPicker } from "@/components/dashboard/ReelPostPicker"
 import { KeywordMatchConfig } from "@/components/dashboard/KeywordMatchConfig"
 import { ResponsePayloadConfig } from "@/components/dashboard/ResponsePayloadConfig"
 import { RulePreviewPhone } from "@/components/dashboard/RulePreviewPhone"
+import { useTr } from "@/lib/i18n/useTr"
 
 /* ============================================================
    PLATFORM STYLE PRESETS
@@ -167,6 +168,7 @@ interface CreateRuleFormProps {
 }
 
 export function CreateRuleForm({ userId, triggerSource, onSuccess, editRule, initialIntent, defaultPlatform }: CreateRuleFormProps) {
+  const { tr } = useTr()
   const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
   const isEditing = Boolean(editRule?.id && UUID_REGEX.test(String(editRule.id)))
   const [step, setStep] = useState(0)
@@ -267,10 +269,10 @@ export function CreateRuleForm({ userId, triggerSource, onSuccess, editRule, ini
         if (data.draft_response_content) {
            setMessageText(data.draft_response_content)
         }
-        toast.success("Form pre-filled based on your description!")
+        toast.success(tr("Form pre-filled based on your description!"))
       }
     } catch {
-      toast.error("Failed to parse your description")
+      toast.error(tr("Failed to parse your description"))
     }
     setParsingIntent(false)
   }
@@ -320,7 +322,7 @@ export function CreateRuleForm({ userId, triggerSource, onSuccess, editRule, ini
         toast.error(data.error || "Could not find post. Make sure the URL is public.")
       }
     } catch {
-      toast.error("Failed to resolve URL. Please verify your connection.")
+      toast.error(tr("Failed to resolve URL. Please verify your connection."))
     }
     setResolvingUrl(false)
   }
@@ -341,7 +343,7 @@ export function CreateRuleForm({ userId, triggerSource, onSuccess, editRule, ini
         toast.error(data.error)
       }
     } catch {
-      toast.error("Failed to generate keywords")
+      toast.error(tr("Failed to generate keywords"))
     }
     setGeneratingKeywords(false)
   }
@@ -375,7 +377,7 @@ export function CreateRuleForm({ userId, triggerSource, onSuccess, editRule, ini
         toast.error(data.error)
       }
     } catch {
-      toast.error("Failed to generate copy")
+      toast.error(tr("Failed to generate copy"))
     }
     setGeneratingCopy(false)
   }
@@ -574,7 +576,7 @@ export function CreateRuleForm({ userId, triggerSource, onSuccess, editRule, ini
       content.message = messageText
     } else if (type === "media") {
       if (mediaUrl && !mediaUrl.startsWith("https://")) {
-        toast.error("Media URL must use a secure HTTPS link.")
+        toast.error(tr("Media URL must use a secure HTTPS link."))
         setSaving(false)
         return
       }
@@ -628,7 +630,7 @@ export function CreateRuleForm({ userId, triggerSource, onSuccess, editRule, ini
         toast.error(errorData.error || "Could not save — try again")
       }
     } catch {
-      toast.error("Network error")
+      toast.error(tr("Network error"))
     } finally {
       setSaving(false)
     }
@@ -720,7 +722,7 @@ export function CreateRuleForm({ userId, triggerSource, onSuccess, editRule, ini
                     {ps.icon}
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-white">Direct Message Trigger</p>
+                    <p className="text-xs font-semibold text-white">{tr("Direct Message Trigger")}</p>
                     <p className="text-[11px] text-neutral-400">
                       Triggers automatically whenever an incoming message is received on your {ps.label} bot.
                     </p>
@@ -730,7 +732,7 @@ export function CreateRuleForm({ userId, triggerSource, onSuccess, editRule, ini
 
               {triggerSource === "story" && (
                 <div className="space-y-3">
-                  <FieldLabel>Select Story Interaction Type</FieldLabel>
+                  <FieldLabel>{tr("Select Story Interaction Type")}</FieldLabel>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     {([
                       { key: "mention" as const, icon: <AtSign className="w-5 h-5" />, label: "Mentions me", desc: "Tagged in a story" },
@@ -803,8 +805,8 @@ export function CreateRuleForm({ userId, triggerSource, onSuccess, editRule, ini
             <div className="space-y-6 animate-in fade-in slide-in-from-right-2 duration-300">
               <StepHeader
                 number={2}
-                title="Compose response message"
-                description="Pick the format and craft the message sent to prospects."
+                title={tr("Compose response message")}
+                description={tr("Pick the format and craft the message sent to prospects.")}
               />
               <ResponsePayloadConfig
                 triggerSource={triggerSource}
@@ -852,26 +854,26 @@ export function CreateRuleForm({ userId, triggerSource, onSuccess, editRule, ini
             <div className="space-y-6 animate-in fade-in slide-in-from-right-2 duration-300">
               <StepHeader
                 number={3}
-                title="Configure rules & name"
-                description="Finalize performance parameters and activate the automation."
+                title={tr("Configure rules & name")}
+                description={tr("Finalize performance parameters and activate the automation.")}
               />
 
               <div className="space-y-2">
-                <FieldLabel>Automation identifier name</FieldLabel>
+                <FieldLabel>{tr("Automation identifier name")}</FieldLabel>
                 <TextField value={name} onChange={setName} placeholder='e.g. "Free Ebook Download Trigger"' />
               </div>
 
               <div className="space-y-4">
-                <FieldLabel>Delivery options</FieldLabel>
+                <FieldLabel>{tr("Delivery options")}</FieldLabel>
                 {platform !== "telegram" && platform !== "webchat" && (
-                  <ToggleRow icon={<Lock className="w-5 h-5" />} title="Follow gate required" sub="Only followers get the payload. Non-followers get follow prompt first." on={checkFollow} onToggle={() => setCheckFollow(!checkFollow)} />
+                  <ToggleRow icon={<Lock className="w-5 h-5" />} title={tr("Follow gate required")} sub="Only followers get the payload. Non-followers get follow prompt first." on={checkFollow} onToggle={() => setCheckFollow(!checkFollow)} />
                 )}
-                <ToggleRow icon={<Eye className="w-5 h-5" />} title="Mimic active typing status" sub="Displays typing bubble indicators to look completely organic." on={typingIndicator} onToggle={() => setTypingIndicator(!typingIndicator)} />
+                <ToggleRow icon={<Eye className="w-5 h-5" />} title={tr("Mimic active typing status")} sub="Displays typing bubble indicators to look completely organic." on={typingIndicator} onToggle={() => setTypingIndicator(!typingIndicator)} />
 
-                <FieldLabel>Lead Capture Sequence (Pre-Delivery)</FieldLabel>
-                <ToggleRow icon={<Smile className="w-5 h-5" />} title="Ask for Name" sub="Capture the user's name first for personal, friendly follow-up." on={captureName} onToggle={() => setCaptureName(!captureName)} />
-                <ToggleRow icon={<Phone className="w-5 h-5" />} title="Ask for Phone Number" sub="Capture the mobile number before sending the payload." on={capturePhone} onToggle={() => setCapturePhone(!capturePhone)} />
-                <ToggleRow icon={<AtSign className="w-5 h-5" />} title="Ask for Email" sub="Capture the user's email address for confirmation and offers." on={captureEmail} onToggle={() => setCaptureEmail(!captureEmail)} />
+                <FieldLabel>{tr("Lead Capture Sequence (Pre-Delivery)")}</FieldLabel>
+                <ToggleRow icon={<Smile className="w-5 h-5" />} title={tr("Ask for Name")} sub="Capture the user's name first for personal, friendly follow-up." on={captureName} onToggle={() => setCaptureName(!captureName)} />
+                <ToggleRow icon={<Phone className="w-5 h-5" />} title={tr("Ask for Phone Number")} sub="Capture the mobile number before sending the payload." on={capturePhone} onToggle={() => setCapturePhone(!capturePhone)} />
+                <ToggleRow icon={<AtSign className="w-5 h-5" />} title={tr("Ask for Email")} sub="Capture the user's email address for confirmation and offers." on={captureEmail} onToggle={() => setCaptureEmail(!captureEmail)} />
 
                 {platform !== "telegram" && platform !== "webchat" && (
                   <div className="flex items-center justify-between p-4 rounded-2xl border border-white/10 bg-white/[0.01]">
@@ -880,8 +882,8 @@ export function CreateRuleForm({ userId, triggerSource, onSuccess, editRule, ini
                         <Timer className="w-4.5 h-4.5 text-neutral-400" />
                       </div>
                       <div>
-                        <p className="text-sm font-semibold text-white">Randomized delivery delay</p>
-                        <p className="text-[11px] text-neutral-500 mt-0.5">Waits before sending to simulate real human delays.</p>
+                        <p className="text-sm font-semibold text-white">{tr("Randomized delivery delay")}</p>
+                        <p className="text-[11px] text-neutral-500 mt-0.5">{tr("Waits before sending to simulate real human delays.")}</p>
                       </div>
                     </div>
                     <select
@@ -889,7 +891,7 @@ export function CreateRuleForm({ userId, triggerSource, onSuccess, editRule, ini
                       onChange={(e) => setDelaySeconds(Number(e.target.value))}
                       className="bg-black border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none hover:border-white/20 transition-all cursor-pointer"
                     >
-                      <option value={0}>Send Immediately</option>
+                      <option value={0}>{tr("Send Immediately")}</option>
                       <option value={3}>3s delay</option>
                       <option value={5}>5s delay</option>
                       <option value={10}>10s delay</option>
@@ -903,10 +905,10 @@ export function CreateRuleForm({ userId, triggerSource, onSuccess, editRule, ini
               <div className="rounded-xl border border-[var(--goldline)] bg-[var(--goldbg)] p-4 space-y-2">
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-3.5 h-3.5 text-[var(--gold)]" />
-                  <span className="text-xs font-mono text-[var(--gold)] font-medium">Rule logic summary</span>
+                  <span className="text-xs font-mono text-[var(--gold)] font-medium">{tr("Rule logic summary")}</span>
                 </div>
                 <p className="text-xs text-[var(--t2)] leading-relaxed">
-                  When <span className="text-[var(--t1)] font-semibold underline decoration-[var(--goldline)] decoration-2">{summary.who}</span>,
+                  {tr("When")} <span className="text-[var(--t1)] font-semibold underline decoration-[var(--goldline)] decoration-2">{summary.who}</span>,
                   {delaySeconds > 0 ? ` after a ${delaySeconds}s delay` : ""}
                   {typingIndicator ? ` (with typing indicator)` : ""}
                   {checkFollow ? ` if they follow you` : ""}
@@ -925,7 +927,7 @@ export function CreateRuleForm({ userId, triggerSource, onSuccess, editRule, ini
                 className="flex items-center gap-1.5 h-9 px-4 rounded-[7px] border border-[var(--line)] bg-[var(--s2)] text-[var(--t2)] hover:text-[var(--t1)] hover:bg-[var(--s3)] text-xs font-medium transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
-                Back
+                {tr("Back")}
               </button>
             ) : <div />}
 

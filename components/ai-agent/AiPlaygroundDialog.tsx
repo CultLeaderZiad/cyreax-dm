@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from "@/components/ui/button"
 import { Pill } from "@/components/ui/Pill"
 import { cn } from "@/lib/utils"
+import { useTr } from "@/lib/i18n/useTr"
 
 interface ChatTurn {
   role: "user" | "assistant"
@@ -22,6 +23,7 @@ export function AiPlaygroundDialog({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
+  const { tr } = useTr()
   const [messages, setMessages] = useState<ChatTurn[]>([
     {
       role: "assistant",
@@ -134,13 +136,13 @@ export function AiPlaygroundDialog({
             </div>
             <div>
               <DialogTitle className="text-sm font-semibold text-[var(--t1)] flex items-center gap-2">
-                <span>AI Agent Playground</span>
+                <span>{tr("AI Agent Playground")}</span>
                 <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-[var(--goldbg)] text-[var(--gold)] border border-[var(--goldline)] font-medium">
-                  Live Test
+                  {tr("Live Test")}
                 </span>
               </DialogTitle>
               <DialogDescription className="text-xs text-[var(--t3)]">
-                Tests response retrieval against your active workspace Q&A knowledge base.
+                {tr("Tests response retrieval against your active workspace Q&A knowledge base.")}
               </DialogDescription>
             </div>
           </div>
@@ -151,7 +153,7 @@ export function AiPlaygroundDialog({
               size="sm"
               onClick={handleReset}
               className="h-7 px-2 text-xs text-[var(--t3)] hover:text-[var(--t1)]"
-              title="Reset conversation"
+              title={tr("Reset conversation")}
             >
               <RefreshCw className="w-3.5 h-3.5" />
             </Button>
@@ -161,7 +163,7 @@ export function AiPlaygroundDialog({
         {/* Quick Suggestion Chips */}
         {suggestionChips.length > 0 && (
           <div className="px-4 py-2 border-b border-[var(--line)] bg-[var(--s1)] flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
-            <span className="text-[11px] text-[var(--t4)] shrink-0 font-medium">Quick test:</span>
+            <span className="text-[11px] text-[var(--t4)] shrink-0 font-medium">{tr("Quick test:")}</span>
             {suggestionChips.map((q, idx) => (
               <button
                 key={idx}
@@ -242,7 +244,7 @@ export function AiPlaygroundDialog({
                 <span className="w-1.5 h-1.5 rounded-full bg-[var(--gold)] animate-pulse" />
                 <span className="w-1.5 h-1.5 rounded-full bg-[var(--gold)] animate-pulse delay-100" />
                 <span className="w-1.5 h-1.5 rounded-full bg-[var(--gold)] animate-pulse delay-200" />
-                <span className="text-[11px] ms-1">Searching knowledge & thinking...</span>
+                <span className="text-[11px] ms-1">{tr("Searching knowledge & thinking...")}</span>
               </div>
             </div>
           )}
@@ -263,7 +265,7 @@ export function AiPlaygroundDialog({
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask a question (e.g. بكام الشحن، طرق الدفع)..."
+              placeholder={tr("Ask a question (e.g. بكام الشحن، طرق الدفع)...")}
               disabled={isLoading}
               className="flex-1 h-9 px-3.5 rounded-lg bg-[var(--s2)] border border-[var(--line)] text-xs text-[var(--t1)] placeholder:text-[var(--t4)] focus:outline-none focus:border-[var(--gold)] transition-colors"
             />
@@ -274,7 +276,7 @@ export function AiPlaygroundDialog({
               disabled={!input.trim() || isLoading}
               className="h-9 px-3.5 gap-1.5 text-xs font-medium"
             >
-              <span>Send</span>
+              <span>{tr("Send")}</span>
               <Send className="w-3.5 h-3.5" />
             </Button>
           </form>

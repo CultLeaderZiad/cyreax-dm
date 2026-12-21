@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { CheckCircle2, Loader2, RefreshCw } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { useTr } from "@/lib/i18n/useTr"
 
 type Phase = "confirming" | "active" | "timeout"
 
@@ -18,6 +19,7 @@ const GIVE_UP_MS = 120_000
  * dashboard.
  */
 export function PlanActivation() {
+  const { tr } = useTr()
   const [phase, setPhase] = useState<Phase>("confirming")
   const [planName, setPlanName] = useState<string | null>(null)
   const [lines, setLines] = useState<string[]>([])
@@ -65,8 +67,8 @@ export function PlanActivation() {
           <>
             <Loader2 className="mx-auto size-9 animate-spin text-[var(--gold)]" />
             <div className="space-y-1">
-              <h1 className="text-xl font-semibold">Confirming your payment</h1>
-              <p className="text-[13.5px] text-[var(--t2)]">This usually takes a few seconds. Please keep this page open.</p>
+              <h1 className="text-xl font-semibold">{tr("Confirming your payment")}</h1>
+              <p className="text-[13.5px] text-[var(--t2)]">{tr("This usually takes a few seconds. Please keep this page open.")}</p>
             </div>
           </>
         )}
@@ -76,7 +78,7 @@ export function PlanActivation() {
             <CheckCircle2 className="mx-auto size-10 text-emerald-400" />
             <div className="space-y-1">
               <h1 className="text-xl font-semibold">{planName ? `Welcome to ${planName}` : "Your plan is active"}</h1>
-              <p className="text-[13.5px] text-[var(--t2)]">Here is what you now have:</p>
+              <p className="text-[13.5px] text-[var(--t2)]">{tr("Here is what you now have:")}</p>
             </div>
             {lines.length > 0 && (
               <ul className="space-y-2 text-start text-[13.5px]">
@@ -89,7 +91,7 @@ export function PlanActivation() {
               </ul>
             )}
             <Button className="w-full" onClick={() => window.location.replace("/dashboard")}>
-              Open my dashboard
+              {tr("Open my dashboard")}
             </Button>
           </>
         )}
@@ -98,17 +100,17 @@ export function PlanActivation() {
           <>
             <RefreshCw className="mx-auto size-8 text-[var(--t3)]" />
             <div className="space-y-1">
-              <h1 className="text-xl font-semibold">Still waiting for confirmation</h1>
+              <h1 className="text-xl font-semibold">{tr("Still waiting for confirmation")}</h1>
               <p className="text-[13.5px] text-[var(--t2)]">
-                If you were charged, your plan activates as soon as the confirmation arrives. You can check again, or contact support and we will sort it out.
+                {tr("If you were charged, your plan activates as soon as the confirmation arrives. You can check again, or contact support and we will sort it out.")}
               </p>
             </div>
             <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
               <Button variant="secondary" onClick={() => setAttempt((n) => n + 1)}>
-                Check again
+                {tr("Check again")}
               </Button>
               <Button asChild variant="secondary">
-                <Link href="/dashboard/support">Contact support</Link>
+                <Link href="/dashboard/support">{tr("Contact support")}</Link>
               </Button>
             </div>
           </>

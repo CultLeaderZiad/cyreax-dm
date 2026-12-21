@@ -33,8 +33,10 @@ import { toast } from "sonner"
 import useSWR from "swr"
 import { fetcher } from "@/lib/fetcher"
 import { cn } from "@/lib/utils"
+import { useTr } from "@/lib/i18n/useTr"
 
 function AutomationsPageContent() {
+  const { tr } = useTr()
   const router = useRouter()
   const searchParams = useSearchParams()
   const { userId, isLoading: isSessionLoading } = useInstagramSession()
@@ -161,17 +163,17 @@ function AutomationsPageContent() {
         (prev) => (prev || []).map((a) => (a.id === rule.id ? { ...a, is_active: previous } : a)),
         false
       )
-      toast.error("Failed to update status")
+      toast.error(tr("Failed to update status"))
     }
   }
 
   const handleDeleteRule = async (id: string) => {
     if (id.startsWith("demo-")) {
-      toast.success("Automation removed")
+      toast.success(tr("Automation removed"))
       return
     }
     await fetch(`/api/automations?id=${id}`, { method: "DELETE" })
-    toast.success("Automation deleted")
+    toast.success(tr("Automation deleted"))
     mutateAutomations()
   }
 
@@ -219,7 +221,7 @@ function AutomationsPageContent() {
   if (!userId) {
     return (
       <div className="h-[calc(100vh-52px)] bg-[var(--bg)] p-6 flex items-center justify-center">
-        <ConnectPlatformEmptyState description="Connect a channel to create and manage automations." />
+        <ConnectPlatformEmptyState description={tr("Connect a channel to create and manage automations.")} />
       </div>
     )
   }
@@ -236,7 +238,7 @@ function AutomationsPageContent() {
             className="h-[30px] px-3 text-[12px] font-medium gap-1.5"
           >
             <BookOpen className="w-3.5 h-3.5 text-[var(--t3)]" />
-            <span>Templates</span>
+            <span>{tr("Templates")}</span>
           </Button>
 
           {userRole !== "viewer" && (
@@ -268,10 +270,10 @@ function AutomationsPageContent() {
           {/* Header */}
           <div className="space-y-1">
             <h1 className="text-[20px] font-bold text-[var(--t1)] tracking-tight">
-              Automations
+              {tr("Automations")}
             </h1>
             <p className="text-[12.5px] text-[var(--t2)]">
-              Rules that reply, tag and route conversations across every channel.
+              {tr("Rules that reply, tag and route conversations across every channel.")}
             </p>
           </div>
 
@@ -307,7 +309,7 @@ function AutomationsPageContent() {
                   mutateAutomations()
                   setShowCreateForm(false)
                   setEditRule(null)
-                  toast.success("Automation saved successfully")
+                  toast.success(tr("Automation saved successfully"))
                 }}
               />
             </div>
@@ -327,7 +329,7 @@ function AutomationsPageContent() {
                     : "bg-[var(--s2)] text-[var(--t3)] hover:text-[var(--t2)] border border-[var(--line)]"
                 )}
               >
-                <span>All</span>
+                <span>{tr("All")}</span>
                 <span className="font-mono text-[10.5px] opacity-80">{channelCounts.all}</span>
               </button>
 
@@ -343,7 +345,7 @@ function AutomationsPageContent() {
                 )}
               >
                 <ChannelBadge channel="instagram" size="sm" className="w-3.5 h-3.5 rounded-full" />
-                <span>Instagram</span>
+                <span>{tr("Instagram")}</span>
                 <span className="font-mono text-[10.5px] opacity-80">{channelCounts.instagram}</span>
               </button>
 
@@ -359,7 +361,7 @@ function AutomationsPageContent() {
                 )}
               >
                 <ChannelBadge channel="facebook" size="sm" className="w-3.5 h-3.5 rounded-full" />
-                <span>Facebook</span>
+                <span>{tr("Facebook")}</span>
                 <span className="font-mono text-[10.5px] opacity-80">{channelCounts.facebook}</span>
               </button>
 
@@ -375,7 +377,7 @@ function AutomationsPageContent() {
                 )}
               >
                 <ChannelBadge channel="telegram" size="sm" className="w-3.5 h-3.5 rounded-full" />
-                <span>Telegram</span>
+                <span>{tr("Telegram")}</span>
                 <span className="font-mono text-[10.5px] opacity-80">{channelCounts.telegram}</span>
               </button>
             </div>
@@ -450,9 +452,9 @@ function AutomationsPageContent() {
           ) : automations.length === 0 ? (
             <EmptyState
               icon={Layers}
-              badge="Automations"
-              title="No automations yet"
-              description="Start with a comment-to-DM rule to engage your followers."
+              badge={tr("Automations")}
+              title={tr("No automations yet")}
+              description={tr("Start with a comment-to-DM rule to engage your followers.")}
               action={{
                 label: "New automation",
                 onClick: () => setShowCreateForm(true),
@@ -481,10 +483,10 @@ function AutomationsPageContent() {
           <div className="space-y-3 pt-2">
             <div>
               <h3 className="text-[13px] font-semibold text-[var(--t1)]">
-                Start from a template
+                {tr("Start from a template")}
               </h3>
               <p className="text-[11.5px] text-[var(--t3)]">
-                Built for Egypt & GCC sellers
+                {tr("Built for Egypt & GCC sellers")}
               </p>
             </div>
 
@@ -521,10 +523,10 @@ function AutomationsPageContent() {
               </div>
               <div className="min-w-0">
                 <h4 className="text-[12.5px] font-semibold text-[var(--t1)] truncate">
-                  Tracked posts & ice breakers live here now
+                  {tr("Tracked posts & ice breakers live here now")}
                 </h4>
                 <p className="text-[11.5px] text-[var(--t3)] truncate">
-                  Paste a post link as a trigger. Comment sentiment shows on each rule, not on a separate empty tab.
+                  {tr("Paste a post link as a trigger. Comment sentiment shows on each rule, not on a separate empty tab.")}
                 </p>
               </div>
             </div>
@@ -535,11 +537,11 @@ function AutomationsPageContent() {
                 size="sm"
                 onClick={() => {
                   handleTypeFilter("ice_breaker")
-                  toast.info("Viewing ice breaker automations")
+                  toast.info(tr("Viewing ice breaker automations"))
                 }}
                 className="h-[28px] px-3 text-[11.5px] font-medium"
               >
-                Ice breakers
+                {tr("Ice breakers")}
               </Button>
 
               <Button
@@ -547,11 +549,11 @@ function AutomationsPageContent() {
                 size="sm"
                 onClick={() => {
                   setShowCreateForm(true)
-                  toast.info("Create a rule targeting a specific post link")
+                  toast.info(tr("Create a rule targeting a specific post link"))
                 }}
                 className="h-[28px] px-3 text-[11.5px] font-medium"
               >
-                Track a post
+                {tr("Track a post")}
               </Button>
             </div>
           </div>

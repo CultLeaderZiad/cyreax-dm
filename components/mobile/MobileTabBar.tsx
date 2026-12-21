@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation"
 import { MessageSquare, Zap, Sparkles, Users, MoreHorizontal } from "lucide-react"
 import { cn } from "@/lib/utils"
 import useSWR from "swr"
+import { useTr } from "@/lib/i18n/useTr"
 
 interface MobileTabBarProps {
   onOpenDrawer: () => void
@@ -18,6 +19,7 @@ export function MobileTabBar({
   unreadCount: overrideUnread,
   className,
 }: MobileTabBarProps) {
+  const { tr } = useTr()
   const pathname = usePathname()
 
   // Real unread count fetch
@@ -60,7 +62,7 @@ export function MobileTabBar({
 
   return (
     <nav
-      aria-label="Mobile Navigation"
+      aria-label={tr("Mobile Navigation")}
       className={cn(
         "fixed bottom-0 inset-x-0 z-40 bg-[var(--s1)]/95 backdrop-blur-md border-t border-[var(--line)] select-none md:hidden",
         className
@@ -124,11 +126,11 @@ export function MobileTabBar({
         <button
           type="button"
           onClick={onOpenDrawer}
-          aria-label="Open menu drawer"
+          aria-label={tr("Open menu drawer")}
           className="relative flex-1 min-w-[44px] min-h-[44px] flex flex-col items-center justify-center gap-1 text-[var(--t3)] hover:text-[var(--t2)] transition-colors group cursor-pointer"
         >
           <MoreHorizontal className="w-4 h-4 text-[var(--t3)] group-hover:text-[var(--t2)]" />
-          <span className="text-[10px] font-medium leading-none">More</span>
+          <span className="text-[10px] font-medium leading-none">{tr("More")}</span>
         </button>
       </div>
     </nav>

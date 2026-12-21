@@ -5,6 +5,7 @@ import { Pill } from "@/components/ui/Pill"
 import { Button } from "@/components/ui/button"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
 import { toast } from "sonner"
+import { useTr } from "@/lib/i18n/useTr"
 
 export interface PlanMetric {
   metric: string
@@ -60,6 +61,7 @@ export function CurrentPlanCard({
   cancelAtPeriodEnd = false,
   manageUrl = null,
 }: CurrentPlanCardProps) {
+  const { tr } = useTr()
   const [cancelOpen, setCancelOpen] = useState(false)
   const [cancelling, setCancelling] = useState(false)
 
@@ -81,7 +83,7 @@ export function CurrentPlanCard({
         toast.error(data.error || "Failed to cancel subscription")
       }
     } catch {
-      toast.error("Network error while scheduling cancellation")
+      toast.error(tr("Network error while scheduling cancellation"))
     } finally {
       setCancelling(false)
       setCancelOpen(false)
@@ -99,7 +101,7 @@ export function CurrentPlanCard({
             </h3>
             {status === "active" && (
               <Pill variant="green" dot>
-                Active
+                {tr("Active")}
               </Pill>
             )}
             {status === "trialing" && (
@@ -109,12 +111,12 @@ export function CurrentPlanCard({
             )}
             {status === "past_due" && (
               <Pill variant="red" dot>
-                Past due
+                {tr("Past due")}
               </Pill>
             )}
             {status === "expired" && (
               <Pill variant="red" dot>
-                Expired
+                {tr("Expired")}
               </Pill>
             )}
           </div>
@@ -165,7 +167,7 @@ export function CurrentPlanCard({
 
         {paymentProvider && (
           <div className="flex items-center justify-between text-[11.5px]">
-            <span className="text-[var(--t3)]">Paid with</span>
+            <span className="text-[var(--t3)]">{tr("Paid with")}</span>
             <span className="text-[var(--t1)] font-medium">
               {paymentProvider === "whop" ? "Card" : "E-wallet / InstaPay"}
             </span>
@@ -179,7 +181,7 @@ export function CurrentPlanCard({
 
         {priceText && (
           <div className="pt-2 border-t border-[var(--line)] flex items-center justify-between text-[11.5px]">
-            <span className="text-[var(--t3)]">Plan price</span>
+            <span className="text-[var(--t3)]">{tr("Plan price")}</span>
             <span className="font-mono font-medium text-[var(--gold2)] tabular-nums">
               <bdi>{priceText}</bdi>
             </span>
@@ -198,12 +200,12 @@ export function CurrentPlanCard({
               (() => {
                 const el = document.getElementById("plans-section")
                 if (el) el.scrollIntoView({ behavior: "smooth" })
-                else toast.info("Select a plan below to upgrade or modify your subscription")
+                else toast.info(tr("Select a plan below to upgrade or modify your subscription"))
               })
             }
             className="h-[28px] px-3 text-[11.5px] font-medium"
           >
-            Change plan
+            {tr("Change plan")}
           </Button>
 
         </div>
@@ -216,7 +218,7 @@ export function CurrentPlanCard({
             rel="noopener noreferrer"
             className="text-[11.5px] font-medium text-[var(--gold2)] hover:underline"
           >
-            Manage subscription
+            {tr("Manage subscription")}
           </a>
         ) : (
           <button
@@ -224,7 +226,7 @@ export function CurrentPlanCard({
             onClick={() => setCancelOpen(true)}
             className="text-[11.5px] text-[var(--t3)] hover:text-[var(--red)] transition-colors cursor-pointer"
           >
-            Cancel subscription
+            {tr("Cancel subscription")}
           </button>
         )}
       </div>

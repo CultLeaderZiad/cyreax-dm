@@ -26,6 +26,7 @@ import { toast } from "sonner"
 import type { ContactRecord } from "@/lib/contacts"
 import { ContactAvatar, avatarSrc } from "@/components/ui/ContactAvatar"
 import { displayName as getDisplayName } from "@/lib/ui/contactName"
+import { useTr } from "@/lib/i18n/useTr"
 
 type RailTab = "copilot" | "details" | "orders" | "notes"
 
@@ -69,6 +70,7 @@ export function CustomerCopilotRail({
   conversationId,
   onInsertText,
 }: CustomerCopilotRailProps) {
+  const { tr } = useTr()
   const contact = contactContext?.contact
   const [activeTab, setActiveTab] = useState<RailTab>("copilot")
   const [isAddingTag, setIsAddingTag] = useState(false)
@@ -208,7 +210,7 @@ export function CustomerCopilotRail({
         }),
       }).catch(() => {})
     }
-    toast.success("Internal note saved")
+    toast.success(tr("Internal note saved"))
   }
 
   // Safe display name without leaking internal IDs or raw payloads
@@ -275,7 +277,7 @@ export function CustomerCopilotRail({
           title={botPaused ? "AI is paused. Click to resume." : "AI is active. Click to pause."}
         >
           <span className={cn("w-1.5 h-1.5 rounded-full animate-pulse", botPaused ? "bg-[var(--red)]" : "bg-[var(--green)]")} />
-          <span>{botPaused ? "Paused" : "AI Active"}</span>
+          <span>{botPaused ? "Paused" : tr("AI Active")}</span>
         </button>
       </div>
 
@@ -292,7 +294,7 @@ export function CustomerCopilotRail({
           )}
         >
           <Sparkles className="w-3 h-3 text-[var(--gold)] shrink-0" />
-          <span>Copilot</span>
+          <span>{tr("Copilot")}</span>
         </button>
 
         <button
@@ -306,7 +308,7 @@ export function CustomerCopilotRail({
           )}
         >
           <User className="w-3 h-3 text-[var(--t2)] shrink-0" />
-          <span>Details</span>
+          <span>{tr("Details")}</span>
         </button>
 
         <button
@@ -320,7 +322,7 @@ export function CustomerCopilotRail({
           )}
         >
           <ShoppingCart className="w-3 h-3 text-[var(--t2)] shrink-0" />
-          <span>Orders</span>
+          <span>{tr("Orders")}</span>
         </button>
 
         <button
@@ -334,7 +336,7 @@ export function CustomerCopilotRail({
           )}
         >
           <FileText className="w-3 h-3 text-[var(--t2)] shrink-0" />
-          <span>Notes</span>
+          <span>{tr("Notes")}</span>
           {notes.length > 0 && (
             <span className="w-4 h-4 rounded-full bg-[var(--s3)] border border-[var(--line)] text-[9px] font-mono flex items-center justify-center text-[var(--t2)]">
               {notes.length}
@@ -362,7 +364,7 @@ export function CustomerCopilotRail({
                   onClick={onToggleBot}
                   className="text-[11px] font-medium text-[var(--gold)] hover:underline cursor-pointer"
                 >
-                  {botPaused ? "Resume AI" : "Pause AI"}
+                  {botPaused ? "Resume AI" : tr("Pause AI")}
                 </button>
               </div>
               <p className="text-[11px] text-[var(--t3)] leading-relaxed">
@@ -376,26 +378,26 @@ export function CustomerCopilotRail({
             <div className="space-y-2">
               <div className="flex items-center gap-1.5 text-[var(--gold)] font-semibold text-[11px] uppercase tracking-wider font-mono">
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>Conversation Insights</span>
+                <span>{tr("Conversation Insights")}</span>
               </div>
               <div className="p-3 rounded-[8px] bg-[var(--s2)] border border-[var(--line)] text-[11.5px] text-[var(--t2)] space-y-2">
                 <div className="flex items-start gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-[var(--gold)] mt-1.5 shrink-0" />
                   <span>
-                    Channel: <strong className="text-[var(--t1)] capitalize">{platform || "Chat"}</strong> direct messaging.
+                    {tr("Channel:")} <strong className="text-[var(--t1)] capitalize">{platform || "Chat"}</strong> direct messaging.
                   </span>
                 </div>
                 <div className="flex items-start gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-[var(--gold)] mt-1.5 shrink-0" />
                   <span>
-                    Lead status: <strong className="text-[var(--t1)]">{LEAD_STAGES.find((s) => s.id === stage)?.label}</strong>.
+                    {tr("Lead status:")} <strong className="text-[var(--t1)]">{tr(LEAD_STAGES.find((s) => s.id === stage)?.label || "")}</strong>.
                   </span>
                 </div>
                 {tags.length > 0 && (
                   <div className="flex items-start gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-[var(--gold)] mt-1.5 shrink-0" />
                     <span>
-                      Active interests: <strong className="text-[var(--t1)]">{tags.join(", ")}</strong>.
+                      {tr("Active interests:")} <strong className="text-[var(--t1)]">{tags.join(", ")}</strong>.
                     </span>
                   </div>
                 )}
@@ -405,7 +407,7 @@ export function CustomerCopilotRail({
             {/* Quick Composer Actions */}
             <div className="space-y-2">
               <span className="font-mono uppercase tracking-wider text-[var(--t3)] font-semibold text-[10.5px]">
-                Quick Actions
+                {tr("Quick Actions")}
               </span>
               <div className="space-y-1.5">
                 <button
@@ -414,12 +416,12 @@ export function CustomerCopilotRail({
                     if (onInsertText) {
                       onInsertText("Could you please share your delivery address and contact phone number?")
                     }
-                    toast.info("Address request inserted")
+                    toast.info(tr("Address request inserted"))
                   }}
                   className="w-full h-[32px] rounded-[6px] border border-[var(--line)] bg-[var(--s2)] hover:bg-[var(--s3)] text-[11.5px] font-medium text-[var(--t1)] flex items-center gap-2 px-2.5 transition-colors cursor-pointer text-start"
                 >
                   <MessageSquare className="w-3.5 h-3.5 text-[var(--t3)] shrink-0" />
-                  <span className="truncate">Request Shipping Details</span>
+                  <span className="truncate">{tr("Request Shipping Details")}</span>
                 </button>
               </div>
             </div>
@@ -433,10 +435,10 @@ export function CustomerCopilotRail({
             <div className="space-y-2">
               <div className="flex items-center justify-between text-[11px]">
                 <span className="font-mono uppercase tracking-wider text-[var(--t3)] font-semibold text-[10.5px]">
-                  Lead Stage
+                  {tr("Lead Stage")}
                 </span>
                 <span className="font-mono text-[11px] text-[var(--gold)]">
-                  {stage} / 4 · {LEAD_STAGES.find((s) => s.id === stage)?.label}
+                  {stage} / 4 · {tr(LEAD_STAGES.find((s) => s.id === stage)?.label || "")}
                 </span>
               </div>
               <div className="grid grid-cols-4 gap-1.5 pt-1">
@@ -459,7 +461,7 @@ export function CustomerCopilotRail({
             <div className="space-y-2 pt-2 border-t border-[var(--line)]">
               <div className="flex items-center justify-between text-[11px]">
                 <span className="font-mono uppercase tracking-wider text-[var(--t3)] font-semibold text-[10.5px]">
-                  Contact Tags
+                  {tr("Contact Tags")}
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
@@ -518,11 +520,11 @@ export function CustomerCopilotRail({
             {/* Contact Attributes Table */}
             <div className="space-y-2 pt-2 border-t border-[var(--line)]">
               <span className="font-mono uppercase tracking-wider text-[var(--t3)] font-semibold text-[10.5px]">
-                Attributes
+                {tr("Attributes")}
               </span>
               <div className="space-y-2 text-[12px]">
                 <div className="flex items-center justify-between">
-                  <span className="text-[var(--t3)]">Platform</span>
+                  <span className="text-[var(--t3)]">{tr("Platform")}</span>
                   <div className="flex items-center gap-1.5">
                     <ChannelBadge
                       channel={(platform || contact?.channel || "instagram") as ChannelType}
@@ -534,7 +536,7 @@ export function CustomerCopilotRail({
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <span className="text-[var(--t3)]">Source</span>
+                  <span className="text-[var(--t3)]">{tr("Source")}</span>
                   <span className="text-[var(--t1)] font-medium text-end truncate max-w-[170px]">
                     {sourceText}
                   </span>
@@ -542,7 +544,7 @@ export function CustomerCopilotRail({
 
                 {emailText && (
                   <div className="flex items-center justify-between">
-                    <span className="text-[var(--t3)]">Email</span>
+                    <span className="text-[var(--t3)]">{tr("Email")}</span>
                     <span className="text-[var(--t1)] font-mono text-[11px] text-end truncate max-w-[170px]">
                       {emailText}
                     </span>
@@ -551,7 +553,7 @@ export function CustomerCopilotRail({
 
                 {phoneText && (
                   <div className="flex items-center justify-between">
-                    <span className="text-[var(--t3)]">Phone</span>
+                    <span className="text-[var(--t3)]">{tr("Phone")}</span>
                     <span className="text-[var(--t1)] font-mono text-[11px] text-end truncate max-w-[170px]">
                       {phoneText}
                     </span>
@@ -559,7 +561,7 @@ export function CustomerCopilotRail({
                 )}
 
                 <div className="flex items-center justify-between">
-                  <span className="text-[var(--t3)]">External ID</span>
+                  <span className="text-[var(--t3)]">{tr("External ID")}</span>
                   <span className="font-mono text-[10.5px] text-[var(--t3)] text-end truncate max-w-[170px]">
                     {recipientId || "—"}
                   </span>
@@ -567,7 +569,7 @@ export function CustomerCopilotRail({
 
                 {contact?.first_seen_at && (
                   <div className="flex items-center justify-between">
-                    <span className="text-[var(--t3)]">First seen</span>
+                    <span className="text-[var(--t3)]">{tr("First seen")}</span>
                     <span className="font-mono text-[10.5px] text-[var(--t3)]">
                       {new Date(contact.first_seen_at).toLocaleDateString()}
                     </span>
@@ -584,9 +586,9 @@ export function CustomerCopilotRail({
             <div className="w-12 h-12 rounded-full bg-[var(--s2)] border border-[var(--line)] flex items-center justify-center mb-3">
               <ShoppingCart className="w-5 h-5 text-[var(--t3)]" />
             </div>
-            <h4 className="text-[13px] font-semibold text-[var(--t1)]">No orders yet</h4>
+            <h4 className="text-[13px] font-semibold text-[var(--t1)]">{tr("No orders yet")}</h4>
             <p className="text-[11.5px] text-[var(--t3)] mt-1.5 max-w-[220px] leading-relaxed">
-              Create a real checkout link from the catalog, then paste it into the conversation.
+              {tr("Create a real checkout link from the catalog, then paste it into the conversation.")}
             </p>
 
             <a
@@ -594,7 +596,7 @@ export function CustomerCopilotRail({
               className="mt-4 h-8 px-3 rounded-[6px] bg-[var(--gold)] text-black text-[11.5px] font-semibold hover:bg-[var(--gold2)] transition-colors cursor-pointer flex items-center gap-1.5 shadow-sm"
             >
               <ShoppingCart className="w-3.5 h-3.5" />
-              <span>Open catalog</span>
+              <span>{tr("Open catalog")}</span>
             </a>
           </div>
         )}
@@ -605,13 +607,13 @@ export function CustomerCopilotRail({
             {/* Note Input Composer */}
             <div className="space-y-2">
               <span className="font-mono uppercase tracking-wider text-[var(--t3)] font-semibold text-[10.5px]">
-                Internal Team Note
+                {tr("Internal Team Note")}
               </span>
               <textarea
                 rows={2}
                 value={newNoteInput}
                 onChange={(e) => setNewNoteInput(e.target.value)}
-                placeholder="Write a note about this customer (only visible to your team)..."
+                placeholder={tr("Write a note about this customer (only visible to your team)...")}
                 className="w-full p-2.5 text-[12px] bg-[var(--s2)] border border-[var(--line)] rounded-[6px] text-[var(--t1)] placeholder:text-[var(--t4)] focus:outline-none focus:border-[var(--line2)] resize-none"
               />
               <div className="flex justify-end">
@@ -622,7 +624,7 @@ export function CustomerCopilotRail({
                   className="h-7 px-2.5 rounded-[5px] bg-[var(--gold)] text-black text-[11px] font-medium hover:bg-[var(--gold2)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer flex items-center gap-1"
                 >
                   <Plus className="w-3 h-3" />
-                  <span>Save Note</span>
+                  <span>{tr("Save Note")}</span>
                 </button>
               </div>
             </div>
@@ -635,7 +637,7 @@ export function CustomerCopilotRail({
 
               {notes.length === 0 ? (
                 <div className="p-4 rounded-[6px] bg-[var(--s2)] border border-[var(--line)] text-center text-[11.5px] text-[var(--t3)]">
-                  No notes recorded yet. Add one above to keep your team synced.
+                  {tr("No notes recorded yet. Add one above to keep your team synced.")}
                 </div>
               ) : (
                 <div className="space-y-2">

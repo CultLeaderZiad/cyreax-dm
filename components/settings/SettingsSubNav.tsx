@@ -5,6 +5,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { useInstagramSession } from "@/hooks/use-instagram-session"
+import { useTr } from "@/lib/i18n/useTr"
 
 interface SubNavItem {
   id: string
@@ -52,6 +53,7 @@ const navGroups: SubNavGroup[] = [
 ]
 
 export function SettingsSubNav() {
+  const { tr } = useTr()
   const pathname = usePathname()
   const { role } = useInstagramSession()
 
@@ -62,13 +64,13 @@ export function SettingsSubNav() {
 
   return (
     <nav
-      aria-label="Settings"
+      aria-label={tr("Settings")}
       className="w-full md:w-[210px] shrink-0 border-b md:border-b-0 md:border-r border-[var(--line)] py-5 px-3 select-none space-y-5 overflow-y-auto"
     >
       {navGroups.filter((group) => !group.adminOnly || role === "admin").map((group) => (
-        <div key={group.title} className="space-y-1">
+        <div key={tr(group.title)} className="space-y-1">
           <span className="block px-2.5 text-[10.5px] font-mono uppercase tracking-wider text-[var(--t3)] font-medium">
-            {group.title}
+            {tr(group.title)}
           </span>
           <div className="space-y-0.5 pt-0.5">
             {group.items.map((item) => {
@@ -89,7 +91,7 @@ export function SettingsSubNav() {
                       : "text-[var(--t2)] hover:text-[var(--t1)] hover:bg-[var(--s2)]"
                   )}
                 >
-                  {item.label}
+                  {tr(item.label)}
                 </Link>
               )
             })}

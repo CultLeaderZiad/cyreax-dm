@@ -5,6 +5,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { ArrowRight, Sparkles, X } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { useTr } from "@/lib/i18n/useTr"
 
 interface BannerState {
   isActive: boolean
@@ -15,6 +16,7 @@ interface BannerState {
 }
 
 export function GlobalBanner() {
+  const { tr } = useTr()
   const pathname = usePathname()
   const [banner, setBanner] = useState<BannerState | null>(null)
   const [isVisible, setIsVisible] = useState(false)
@@ -69,7 +71,7 @@ export function GlobalBanner() {
               href={banner.link} 
               className="group inline-flex items-center gap-1 ms-2 px-2.5 py-0.5 rounded-full bg-[#e5a93c]/15 text-[#f3ba4f] hover:bg-[#e5a93c]/25 border border-[#e5a93c]/30 text-xs font-medium transition-colors"
             >
-              <span>Learn more</span>
+              <span>{tr("Learn more")}</span>
               <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
             </Link>
           )}
@@ -78,7 +80,7 @@ export function GlobalBanner() {
         <button 
           onClick={handleDismiss}
           className="flex-shrink-0 p-1 rounded-full hover:bg-white/10 transition-colors text-zinc-400 hover:text-zinc-200"
-          aria-label="Dismiss banner"
+          aria-label={tr("Dismiss banner")}
         >
           <X className="w-4 h-4" />
         </button>

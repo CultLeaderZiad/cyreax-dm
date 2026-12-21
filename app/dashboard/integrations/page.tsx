@@ -3,8 +3,10 @@
 import { useState } from "react"
 import useSWR from "swr"
 import { fetcher } from "@/lib/fetcher"
+import { useTr } from "@/lib/i18n/useTr"
 
 export default function IntegrationsPage() {
+  const { tr } = useTr()
   const hooks = useSWR("/api/integrations/webhooks", fetcher)
   const keys = useSWR("/api/integrations/keys", fetcher)
   const [url, setUrl] = useState("")
@@ -84,48 +86,48 @@ export default function IntegrationsPage() {
   return (
     <div className="p-4 md:p-8 max-w-3xl mx-auto space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-white">Integrations</h1>
-        <p className="text-sm text-neutral-400 mt-1">Outgoing events are signed and retried. Incoming calls use a workspace API key.</p>
+        <h1 className="text-2xl font-semibold text-white">{tr("Integrations")}</h1>
+        <p className="text-sm text-neutral-400 mt-1">{tr("Outgoing events are signed and retried. Incoming calls use a workspace API key.")}</p>
       </div>
       {note && <p className="text-sm text-neutral-300">{note}</p>}
       {secret && <p className="text-xs break-all text-amber-200">Signing secret: {secret}</p>}
       {token && <p className="text-xs break-all text-amber-200">API key: {token}</p>}
       <section className="border border-white/10 rounded-2xl p-4 space-y-2">
-        <h2 className="text-sm text-white">Outgoing webhook</h2>
+        <h2 className="text-sm text-white">{tr("Outgoing webhook")}</h2>
         <input className={field} value={url} onChange={(event) => setUrl(event.target.value)} />
-        <button type="button" className={button} onClick={addHook}>Add endpoint</button>
+        <button type="button" className={button} onClick={addHook}>{tr("Add endpoint")}</button>
         <ul className="text-xs text-neutral-400">{(hooks.data?.endpoints || []).map((hook: { id: string; url: string }) => <li key={hook.id}>{hook.url}</li>)}</ul>
       </section>
       <section className="border border-white/10 rounded-2xl p-4 space-y-2">
-        <h2 className="text-sm text-white">API key for n8n, Zapier, or Make</h2>
+        <h2 className="text-sm text-white">{tr("API key for n8n, Zapier, or Make")}</h2>
         <p className="text-xs text-neutral-500">POST /api/v1/contacts with Authorization: Bearer hx_live_…</p>
-        <button type="button" className={button} onClick={addKey}>Create key</button>
+        <button type="button" className={button} onClick={addKey}>{tr("Create key")}</button>
         <ul className="text-xs text-neutral-400">{(keys.data?.keys || []).map((key: { id: string; prefix: string; name: string }) => <li key={key.id}>{key.name} · {key.prefix}…</li>)}</ul>
       </section>
       <section className="border border-white/10 rounded-2xl p-4 space-y-2">
-        <h2 className="text-sm text-white">Google Sheets</h2>
-        <input className={field} placeholder="Spreadsheet id" value={sheet} onChange={(event) => setSheet(event.target.value)} />
-        <input className={field} placeholder="OAuth access token" value={sheetToken} onChange={(event) => setSheetToken(event.target.value)} />
-        <button type="button" className={button} onClick={saveSheets}>Save and export leads</button>
+        <h2 className="text-sm text-white">{tr("Google Sheets")}</h2>
+        <input className={field} placeholder={tr("Spreadsheet id")} value={sheet} onChange={(event) => setSheet(event.target.value)} />
+        <input className={field} placeholder={tr("OAuth access token")} value={sheetToken} onChange={(event) => setSheetToken(event.target.value)} />
+        <button type="button" className={button} onClick={saveSheets}>{tr("Save and export leads")}</button>
       </section>
       <section className="border border-white/10 rounded-2xl p-4 space-y-2">
-        <h2 className="text-sm text-white">HubSpot</h2>
-        <input className={field} placeholder="Private app token" value={hubspot} onChange={(event) => setHubspot(event.target.value)} />
-        <button type="button" className={button} onClick={saveHubspot}>Save and sync contacts</button>
+        <h2 className="text-sm text-white">{tr("HubSpot")}</h2>
+        <input className={field} placeholder={tr("Private app token")} value={hubspot} onChange={(event) => setHubspot(event.target.value)} />
+        <button type="button" className={button} onClick={saveHubspot}>{tr("Save and sync contacts")}</button>
       </section>
       <section className="border border-white/10 rounded-2xl p-4 space-y-2">
-        <h2 className="text-sm text-white">Paymob</h2>
-        <input className={field} placeholder="API key" value={paymobKey} onChange={(event) => setPaymobKey(event.target.value)} />
-        <input className={field} placeholder="HMAC secret" value={paymobHmac} onChange={(event) => setPaymobHmac(event.target.value)} />
-        <input className={field} placeholder="Integration id" value={integrationId} onChange={(event) => setIntegrationId(event.target.value)} />
-        <input className={field} placeholder="Iframe id" value={iframeId} onChange={(event) => setIframeId(event.target.value)} />
-        <button type="button" className={button} onClick={savePaymob}>Save Paymob</button>
+        <h2 className="text-sm text-white">{tr("Paymob")}</h2>
+        <input className={field} placeholder={tr("API key")} value={paymobKey} onChange={(event) => setPaymobKey(event.target.value)} />
+        <input className={field} placeholder={tr("HMAC secret")} value={paymobHmac} onChange={(event) => setPaymobHmac(event.target.value)} />
+        <input className={field} placeholder={tr("Integration id")} value={integrationId} onChange={(event) => setIntegrationId(event.target.value)} />
+        <input className={field} placeholder={tr("Iframe id")} value={iframeId} onChange={(event) => setIframeId(event.target.value)} />
+        <button type="button" className={button} onClick={savePaymob}>{tr("Save Paymob")}</button>
       </section>
       <section className="border border-white/10 rounded-2xl p-4 space-y-2">
-        <h2 className="text-sm text-white">Stripe</h2>
-        <input className={field} placeholder="Secret key" value={stripeKey} onChange={(event) => setStripeKey(event.target.value)} />
-        <input className={field} placeholder="Webhook secret" value={stripeWebhook} onChange={(event) => setStripeWebhook(event.target.value)} />
-        <button type="button" className={button} onClick={saveStripe}>Save Stripe</button>
+        <h2 className="text-sm text-white">{tr("Stripe")}</h2>
+        <input className={field} placeholder={tr("Secret key")} value={stripeKey} onChange={(event) => setStripeKey(event.target.value)} />
+        <input className={field} placeholder={tr("Webhook secret")} value={stripeWebhook} onChange={(event) => setStripeWebhook(event.target.value)} />
+        <button type="button" className={button} onClick={saveStripe}>{tr("Save Stripe")}</button>
       </section>
     </div>
   )

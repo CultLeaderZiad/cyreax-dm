@@ -18,6 +18,7 @@ import { useLanguage } from "@/lib/i18n/LanguageContext"
 import { MobileNav } from "@/components/layout/mobile-nav"
 import { useInstagramSession } from "@/hooks/use-instagram-session"
 import { ConversationContextMenu } from "@/components/nav"
+import { useTr } from "@/lib/i18n/useTr"
 
 interface ConversationListProps {
   userId: string
@@ -67,6 +68,7 @@ function getInitials(name: string): string {
 }
 
 export function ConversationList({ userId, selectedId, onSelect }: ConversationListProps) {
+  const { tr } = useTr()
   const { language } = useLanguage()
   const isAr = language === "ar"
   const { username, profilePic, email, role, logout, accountId } = useInstagramSession()
@@ -252,8 +254,8 @@ export function ConversationList({ userId, selectedId, onSelect }: ConversationL
       <div className="p-3 border-b border-[var(--line)] flex flex-col gap-2.5 shrink-0 bg-[var(--bg)]">
         {/* One inbox per channel: pick Instagram, Messenger, Telegram... or see them all */}
         {channelTabs.length > 0 && (
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[12px]" role="tablist" aria-label="Channels">
-            {[{ value: "all", label: isAr ? "الكل" : "All", total: rawConversations.length, unread: rawConversations.filter((c: any) => c.unread && isOpen(c)).length }, ...channelTabs].map((tab) => {
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[12px]" role="tablist" aria-label={tr("Channels")}>
+            {[{ value: "all", label: isAr ? "الكل" : tr("All"), total: rawConversations.length, unread: rawConversations.filter((c: any) => c.unread && isOpen(c)).length }, ...channelTabs].map((tab) => {
               const active = selectedChannel === tab.value
               return (
                 <button
@@ -304,9 +306,9 @@ export function ConversationList({ userId, selectedId, onSelect }: ConversationL
           {[
             { id: "open", label: isAr ? "مفتوح" : "Open", count: counts.open },
             { id: "needs_human", label: isAr ? "تدخل بشري" : "Needs human", count: counts.needsHuman },
-            { id: "mine", label: isAr ? "خاص بي" : "Mine", count: counts.mine },
+            { id: "mine", label: isAr ? "خاص بي" : tr("Mine"), count: counts.mine },
             { id: "unassigned", label: isAr ? "غير معين" : "Unassigned", count: counts.unassigned },
-            { id: "ai", label: isAr ? "الذكاء الاصطناعي" : "AI handling", count: counts.ai },
+            { id: "ai", label: isAr ? "الذكاء الاصطناعي" : tr("AI handling"), count: counts.ai },
             { id: "done", label: isAr ? "منتهي" : "Done", count: counts.done },
           ].map((tab) => {
             const isActive = activeTab === tab.id
@@ -472,7 +474,7 @@ export function ConversationList({ userId, selectedId, onSelect }: ConversationL
                     <div className="flex items-center gap-1.5 flex-wrap">
                       {isAiHandling && (
                         <Pill variant="green" icon={<Sparkles className="w-2.5 h-2.5" />}>
-                          AI active
+                          {tr("AI active")}
                         </Pill>
                       )}
                       {isBotPaused && (

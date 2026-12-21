@@ -8,8 +8,10 @@ import { FrontBackground } from "@/components/layout/FrontBackground"
 import { PasswordInput } from "@/components/ui/password-input"
 import { BrandLogo } from "@/components/ui/BrandLogo"
 import Link from "next/link"
+import { useTr } from "@/lib/i18n/useTr"
 
 export default function UpdatePasswordPage() {
+  const { tr } = useTr()
   const [password, setPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
   const [error, setError] = useState<string | null>(null)
@@ -59,8 +61,8 @@ export default function UpdatePasswordPage() {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="text-center space-y-4 max-w-md p-8">
-          <h1 className="text-2xl font-bold text-red-500">Application Configuration Error</h1>
-          <p className="text-neutral-400">This application is not properly configured. Please contact the administrator.</p>
+          <h1 className="text-2xl font-bold text-red-500">{tr("Application Configuration Error")}</h1>
+          <p className="text-neutral-400">{tr("This application is not properly configured. Please contact the administrator.")}</p>
         </div>
       </div>
     )
@@ -104,13 +106,13 @@ export default function UpdatePasswordPage() {
           <div className="flex justify-center mb-1">
             <BrandLogo variant="wordmark" size="md" />
           </div>
-          <h2 className="text-2xl font-bold text-white">Invalid or Expired Link</h2>
-          <p className="text-zinc-400 text-xs mt-1">The password reset link has expired or is invalid. Please request a new one.</p>
+          <h2 className="text-2xl font-bold text-white">{tr("Invalid or Expired Link")}</h2>
+          <p className="text-zinc-400 text-xs mt-1">{tr("The password reset link has expired or is invalid. Please request a new one.")}</p>
           <button 
             onClick={() => router.push("/forgot-password")}
             className="mt-6 w-full justify-center rounded-xl bg-[#e5a93c] hover:bg-[#d4952b] py-2.5 px-4 text-xs font-bold uppercase tracking-wider font-mono-ui text-black cursor-pointer shadow-lg shadow-[#e5a93c]/20"
           >
-            Request New Link
+            {tr("Request New Link")}
           </button>
         </div>
       </div>
@@ -129,16 +131,16 @@ export default function UpdatePasswordPage() {
             <BrandLogo variant="wordmark" size="md" />
           </div>
           <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-white">
-            Update your password
+            {tr("Update your password")}
           </h2>
           <p className="mt-1.5 text-xs text-zinc-400">
-            Enter your new password below.
+            {tr("Enter your new password below.")}
           </p>
         </div>
         
         {success ? (
           <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-4 text-xs text-emerald-400 leading-relaxed text-center">
-            Your password has been successfully updated! Redirecting to your dashboard...
+            {tr("Your password has been successfully updated! Redirecting to your dashboard...")}
           </div>
         ) : (
           <form className="mt-6 space-y-5" onSubmit={handleUpdatePassword}>
@@ -151,13 +153,13 @@ export default function UpdatePasswordPage() {
             <div className="space-y-3">
               <div>
                 <label htmlFor="password" className="sr-only">
-                  New Password
+                  {tr("New Password")}
                 </label>
                 <PasswordInput
                   id="password"
                   name="password"
                   required
-                  placeholder="New Password"
+                  placeholder={tr("New Password")}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
@@ -165,13 +167,13 @@ export default function UpdatePasswordPage() {
               
               <div>
                 <label htmlFor="confirmPassword" className="sr-only">
-                  Confirm Password
+                  {tr("Confirm Password")}
                 </label>
                 <PasswordInput
                   id="confirmPassword"
                   name="confirmPassword"
                   required
-                  placeholder="Confirm Password"
+                  placeholder={tr("Confirm Password")}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                 />

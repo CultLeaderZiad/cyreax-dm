@@ -493,3 +493,60 @@ html[dir="rtl"] .font-mono-ui {
   background: rgba(232, 184, 74, 0.35);
   color: #FFF8E6;
 }
+
+/* ─── Readable type scale (Arabic + English) ───
+   Arabic glyphs render visually smaller than Latin ones at the same size, and the
+   uppercase / wide-tracking label style only works for Latin. These rules keep the
+   hierarchy clear in both languages without touching every component. */
+
+/* Tiny labels never go below a readable size. */
+[class*="text-\[8px\]"],
+[class*="text-\[9px\]"],
+[class*="text-\[10px\]"] {
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+html[dir="rtl"] {
+  /* Cairo's x-height is smaller than Geist's, so scale the whole root a little. */
+  font-size: 104%;
+}
+
+html[dir="rtl"] body {
+  line-height: 1.7;
+  letter-spacing: 0;
+  font-feature-settings: "kern", "liga", "calt";
+  text-rendering: optimizeLegibility;
+}
+
+/* Arabic has no letter case and joins letters, so spacing/uppercase would break words. */
+html[dir="rtl"] .uppercase,
+html[dir="rtl"] [class*="tracking-"] {
+  text-transform: none !important;
+  letter-spacing: normal !important;
+}
+
+html[dir="rtl"] [class*="text-\[8px\]"],
+html[dir="rtl"] [class*="text-\[9px\]"],
+html[dir="rtl"] [class*="text-\[10px\]"],
+html[dir="rtl"] [class*="text-\[11px\]"] {
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+html[dir="rtl"] [class*="text-\[12px\]"] {
+  font-size: 13px;
+}
+
+/* Headings: tighter line-height reads better for large Arabic text. */
+html[dir="rtl"] h1 { line-height: 1.35; }
+html[dir="rtl"] h2,
+html[dir="rtl"] h3 { line-height: 1.45; }
+
+/* Code blocks stay Latin and left-to-right inside Arabic text. */
+html[dir="rtl"] code,
+html[dir="rtl"] kbd,
+html[dir="rtl"] pre {
+  font-family: var(--font-geist-mono), ui-monospace, monospace !important;
+  unicode-bidi: plaintext;
+}

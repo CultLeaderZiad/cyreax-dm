@@ -19,6 +19,7 @@ import {
 } from "lucide-react"
 import * as Dialog from "@radix-ui/react-dialog"
 import { SlideMenu, SETTINGS_SLIDE_ITEMS, type SlideMenuItem } from "./SlideMenu"
+import { useTr } from "@/lib/i18n/useTr"
 
 export interface MobileTabBarProps {
   className?: string
@@ -39,6 +40,7 @@ export function MobileTabBar({
   userRole,
   onLogout,
 }: MobileTabBarProps) {
+  const { tr } = useTr()
   const pathname = usePathname()
   const [moreOpen, setMoreOpen] = useState(false)
 
@@ -104,7 +106,7 @@ export function MobileTabBar({
   return (
     <>
       <nav
-        aria-label="Mobile navigation tab bar"
+        aria-label={tr("Mobile navigation tab bar")}
         className={cn(
           "md:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--s1)] border-t border-[var(--line)] flex items-stretch justify-around px-2 pb-[env(safe-area-inset-bottom,0px)] select-none",
           className
@@ -139,7 +141,7 @@ export function MobileTabBar({
                   </span>
                 )}
               </div>
-              <span className="text-[10px] font-medium leading-none">{tab.label}</span>
+              <span className="text-[10px] font-medium leading-none">{tr(tab.label)}</span>
             </Link>
           )
         })}
@@ -160,7 +162,7 @@ export function MobileTabBar({
             />
           )}
           <MoreHorizontal className="size-[20px]" />
-          <span className="text-[10px] font-medium leading-none">More</span>
+          <span className="text-[10px] font-medium leading-none">{tr("More")}</span>
         </button>
       </nav>
 
@@ -184,7 +186,7 @@ export function MobileTabBar({
               <Dialog.Close asChild>
                 <button
                   type="button"
-                  aria-label="Close"
+                  aria-label={tr("Close")}
                   className="size-7 rounded-[8px] bg-[var(--s2)] hover:bg-[var(--s3)] text-[var(--t3)] hover:text-[var(--t1)] flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <X className="size-4" />
@@ -195,7 +197,7 @@ export function MobileTabBar({
             <div className="flex justify-center">
               <SlideMenu
                 items={moreMenuItems}
-                title="Navigation & Settings"
+                title={tr("Navigation & Settings")}
                 className="w-full max-w-[400px] border-0 shadow-none bg-transparent p-0"
                 onClose={() => setMoreOpen(false)}
               />

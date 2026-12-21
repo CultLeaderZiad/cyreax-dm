@@ -3,6 +3,7 @@
 import React from "react"
 import { useWorkspaceUsage } from "@/hooks/use-workspace-usage"
 import { cn } from "@/lib/utils"
+import { useTr } from "@/lib/i18n/useTr"
 
 interface PlanCardProps {
   planName?: string
@@ -66,6 +67,7 @@ export function PlanCard({
   meters,
   className,
 }: PlanCardProps) {
+  const { tr } = useTr()
   const { usage, isLoading } = useWorkspaceUsage()
 
   // Use props if provided, otherwise real usage data from single source of truth
@@ -142,22 +144,22 @@ export function PlanCard({
       {/* 2x2 Grid of Meters */}
       <div className="grid grid-cols-2 gap-x-6 gap-y-4 pt-1">
         <MeterItem
-          label="AI replies"
+          label={tr("AI replies")}
           used={displayMeters.aiReplies.used}
           limit={displayMeters.aiReplies.limit}
         />
         <MeterItem
-          label="Channels"
+          label={tr("Channels")}
           used={displayMeters.channels.used}
           limit={displayMeters.channels.limit}
         />
         <MeterItem
-          label="Contacts"
+          label={tr("Contacts")}
           used={displayMeters.contacts.used}
           limit={displayMeters.contacts.limit}
         />
         <MeterItem
-          label="Seats"
+          label={tr("Seats")}
           used={displayMeters.seats.used}
           limit={displayMeters.seats.limit}
         />

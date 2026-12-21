@@ -13,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { useTr } from "@/lib/i18n/useTr"
 
 interface ApiKeyItem {
   id: string
@@ -23,6 +24,7 @@ interface ApiKeyItem {
 }
 
 export function ApiKeysSettingsSection() {
+  const { tr } = useTr()
   const [keys, setKeys] = useState<ApiKeyItem[]>([
     {
       id: "1",
@@ -71,10 +73,10 @@ export function ApiKeysSettingsSection() {
     <div className="space-y-8 select-none">
       <div className="space-y-1">
         <h1 className="text-[20px] font-bold text-[var(--t1)] tracking-tight">
-          API keys
+          {tr("API keys")}
         </h1>
         <p className="text-[12.5px] text-[var(--t2)]">
-          Manage REST API secret keys used for webhook signing, Zapier integrations, and custom CRM syncs.
+          {tr("Manage REST API secret keys used for webhook signing, Zapier integrations, and custom CRM syncs.")}
         </p>
       </div>
 
@@ -82,10 +84,10 @@ export function ApiKeysSettingsSection() {
         <div className="pt-2 grid grid-cols-1 md:grid-cols-[190px_1fr] gap-6 items-start">
           <div className="space-y-2">
             <h3 className="text-[13px] font-semibold text-[var(--t1)]">
-              Secret keys
+              {tr("Secret keys")}
             </h3>
             <p className="text-[11.5px] text-[var(--t3)] leading-relaxed">
-              Keys provide full API access to all workspaces under your agency. Do not share publicly.
+              {tr("Keys provide full API access to all workspaces under your agency. Do not share publicly.")}
             </p>
             <Button
               variant="primary"
@@ -98,25 +100,25 @@ export function ApiKeysSettingsSection() {
               className="h-[28px] text-[11.5px] gap-1"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>Generate key</span>
+              <span>{tr("Generate key")}</span>
             </Button>
           </div>
 
           <div className="rounded-xl border border-[var(--line)] bg-[var(--s1)] overflow-hidden shadow-xs">
             {keys.length === 0 ? (
               <div className="py-8 text-center text-[12.5px] text-[var(--t3)]">
-                No active API keys found.
+                {tr("No active API keys found.")}
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-start text-[12px] border-collapse" aria-label="API keys table">
+                <table className="w-full text-start text-[12px] border-collapse" aria-label={tr("API keys table")}>
                   <thead>
                     <tr className="border-b border-[var(--line)] bg-[var(--s2)]/40 font-mono text-[10.5px] uppercase tracking-wider text-[var(--t3)]">
-                      <th scope="col" className="py-2.5 px-4 font-medium">Name</th>
-                      <th scope="col" className="py-2.5 px-3 font-medium">Key Prefix</th>
-                      <th scope="col" className="py-2.5 px-3 font-medium">Created</th>
-                      <th scope="col" className="py-2.5 px-3 font-medium">Last used</th>
-                      <th scope="col" className="py-2.5 px-4 font-medium text-end"><span className="sr-only">Actions</span></th>
+                      <th scope="col" className="py-2.5 px-4 font-medium">{tr("Name")}</th>
+                      <th scope="col" className="py-2.5 px-3 font-medium">{tr("Key Prefix")}</th>
+                      <th scope="col" className="py-2.5 px-3 font-medium">{tr("Created")}</th>
+                      <th scope="col" className="py-2.5 px-3 font-medium">{tr("Last used")}</th>
+                      <th scope="col" className="py-2.5 px-4 font-medium text-end"><span className="sr-only">{tr("Actions")}</span></th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--line)]">
@@ -136,7 +138,7 @@ export function ApiKeysSettingsSection() {
                         </td>
                         <td className="py-3 px-4 text-end">
                           <HoldToConfirm
-                            label="Hold to revoke"
+                            label={tr("Hold to revoke")}
                             confirmingLabel="Revoking..."
                             onConfirm={() => handleRevokeKey(k.id, k.name)}
                             className="h-[26px] text-[11px] px-2.5"
@@ -171,7 +173,7 @@ export function ApiKeysSettingsSection() {
                 <span className="font-mono text-[12px] text-[var(--gold2)] break-all select-all">
                   {generatedKey}
                 </span>
-                <CopyButton value={generatedKey} label="API key" className="shrink-0" />
+                <CopyButton value={generatedKey} label={tr("API key")} className="shrink-0" />
               </div>
               <DialogFooter>
                 <Button
@@ -180,7 +182,7 @@ export function ApiKeysSettingsSection() {
                   onClick={() => setCreateOpen(false)}
                   className="h-[30px] text-xs"
                 >
-                  Done
+                  {tr("Done")}
                 </Button>
               </DialogFooter>
             </div>
@@ -188,7 +190,7 @@ export function ApiKeysSettingsSection() {
             <form onSubmit={handleGenerateKey} className="space-y-4 py-2">
               <div className="space-y-1.5">
                 <label htmlFor="key-name-input" className="text-[11.5px] text-[var(--t2)] font-medium">
-                  Key name
+                  {tr("Key name")}
                 </label>
                 <input
                   id="key-name-input"
@@ -209,7 +211,7 @@ export function ApiKeysSettingsSection() {
                   onClick={() => setCreateOpen(false)}
                   className="h-[30px] text-xs"
                 >
-                  Cancel
+                  {tr("Cancel")}
                 </Button>
                 <Button
                   type="submit"
@@ -217,7 +219,7 @@ export function ApiKeysSettingsSection() {
                   size="sm"
                   className="h-[30px] text-xs"
                 >
-                  Create key
+                  {tr("Create key")}
                 </Button>
               </DialogFooter>
             </form>

@@ -18,6 +18,7 @@ import { OnboardingBanner } from "@/components/onboarding/OnboardingBanner"
 import { PendingReview } from "@/components/onboarding/PendingReview"
 import { AwaitingAccess } from "@/components/onboarding/AwaitingAccess"
 import { gateReason as gateReasonFor } from "@/lib/billing/gate"
+import { useTr } from "@/lib/i18n/useTr"
 
 function MobileTabBarWrapper({
     username,
@@ -50,6 +51,7 @@ export default function DashboardShell({
 }: {
     children: React.ReactNode
 }) {
+  const { tr } = useTr()
     const {
         username,
         profilePic,
@@ -152,15 +154,15 @@ export default function DashboardShell({
                     </div>
                     
                     <div className="space-y-1">
-                        <h2 className="text-[18px] font-semibold text-[var(--t1)]">Access suspended</h2>
+                        <h2 className="text-[18px] font-semibold text-[var(--t1)]">{tr("Access suspended")}</h2>
                         <p className="text-[13px] text-[var(--t2)]">
-                            Your account has been administrative banned.
+                            {tr("Your account has been administrative banned.")}
                         </p>
                     </div>
 
                     {bannedReason && (
                         <div className="bg-[var(--s2)] border border-[var(--line2)] rounded-[8px] p-3 text-start">
-                            <span className="text-[11px] font-mono text-[var(--red)] block mb-1">Reason:</span>
+                            <span className="text-[11px] font-mono text-[var(--red)] block mb-1">{tr("Reason:")}</span>
                             <p className="text-[12px] text-[var(--t2)] font-mono">{bannedReason}</p>
                         </div>
                     )}
@@ -170,7 +172,7 @@ export default function DashboardShell({
                             onClick={logout}
                             className="w-full bg-[var(--redbg)] border border-[rgba(242,85,90,0.25)] hover:bg-red-500/20 text-[var(--red)] text-[12.5px] font-medium py-2 rounded-[6px] transition-colors cursor-pointer"
                         >
-                            Log out of account
+                            {tr("Log out of account")}
                         </button>
                     </div>
                 </div>
@@ -217,7 +219,7 @@ export default function DashboardShell({
                             <button
                                 type="button"
                                 onClick={() => setMobileDrawerOpen(true)}
-                                aria-label="Open navigation drawer"
+                                aria-label={tr("Open navigation drawer")}
                                 className="w-8 h-8 rounded-[6px] text-[var(--t2)] hover:text-[var(--t1)] hover:bg-[var(--s2)] flex items-center justify-center transition-colors cursor-pointer"
                             >
                                 <Menu className="w-5 h-5" />
@@ -249,13 +251,13 @@ export default function DashboardShell({
                     {instagramReconnectRequired && (
                         <div className="mx-4 mt-4 md:mx-6 rounded-[8px] border border-[rgba(245,165,36,0.30)] bg-[var(--amberbg)] px-4 py-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                             <p className="text-[12.5px] text-[var(--amber)]">
-                                Instagram needs to be reconnected. Automations stay paused until Meta accepts a new login.
+                                {tr("Instagram needs to be reconnected. Automations stay paused until Meta accepts a new login.")}
                             </p>
                             <a
                                 href="/api/instagram/auth"
                                 className="shrink-0 rounded-[6px] bg-[var(--amber)] px-3 py-1.5 text-[11.5px] font-semibold text-black hover:opacity-90 transition-opacity"
                             >
-                                Reconnect Instagram
+                                {tr("Reconnect Instagram")}
                             </a>
                         </div>
                     )}

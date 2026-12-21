@@ -33,6 +33,7 @@ import {
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 import Link from "next/link"
+import { useTr } from "@/lib/i18n/useTr"
 
 const FLOW_TEMPLATES = [
   {
@@ -82,6 +83,7 @@ const TRIGGER_LABELS: Record<string, string> = {
 }
 
 export default function FlowsPage() {
+  const { tr } = useTr()
   const router = useRouter()
   const { data, error, mutate, isLoading } = useSWR("/api/flows", fetcher)
   const [search, setSearch] = useState("")
@@ -94,7 +96,7 @@ export default function FlowsPage() {
   const flows = Array.isArray(data?.flows) ? data.flows : []
   const channelsInUse: string[] = Array.from(new Set(flows.map((f: any) => String(f.channel || "instagram"))))
   const channelFilters = [
-    { id: "all", label: "All channels" },
+    { id: "all", label: tr("All channels") },
     ...channelsInUse.map((id) => ({ id, label: CHANNEL_LABELS[id] || id })),
   ]
 
@@ -119,7 +121,7 @@ export default function FlowsPage() {
       }
     } catch {
       setBusy(false)
-      toast.error("Network error creating flow")
+      toast.error(tr("Network error creating flow"))
     }
   }
 
@@ -136,10 +138,10 @@ export default function FlowsPage() {
         <div className="flex items-center justify-between flex-wrap gap-4 pt-1">
           <div className="space-y-1">
             <h1 className="text-[20px] font-bold text-[var(--t1)] tracking-tight">
-              Visual Flows
+              {tr("Visual Flows")}
             </h1>
             <p className="text-[12.5px] text-[var(--t3)]">
-              Build drag-and-drop conversation funnels and automated branching logic.
+              {tr("Build drag-and-drop conversation funnels and automated branching logic.")}
             </p>
           </div>
 
@@ -151,7 +153,7 @@ export default function FlowsPage() {
               className="h-[32px] px-3.5 text-[12px] font-medium gap-1.5 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>Create flow</span>
+              <span>{tr("Create flow")}</span>
             </Button>
           </div>
         </div>
@@ -159,21 +161,21 @@ export default function FlowsPage() {
         {/* Stats Summary Bar */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {[
-            { label: "Total Flows", value: String(flows.length), change: "Configured" },
+            { label: tr("Total Flows"), value: String(flows.length), change: tr("Configured") },
             {
-              label: "Live & Active",
+              label: tr("Live & Active"),
               value: String(flows.filter((f: any) => f.status === "live").length),
-              change: "Serving customers",
+              change: tr("Serving customers"),
             },
             {
-              label: "Drafts",
+              label: tr("Drafts"),
               value: String(flows.filter((f: any) => f.status !== "live").length),
-              change: "Not published yet",
+              change: tr("Not published yet"),
             },
             {
-              label: "Channels in use",
+              label: tr("Channels in use"),
               value: String(channelsInUse.length),
-              change: channelsInUse.map((id) => CHANNEL_LABELS[id] || id).join(", ") || "None yet",
+              change: channelsInUse.map((id) => CHANNEL_LABELS[id] || id).join(", ") || tr("None yet"),
             },
           ].map((stat, idx) => (
             <div
@@ -213,7 +215,7 @@ export default function FlowsPage() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search flows..."
+              placeholder={tr("Search flows...")}
               className="w-full h-8 ps-8 pe-3 bg-[var(--s1)] border border-[var(--line)] rounded-lg text-xs text-[var(--t1)] placeholder:text-[var(--t4)] focus:outline-none focus:border-[var(--gold)]"
             />
           </div>
@@ -230,23 +232,23 @@ export default function FlowsPage() {
         {!isLoading && error && (
           <div role="alert" className="rounded-xl border border-[var(--line)] bg-[var(--s1)] p-4 text-sm text-[var(--t2)] flex items-center justify-between gap-3">
             <span>Could not load your flows. {String((error as Error).message || "")}</span>
-            <Button variant="secondary" size="sm" onClick={() => mutate()}>Retry</Button>
+            <Button variant="secondary" size="sm" onClick={() => mutate()}>{tr("Retry")}</Button>
           </div>
         )}
         {!isLoading && !error && data?.migration_required && (
           <div role="alert" className="rounded-xl border border-[var(--goldline)] bg-[var(--goldbg)] p-4 text-sm text-[var(--t1)]">
-            Flows are not set up on this database yet. Run the flows migration, then reload.
+            {tr("Flows are not set up on this database yet. Run the flows migration, then reload.")}
           </div>
         )}
         {!isLoading && !error && !data?.migration_required && flows.length === 0 && (
           <div className="rounded-xl border border-dashed border-[var(--line)] p-8 text-center space-y-2">
-            <p className="text-sm font-semibold text-[var(--t1)]">No flows yet</p>
-            <p className="text-xs text-[var(--t3)]">Create one, or start from a template below.</p>
+            <p className="text-sm font-semibold text-[var(--t1)]">{tr("No flows yet")}</p>
+            <p className="text-xs text-[var(--t3)]">{tr("Create one, or start from a template below.")}</p>
           </div>
         )}
         {!isLoading && flows.length > 0 && filteredFlows.length === 0 && (
           <div className="rounded-xl border border-dashed border-[var(--line)] p-6 text-center text-xs text-[var(--t3)]">
-            No flow matches this search or channel.
+            {tr("No flow matches this search or channel.")}
           </div>
         )}
 
@@ -295,7 +297,7 @@ export default function FlowsPage() {
                     asChild
                     className="h-7 text-xs font-medium cursor-pointer"
                   >
-                    <Link href={`/dashboard/flows/${flow.id}`}>Edit Canvas</Link>
+                    <Link href={`/dashboard/flows/${flow.id}`}>{tr("Edit Canvas")}</Link>
                   </Button>
                 </div>
               </div>
@@ -307,7 +309,7 @@ export default function FlowsPage() {
         <div className="space-y-3 pt-2">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-[var(--gold)]" />
-            <h3 className="text-sm font-semibold text-[var(--t1)]">Quick-start templates</h3>
+            <h3 className="text-sm font-semibold text-[var(--t1)]">{tr("Quick-start templates")}</h3>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {FLOW_TEMPLATES.map((tmpl, idx) => (
@@ -331,7 +333,7 @@ export default function FlowsPage() {
                     onClick={() => createFlow(tmpl.name, tmpl.channel)}
                     className="h-6 text-xs text-[var(--gold)] hover:text-[var(--gold2)] hover:bg-[var(--goldbg)] px-2 gap-1"
                   >
-                    <span>Use template</span>
+                    <span>{tr("Use template")}</span>
                     <ArrowRight className="w-3 h-3" />
                   </Button>
                 </div>
@@ -347,16 +349,16 @@ export default function FlowsPage() {
           <DialogHeader>
             <DialogTitle className="text-sm font-semibold flex items-center gap-2">
               <Workflow className="w-4 h-4 text-[var(--gold)]" />
-              <span>Create New Flow</span>
+              <span>{tr("Create New Flow")}</span>
             </DialogTitle>
             <DialogDescription className="text-xs text-[var(--t3)]">
-              Build an automated conversation tree with nodes, triggers, and branches.
+              {tr("Build an automated conversation tree with nodes, triggers, and branches.")}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-3.5 py-2">
             <div>
-              <label className="text-xs text-[var(--t3)] block mb-1">Flow Name</label>
+              <label className="text-xs text-[var(--t3)] block mb-1">{tr("Flow Name")}</label>
               <input
                 type="text"
                 value={newFlowName}
@@ -367,15 +369,15 @@ export default function FlowsPage() {
             </div>
 
             <div>
-              <label className="text-xs text-[var(--t3)] block mb-1">Target Channel</label>
+              <label className="text-xs text-[var(--t3)] block mb-1">{tr("Target Channel")}</label>
               <select
                 value={newFlowChannel}
                 onChange={(e) => setNewFlowChannel(e.target.value)}
                 className="w-full h-8 px-3 rounded-lg bg-[var(--s2)] border border-[var(--line)] text-xs text-[var(--t1)] focus:outline-none focus:border-[var(--gold)]"
               >
-                <option value="instagram">Instagram</option>
-                <option value="messenger">Messenger</option>
-                <option value="telegram">Telegram</option>
+                <option value="instagram">{tr("Instagram")}</option>
+                <option value="messenger">{tr("Messenger")}</option>
+                <option value="telegram">{tr("Telegram")}</option>
               </select>
             </div>
           </div>
@@ -387,7 +389,7 @@ export default function FlowsPage() {
               onClick={() => setIsNewOpen(false)}
               className="h-8 text-xs cursor-pointer"
             >
-              Cancel
+              {tr("Cancel")}
             </Button>
             <Button
               variant="default"
