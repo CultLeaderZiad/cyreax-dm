@@ -1,3 +1,4 @@
+import { useId } from "react"
 import React from "react"
 
 interface IconProps extends React.SVGProps<SVGSVGElement> {
@@ -7,6 +8,8 @@ interface IconProps extends React.SVGProps<SVGSVGElement> {
 
 /** Official Instagram Brand Icon (gradient rounded square with camera glyph) */
 export function InstagramIcon({ size = 20, className = "", ...props }: IconProps) {
+  // Unique per instance: a shared id breaks when the first copy sits in a hidden subtree.
+  const gradientId = useId()
   return (
     <svg
       viewBox="0 0 24 24"
@@ -19,7 +22,7 @@ export function InstagramIcon({ size = 20, className = "", ...props }: IconProps
     >
       <defs>
         <radialGradient
-          id="ig-radial-grad"
+          id={gradientId}
           cx="10%"
           cy="100%"
           r="150%"
@@ -32,7 +35,7 @@ export function InstagramIcon({ size = 20, className = "", ...props }: IconProps
           <stop offset="100%" stopColor="#405DE6" />
         </radialGradient>
       </defs>
-      <rect width="24" height="24" rx="6" fill="url(#ig-radial-grad)" />
+      <rect width="24" height="24" rx="6" fill={`url(#${gradientId})`} />
       <path
         d="M12 7.03c-2.74 0-4.97 2.23-4.97 4.97 0 2.74 2.23 4.97 4.97 4.97s4.97-2.23 4.97-4.97c0-2.74-2.23-4.97-4.97-4.97zm0 8.2c-1.78 0-3.23-1.45-3.23-3.23 0-1.78 1.45-3.23 3.23-3.23 1.78 0 3.23 1.45 3.23 3.23 0 1.78-1.45 3.23-3.23 3.23zm6.33-8.38c0 .64-.52 1.16-1.16 1.16-.64 0-1.16-.52-1.16-1.16 0-.64.52-1.16 1.16-1.16.64 0 1.16.52 1.16 1.16zm2.6 1.18c-.06-1.28-.35-2.42-1.29-3.35-.94-.94-2.07-1.23-3.35-1.29-1.32-.08-5.27-.08-6.59 0-1.27.06-2.41.35-3.35 1.29-.94.94-1.23 2.07-1.29 3.35-.08 1.32-.08 5.27 0 6.59.06 1.28.35 2.42 1.29 3.35.94.94 2.07 1.23 3.35 1.29 1.32.08 5.27.08 6.59 0 1.28-.06 2.42-.35 3.35-1.29.94-.94 1.23-2.07 1.29-3.35.08-1.32.08-5.27 0-6.59zm-2.07 8.35c-.28.7-.82 1.24-1.52 1.52-1.05.42-3.55.32-4.74.32-1.19 0-3.69.09-4.74-.32-.7-.28-1.24-.82-1.52-1.52-.42-1.05-.32-3.55-.32-4.74 0-1.19-.09-3.69.32-4.74.28-.7.82-1.24 1.52-1.52 1.05-.42 3.55-.32 4.74-.32 1.19 0 3.69-.09 4.74.32.7.28 1.24.82 1.52 1.52.42 1.05.32 3.55.32 4.74 0 1.19.1 3.69-.32 4.74z"
         fill="#FFFFFF"

@@ -7,20 +7,21 @@
 
 :root:not(.dark):not(.gold) {
   /* ─── Light, Restrained-Gold WCAG AA Tokens ─── */
-  --bg: #F8F9FA;
-  --s1: #FFFFFF;
-  --s2: #F1F3F5;
-  --s3: #E9ECEF;
-  --s4: #DEE2E6;
+  /* Warm, low-glare neutrals: no pure white surfaces or pure black text. */
+  --bg: #F5F3EF;
+  --s1: #FCFBF8;
+  --s2: #EFEDE8;
+  --s3: #E8E5DE;
+  --s4: #DEDAD2;
 
-  --line: #E5E7EB;
-  --line2: #D1D5DB;
-  --line3: #9CA3AF;
+  --line: #E4E0D8;
+  --line2: #D3CEC4;
+  --line3: #9C968B;
 
-  --t1: #111827;
-  --t2: #374151;
-  --t3: #4B5563;
-  --t4: #6B7280;
+  --t1: #22262C;
+  --t2: #3B414A;
+  --t3: #4F5560;
+  --t4: #636973;
 
   --gold: #A16207;
   --gold2: #854D0E;
