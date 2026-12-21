@@ -4,12 +4,13 @@ import { useEffect, useState, useRef, useMemo, useCallback } from "react"
 import { Search, SlidersHorizontal, ChevronDown, Check, Clock, Sparkles, MessageSquare, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { Conversation } from "@/types/db"
-import useSWR from "swr"
+import useSWR, { mutate as globalMutate } from "swr"
 import { fetcher } from "@/lib/fetcher"
 import { ConversationListSkeleton } from "@/components/ui/DashboardSkeleton"
 import { EmptyState } from "@/components/ui/EmptyState"
 import { ChannelBadge, type ChannelType } from "@/components/ui/ChannelBadge"
 import { Pill } from "@/components/ui/Pill"
+import { ContactAvatar, avatarSrc } from "@/components/ui/ContactAvatar"
 import { Tag } from "@/components/ui/Tag"
 import { displayName } from "@/lib/ui/contactName"
 import { formatMessagePreview } from "@/lib/ui/eventLabels"
@@ -24,7 +25,19 @@ interface ConversationListProps {
   onSelect: (id: string, username: string, recipientId: string, platform: string) => void
 }
 
-type TabFilter = "open" | "needs_human" | "mine" | "unassigned" | "ai"
+type TabFilter = "open" | "needs_human" | "mine" | "unassigned" | "ai" | "done"
+
+const normalizePlatform = (p?: string | null) => {
+  const v = (p || "instagram").toLowerCase()
+  return v === "facebook" ? "messenger" : v
+}
+
+const CHANNEL_LABELS: Record<string, string> = {
+  instagram: "Instagram",
+  messenger: "Messenger",
+  telegram: "Telegram",
+  webchat: "Website chat",
+}
 
 function formatRelativeTime(dateStr?: string): string {
   if (!dateStr) return ""
@@ -56,7 +69,7 @@ function getInitials(name: string): string {
 export function ConversationList({ userId, selectedId, onSelect }: ConversationListProps) {
   const { language } = useLanguage()
   const isAr = language === "ar"
-  const { username, profilePic, email, role, logout } = useInstagramSession()
+  const { username, profilePic, email, role, logout, accountId } = useInstagramSession()
 
   const searchInputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
@@ -70,23 +83,36 @@ export function ConversationList({ userId, selectedId, onSelect }: ConversationL
     fetcher
   )
   const rawConversations: Conversation[] = Array.isArray(data) ? data : []
+  const refresh = useCallback(() => {
+    void globalMutate((key) => typeof key === "string" && key.startsWith("/api/inbox/conversations"))
+  }, [])
+
+  const isOpen = (c: Conversation) => (c.status || "open") === "open"
+
+  // Channels that actually have conversations, each with its own count, so every inbox is one click away.
+  const channelTabs = useMemo(() => {
+    const counts = new Map<string, { total: number; unread: number }>()
+    for (const c of rawConversations) {
+      const key = normalizePlatform(c.platform)
+      const entry = counts.get(key) || { total: 0, unread: 0 }
+      entry.total += 1
+      if ((c as any).unread && isOpen(c)) entry.unread += 1
+      counts.set(key, entry)
+    }
+    return Array.from(counts.entries()).map(([value, v]) => ({ value, label: CHANNEL_LABELS[value] || value, ...v }))
+  }, [rawConversations])
 
   // Filter conversations
   const filteredConversations = useMemo(() => {
     return rawConversations.filter((c) => {
-      // Channel filter
-      if (selectedChannel !== "all") {
-        const plat = (c.platform || "instagram").toLowerCase()
-        if (plat !== selectedChannel.toLowerCase()) return false
-      }
-      // Tab filter
+      if (selectedChannel !== "all" && normalizePlatform(c.platform) !== selectedChannel) return false
+      if (activeTab === "done") return !isOpen(c)
+      if (!isOpen(c)) return false
       if (activeTab === "needs_human" && !c.bot_paused) return false
-      if (activeTab === "mine" && (c as any).assigned_to !== userId) return false
-      if (activeTab === "unassigned" && (c as any).assigned_to) return false
-      if (activeTab === "ai" && !(c as any).ai_handled && (c as any).status !== "ai") return false
-      if (activeTab === "open" && ((c as any).is_archived || (c as any).status === "closed")) return false
+      if (activeTab === "mine" && !(accountId && c.assigned_to === accountId)) return false
+      if (activeTab === "unassigned" && c.assigned_to) return false
+      if (activeTab === "ai" && c.bot_paused) return false
 
-      // Search query
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase().trim()
         const matchUser = c.recipient_username?.toLowerCase().includes(q)
@@ -95,23 +121,21 @@ export function ConversationList({ userId, selectedId, onSelect }: ConversationL
       }
       return true
     })
-  }, [rawConversations, selectedChannel, searchQuery, activeTab, userId])
+  }, [rawConversations, selectedChannel, searchQuery, activeTab, accountId])
 
-  // Computed tab counts from real conversations
+  // Tab counts follow the channel that is selected, so the numbers match what the list shows.
   const counts = useMemo(() => {
-    const open = rawConversations.filter((c: any) => !c.is_archived && c.status !== "closed").length
-    const needsHuman = rawConversations.filter((c: any) => Boolean(c.bot_paused)).length
-    const mine = rawConversations.filter((c: any) => c.assigned_to === userId).length
-    const unassigned = rawConversations.filter((c: any) => !c.assigned_to).length
-    const ai = rawConversations.filter((c: any) => c.ai_handled || c.status === "ai").length
+    const inChannel = rawConversations.filter((c) => selectedChannel === "all" || normalizePlatform(c.platform) === selectedChannel)
+    const open = inChannel.filter(isOpen)
     return {
-      open,
-      needsHuman,
-      mine,
-      unassigned,
-      ai,
+      open: open.length,
+      needsHuman: open.filter((c) => c.bot_paused).length,
+      mine: open.filter((c) => accountId && c.assigned_to === accountId).length,
+      unassigned: open.filter((c) => !c.assigned_to).length,
+      ai: open.filter((c) => !c.bot_paused).length,
+      done: inChannel.length - open.length,
     }
-  }, [rawConversations, userId])
+  }, [rawConversations, selectedChannel, accountId])
 
   // Auto-select first conversation on desktop load if available
   useEffect(() => {
@@ -185,16 +209,6 @@ export function ConversationList({ userId, selectedId, onSelect }: ConversationL
     return () => window.removeEventListener("keydown", handleKeyDown)
   }, [handleKeyDown])
 
-  const channelOptions: { value: string; label: string; channel?: ChannelType }[] = [
-    { value: "all", label: isAr ? "جميع القنوات" : "All channels" },
-    { value: "instagram", label: "Instagram", channel: "instagram" },
-    { value: "messenger", label: "Messenger", channel: "messenger" },
-    { value: "telegram", label: "Telegram", channel: "telegram" },
-  ]
-
-  const activeChannelLabel =
-    channelOptions.find((c) => c.value === selectedChannel)?.label || (isAr ? "جميع القنوات" : "All channels")
-
   if (loading) {
     return (
       <div className="flex flex-col h-full border-e border-[var(--line)] bg-[var(--bg)] w-full md:w-[300px] shrink-0">
@@ -231,71 +245,38 @@ export function ConversationList({ userId, selectedId, onSelect }: ConversationL
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          {/* Filter icon button with 44px min touch target on mobile */}
-          <button
-            type="button"
-            aria-label={isAr ? "تصفية" : "Filter conversations"}
-            className="size-11 md:size-[28px] rounded-[6px] border border-[var(--line)] bg-[var(--s2)] hover:bg-[var(--s3)] text-[var(--t2)] hover:text-[var(--t1)] flex items-center justify-center transition-colors cursor-pointer"
-          >
-            <SlidersHorizontal className="size-4 md:size-3.5 text-[var(--t3)]" />
-          </button>
-
-          {/* Channel Filter Dropdown */}
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setChannelMenuOpen(!channelMenuOpen)}
-              className="h-11 md:h-[28px] px-2.5 rounded-[6px] border border-[var(--line)] bg-[var(--s2)] hover:bg-[var(--s3)] text-[12px] md:text-[11.5px] font-medium text-[var(--t2)] hover:text-[var(--t1)] flex items-center gap-1.5 transition-colors cursor-pointer"
-              title="Filter by channel"
-            >
-              <span className="truncate max-w-[85px]">{activeChannelLabel}</span>
-              <ChevronDown className="w-3.5 h-3.5 text-[var(--t3)]" />
-            </button>
-
-            {channelMenuOpen && (
-              <>
-                <div
-                  className="fixed inset-0 z-30"
-                  onClick={() => setChannelMenuOpen(false)}
-                />
-                <div className="absolute end-0 top-full mt-1 w-44 rounded-lg border border-[var(--line)] bg-[var(--s2)] shadow-xl p-1 z-40">
-                  {channelOptions.map((opt) => (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      onClick={() => {
-                        setSelectedChannel(opt.value)
-                        setChannelMenuOpen(false)
-                      }}
-                      className={cn(
-                        "w-full text-start px-2.5 py-2 md:py-1.5 rounded-[5px] text-[12px] flex items-center justify-between transition-colors cursor-pointer",
-                        selectedChannel === opt.value
-                          ? "bg-[var(--s3)] text-[var(--t1)] font-medium"
-                          : "text-[var(--t2)] hover:bg-[var(--s3)] hover:text-[var(--t1)]"
-                      )}
-                    >
-                      <div className="flex items-center gap-2">
-                        {opt.channel ? (
-                          <ChannelBadge channel={opt.channel} size="sm" className="w-4 h-4" />
-                        ) : (
-                          <SlidersHorizontal className="w-3.5 h-3.5 text-[var(--t3)]" />
-                        )}
-                        <span>{opt.label}</span>
-                      </div>
-                      {selectedChannel === opt.value && (
-                        <Check className="w-3.5 h-3.5 text-[var(--gold)]" />
-                      )}
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
         </div>
       </div>
 
       {/* Search and Tabs sub-header */}
       <div className="p-3 border-b border-[var(--line)] flex flex-col gap-2.5 shrink-0 bg-[var(--bg)]">
+        {/* One inbox per channel: pick Instagram, Messenger, Telegram... or see them all */}
+        {channelTabs.length > 0 && (
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[12px]" role="tablist" aria-label="Channels">
+            {[{ value: "all", label: isAr ? "الكل" : "All", total: rawConversations.length, unread: rawConversations.filter((c: any) => c.unread && isOpen(c)).length }, ...channelTabs].map((tab) => {
+              const active = selectedChannel === tab.value
+              return (
+                <button
+                  key={tab.value}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setSelectedChannel(tab.value)}
+                  className={cn(
+                    "h-8 px-2.5 rounded-full border flex items-center gap-1.5 shrink-0 whitespace-nowrap transition-colors cursor-pointer",
+                    active ? "border-[var(--gold)] bg-[var(--goldbg)] text-[var(--t1)] font-semibold" : "border-[var(--line)] text-[var(--t3)] hover:text-[var(--t1)] hover:bg-[var(--s2)]"
+                  )}
+                >
+                  {tab.value !== "all" && <ChannelBadge channel={tab.value as ChannelType} size="sm" className="w-3.5 h-3.5" />}
+                  <span>{tab.label}</span>
+                  <span className="font-mono text-[10.5px] tabular-nums text-[var(--t3)]">{tab.total}</span>
+                  {tab.unread > 0 && <span className="size-1.5 rounded-full bg-[var(--blue)]" aria-label={`${tab.unread} unread`} />}
+                </button>
+              )
+            })}
+          </div>
+        )}
+
         {/* Search input */}
         <div className="relative">
           <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 md:w-3.5 md:h-3.5 text-[var(--t3)] pointer-events-none" />
@@ -326,6 +307,7 @@ export function ConversationList({ userId, selectedId, onSelect }: ConversationL
             { id: "mine", label: isAr ? "خاص بي" : "Mine", count: counts.mine },
             { id: "unassigned", label: isAr ? "غير معين" : "Unassigned", count: counts.unassigned },
             { id: "ai", label: isAr ? "الذكاء الاصطناعي" : "AI handling", count: counts.ai },
+            { id: "done", label: isAr ? "منتهي" : "Done", count: counts.done },
           ].map((tab) => {
             const isActive = activeTab === tab.id
             return (
@@ -391,17 +373,24 @@ export function ConversationList({ userId, selectedId, onSelect }: ConversationL
             const previewText = formatMessagePreview(conv.last_message_preview, isAr ? "ar" : "en")
 
             // Real conversation status badges
-            const hasUnread = Boolean((conv as any).unread_count && (conv as any).unread_count > 0)
-            const isAiHandling = Boolean((conv as any).ai_handled || (conv as any).status === "ai")
+            const hasUnread = Boolean((conv as any).unread)
+            const isAiHandling = isOpen(conv) && !conv.bot_paused
             const isBotPaused = Boolean((conv as any).bot_paused)
             const tags = Array.isArray((conv as any).tags) ? (conv as any).tags : []
-            const assignedTo = (conv as any).assigned_to === userId ? "Assigned to you" : (conv as any).assigned_to_name
+            const assignedTo = accountId && conv.assigned_to === accountId ? "Assigned to you" : conv.assigned_to ? "Assigned" : null
 
             return (
               <ConversationContextMenu
                 key={conv.id}
                 conversationId={conv.id}
                 contactName={contactName}
+                recipientId={conv.recipient_id ? String(conv.recipient_id) : undefined}
+                platform={platform}
+                status={conv.status}
+                assignedTo={conv.assigned_to}
+                myAccountId={accountId}
+                botPaused={Boolean(conv.bot_paused)}
+                onChanged={refresh}
                 onReply={() =>
                   onSelect(
                     conv.id,
@@ -443,9 +432,7 @@ export function ConversationList({ userId, selectedId, onSelect }: ConversationL
                 >
                   {/* 36px Avatar with 14px ChannelBadge */}
                   <div className="relative shrink-0">
-                    <div className="size-9 rounded-full bg-[var(--s3)] border border-[var(--line2)] flex items-center justify-center font-mono text-[11px] font-semibold text-[var(--t2)] group-hover:text-[var(--t1)] transition-colors">
-                      {initials}
-                    </div>
+                    <ContactAvatar name={contactName} src={avatarSrc(conv.recipient_avatar_url, conv.id)} className="size-9" textClassName="text-[11px] group-hover:text-[var(--t1)] transition-colors" />
                     <div className="absolute -bottom-0.5 -end-0.5">
                       <ChannelBadge channel={platform} size="sm" className="size-3.5 rounded-full border border-[var(--bg)]" />
                     </div>

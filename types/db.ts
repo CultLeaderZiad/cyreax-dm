@@ -7,6 +7,13 @@ export interface Conversation {
     last_message_preview?: string | null
     platform?: string | null
     bot_paused?: boolean
+    /** open | resolved | snoozed (a snooze that has run out is reported as open) */
+    status?: "open" | "resolved" | "snoozed" | null
+    snoozed_until?: string | null
+    /** accounts.id of the workspace member who owns it; null = unassigned */
+    assigned_to?: string | null
+    /** https URL, or tg:<file_id> for Telegram (load through avatarSrc) */
+    recipient_avatar_url?: string | null
     created_at: string
     updated_at: string
 }

@@ -12,6 +12,7 @@ import {
   insertMessage,
   loadContact,
   logAutomationEvent,
+  refreshConversationAvatar,
   saveContactTouch,
 } from "@/lib/channels/store"
 import type {
@@ -138,7 +139,12 @@ async function recordDirect(
     workspaceId: tenant.workspaceId,
     channelAccountId: tenant.senderRef || tenant.pageId || null,
     externalThreadId: null,
+    reopen: true,
   })
+  if (conversation && adapter.profile) {
+    const profileFn = adapter.profile.bind(adapter)
+    await refreshConversationAvatar(supabase, conversation.id, () => profileFn(sendContext(tenant, event), event.contactExternalId))
+  }
   if (conversation) {
     await insertMessage(supabase, {
       id: inboundId(event),

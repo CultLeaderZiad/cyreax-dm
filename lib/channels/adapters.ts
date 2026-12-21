@@ -109,12 +109,12 @@ function createMetaAdapter(input: {
       return graphOutcome(result.json)
     },
     async profile(ctx, externalId) {
-      const fields = input.channel === "instagram" ? "username,name" : "name"
+      const fields = input.channel === "instagram" ? "username,name,profile_pic" : "name,profile_pic"
       const url = `${input.graphBase}/${externalId}?fields=${fields}&access_token=${encodeURIComponent(ctx.accessToken)}`
       const response = await input.fetchImpl(url)
       const json = await response.json().catch(() => null)
       if (!json || json.error) return null
-      return { username: json.username, name: json.name }
+      return { username: json.username, name: json.name, picture: typeof json.profile_pic === "string" && json.profile_pic.startsWith("https://") ? json.profile_pic : undefined }
     },
     async typing(ctx, on) {
       if (!ctx.recipientId) return
@@ -203,6 +203,14 @@ export function createTelegramAdapter(fetchImpl: FetchLike = defaultFetch()): Ch
     async typing(ctx) {
       if (!ctx.recipientId) return
       await call(ctx.accessToken, "sendChatAction", { chat_id: ctx.recipientId, action: "typing" })
+    },
+    async profile(ctx, externalId) {
+      const result = await postJson(fetchImpl, `https://api.telegram.org/bot${ctx.accessToken}/getUserProfilePhotos`, { user_id: Number(externalId), limit: 1 })
+      const sizes = result.json?.ok ? result.json.result?.photos?.[0] : null
+      if (!Array.isArray(sizes) || !sizes.length) return null
+      // A medium size is plenty for a 40px avatar; the file id is stored, never a token-bearing URL.
+      const pick = sizes[Math.min(1, sizes.length - 1)]
+      return pick?.file_id ? { picture: `tg:${pick.file_id}` } : null
     },
     async markSeen() {
       return undefined

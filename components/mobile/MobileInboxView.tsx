@@ -2,7 +2,10 @@
 
 import React, { useState, useMemo } from "react"
 import { Search, Plus } from "lucide-react"
+import { mutate as globalMutate } from "swr"
+import { useInstagramSession } from "@/hooks/use-instagram-session"
 import { cn } from "@/lib/utils"
+import { ContactAvatar, avatarSrc } from "@/components/ui/ContactAvatar"
 import { ChannelBadge, type ChannelType } from "@/components/ui/ChannelBadge"
 import { displayName as getDisplayName } from "@/lib/ui/contactName"
 import { ConversationContextMenu } from "@/components/nav"
@@ -17,15 +20,18 @@ export interface ConversationSummary {
   last_message_text?: string | null
   last_message_preview?: string | null
   unread_count?: number
+  unread?: boolean
   ai_handled?: boolean
   bot_paused?: boolean
+  recipient_avatar_url?: string | null
+  status?: string | null
+  assigned_to?: string | null
   contact?: {
     display_name?: string
     channel?: string
   }
 }
 
-type FilterChip = "all" | "unread" | "mine" | "ai"
 
 export interface MobileInboxViewProps {
   conversations: ConversationSummary[]
@@ -60,20 +66,25 @@ export function MobileInboxView({
   loading = false,
   className,
 }: MobileInboxViewProps) {
-  const [activeChip, setActiveChip] = useState<FilterChip>("all")
+  const { accountId } = useInstagramSession()
+  const [activeChip, setActiveChip] = useState<string>("all")
   const [searchQuery, setSearchQuery] = useState("")
   const [searchOpen, setSearchOpen] = useState(false)
 
   // Filter conversations
   const filteredList = useMemo(() => {
-    let list = conversations
+    // Resolved and snoozed conversations leave the inbox until the customer writes again.
+    let list = conversations.filter((c) => (c.status || "open") === "open")
 
     if (activeChip === "unread") {
-      list = list.filter((c) => (c.unread_count ?? 0) > 0)
+      list = list.filter((c) => c.unread)
     } else if (activeChip === "ai") {
-      list = list.filter((c) => c.ai_handled && !c.bot_paused)
+      list = list.filter((c) => !c.bot_paused)
     } else if (activeChip === "mine") {
-      list = list.filter((c) => c.bot_paused)
+      list = list.filter((c) => accountId && c.assigned_to === accountId)
+    } else if (activeChip.startsWith("channel:")) {
+      const wanted = activeChip.slice(8)
+      list = list.filter((c) => (c.platform === "facebook" ? "messenger" : c.platform || "instagram") === wanted)
     }
 
     if (searchQuery.trim()) {
@@ -86,15 +97,19 @@ export function MobileInboxView({
     }
 
     return list
-  }, [conversations, activeChip, searchQuery])
+  }, [conversations, activeChip, searchQuery, accountId])
 
-  const totalCount = conversations.length
+  const openList = conversations.filter((c) => (c.status || "open") === "open")
+  const totalCount = openList.length
+  const channelLabels: Record<string, string> = { instagram: "Instagram", messenger: "Messenger", telegram: "Telegram", webchat: "Website chat" }
+  const presentChannels = Array.from(new Set(openList.map((c) => (c.platform === "facebook" ? "messenger" : c.platform || "instagram"))))
 
-  const CHIPS: { id: FilterChip; label: string }[] = [
+  const CHIPS: { id: string; label: string }[] = [
     { id: "all", label: `All ${totalCount}` },
-    { id: "unread", label: "Unread" },
+    ...presentChannels.map((ch) => ({ id: `channel:${ch}`, label: `${channelLabels[ch] || ch} ${openList.filter((c) => (c.platform === "facebook" ? "messenger" : c.platform || "instagram") === ch).length}` })),
+    { id: "unread", label: `Unread ${openList.filter((c) => c.unread).length}` },
     { id: "mine", label: "Mine" },
-    { id: "ai", label: "AI handled" },
+    { id: "ai", label: "AI handling" },
   ]
 
   return (
@@ -217,6 +232,13 @@ export function MobileInboxView({
                 key={conv.id}
                 conversationId={conv.id}
                 contactName={name}
+                recipientId={conv.recipient_id ? String(conv.recipient_id) : undefined}
+                platform={conv.platform === "facebook" ? "messenger" : conv.platform || "instagram"}
+                status={conv.status}
+                assignedTo={conv.assigned_to}
+                myAccountId={accountId}
+                botPaused={Boolean(conv.bot_paused)}
+                onChanged={() => void globalMutate((key) => typeof key === "string" && key.startsWith("/api/inbox/conversations"))}
                 onReply={() =>
                   onSelectConversation(
                     conv.id,
@@ -246,9 +268,7 @@ export function MobileInboxView({
                   {/* Avatar + Channel Badge + Names */}
                   <div className="flex items-center gap-3 min-w-0 flex-1">
                     <div className="relative shrink-0">
-                      <div className="size-10 rounded-full bg-[var(--s3)] border border-[var(--line2)] flex items-center justify-center font-mono text-[12px] font-semibold text-[var(--t1)]">
-                        {initials}
-                      </div>
+                      <ContactAvatar name={name} src={avatarSrc(conv.recipient_avatar_url, conv.id)} className="size-10" textClassName="text-[12px] text-[var(--t1)]" />
                       {/* 18px Channel Badge */}
                       <div className="absolute -bottom-0.5 -end-0.5">
                         <ChannelBadge channel={channel} size="sm" className="w-[18px] h-[18px] border border-[var(--bg)]" />

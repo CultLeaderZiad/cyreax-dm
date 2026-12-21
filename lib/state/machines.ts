@@ -247,6 +247,14 @@ export const MACHINES = {
     },
     writers: ["app/api/auth/me/route.ts", "app/api/onboarding/route.ts", "app/api/admin/onboarding/[accountId]/route.ts"],
   }),
+  inboxConversation: machine({
+    table: "conversations",
+    column: "status",
+    initial: "open",
+    // A customer message moves resolved or snoozed back to open; an expired snooze reads as open.
+    transitions: { open: ["resolved", "snoozed"], resolved: ["open"], snoozed: ["open", "resolved"] },
+    writers: ["app/api/inbox/conversations/[id]/route.ts", "lib/channels/store.ts"],
+  }),
   aiAgentProposal: machine({
     table: "ai_agent_proposals",
     column: "status",

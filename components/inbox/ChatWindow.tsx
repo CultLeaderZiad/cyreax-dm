@@ -32,6 +32,7 @@ import { toast } from "sonner"
 import { displayName as getDisplayName } from "@/lib/ui/contactName"
 import { getWindowCountdown } from "@/lib/ui/eventLabels"
 import { useLanguage } from "@/lib/i18n/LanguageContext"
+import { ContactAvatar, avatarSrc } from "@/components/ui/ContactAvatar"
 
 interface ChatWindowProps {
   conversationId: string | null
@@ -44,6 +45,11 @@ interface ChatWindowProps {
   mutateContact?: () => void
   onInsertTextIntoComposer?: (text: string) => void
   onOpenContextRail?: () => void
+  /** The customer's picture as stored on the conversation (https URL or tg:<file_id>). */
+  recipientAvatar?: string | null
+  conversationStatus?: string | null
+  /** Called after Resolve / Reopen so the list refreshes. */
+  onConversationChanged?: () => void
 }
 
 const PLATFORM_THEMES: Record<
@@ -129,6 +135,9 @@ export function ChatWindow({
   platform = "instagram",
   userId,
   onBack,
+  recipientAvatar,
+  conversationStatus,
+  onConversationChanged,
   contactContext: externalContactContext,
   mutateContact: externalMutateContact,
   onInsertTextIntoComposer,
@@ -385,6 +394,24 @@ export function ChatWindow({
     }
   }
 
+  // Resolve or reopen the conversation. It comes back on its own when the customer writes again.
+  const isResolved = conversationStatus === "resolved"
+  const handleToggleResolved = async () => {
+    if (!conversationId) return
+    const res = await fetch(`/api/inbox/conversations/${conversationId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: isResolved ? "open" : "resolved" }),
+    }).catch(() => null)
+    const data = await res?.json().catch(() => ({}))
+    if (!res?.ok) {
+      toast.error(data?.error || "Could not update the conversation")
+      return
+    }
+    toast.success(isResolved ? "Conversation reopened" : "Conversation resolved. It reopens if the customer writes again.")
+    onConversationChanged?.()
+  }
+
   // Toggle Bot Pause / Resume
   const handleToggleBot = async () => {
     const nextState = !botPaused
@@ -425,14 +452,6 @@ export function ChatWindow({
       isAr ? "ar" : "en"
     )
   }, [recipientName, recipientId, channel, isAr])
-
-  const initials = resolvedDisplayName
-    .replace(/[@_.]+/g, " ")
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase() || "")
-    .join("") || "C"
 
   // 24h Meta window countdown
   const lastInboundMsg = useMemo(() => {
@@ -503,9 +522,7 @@ export function ChatWindow({
           >
             {/* 40px Avatar */}
             <div className="relative shrink-0">
-              <div className="size-10 rounded-full border border-[var(--line2)] bg-[var(--s3)] text-[var(--t1)] flex items-center justify-center font-mono text-[13px] font-semibold">
-                {initials}
-              </div>
+              <ContactAvatar name={resolvedDisplayName} src={avatarSrc(recipientAvatar, conversationId)} className="size-10" textClassName="text-[13px] text-[var(--t1)]" />
             </div>
 
             {/* Name + Second Line (Channel + Timer) */}
@@ -557,13 +574,13 @@ export function ChatWindow({
 
           {/* Desktop Resolve Button */}
           <Button
-            variant="default"
+            variant={isResolved ? "secondary" : "default"}
             size="sm"
-            onClick={() => toast.success("Conversation marked as resolved")}
+            onClick={handleToggleResolved}
             className="hidden md:inline-flex h-[28px] px-2.5 text-[11.5px] font-medium gap-1"
           >
             <Check className="w-3.5 h-3.5" />
-            <span>Resolve</span>
+            <span>{isResolved ? "Reopen" : "Resolve"}</span>
           </Button>
 
           {/* Desktop/Tablet Context Rail button */}
@@ -617,8 +634,8 @@ export function ChatWindow({
         ) : messages.length === 0 ? (
           /* Real authentic empty conversation state for the selected platform */
           <div className="flex-1 flex flex-col items-center justify-center py-16 px-4 text-center select-none my-auto">
-            <div className="size-14 rounded-full bg-[var(--s2)] border border-[var(--line2)] flex items-center justify-center font-mono text-base font-semibold text-[var(--t1)] mb-3 relative">
-              {initials}
+            <div className="relative mb-3">
+              <ContactAvatar name={resolvedDisplayName} src={avatarSrc(recipientAvatar, conversationId)} className="size-14 bg-[var(--s2)]" textClassName="text-base text-[var(--t1)]" />
               <div className="absolute -bottom-1 -end-1">
                 <ChannelBadge channel={platformTheme.badge} size="sm" className="size-4 rounded-full border border-[var(--bg)]" />
               </div>

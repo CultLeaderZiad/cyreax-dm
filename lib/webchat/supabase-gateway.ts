@@ -103,6 +103,7 @@ export function createSupabaseWebchatGateway(supabase: Db): WebchatGateway {
         recipientId: visitorId,
         username: displayName,
         platform: "webchat",
+        reopen: true,
         workspaceId: widget.workspace_id,
         channelAccountId: widget.public_key,
       })
