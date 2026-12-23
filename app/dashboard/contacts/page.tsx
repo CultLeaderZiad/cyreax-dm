@@ -7,6 +7,8 @@ import { fetcher } from "@/lib/fetcher"
 import { useInstagramSession } from "@/hooks/use-instagram-session"
 import { EmptyState } from "@/components/ui/EmptyState"
 import { useTr } from "@/lib/i18n/useTr"
+import { PageHeader } from "@/components/ui/PageHeader"
+import { ChannelBadge } from "@/components/ui/ChannelBadge"
 
 interface ContactRow {
   id: string
@@ -62,37 +64,52 @@ export default function ContactsPage() {
     )
   }
 
+  const paused = loaded.filter((contact) => contact.bot_paused).length
+  const reachable = loaded.filter((contact) => contact.email || contact.phone).length
+  const nameOf = (contact: ContactRow) =>
+    contact.display_name || contact.username || `${tr("Unnamed contact")} · ${contact.external_id.slice(-4)}`
+  const stat = (label: string, value: number, tone = "text-[var(--t1)]") => (
+    <div className="rounded-[24px] bg-[var(--s1)] p-4 sm:p-6">
+      <p className="text-[14px] text-[var(--t3)]">{label}</p>
+      <p className={`mt-1 text-[40px] font-semibold leading-tight tabular-nums ${tone}`}>{value.toLocaleString()}</p>
+    </div>
+  )
+  const field = "rounded-full border border-[var(--line2)] bg-[var(--s1)] py-2.5 text-[14px] text-[var(--t1)] outline-none focus-visible:outline-2 focus-visible:outline-[var(--gold2)]"
+
   return (
-    <div className="p-4 md:p-8 max-w-6xl mx-auto space-y-5">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold text-white">{tr("Contacts")}</h1>
-          <p className="text-sm text-neutral-400 mt-1">{tr("One person per channel. Tags, fields, and the bot pause live here.")}</p>
-        </div>
-        <a
-          href={`/api/contacts/export?${exportParams.toString()}`}
-          className="inline-flex items-center gap-2 text-sm px-3 py-2 rounded-lg border border-white/10 text-neutral-200 hover:bg-white/5"
-        >
-          <Download className="w-4 h-4" />
-          {tr("Export CSV")}
-        </a>
+    <div className="p-4 sm:p-6 max-w-[1500px] mx-auto space-y-4">
+      <PageHeader
+        title={tr("Contacts")}
+        description={tr("One person per channel. Tags, fields, and the bot pause live here.")}
+        actions={
+          <a
+            href={`/api/contacts/export?${exportParams.toString()}`}
+            className="inline-flex items-center gap-2 rounded-full bg-[var(--t1)] px-4 py-2.5 text-[14px] font-semibold text-[var(--bg)]"
+          >
+            <Download className="w-4 h-4" />
+            {tr("Export CSV")}
+          </a>
+        }
+      />
+
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
+        {stat(tr("People"), loaded.length)}
+        {stat(tr("With email or phone"), reachable, "text-[var(--violet)]")}
+        {stat(tr("Bot paused"), paused, "text-[var(--gold)]")}
       </div>
 
       <div className="flex flex-col sm:flex-row gap-2">
         <div className="relative flex-1">
-          <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-500" />
+          <Search className="absolute start-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--t3)]" />
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={tr("Search name, tag, email, phone")}
-            className="w-full bg-black/40 border border-white/10 rounded-xl ps-10 pe-3 py-2 text-sm text-white"
+            aria-label={tr("Search name, tag, email, phone")}
+            className={`${field} w-full ps-11 pe-4`}
           />
         </div>
-        <select
-          value={tag}
-          onChange={(event) => setTag(event.target.value)}
-          className="bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-sm text-white"
-        >
+        <select value={tag} onChange={(event) => setTag(event.target.value)} aria-label={tr("Tags")} className={`${field} px-4`}>
           <option value="">{tr("All tags")}</option>
           {tags.map((item) => (
             <option key={item} value={item}>{item}</option>
@@ -101,40 +118,51 @@ export default function ContactsPage() {
       </div>
 
       {data?.migration_required && (
-        <p className="text-sm text-amber-200/90">{tr("Run the phase 3 SQL migration before contacts can be stored.")}</p>
+        <p className="text-[14px] text-[var(--amber)]">{tr("Run the phase 3 SQL migration before contacts can be stored.")}</p>
       )}
 
       {loading ? (
-        <Loader2 className="w-5 h-5 animate-spin text-white/30" />
+        <Loader2 className="w-5 h-5 animate-spin text-[var(--t3)]" />
       ) : contacts.length === 0 ? (
         <EmptyState icon={Users} title={tr("No contacts yet")} description={tr("People who message or comment on a connected channel show up here.")} />
       ) : (
-        <div className="overflow-x-auto border border-white/10 rounded-2xl">
-          <table className="w-full text-sm text-start">
-            <thead className="text-neutral-500 text-xs uppercase">
+        <div className="overflow-x-auto rounded-[24px] bg-[var(--s1)] px-2 py-2">
+          <table className="w-full text-[14px] text-start">
+            <thead className="text-[var(--t3)]">
               <tr>
-                <th className="px-4 py-3">{tr("Contact")}</th>
-                <th className="px-4 py-3">{tr("Channel")}</th>
-                <th className="px-4 py-3">{tr("Tags")}</th>
-                <th className="px-4 py-3">{tr("Source")}</th>
-                <th className="px-4 py-3">{tr("Last seen")}</th>
-                <th className="px-4 py-3">{tr("Bot")}</th>
+                {[tr("Contact"), tr("Channel"), tr("Tags"), tr("Source"), tr("Last seen"), tr("Bot")].map((label) => (
+                  <th key={label} className="px-4 py-3 text-start font-medium">{label}</th>
+                ))}
               </tr>
             </thead>
             <tbody>
               {contacts.map((contact) => (
-                <tr key={contact.id} className="border-t border-white/5 text-neutral-200">
+                <tr key={contact.id} className="border-t border-[var(--line)] text-[var(--t2)]">
                   <td className="px-4 py-3">
-                    <div className="font-medium text-white">{contact.display_name || contact.username || `${tr("Unnamed contact")} · ${contact.external_id.slice(-4)}`}</div>
-                    <div className="text-xs text-neutral-500">{contact.email || contact.phone || (contact.display_name ? contact.username : "")}</div>
+                    <div className="flex items-center gap-3">
+                      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--s3)] text-[12px] font-semibold uppercase text-[var(--t1)]" aria-hidden="true">
+                        {(contact.display_name || contact.username || "?").slice(0, 2)}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="font-semibold text-[var(--t1)]"><bdi>{nameOf(contact)}</bdi></div>
+                        <div className="text-[12px] text-[var(--t3)]"><bdi>{contact.email || contact.phone || (contact.display_name ? contact.username : "")}</bdi></div>
+                      </div>
+                    </div>
                   </td>
-                  <td className="px-4 py-3 capitalize">{contact.channel}</td>
+                  <td className="px-4 py-3">
+                    <ChannelBadge channel={contact.channel === "facebook" ? "messenger" : (contact.channel as "instagram")} size="md" />
+                  </td>
                   <td className="px-4 py-3">{contact.tags?.length ? contact.tags.join(", ") : "—"}</td>
                   <td className="px-4 py-3">{contact.source || "—"}</td>
-                  <td className="px-4 py-3 whitespace-nowrap">{contact.last_seen_at ? new Date(contact.last_seen_at).toLocaleDateString() : "—"}</td>
+                  <td className="px-4 py-3 whitespace-nowrap tabular-nums">{contact.last_seen_at ? new Date(contact.last_seen_at).toLocaleDateString() : "—"}</td>
                   <td className="px-4 py-3">
-                    <button type="button" onClick={() => togglePause(contact)} className="text-xs underline text-neutral-300">
-                      {contact.bot_paused ? "Paused" : "Running"}
+                    <button
+                      type="button"
+                      onClick={() => togglePause(contact)}
+                      aria-pressed={contact.bot_paused}
+                      className={`rounded-full px-3 py-1.5 text-[12px] font-semibold cursor-pointer ${contact.bot_paused ? "bg-[var(--amberbg)] text-[var(--amber)]" : "bg-[var(--greenbg)] text-[var(--green)]"}`}
+                    >
+                      {contact.bot_paused ? tr("Paused") : tr("Running")}
                     </button>
                   </td>
                 </tr>

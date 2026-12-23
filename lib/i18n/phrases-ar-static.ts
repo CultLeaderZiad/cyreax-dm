@@ -25,6 +25,7 @@ export const arStatic: Record<string, string> = {
   "Comment to DM Lead Magnet": "من التعليق للرسالة: هدية للعملاء المحتملين",
   "Comment-to-DM for a Reel, a link-in-bio page, ref links with a QR code, and a keyword giveaway.": "من التعليق للرسالة لريل، وصفحة رابط البايو، وروابط إحالة بـ QR code، وسحب بكلمة مفتاحية.",
   "Compose a broadcast campaign to reach all segmented contacts across your connected channels.": "اكتب حملة بث توصل لكل جهات الاتصال المقسّمة على قنواتك المتصلة.",
+  "Comment “رمضان” → send your offer": "تعليق «رمضان» ← ابعت عرضك",
   "Confirm address, then notify courier": "أكّد العنوان وبعدين بلّغ المندوب",
   "Connect a Platform": "اربط منصة",
   "Connect at least one social channel (Instagram, Facebook, or Telegram) to view live analytics, engagement metrics, and AI performance insights.": "اربط قناة اجتماعية واحدة على الأقل (Instagram أو Facebook أو Telegram) عشان تشوف التحليلات المباشرة ومقاييس التفاعل وأداء الذكاء الاصطناعي.",

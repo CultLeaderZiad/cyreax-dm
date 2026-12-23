@@ -97,13 +97,13 @@ export default function AiAgentPage() {
   return (
     <div className="p-4 md:p-8 max-w-6xl mx-auto space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-white">{tr("Arabic agent")}</h1>
+        <h1 className="text-[28px] font-semibold text-[var(--t1)]">{tr("Arabic agent")}</h1>
         <p className="text-sm text-neutral-400 mt-1">Answers in the customer&apos;s dialect, from this workspace&apos;s knowledge base.</p>
       </div>
       {settings.data?.migration_required && <p className="text-sm text-amber-200/90">{tr("Run the phase 6 SQL migration before the agent can store a knowledge base.")}</p>}
       {note && <p className="text-sm text-neutral-300">{note}</p>}
       <section className="grid md:grid-cols-2 gap-4">
-        <div className="border border-white/10 rounded-2xl p-4 space-y-3">
+        <div className="border border-white/10 rounded-[24px] p-4 space-y-3">
           <h2 className="text-sm font-medium text-white">{tr("Persona")}</h2>
           <input className={field} placeholder={loaded?.personaName || "Assistant name"} value={personaName} onChange={(event) => setPersonaName(event.target.value)} />
           <textarea className={field} rows={4} placeholder={loaded?.persona || "Who the assistant is and what the business sells"} value={persona} onChange={(event) => setPersona(event.target.value)} />
@@ -114,7 +114,7 @@ export default function AiAgentPage() {
           </select>
           <button type="button" onClick={saveSettings} className={button}>{tr("Save")}</button>
         </div>
-        <div className="border border-white/10 rounded-2xl p-4 space-y-3">
+        <div className="border border-white/10 rounded-[24px] p-4 space-y-3">
           <h2 className="text-sm font-medium text-white">{tr("Knowledge")}</h2>
           <select className={field} value={kind} onChange={(event) => setKind(event.target.value)}>
             <option value="faq">FAQ</option>
@@ -134,7 +134,7 @@ export default function AiAgentPage() {
           </ul>
         </div>
       </section>
-      <section className="border border-white/10 rounded-2xl p-4 space-y-3">
+      <section className="border border-white/10 rounded-[24px] p-4 space-y-3">
         <h2 className="text-sm font-medium text-white">{tr("Test chat")}</h2>
         <div className="space-y-2 max-h-72 overflow-auto">
           {chat.map((item, index) => (
@@ -146,7 +146,7 @@ export default function AiAgentPage() {
           <button type="button" onClick={sendPlayground} className={button}>{tr("Send")}</button>
         </div>
       </section>
-      <section className="border border-white/10 rounded-2xl overflow-hidden">
+      <section className="border border-white/10 rounded-[24px] overflow-hidden">
         <h2 className="text-sm font-medium text-white px-4 py-3">{tr("Recent answers")}</h2>
         {logs.isLoading ? <Loader2 className="w-4 h-4 m-4 animate-spin text-white/30" /> : (
           <table className="w-full text-sm text-start">
@@ -166,5 +166,5 @@ export default function AiAgentPage() {
   )
 }
 
-const field = "w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-sm text-white"
+const field = "w-full bg-[var(--bg)] border border-[var(--line2)] rounded-[20px] px-3 py-2 text-sm text-white"
 const button = "text-sm px-3 py-2 rounded-lg bg-white text-black font-medium"

@@ -103,7 +103,7 @@ function AiAgentContent() {
         {/* Header with Title and Actions */}
         <div className="flex items-center justify-between flex-wrap gap-4 pt-1">
           <div className="space-y-1">
-            <h1 className="text-[20px] font-bold text-[var(--t1)] tracking-tight">
+            <h1 className="text-[28px] font-semibold text-[var(--t1)] tracking-[-0.02em]">
               {tr("AI Agent")}
             </h1>
             <p className="text-[12.5px] text-[var(--t3)]">
