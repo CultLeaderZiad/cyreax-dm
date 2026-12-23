@@ -88,7 +88,7 @@ export default function AgencyPage() {
   return (
     <div className="p-4 md:p-8 max-w-6xl mx-auto space-y-6">
       <div>
-        <h1 className="text-[28px] font-semibold text-[var(--t1)]">{tr("Agency")}</h1>
+        <h1 className="text-[26px] font-medium text-[var(--t1)]">{tr("Agency")}</h1>
         <p className="text-sm text-neutral-400 mt-1">{tr("White-label name, colors, and a custom domain. Clients open the branded portal.")}</p>
       </div>
       {agency.data?.migration_required && <p className="text-sm text-amber-200/90">{tr("Run the phase 6 SQL migration before branding can be stored.")}</p>}
@@ -99,7 +99,7 @@ export default function AgencyPage() {
         <Stat label={tr("Orders")} value={totals?.orders || 0} />
         <Stat label={tr("Revenue (cents)")} value={totals?.revenueCents || 0} />
       </section>
-      <div className="overflow-x-auto border border-white/10 rounded-[24px]">
+      <div className="overflow-x-auto border border-white/10 rounded-[16px]">
         <table className="w-full text-sm text-start">
           <thead className="text-neutral-500 text-xs uppercase"><tr><th className="px-4 py-3">{tr("Client")}</th><th className="px-4 py-3">{tr("Contacts")}</th><th className="px-4 py-3">{tr("Orders")}</th><th className="px-4 py-3">{tr("AI replies")}</th></tr></thead>
           <tbody>
@@ -114,7 +114,7 @@ export default function AgencyPage() {
           </tbody>
         </table>
       </div>
-      <section className="border border-white/10 rounded-[24px] p-4 space-y-2">
+      <section className="border border-white/10 rounded-[16px] p-4 space-y-2">
         <h2 className="text-sm text-white">{tr("Branding")}</h2>
         <input className={field} placeholder={current?.name || tr("Agency name")} value={name} onChange={(event) => setName(event.target.value)} />
         <input className={field} placeholder={current?.app_name || tr("App name")} value={appName} onChange={(event) => setAppName(event.target.value)} />
@@ -128,7 +128,7 @@ export default function AgencyPage() {
         <button type="button" className={button} onClick={save}>{tr("Save branding")}</button>
         <a href="/portal" className="block text-sm text-neutral-300 underline">{tr("Open the client portal")}</a>
       </section>
-      <section className="border border-white/10 rounded-[24px] p-4 space-y-2">
+      <section className="border border-white/10 rounded-[16px] p-4 space-y-2">
         <h2 className="text-sm text-white">{tr("Client price")}</h2>
         <p className="text-xs text-neutral-500">Set what this client pays you. Checkout uses the Paymob, Stripe, or Tap credentials saved on the workspace.</p>
         <select className={field} value={priceWorkspace} onChange={(event) => setPriceWorkspace(event.target.value)}>
@@ -160,7 +160,7 @@ export default function AgencyPage() {
           <p key={price.workspace_id} className="text-xs text-neutral-400">{price.workspace_id.slice(0, 8)} · {price.amount_cents} {price.currency} / {price.interval} via {price.provider}</p>
         ))}
       </section>
-      <section className="border border-white/10 rounded-[24px] p-4 space-y-2">
+      <section className="border border-white/10 rounded-[16px] p-4 space-y-2">
         <h2 className="text-sm text-white">{tr("Scheduled report")}</h2>
         <input className={field} placeholder="client@email.com" value={email} onChange={(event) => setEmail(event.target.value)} />
         <div className="flex flex-wrap gap-2">
@@ -174,13 +174,13 @@ export default function AgencyPage() {
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
-    <div className="border border-white/10 rounded-[24px] p-4">
+    <div className="border border-white/10 rounded-[16px] p-4">
       <div className="text-xl text-white tabular-nums">{value}</div>
-      <div className="text-[12px] uppercase tracking-wide text-neutral-500">{label}</div>
+      <div className="text-[12px] text-neutral-500">{label}</div>
     </div>
   )
 }
 
-const field = "w-full bg-[var(--bg)] border border-[var(--line2)] rounded-[20px] px-3 py-2 text-sm text-white"
+const field = "w-full bg-[var(--bg)] border border-[var(--line2)] rounded-[10px] px-3 py-2 text-sm text-white"
 const button = "text-sm px-3 py-2 rounded-lg bg-white text-black font-medium"
 const ghost = "text-sm px-3 py-2 rounded-lg border border-white/10 text-neutral-200"

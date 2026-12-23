@@ -124,7 +124,7 @@ export default function DashboardAdminAgentsPage() {
     <div className="animate-in fade-in duration-700">
       <div className="mb-8 flex justify-between items-start sm:items-center">
         <div>
-          <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[var(--t1)] mb-2">Agents Catalog</h1>
+          <h1 className="text-[26px] font-medium leading-tight tracking-[-0.02em] text-[var(--t1)] mb-2">Agents Catalog</h1>
           <p className="text-[var(--t2)] text-sm">
             Manage AI features available across the platform. Disabling an agent here instantly turns it off for everyone.
           </p>
@@ -159,12 +159,12 @@ export default function DashboardAdminAgentsPage() {
             <table className="w-full text-start text-sm whitespace-nowrap">
               <thead className="bg-[var(--s2)] border-b border-[var(--line)]">
                 <tr>
-                  <th className="px-6 py-4 font-mono-ui text-[12px] uppercase tracking-widest text-[var(--t3)]">Name & Key</th>
-                  <th className="px-6 py-4 font-mono-ui text-[12px] uppercase tracking-widest text-[var(--t3)]">Category</th>
-                  <th className="px-6 py-4 font-mono-ui text-[12px] uppercase tracking-widest text-[var(--t3)]">Provider</th>
-                  <th className="px-6 py-4 font-mono-ui text-[12px] uppercase tracking-widest text-[var(--t3)]">BYOK</th>
-                  <th className="px-6 py-4 font-mono-ui text-[12px] uppercase tracking-widest text-[var(--t3)] text-center">Active</th>
-                  <th className="px-6 py-4 font-mono-ui text-[12px] uppercase tracking-widest text-[var(--t3)] text-end">Actions</th>
+                  <th className="px-6 py-4 text-[12px] st text-[var(--t3)]">Name & Key</th>
+                  <th className="px-6 py-4 text-[12px] st text-[var(--t3)]">Category</th>
+                  <th className="px-6 py-4 text-[12px] st text-[var(--t3)]">Provider</th>
+                  <th className="px-6 py-4 text-[12px] st text-[var(--t3)]">BYOK</th>
+                  <th className="px-6 py-4 text-[12px] st text-[var(--t3)] text-center">Active</th>
+                  <th className="px-6 py-4 text-[12px] st text-[var(--t3)] text-end">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/10">
@@ -178,7 +178,7 @@ export default function DashboardAdminAgentsPage() {
                     <td className="px-6 py-4 text-[var(--t2)] font-mono text-xs">{agent.provider}</td>
                     <td className="px-6 py-4">
                       {agent.requires_byok ? (
-                        <span className="bg-[#e5a93c]/10 text-[var(--gold)] border border-[#e5a93c]/20 px-2 py-0.5 rounded text-[12px] font-bold uppercase tracking-wider">Required</span>
+                        <span className="bg-[#e5a93c]/10 text-[var(--gold)] border border-[#e5a93c]/20 px-2 py-0.5 rounded text-[12px] font-bold">Required</span>
                       ) : (
                         <span className="text-[var(--t3)] text-xs">Included</span>
                       )}

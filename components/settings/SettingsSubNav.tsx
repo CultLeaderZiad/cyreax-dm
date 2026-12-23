@@ -65,11 +65,11 @@ export function SettingsSubNav() {
   return (
     <nav
       aria-label={tr("Settings")}
-      className="w-full md:w-[210px] shrink-0 border-b md:border-b-0 md:border-r border-[var(--line)] py-5 px-3 select-none space-y-5 overflow-y-auto"
+      className="w-full md:w-[210px] shrink-0 border-b md:border-b-0 md:border-e border-[var(--line)] py-5 px-3 select-none space-y-5 overflow-y-auto"
     >
       {navGroups.filter((group) => !group.adminOnly || role === "admin").map((group) => (
         <div key={tr(group.title)} className="space-y-1">
-          <span className="block px-2.5 text-[12px] font-mono uppercase tracking-wider text-[var(--t3)] font-medium">
+          <span className="block px-2.5 text-[12px] text-[var(--t3)] font-medium lowercase first-letter:uppercase">
             {tr(group.title)}
           </span>
           <div className="space-y-0.5 pt-0.5">

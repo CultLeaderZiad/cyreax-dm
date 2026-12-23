@@ -86,7 +86,7 @@ export default function AdminEnterprisePage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[var(--t1)]">Enterprise Inquiries</h1>
+          <h1 className="text-[26px] font-medium leading-tight tracking-[-0.02em] text-[var(--t1)]">Enterprise Inquiries</h1>
           <p className="text-xs text-[var(--t3)] mt-1">
             Review custom plan requests. Approving doesn&apos;t provision anything automatically.
           </p>
@@ -129,7 +129,7 @@ export default function AdminEnterprisePage() {
                   {inq.company && <p className="text-xs text-[var(--gold)] mt-1">{inq.company}</p>}
                 </div>
                 <div>
-                  <span className={`text-[12px] uppercase tracking-wider px-2 py-1 rounded-full ${
+                  <span className={`text-[12px] px-2 py-1 rounded-full ${
                     inq.status === "pending" ? "bg-blue-500/10 text-blue-400" :
                     inq.status === "approved" ? "bg-green-500/10 text-green-400" :
                     "bg-red-500/10 text-red-400"

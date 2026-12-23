@@ -23,7 +23,7 @@ interface KeywordMatchConfigProps {
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="font-mono text-[12px] font-medium text-[var(--t3)] mb-1.5">
+    <p className="tabular-nums text-[12px] font-medium text-[var(--t3)] mb-1.5">
       {children}
     </p>
   )

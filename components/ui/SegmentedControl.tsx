@@ -25,8 +25,8 @@ export function SegmentedControl<T extends string = string>({
     <div
       role="group"
       className={cn(
-        "inline-flex items-center p-0.5 rounded-[6px] bg-[var(--s2)] border border-[var(--line2)] select-none",
-        size === "sm" ? "h-[26px]" : "h-[30px]",
+        "inline-flex items-center p-0.5 rounded-[8px] bg-[var(--s2)] border border-[var(--line2)] select-none",
+        size === "sm" ? "h-8" : "h-9",
         className
       )}
     >
@@ -40,8 +40,8 @@ export function SegmentedControl<T extends string = string>({
             aria-checked={selected}
             onClick={() => onChange(opt.value)}
             className={cn(
-              "relative px-2.5 rounded-[4px] font-medium transition-colors cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-[var(--t1)]",
-              size === "sm" ? "h-[22px] text-[12px]" : "h-[26px] text-[12px]",
+              "relative px-2.5 rounded-[6px] font-medium transition-colors cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-[var(--t1)]",
+              size === "sm" ? "h-[26px] text-[12px]" : "h-[30px] text-[13px]",
               selected
                 ? "bg-[var(--s4)] text-[var(--t1)] font-medium shadow-2xs"
                 : "text-[var(--t2)] hover:text-[var(--t1)] hover:bg-[var(--s3)]/50"

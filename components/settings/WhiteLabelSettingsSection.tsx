@@ -69,7 +69,7 @@ export function WhiteLabelSettingsSection() {
   return (
     <div className="space-y-8 select-none">
       <div className="space-y-1">
-        <h1 className="text-[20px] font-bold text-[var(--t1)] tracking-tight">
+        <h1 className="text-[26px] font-medium text-[var(--t1)] tracking-tight">
           {tr("White-label")}
         </h1>
         <p className="text-[12.5px] text-[var(--t2)]">
@@ -104,7 +104,7 @@ export function WhiteLabelSettingsSection() {
                     type="text"
                     value={customDomain}
                     onChange={(e) => setCustomDomain(e.target.value)}
-                    className="font-mono text-[12px] text-[var(--t1)] bg-transparent outline-none flex-1"
+                    className="tabular-nums text-[12px] text-[var(--t1)] bg-transparent outline-none flex-1"
                     placeholder="portal.youragency.com"
                   />
                 </div>
@@ -131,7 +131,7 @@ export function WhiteLabelSettingsSection() {
                   <div className="h-[34px] rounded-[6px] bg-[var(--s2)] border border-[var(--line2)] flex items-center justify-between px-2.5 text-[12px]">
                     <div className="flex items-center gap-1.5 truncate">
                       <Upload className="w-3.5 h-3.5 text-[var(--t3)] shrink-0" />
-                      <span className="text-[var(--t1)] font-mono text-[12px] truncate">
+                      <span className="text-[var(--t1)] tabular-nums text-[12px] truncate">
                         {logoName}
                       </span>
                     </div>
@@ -190,7 +190,7 @@ export function WhiteLabelSettingsSection() {
                     type="email"
                     value={senderEmail}
                     onChange={(e) => setSenderEmail(e.target.value)}
-                    className="font-mono text-[12px] text-[var(--t1)] bg-transparent outline-none flex-1"
+                    className="tabular-nums text-[12px] text-[var(--t1)] bg-transparent outline-none flex-1"
                     placeholder="reports@youragency.com"
                   />
                 </div>
@@ -276,34 +276,34 @@ export function WhiteLabelSettingsSection() {
 
                 <div className="grid grid-cols-2 gap-2 text-start">
                   <div className="p-1.5 rounded bg-neutral-50 border border-neutral-100">
-                    <span className="text-[8.5px] text-neutral-500 uppercase font-mono block">
+                    <span className="text-[8.5px] text-neutral-500 uppercase tabular-nums block">
                       {tr("Conversations")}
                     </span>
-                    <span className="text-[13px] font-bold text-neutral-900 font-mono">
+                    <span className="text-[13px] font-bold text-neutral-900 tabular-nums">
                       —
                     </span>
                   </div>
                   <div className="p-1.5 rounded bg-neutral-50 border border-neutral-100">
-                    <span className="text-[8.5px] text-neutral-500 uppercase font-mono block">
+                    <span className="text-[8.5px] text-neutral-500 uppercase tabular-nums block">
                       {tr("Leads")}
                     </span>
-                    <span className="text-[13px] font-bold text-neutral-900 font-mono">
+                    <span className="text-[13px] font-bold text-neutral-900 tabular-nums">
                       —
                     </span>
                   </div>
                   <div className="p-1.5 rounded bg-neutral-50 border border-neutral-100">
-                    <span className="text-[8.5px] text-neutral-500 uppercase font-mono block">
+                    <span className="text-[8.5px] text-neutral-500 uppercase tabular-nums block">
                       {tr("AI handled")}
                     </span>
-                    <span className="text-[13px] font-bold text-neutral-900 font-mono">
+                    <span className="text-[13px] font-bold text-neutral-900 tabular-nums">
                       —
                     </span>
                   </div>
                   <div className="p-1.5 rounded bg-neutral-50 border border-neutral-100">
-                    <span className="text-[8.5px] text-neutral-500 uppercase font-mono block">
+                    <span className="text-[8.5px] text-neutral-500 uppercase tabular-nums block">
                       {tr("Sales")}
                     </span>
-                    <span className="text-[13px] font-bold text-neutral-900 font-mono">
+                    <span className="text-[13px] font-bold text-neutral-900 tabular-nums">
                       —
                     </span>
                   </div>

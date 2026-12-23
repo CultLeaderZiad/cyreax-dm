@@ -123,7 +123,6 @@ export const NAV: NavItem[] = [
     icon: SlidersHorizontal,
     children: [
       { id: "general", label: "General", href: "/dashboard/settings", icon: Sliders },
-      { id: "billing", label: "Billing", href: "/dashboard/billing", icon: CreditCard },
       { id: "appearance", label: "Appearance", href: "/dashboard/settings/appearance", icon: Palette },
       { id: "notifications", label: "Notifications", href: "/dashboard/settings/notifications", icon: Bell },
       { id: "security", label: "Security", href: "/dashboard/settings/security", icon: Lock },

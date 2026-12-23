@@ -10,7 +10,7 @@ export function WebhooksSettingsSection() {
   return (
     <div className="space-y-6">
       <div className="space-y-1">
-        <h1 className="text-[20px] font-bold text-[var(--t1)] tracking-tight">{tr("Webhooks")}</h1>
+        <h1 className="text-[26px] font-medium text-[var(--t1)] tracking-tight">{tr("Webhooks")}</h1>
         <p className="text-[12.5px] text-[var(--t2)]">
           {tr("Real-time event subscriptions dispatched directly to your HTTP server or automation runner.")}
         </p>

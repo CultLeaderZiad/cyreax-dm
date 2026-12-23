@@ -7,6 +7,11 @@ export interface Conversation {
     last_message_preview?: string | null
     platform?: string | null
     bot_paused?: boolean
+    /** Direction of the newest message; null when it could not be read. */
+    last_message_direction?: "in" | "out" | null
+    last_inbound_at?: string | null
+    last_read_at?: string | null
+    unread?: boolean
     /** open | resolved | snoozed (a snooze that has run out is reported as open) */
     status?: "open" | "resolved" | "snoozed" | null
     snoozed_until?: string | null

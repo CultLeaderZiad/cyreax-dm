@@ -194,7 +194,7 @@ export default function BroadcastsPage() {
         {/* Top Header */}
         <div className="flex items-center justify-between flex-wrap gap-4 pt-1">
           <div className="space-y-1">
-            <h1 className="text-[28px] font-semibold text-[var(--t1)] tracking-[-0.02em]">
+            <h1 className="text-[26px] font-medium text-[var(--t1)] tracking-[-0.02em]">
               {tr("Broadcasts & Drip Campaigns")}
             </h1>
             <p className="text-[12.5px] text-[var(--t3)]">
@@ -226,7 +226,7 @@ export default function BroadcastsPage() {
               >
                 <span>{tab.label}</span>
                 {tab.count !== null && (
-                  <bdi className="font-mono text-[12px] opacity-75 tabular-nums">
+                  <bdi className="text-[12px] opacity-75 tabular-nums">
                     {tab.count}
                   </bdi>
                 )}
@@ -239,12 +239,12 @@ export default function BroadcastsPage() {
         {activeTab === "campaigns" && (
           <div className="space-y-6 animate-in fade-in duration-200">
             {/* Meta Compliance Banner */}
-            <div className="p-3.5 rounded-[20px] border border-[var(--goldline)] bg-[var(--goldbg)] flex items-start gap-3">
+            <div className="p-3.5 rounded-[16px] border border-[var(--goldline)] bg-[var(--goldbg)] flex items-start gap-3">
               <ShieldCheck className="w-4 h-4 text-[var(--gold)] shrink-0 mt-0.5" />
               <div className="text-[12px] text-[var(--t2)] leading-relaxed space-y-1">
                 <span className="font-semibold text-[var(--t1)] block">{tr("Compliance & Policy Rules")}</span>
                 <p>
-                  {tr("Instagram & Messenger allow messaging contacts within the active 24-hour window, or up to 7 days with the HUMAN_AGENT tag.")}
+                  {tr("Instagram & Messenger allow messaging contacts within the active 24-hour window, or up to 7 days when a person replies.")}
                 </p>
               </div>
             </div>
@@ -257,26 +257,26 @@ export default function BroadcastsPage() {
                 { label: tr("Delivery rate"), value: attempted > 0 ? `${Math.round((totals.sent / attempted) * 100)}%` : "—" },
                 { label: tr("Opted out"), value: formatNumber(totals.optedOut) },
               ].map((s, idx) => (
-                <div key={idx} className="p-3.5 rounded-[20px] border border-[var(--line)] bg-[var(--s1)] space-y-1">
+                <div key={idx} className="p-3.5 rounded-[16px] border border-[var(--line)] bg-[var(--s1)] space-y-1 surface">
                   <span className="text-[12px] text-[var(--t3)] font-medium">{s.label}</span>
-                  <div className="text-[18px] font-bold text-[var(--t1)] tabular-nums">{s.value}</div>
+                  <div className="font-display text-[28px] font-medium leading-tight text-[var(--t1)] tabular-nums">{s.value}</div>
                 </div>
               ))}
             </div>
 
             {/* Campaigns Table / Cards */}
             {migrationRequired && (
-              <div className="p-3.5 rounded-[20px] border border-[var(--line)] bg-[var(--s1)] text-xs text-[var(--t2)] flex items-start gap-2.5">
+              <div className="p-3.5 rounded-[16px] border border-[var(--line)] bg-[var(--s1)] text-xs text-[var(--t2)] flex items-start gap-2.5 surface">
                 <AlertCircle className="w-4 h-4 text-[var(--amber)] shrink-0 mt-0.5" />
                 <span>Broadcasts are not enabled on this database yet. Apply the broadcasts migration, then reload.</span>
               </div>
             )}
             {isLoading ? (
-              <div className="h-40 flex items-center justify-center bg-[var(--s1)] border border-[var(--line)] rounded-[20px]">
+              <div className="h-40 flex items-center justify-center bg-[var(--s1)] border border-[var(--line)] rounded-[16px] surface">
                 <Loader2 className="w-6 h-6 text-[var(--t3)] animate-spin" />
               </div>
             ) : error ? (
-              <div className="rounded-[20px] border border-[var(--line)] bg-[var(--s1)] p-8 text-center space-y-3">
+              <div className="rounded-[16px] border border-[var(--line)] bg-[var(--s1)] p-8 text-center space-y-3 surface">
                 <AlertCircle className="w-5 h-5 text-[var(--red)] mx-auto" />
                 <p className="text-xs text-[var(--t3)]">{tr("Could not load your broadcasts.")}</p>
                 <Button variant="secondary" size="sm" onClick={() => mutate()} className="h-8 text-xs">
@@ -284,7 +284,7 @@ export default function BroadcastsPage() {
                 </Button>
               </div>
             ) : broadcasts.length === 0 ? (
-              <div className="rounded-[20px] border border-[var(--line)] bg-[var(--s1)] p-8 text-center space-y-3">
+              <div className="rounded-[16px] border border-[var(--line)] bg-[var(--s1)] p-8 text-center space-y-3 surface">
                 <div className="w-10 h-10 rounded-full bg-[var(--s2)] border border-[var(--line)] flex items-center justify-center mx-auto text-[var(--gold)]">
                   <Layers className="w-5 h-5" />
                 </div>
@@ -312,14 +312,14 @@ export default function BroadcastsPage() {
                   ].filter(Boolean)
                   const when = b.status === "scheduled" && b.scheduled_at ? `Scheduled for ${new Date(b.scheduled_at).toLocaleString()}` : b.created_at ? new Date(b.created_at).toLocaleString() : ""
                   return (
-                    <div key={b.id} className="rounded-[20px] border border-[var(--line)] bg-[var(--s1)] p-4 flex items-center justify-between gap-4">
+                    <div key={b.id} className="rounded-[16px] border border-[var(--line)] bg-[var(--s1)] p-4 flex items-center justify-between gap-4 surface">
                       <div className="space-y-1 min-w-0">
                         <div className="flex items-center gap-2">
                           <span className="text-sm font-semibold text-[var(--t1)] truncate">{b.name}</span>
                           <ChannelBadge channel={(b.channel as ChannelType) || "instagram"} size="sm" />
                         </div>
                         <p className="text-xs text-[var(--t3)] line-clamp-1">{b.content?.message}</p>
-                        <span className="text-[12px] text-[var(--t4)] font-mono block">
+                        <span className="text-[12px] text-[var(--t4)] tabular-nums block">
                           {[when, parts.join(" · ")].filter(Boolean).join(" · ")}
                         </span>
                       </div>
@@ -339,7 +339,7 @@ export default function BroadcastsPage() {
           <div className="space-y-6 animate-in fade-in duration-200">
             <div className="grid grid-cols-1 lg:grid-cols-[1.3fr_1fr] gap-6">
               {/* Left Column: Form */}
-              <div className="rounded-[20px] border border-[var(--line)] bg-[var(--s1)] p-5 space-y-4">
+              <div className="rounded-[16px] border border-[var(--line)] bg-[var(--s1)] p-5 space-y-4 surface">
                 <h3 className="text-sm font-semibold text-[var(--t1)]">{tr("Campaign Details")}</h3>
 
                 <div className="space-y-3.5">
@@ -441,19 +441,19 @@ export default function BroadcastsPage() {
 
               {/* Right Column: Live Message Preview */}
               <div className="space-y-4">
-                <div className="rounded-[20px] border border-[var(--line)] bg-[var(--s1)] p-5 space-y-3.5">
+                <div className="rounded-[16px] border border-[var(--line)] bg-[var(--s1)] p-5 space-y-3.5 surface">
                   <div className="flex items-center justify-between">
                     <h4 className="text-xs font-semibold text-[var(--t1)]">{tr("Direct Message Preview")}</h4>
                     <ChannelBadge channel={(form.channel as ChannelType) || "instagram"} size="sm" />
                   </div>
 
                   {/* Phone preview card */}
-                  <div className="rounded-[20px] border border-[var(--line)] bg-[var(--bg)] p-4 space-y-3 min-h-[200px] flex flex-col justify-end">
+                  <div className="rounded-[16px] border border-[var(--line)] bg-[var(--bg)] p-4 space-y-3 min-h-[200px] flex flex-col justify-end">
                     <div className="flex items-end gap-2">
                       <div className="w-6 h-6 rounded-full bg-[var(--gold)] text-black flex items-center justify-center text-[12px] font-bold shrink-0">
                         {BRAND.name.charAt(0).toUpperCase()}
                       </div>
-                      <div className="max-w-[85%] rounded-[24px] rounded-bl-none p-3 bg-[var(--s2)] border border-[var(--line)] text-xs text-[var(--t1)] leading-relaxed">
+                      <div className="max-w-[85%] rounded-[16px] rounded-bl-none p-3 bg-[var(--s2)] border border-[var(--line)] text-xs text-[var(--t1)] leading-relaxed">
                         {form.text ? (
                           <p className="whitespace-pre-wrap">{form.text}</p>
                         ) : (
@@ -489,7 +489,7 @@ export default function BroadcastsPage() {
             </div>
 
             {seqOpen && (
-              <div className="rounded-[20px] border border-[var(--line)] bg-[var(--s1)] p-5 space-y-3.5">
+              <div className="rounded-[16px] border border-[var(--line)] bg-[var(--s1)] p-5 space-y-3.5 surface">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="text-xs text-[var(--t3)] block mb-1">{tr("Sequence name")}</label>
@@ -567,9 +567,9 @@ export default function BroadcastsPage() {
             )}
 
             {sequences.error ? (
-              <div className="rounded-[20px] border border-[var(--line)] bg-[var(--s1)] p-6 text-center text-xs text-[var(--t3)]">{tr("Could not load your sequences.")}</div>
+              <div className="rounded-[16px] border border-[var(--line)] bg-[var(--s1)] p-6 text-center text-xs text-[var(--t3)] surface">{tr("Could not load your sequences.")}</div>
             ) : sequenceRows.length === 0 && !seqOpen ? (
-              <div className="rounded-[20px] border border-[var(--line)] bg-[var(--s1)] p-6 text-center space-y-2">
+              <div className="rounded-[16px] border border-[var(--line)] bg-[var(--s1)] p-6 text-center space-y-2 surface">
                 <div className="w-10 h-10 rounded-full bg-[var(--s2)] border border-[var(--line)] flex items-center justify-center mx-auto text-[var(--gold)]">
                   <Clock className="w-5 h-5" />
                 </div>
@@ -581,13 +581,13 @@ export default function BroadcastsPage() {
                   const pill = STATUS_PILL[row.status || ""] || { label: row.status || "Draft", variant: "neutral" as PillVariant }
                   const count = Array.isArray(row.steps) ? row.steps.length : 0
                   return (
-                    <div key={row.id} className="rounded-[20px] border border-[var(--line)] bg-[var(--s1)] p-4 flex items-center justify-between gap-4">
+                    <div key={row.id} className="rounded-[16px] border border-[var(--line)] bg-[var(--s1)] p-4 flex items-center justify-between gap-4 surface">
                       <div className="space-y-1 min-w-0">
                         <div className="flex items-center gap-2">
                           <span className="text-sm font-semibold text-[var(--t1)] truncate">{row.name}</span>
                           <ChannelBadge channel={(row.channel as ChannelType) || "instagram"} size="sm" />
                         </div>
-                        <span className="text-[12px] text-[var(--t4)] font-mono block">{count} {count === 1 ? "step" : "steps"}</span>
+                        <span className="text-[12px] text-[var(--t4)] tabular-nums block">{count} {count === 1 ? "step" : "steps"}</span>
                       </div>
                       <Pill variant={pill.variant} dot={row.status === "live"}>{pill.label}</Pill>
                     </div>

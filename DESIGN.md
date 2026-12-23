@@ -57,13 +57,13 @@ The Cyreax logo renders in flat placement in app chrome: no extra glow, drop-sha
 
 | Role | Size / Weight | Tracking / Line Height | Implementation Notes |
 |---|---|---|---|
-| Page title (`h1`) | `22px` / 600 | `-0.02em` / 1.25 | Exactly one per page |
-| Section title (`h2`) | `14px` / 600 | normal / 1.3 | Card headers & table group headers |
+| Page title (`h1`) | `26px` / 500, Alexandria | `-0.02em` / 1.25 | Exactly one per page |
+| Section title (`h2`) | `16px` / 600 | normal / 1.3 | Card headers & table group headers |
 | Body (Latin) | `13px` / 400 | normal / 1.45 | Standard UI text |
 | Body (Arabic) | `14px` / 400 | `0` / 1.55 | Arabic requires +1px size & zero letter-spacing |
 | Small / Meta | `12px` / 400 | normal / 1.4 | Timestamps, secondary notes (`--t3`) |
-| Section label | `11px` / 500 | `+0.06em` / uppercase | Sidebar group headers, drawer rail headings |
-| KPI Value | `26px` / 600 | `-0.03em` / tabular-nums | Headline summary numbers |
+| Section label | `12px` / 500 | normal / sentence case | Sidebar group headers, drawer rail headings |
+| KPI Value | `28px` to `32px` / 600 | `-0.02em` / tabular-nums | Headline summary numbers |
 
 ---
 
@@ -79,7 +79,7 @@ Minimum text size in the dashboard is `12px`.
   - Controls & buttons: `8px` (`rounded-md`)
   - Rows & inputs: `10px` (`rounded-lg`)
   - Cards: `16px` (`rounded-xl`)
-  - Modals & sheets: `20px` (`rounded-2xl`)
+  - Modals & sheets: `16px`; menus and popovers: `12px`
   - Pills & badges: `10px` / full pill
 - **Elevation:** Surface hierarchy is communicated through borders (`--line`, `--line2`) and subtle background steps (`--bg` → `--s1` → `--s2`), not heavy drop shadows. Modals and dropdowns use clean, crisp dark elevation (`shadow-2xl shadow-black/80`).
 
@@ -88,9 +88,9 @@ Minimum text size in the dashboard is `12px`.
 ## 5. Layout Standards
 
 - **Desktop (1440px viewport):**
-  - Sidebar: Fixed `240px`.
-  - Top Navigation: `44px` height with breadcrumbs `[Client Workspace] / [Page]` and global `⌘K` trigger.
-  - Inbox: `300px` conversation list · Fluid middle chat thread · `320px` Copilot rail.
+  - Sidebar: Fixed `248px` from 1280px (`SidebarTree`). It collapses to the `64px` icon rail (`IconRail`), and the choice is remembered in `cyreax_nav_collapsed`. From 768px to 1279px the rail is the only option.
+  - Page bar (`TopBar`): shown from 768px to 1279px only. On wider screens search, notifications and the account live in the sidebar. Billing keeps the bar for its currency switch.
+  - Inbox: `300px` conversation list · Fluid middle chat thread · `300px` Copilot rail from 1400px, a side sheet below that.
   - Settings: `210px` sub-navigation · Fluid content with `190px` label column + input rows.
 - **Mobile (390px viewport):**
   - Single column with `56px` header.
@@ -100,8 +100,8 @@ Minimum text size in the dashboard is `12px`.
 
 ## 6. Components Specification
 
-### 6.1 Buttons (30px Standard)
-All buttons have a fixed height of `30px` (or `26px` for compact table actions):
+### 6.1 Buttons (36px Standard)
+Buttons are `36px` high (`32px` in dense toolbars, `40px` large) with an `8px` radius:
 - **Primary CTA:** High-contrast off-white (`bg-[#EDEDEF] text-[#09090B] hover:bg-white active:scale-[0.99]`).
 - **Default / Secondary:** Surface 2 with border (`bg-[#151519] border border-[#2C2C33] text-[#EDEDEF] hover:bg-[#1B1B20]`).
 - **Ghost:** Transparent background with subtle hover (`hover:bg-[#1B1B20] text-[#A3A3AD] hover:text-[#EDEDEF]`).
@@ -162,6 +162,20 @@ Perforated voucher card with:
 6. **No Indefinite Spinners:** Every async query must provide clear loading skeletons, populated states, informative empty states, and explicit error recovery.
 7. **Strict Contrast:** Secondary text must maintain at least 4.5:1 contrast against its background surface.
 
-## Dashboard layout
+## 9. Reply window
 
-Desktop (≥1024px) uses a top navigation (`components/nav/TopNav.tsx`), not a sidebar. Tablets keep the icon rail, phones the tab bar. The overview is a bento grid of 24px-radius cards; gold marks what is waiting for a person, violet (`--violet`) marks the newest data and AI.
+Instagram and Messenger accept normal replies for 24 hours after the customer's last message, then only a person may answer, until day 7. The product shows that deadline wherever someone chooses who to answer next.
+
+- Logic: `lib/inbox/reply-window.ts`. It returns nothing when no reply is owed or the channel has no window (Telegram, website chat).
+- Component: `components/inbox/ReplyWindowMeter.tsx`, words first ("3h 20m left to reply") with a thin draining line beside them. Gold only when under 4 hours are left.
+- Places: overview panel, inbox rows, the "Deadline" view, the thread header and the phone inbox.
+
+## 10. Overview
+
+Order: four headline numbers against the period before, who is waiting (closest deadline first), new conversations and channels, when customers write, latest messages. Cards are `--s1` with a 1px `--line` border. Gold marks what needs a person, violet (`--violet`) marks the newest day and the busy-hours chart. No filled colour blocks.
+
+## 11. Depth and type
+
+- Three levels: `--frame` (the desk, holds the sidebar), `--bg` (the sheet, an 18px-radius panel the page scrolls inside from 768px), `--s1` (a card). Cards take a 1px `--line` border plus `.surface`, which lights the top edge. No glows.
+- Page titles, section titles and headline figures use Alexandria (`.font-display`), drawn for Arabic and Latin together. Interface text stays Geist, and Cairo in Arabic.
+- Motion plays once when a page opens (`.rise-group`, `.grow-x`, `.chart-reveal`, `.timeline-pin`), 700ms at most, and is switched off by reduced motion. Interactions stay under 200ms.

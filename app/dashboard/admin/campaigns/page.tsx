@@ -308,7 +308,7 @@ export default function CampaignsPage() {
                             {formatAudience(campaign.audience_filter)}
                           </div>
                         </td>
-                        <td className="px-6 py-4 text-blue-400 text-xs font-mono">
+                        <td className="px-6 py-4 text-blue-400 text-xs tabular-nums">
                           {campaign.scheduled_at ? new Date(campaign.scheduled_at).toLocaleString() : "N/A"}
                         </td>
                         <td className="px-6 py-4 text-end">

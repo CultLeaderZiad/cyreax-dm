@@ -62,12 +62,12 @@ function BillingLoadingSkeleton() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="h-[280px] bg-[var(--s1)] border border-[var(--line)] rounded-[20px]" />
-        <div className="h-[280px] bg-[var(--s1)] border border-[var(--line)] rounded-[20px]" />
+        <div className="h-[280px] bg-[var(--s1)] border border-[var(--line)] rounded-[16px] surface" />
+        <div className="h-[280px] bg-[var(--s1)] border border-[var(--line)] rounded-[16px] surface" />
       </div>
 
-      <div className="h-[200px] bg-[var(--s1)] border border-[var(--line)] rounded-[20px]" />
-      <div className="h-[180px] bg-[var(--s1)] border border-[var(--line)] rounded-[20px]" />
+      <div className="h-[200px] bg-[var(--s1)] border border-[var(--line)] rounded-[16px] surface" />
+      <div className="h-[180px] bg-[var(--s1)] border border-[var(--line)] rounded-[16px] surface" />
     </div>
   )
 }
@@ -114,7 +114,7 @@ function BillingPageContent() {
   if (error) {
     return (
       <div className="flex-1 p-6 lg:p-8 max-w-7xl mx-auto w-full flex items-center justify-center">
-        <div className="max-w-md w-full rounded-[20px] border border-[var(--line)] bg-[var(--s1)] p-8 text-center space-y-4">
+        <div className="max-w-md w-full rounded-[16px] border border-[var(--line)] bg-[var(--s1)] p-8 text-center space-y-4 surface">
           <div className="w-10 h-10 rounded-full bg-[var(--redbg)] border border-[rgba(242,85,90,0.25)] flex items-center justify-center mx-auto text-[var(--red)]">
             <AlertCircle className="w-5 h-5" />
           </div>
@@ -216,7 +216,7 @@ function BillingPageContent() {
 
           {/* CURRENT PLAN */}
           <div className="space-y-2">
-            <h2 className="text-[12px] font-mono uppercase tracking-[0.06em] text-[var(--t3)] font-semibold">
+            <h2 className="text-[12px] text-[var(--t3)] font-semibold">
               {tr("CURRENT PLAN")}
             </h2>
             <PlanCard />
@@ -224,10 +224,10 @@ function BillingPageContent() {
 
           {/* PAYMENT: real options only (card everywhere, wallet/InstaPay in Egypt) */}
           <div className="space-y-2">
-            <h2 className="text-[12px] font-mono uppercase tracking-[0.06em] text-[var(--t3)] font-semibold">
+            <h2 className="text-[12px] text-[var(--t3)] font-semibold">
               {tr("PAYMENT")}
             </h2>
-            <div className="rounded-[20px] border border-[var(--line)] bg-[var(--s1)] p-4 space-y-2 text-[13px] text-[var(--t2)]">
+            <div className="rounded-[16px] border border-[var(--line)] bg-[var(--s1)] p-4 space-y-2 text-[13px] text-[var(--t2)] surface">
               {data?.paymentProvider === "whop" ? (
                 <>
                   <p>{tr("Paid by card.")}</p>
@@ -268,7 +268,7 @@ function BillingPageContent() {
       <div className="hidden md:block flex-1 p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6 overflow-y-auto scrollbar-thin scrollbar-thumb-[var(--line2)] select-none">
         {/* Header */}
         <div className="space-y-1">
-          <h1 className="text-[28px] font-semibold text-[var(--t1)] tracking-[-0.02em]">
+          <h1 className="text-[26px] font-medium text-[var(--t1)] tracking-[-0.02em]">
             {tr("Billing")}
           </h1>
           <p className="text-[12.5px] text-[var(--t3)]">
@@ -295,7 +295,7 @@ function BillingPageContent() {
             // Egyptian customers on (or choosing) wallet / InstaPay: renew here.
             <PaymentMethodCard />
           ) : (
-            <div className="rounded-[20px] border border-[var(--line)] bg-[var(--s1)] p-5 space-y-3">
+            <div className="rounded-[16px] border border-[var(--line)] bg-[var(--s1)] p-5 space-y-3 surface">
               <h3 className="text-[14px] font-semibold text-[var(--t1)]">{tr("Payment")}</h3>
               <p className="text-[12.5px] text-[var(--t2)]">
                 {data?.paymentProvider === "whop"

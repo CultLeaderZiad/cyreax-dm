@@ -47,15 +47,15 @@ export default async function UpdatesPage() {
       <div className="w-full flex items-center justify-center">
         <div className="w-full">
           {bannerState.content ? (
-            <div className="w-full max-w-2xl mx-auto bg-[#111110] border border-white/10 rounded-[24px] p-8 md:p-12 shadow-2xl overflow-y-auto max-h-[600px]">
-              <div className="prose prose-invert prose-yellow max-w-none font-mono text-sm leading-relaxed text-neutral-300">
+            <div className="w-full max-w-2xl mx-auto bg-[#111110] border border-white/10 rounded-[16px] p-8 md:p-12 shadow-2xl overflow-y-auto max-h-[600px]">
+              <div className="prose prose-invert prose-yellow max-w-none tabular-nums text-sm leading-relaxed text-neutral-300">
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>
                   {bannerState.content}
                 </ReactMarkdown>
               </div>
             </div>
           ) : (
-            <div className="w-full max-w-md mx-auto text-center py-14 px-6 rounded-[24px] bg-[#111110] border border-white/10 shadow-xl">
+            <div className="w-full max-w-md mx-auto text-center py-14 px-6 rounded-[16px] bg-[#111110] border border-white/10 shadow-xl">
               <Sparkles className="w-8 h-8 text-neutral-500 mx-auto mb-3" />
               <h3 className="text-lg font-semibold text-white mb-1.5">No announcements right now</h3>
               <p className="text-sm text-neutral-400">

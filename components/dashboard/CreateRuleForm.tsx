@@ -100,7 +100,7 @@ function StepHeader({ number, title, description }: { number: number; title: str
   return (
     <div className="border-b border-white/5 pb-4">
       <div className="flex items-center gap-2 mb-1.5">
-        <div className="px-2 py-0.5 rounded-md bg-[#e5a93c]/10 border border-[#e5a93c]/25 text-[12px] font-mono-ui font-bold uppercase tracking-wider text-[#e5a93c]">
+        <div className="px-2 py-0.5 rounded-md bg-[#e5a93c]/10 border border-[#e5a93c]/25 text-[12px] font-bold text-[#e5a93c]">
           Phase {number}
         </div>
       </div>
@@ -111,7 +111,7 @@ function StepHeader({ number, title, description }: { number: number; title: str
 }
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
-  return <p className="font-mono-ui text-[12px] font-bold uppercase tracking-[0.18em] text-neutral-500 mb-2">{children}</p>
+  return <p className="text-[12px] font-bold text-neutral-500 mb-2">{children}</p>
 }
 
 function TextField({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder?: string }) {
@@ -649,7 +649,7 @@ export function CreateRuleForm({ userId, triggerSource, onSuccess, editRule, ini
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-sm font-bold text-white">{ps.label} Automation</p>
-          <p className="text-[12px] text-neutral-500 font-mono-ui uppercase tracking-wider">
+          <p className="text-[12px] text-neutral-500 ">
             {isEditing ? "Editing Rule" : "New Rule"} · {triggerSource} trigger
           </p>
         </div>
@@ -751,7 +751,7 @@ export function CreateRuleForm({ userId, triggerSource, onSuccess, editRule, ini
                       >
                         <span className={storyTriggerType === key ? "text-[#e5a93c]" : "text-neutral-500"}>{icon}</span>
                         <div>
-                          <p className="text-xs font-bold uppercase tracking-wider">{label}</p>
+                          <p className="text-xs font-bold">{label}</p>
                           <p className="text-[12px] text-neutral-500 font-normal mt-0.5">{desc}</p>
                         </div>
                       </button>
@@ -905,7 +905,7 @@ export function CreateRuleForm({ userId, triggerSource, onSuccess, editRule, ini
               <div className="rounded-xl border border-[var(--goldline)] bg-[var(--goldbg)] p-4 space-y-2">
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-3.5 h-3.5 text-[var(--gold)]" />
-                  <span className="text-xs font-mono text-[var(--gold)] font-medium">{tr("Rule logic summary")}</span>
+                  <span className="text-xs tabular-nums text-[var(--gold)] font-medium">{tr("Rule logic summary")}</span>
                 </div>
                 <p className="text-xs text-[var(--t2)] leading-relaxed">
                   {tr("When")} <span className="text-[var(--t1)] font-semibold underline decoration-[var(--goldline)] decoration-2">{summary.who}</span>,

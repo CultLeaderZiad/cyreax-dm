@@ -11,6 +11,11 @@ import { fetcher } from "@/lib/fetcher"
 import { Sparkles, AlertCircle, Circle, ArrowRight } from "lucide-react"
 
 import { useInstagramSession } from "@/hooks/use-instagram-session"
+import { useConversations } from "@/hooks/use-conversations"
+import { KpiStrip } from "@/components/dashboard/overview/KpiStrip"
+import { ReplyWindowPanel } from "@/components/dashboard/overview/ReplyWindowPanel"
+import { TrendChart } from "@/components/dashboard/overview/TrendChart"
+import { BusyHoursChart } from "@/components/dashboard/overview/BusyHoursChart"
 import { AiRecommendations } from "@/components/dashboard/AiRecommendations"
 import { Pill } from "@/components/ui/Pill"
 import { ChannelBadge } from "@/components/ui/ChannelBadge"
@@ -73,7 +78,7 @@ export default function DashboardOverviewPage() {
   const [dateRange, setDateRange] = useDateRange()
 
   // Load real dashboard stats
-  const { data: conversations } = useSWR<Array<{ id: string; platform?: string; recipient_username?: string; last_message_preview?: string | null; last_message_at?: string }>>(userId ? "/api/inbox/conversations" : null, fetcher)
+  const { conversations } = useConversations(Boolean(userId))
   const { data: health } = useSWR<{ channels: Array<{ channel: string; problem: string | null }> }>(userId ? "/api/channels/health" : null, fetcher)
   const connected = (health?.channels ?? []).filter((item) => item.problem !== "not_connected")
   const broken = connected.filter((item) => item.problem)
@@ -91,6 +96,8 @@ export default function DashboardOverviewPage() {
       }),
     { revalidateOnFocus: true, dedupingInterval: 15000 }
   )
+
+  const conversationStarts = useMemo(() => stats?.conversationStarts ?? [], [stats?.conversationStarts])
 
   // Compute greeting in Cairo local time (Africa/Cairo)
   const greetingText = useMemo(() => {
@@ -172,26 +179,25 @@ export default function DashboardOverviewPage() {
   const maxChannelCount = Math.max(...channelBreakdown.map((c) => c.count), 1)
 
   const waiting = stats?.waitingForHuman ?? 0
-  const [range, setRange] = [dateRange, setDateRange]
-  const dayCount = range === "30d" ? 30 : 7
+  const dayCount = dateRange === "30d" ? 30 : 7
   const dayName = new Intl.DateTimeFormat(isAr ? "ar-EG" : "en-US", dayCount === 7 ? { weekday: "short" } : { day: "numeric" })
-  const starts = (stats?.conversationStarts ?? []).map((value) => new Date(value).toDateString())
+  const starts = conversationStarts.map((value) => new Date(value).toDateString())
   const bars = Array.from({ length: dayCount }, (_, index) => {
     const day = new Date()
     day.setDate(day.getDate() - (dayCount - 1 - index))
     const key = day.toDateString()
-    return { key, label: dayName.format(day), count: starts.filter((value) => value === key).length }
+    return { key, label: dayName.format(day).replace(/^ال/, ""), count: starts.filter((value) => value === key).length }
   })
-  const tallest = Math.max(...bars.map((bar) => bar.count), 1)
-  const latest = (conversations ?? []).slice(0, 5)
-  const card = "rounded-[24px] bg-[var(--s1)] p-6"
-  const muted = "text-[14px] text-[var(--t3)]"
+  const latest = conversations.slice(0, 5)
+  const card = "rounded-[16px] border border-[var(--line)] bg-[var(--s1)] p-5 surface"
+  const cardTitle = "font-display text-[16px] font-medium text-[var(--t1)]"
+  const muted = "text-[13px] text-[var(--t3)]"
 
   return (
-    <div className="p-4 sm:p-6 space-y-4 max-w-[1500px] mx-auto motion-fade-in">
+    <div className="p-4 sm:p-6 space-y-5 max-w-[1400px] mx-auto lg:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-[28px] font-semibold tracking-[-0.02em] text-[var(--t1)] leading-tight">
+          <h1 className="font-display text-[28px] font-medium tracking-[-0.02em] text-[var(--t1)] leading-tight">
             {greetingText}{username ? `, ${username}` : ""}
           </h1>
           <p className={cn(muted, "mt-1")}>{dateRangeLabel}</p>
@@ -208,8 +214,8 @@ export default function DashboardOverviewPage() {
           )}
           <SegmentedControl
             size="sm"
-            value={range}
-            onChange={(value) => setRange(parseRange(value))}
+            value={dateRange}
+            onChange={(value) => setDateRange(parseRange(value))}
             options={[
               { value: "today", label: tr("Today") },
               { value: "7d", label: tr("7 days") },
@@ -320,81 +326,62 @@ export default function DashboardOverviewPage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <section className="lg:col-span-5 flex flex-col rounded-[24px] bg-[#E8C268] p-7 text-[#17130A]" data-keep-dark>
-            <h2 className="text-[16px] font-semibold">{tr("Waiting for a person")}</h2>
-            <p className="mt-auto pt-6 text-[96px] font-bold leading-none tracking-[-0.05em] tabular-nums">{waiting}</p>
-            <p className="mt-2 text-[16px]">
-              {waiting ? tr("conversations the AI handed to you") : tr("Nothing needs you right now.")}
-            </p>
-            <Link href="/dashboard/inbox" className="mt-5 self-start rounded-full bg-[#17130A] px-6 py-3 text-[14px] font-semibold text-white outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17130A]">
-              {tr("Open inbox")}
-            </Link>
-          </section>
+        <div className="rise-group space-y-4">
+          <KpiStrip
+            items={[
+              { id: "conversations", label: tr("New conversations"), value: convs.toLocaleString(), current: convs, previous: kpis?.conversations.previous ?? null },
+              { id: "leads", label: tr("Leads captured"), value: leads.toLocaleString(), current: leads, previous: kpis?.leads.previous ?? null },
+              { id: "ai", label: tr("AI resolution"), value: aiNow == null ? "—" : `${aiNow}%`, current: aiNow, previous: kpis ? aiResolutionRate(kpis.aiHandling.previous) : null, empty: tr("No AI replies in this period.") },
+              { id: "response", label: tr("Median first response"), value: medianNow == null ? "—" : formatSeconds(medianNow), current: medianNow, previous: kpis?.medianResponseSeconds.previous ?? null, better: "down" },
+            ]}
+          />
 
-          <section className={cn(card, "lg:col-span-7 flex flex-col")}>
-            <div className="flex items-end justify-between gap-4">
-              <div>
-                <h2 className={muted}>{tr("New conversations")}</h2>
-                <p className="text-[48px] font-semibold leading-tight tracking-[-0.03em] tabular-nums text-[var(--t1)]">{convs.toLocaleString()}</p>
-              </div>
-              <div className="text-end">
-                <p className={muted}>{tr("Leads captured")}</p>
-                <p className="text-[48px] font-semibold leading-tight tracking-[-0.03em] tabular-nums text-[var(--violet)]">{leads.toLocaleString()}</p>
-              </div>
-            </div>
-            <div className="mt-4 flex h-[150px] items-end gap-1 sm:gap-2" dir="ltr">
-              {bars.map((bar, index) => (
-                <div key={bar.key} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2" title={`${bar.label}: ${bar.count}`}>
-                  <span className="sr-only">{`${bar.label}: ${bar.count}`}</span>
-                  <div
-                    className={cn("w-full rounded-[8px]", index === bars.length - 1 ? "bg-[var(--violet)]" : "bg-[var(--s3)]")}
-                    style={{ height: `${Math.max((bar.count / tallest) * 100, 3)}%` }}
-                  />
-                  <span className="text-[12px] text-[var(--t3)]" aria-hidden="true">{dayCount === 7 || index % 5 === 4 ? bar.label : "\u00a0"}</span>
-                </div>
-              ))}
-            </div>
-          </section>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+            <ReplyWindowPanel waitingForHuman={waiting} className="lg:col-span-8" />
 
-          <section className={cn(card, "lg:col-span-6")}>
-            <h2 className="mb-3 text-[16px] font-semibold text-[var(--t1)]">{tr("Latest messages")}</h2>
-            {latest.length === 0 && <p className={cn(muted, "py-6")}>{tr("No conversations yet.")}</p>}
-            {latest.map((item) => (
-              <Link key={item.id} href="/dashboard/inbox" className="flex items-center gap-3 border-t border-[var(--line)] py-3 outline-none focus-visible:outline-2 focus-visible:outline-[var(--gold2)]">
-                <ChannelBadge channel={(item.platform === "facebook" ? "messenger" : item.platform || "instagram") as "instagram"} />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[14px] font-semibold text-[var(--t1)]"><bdi>{item.recipient_username || tr("Unnamed contact")}</bdi></span>
-                  <span className="block truncate text-[14px] text-[var(--t2)]">
-                    <bdi>{formatMessagePreview(item.last_message_preview || "", isAr ? "ar" : "en")}</bdi>
-                  </span>
-                </span>
-                <span className="shrink-0 text-[12px] tabular-nums text-[var(--t3)]">{formatTimeAgo(item.last_message_at, isAr)}</span>
-              </Link>
-            ))}
-          </section>
+            <section className={cn(card, "lg:col-span-4 flex flex-col")}>
+              <h2 className={cardTitle}>{tr("New conversations")}</h2>
+              <p className={cn(muted, "mt-1")}>{dayCount === 30 ? tr("Per day, last 30 days") : tr("Per day, last 7 days")}</p>
+              <div className="mt-9"><TrendChart days={bars} /></div>
+              <h3 className="mt-5 border-t border-[var(--line)] pt-4 text-[13px] text-[var(--t3)]">{tr("Conversations by channel")}</h3>
+              {channelBreakdown.length === 0 && <p className={cn(muted, "mt-2")}>{tr("No conversations yet.")}</p>}
+              <ul className="mt-2 space-y-2">
+                {channelBreakdown.map((item) => (
+                  <li key={item.channel} className="flex items-center gap-2.5 text-[13px] text-[var(--t1)]">
+                    <ChannelBadge channel={item.channel} size="sm" />
+                    <span className="w-24 shrink-0 truncate">{item.name}</span>
+                    <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--s3)]" aria-hidden="true">
+                      <span className="block h-full rounded-full bg-[var(--t3)]" style={{ width: `${(item.count / maxChannelCount) * 100}%` }} />
+                    </span>
+                    <span className="w-10 text-end tabular-nums">{item.count}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
 
-          <section className="lg:col-span-3 flex flex-col rounded-[24px] bg-[var(--violetbg)] p-6">
-            <h2 className={muted}>{tr("AI resolution")}</h2>
-            <p className="mt-6 text-[64px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--t1)]">{aiNow == null ? "—" : `${aiNow}%`}</p>
-            <p className={cn(muted, "mt-3")}>{aiNow == null ? tr("No AI replies in this period.") : tr("without your team")}</p>
-          </section>
+            <BusyHoursChart starts={conversationStarts} className="lg:col-span-7" />
 
-          <section className={cn(card, "lg:col-span-3")}>
-            <h2 className={muted}>{tr("Median first response")}</h2>
-            <p className="mt-1 text-[36px] font-semibold tracking-[-0.03em] tabular-nums text-[var(--t1)]">{medianNow == null ? "—" : formatSeconds(medianNow)}</p>
-            <div className="mt-5 border-t border-[var(--line)] pt-4">
-              <p className={cn(muted, "mb-2")}>{tr("Conversations by channel")}</p>
-              {channelBreakdown.length === 0 && <p className={muted}>{tr("No conversations yet.")}</p>}
-              {channelBreakdown.map((item) => (
-                <div key={item.channel} className="flex items-center gap-2 py-1.5 text-[14px] text-[var(--t1)]">
-                  <ChannelBadge channel={item.channel} size="sm" />
-                  <span>{item.name}</span>
-                  <span className="ms-auto tabular-nums">{item.count}</span>
-                </div>
-              ))}
-            </div>
-          </section>
+            <section className={cn(card, "lg:col-span-5")}>
+              <h2 className={cn(cardTitle, "mb-2")}>{tr("Latest messages")}</h2>
+              {latest.length === 0 && <p className={cn(muted, "py-6")}>{tr("No conversations yet.")}</p>}
+              <ul className="-mx-2">
+                {latest.map((item) => (
+                  <li key={item.id}>
+                    <Link href={`/dashboard/inbox?c=${encodeURIComponent(item.id)}`} className="flex items-center gap-3 rounded-[10px] px-2 py-2 outline-none transition-colors hover:bg-[var(--s2)] focus-visible:outline-2 focus-visible:outline-[var(--gold2)]">
+                      <ChannelBadge channel={(item.platform === "facebook" ? "messenger" : item.platform || "instagram") as "instagram"} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[14px] font-medium text-[var(--t1)]"><bdi>{item.recipient_username || tr("Unnamed contact")}</bdi></span>
+                        <span className="block truncate text-[13px] text-[var(--t3)]">
+                          <bdi>{formatMessagePreview(item.last_message_preview || "", isAr ? "ar" : "en")}</bdi>
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-[12px] tabular-nums text-[var(--t3)]">{formatTimeAgo(item.last_message_at, isAr)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
         </div>
       )}
 

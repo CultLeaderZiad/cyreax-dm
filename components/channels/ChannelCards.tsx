@@ -220,14 +220,14 @@ export function ChannelCards({
             {igConnection ? (
               <div className="rounded-lg border border-[var(--line)] bg-[var(--s2)] p-2.5 flex items-center justify-between">
                 <div className="flex items-center gap-2 min-w-0">
-                  <div className="w-6 h-6 rounded-full bg-[var(--s3)] border border-[var(--line2)] flex items-center justify-center font-mono text-[12px] font-semibold text-[var(--t1)] shrink-0">
+                  <div className="w-6 h-6 rounded-full bg-[var(--s3)] border border-[var(--line2)] flex items-center justify-center tabular-nums text-[12px] font-semibold text-[var(--t1)] shrink-0">
                     {(igConnection.metadata?.username || "I")[0].toUpperCase()}
                   </div>
                   <span className="text-[12px] font-medium text-[var(--t1)] truncate">
                     @{igConnection.metadata?.username || "instagram_user"}
                   </span>
                 </div>
-                <span className="font-mono text-[12px] text-[var(--t3)] tabular-nums shrink-0">
+                <span className="text-[12px] text-[var(--t3)] tabular-nums shrink-0">
                   {tr("Active")}
                 </span>
               </div>
@@ -317,7 +317,7 @@ export function ChannelCards({
                       className="rounded-lg border border-[var(--line)] bg-[var(--s2)] p-2 flex items-center justify-between"
                     >
                       <div className="flex items-center gap-2 min-w-0">
-                        <div className="w-5 h-5 rounded-full bg-[var(--s3)] border border-[var(--line2)] flex items-center justify-center font-mono text-[12px] font-semibold text-[var(--t1)] shrink-0">
+                        <div className="w-5 h-5 rounded-full bg-[var(--s3)] border border-[var(--line2)] flex items-center justify-center tabular-nums text-[12px] font-semibold text-[var(--t1)] shrink-0">
                           {(page.metadata?.name || page.page_id || "F")[0].toUpperCase()}
                         </div>
                         <div className="flex flex-col min-w-0">
@@ -334,12 +334,12 @@ export function ChannelCards({
                               </span>
                             )}
                             {isUser && (
-                              <span className="text-[12px] px-1.5 py-0.2 rounded bg-white/10 text-neutral-300 font-mono shrink-0">
+                              <span className="text-[12px] px-1.5 py-0.2 rounded bg-white/10 text-neutral-300 tabular-nums shrink-0">
                                 {tr("User Account")}
                               </span>
                             )}
                           </div>
-                          <span className="text-[12px] text-[var(--t3)] font-mono truncate">
+                          <span className="text-[12px] text-[var(--t3)] tabular-nums truncate">
                             ID: {page.metadata?.facebook_id || page.page_id} · Associated with main account
                           </span>
                         </div>
@@ -416,7 +416,7 @@ export function ChannelCards({
             {tgConnection && !telegramDisconnected ? (
               <div className="rounded-lg border border-[var(--line)] bg-[var(--s2)] p-2.5 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
-                  <div className="w-6 h-6 rounded-full bg-[var(--s3)] border border-[var(--line2)] flex items-center justify-center font-mono text-[12px] font-semibold text-[var(--t1)] shrink-0">
+                  <div className="w-6 h-6 rounded-full bg-[var(--s3)] border border-[var(--line2)] flex items-center justify-center tabular-nums text-[12px] font-semibold text-[var(--t1)] shrink-0">
                     B
                   </div>
                   <span className="text-[12px] font-medium text-[var(--t1)] truncate">
@@ -701,7 +701,7 @@ export function ChannelCards({
                   onChange={(e) => setWidgetColor(e.target.value)}
                   className="w-8 h-8 rounded border border-[var(--line)] bg-transparent cursor-pointer"
                 />
-                <span className="font-mono text-xs text-[var(--t3)]">{widgetColor}</span>
+                <span className="tabular-nums text-xs text-[var(--t3)]">{widgetColor}</span>
               </div>
             </div>
 

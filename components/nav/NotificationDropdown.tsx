@@ -40,7 +40,15 @@ function formatRelativeTime(dateStr?: string, isAr?: boolean): string {
   return date.toLocaleDateString([], { month: "short", day: "numeric" })
 }
 
-export function NotificationDropdown({ placement = "up" }: { placement?: "up" | "down" }) {
+const MENU_POSITION = {
+  up: "end-0 bottom-full mb-2",
+  down: "end-0 top-full mt-2",
+  // From the side navigation the menu opens over the page, not off the screen edge.
+  "up-start": "start-0 bottom-full mb-2",
+  side: "start-full bottom-0 ms-3",
+} as const
+
+export function NotificationDropdown({ placement = "up" }: { placement?: "up" | "down" | "up-start" | "side" }) {
   const router = useRouter()
   const { language } = useLanguage()
   const isAr = language === "ar"
@@ -130,7 +138,7 @@ export function NotificationDropdown({ placement = "up" }: { placement?: "up" | 
       >
         <Bell className="size-4" />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -end-1 min-w-[16px] h-4 px-1 rounded-full bg-[var(--gold)] text-black text-[12px] font-mono font-bold flex items-center justify-center tabular-nums leading-none shadow-xs pointer-events-none">
+          <span className="absolute -top-1 -end-1 min-w-[16px] h-4 px-1 rounded-full bg-[var(--gold)] text-black text-[12px] font-bold flex items-center justify-center tabular-nums leading-none shadow-xs pointer-events-none">
             {unreadCount > 99 ? "99+" : unreadCount}
           </span>
         )}
@@ -138,7 +146,7 @@ export function NotificationDropdown({ placement = "up" }: { placement?: "up" | 
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className={`absolute end-0 ${placement === "up" ? "bottom-full mb-2" : "top-full mt-2"} w-[320px] max-w-[calc(100vw-2rem)] rounded-[16px] border border-[var(--line)] bg-[var(--s1)] shadow-[0_20px_40px_rgba(0,0,0,0.6)] text-[var(--t1)] p-2 z-50 select-none animate-in fade-in-50 zoom-in-95 duration-120`}>
+        <div className={`absolute ${MENU_POSITION[placement]} w-[320px] max-w-[calc(100vw-2rem)] rounded-[12px] border border-[var(--line)] bg-[var(--s1)] shadow-[var(--shadow-pop)] text-[var(--t1)] p-2 z-50 select-none animate-in fade-in-50 zoom-in-95 duration-120`}>
           {/* Header */}
           <div className="flex items-center justify-between px-2.5 py-2 mb-1 border-b border-[var(--line)]">
             <div className="flex items-center gap-2">
@@ -146,7 +154,7 @@ export function NotificationDropdown({ placement = "up" }: { placement?: "up" | 
                 {isAr ? "الإشعارات" : "Notifications"}
               </span>
               {unreadCount > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full text-[12px] font-mono bg-[var(--gold)]/15 text-[var(--gold)] font-medium">
+                <span className="px-1.5 py-0.5 rounded-full text-[12px] tabular-nums bg-[var(--gold)]/15 text-[var(--gold)] font-medium">
                   {unreadCount} {isAr ? "جديد" : "new"}
                 </span>
               )}
@@ -213,7 +221,7 @@ export function NotificationDropdown({ placement = "up" }: { placement?: "up" | 
                         >
                           {notif.title}
                         </span>
-                        <span className="text-[12px] text-[var(--t4)] font-mono shrink-0">
+                        <span className="text-[12px] text-[var(--t4)] tabular-nums shrink-0">
                           {formatRelativeTime(notif.created_at, isAr)}
                         </span>
                       </div>

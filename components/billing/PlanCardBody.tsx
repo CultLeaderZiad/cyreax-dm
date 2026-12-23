@@ -39,7 +39,7 @@ export function PlanCardBody({
   secondary?: { label: string; href: string }
 }) {
   const muted = featured ? "text-white/80" : "text-neutral-400"
-  const button = `block w-full rounded-xl py-3 text-center text-[13px] font-bold uppercase tracking-wider transition-all active:scale-[0.98] ${
+  const button = `block w-full rounded-xl py-3 text-center text-[13px] font-bold transition-all active:scale-[0.98] ${
     cta.disabled
       ? "cursor-default bg-white/5 text-neutral-500"
       : featured

@@ -120,7 +120,7 @@ export function CurrentPlanCard({
               </Pill>
             )}
           </div>
-          <span className="font-mono text-[12px] text-[var(--t3)]">
+          <span className="tabular-nums text-[12px] text-[var(--t3)]">
             <bdi>{renewsText}</bdi>
           </span>
         </div>
@@ -182,7 +182,7 @@ export function CurrentPlanCard({
         {priceText && (
           <div className="pt-2 border-t border-[var(--line)] flex items-center justify-between text-[12px]">
             <span className="text-[var(--t3)]">{tr("Plan price")}</span>
-            <span className="font-mono font-medium text-[var(--gold2)] tabular-nums">
+            <span className="font-medium text-[var(--gold2)] tabular-nums">
               <bdi>{priceText}</bdi>
             </span>
           </div>

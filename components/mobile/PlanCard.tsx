@@ -39,10 +39,10 @@ function MeterItem({
     <div className="space-y-1.5">
       <p className="text-[12px] text-[var(--t3)] font-normal leading-none">{label}</p>
       <div className="flex items-baseline gap-1">
-        <span className="text-[22px] font-bold font-mono text-[var(--t1)] tabular-nums leading-none">
+        <span className="text-[22px] font-bold text-[var(--t1)] tabular-nums leading-none">
           {formattedUsed}
         </span>
-        <span className="text-[12px] font-mono text-[var(--t3)] tabular-nums leading-none">
+        <span className="text-[12px] text-[var(--t3)] tabular-nums leading-none">
           / {formattedLimit}
         </span>
       </div>

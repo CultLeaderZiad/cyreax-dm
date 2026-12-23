@@ -19,7 +19,7 @@ interface WorkspaceOption {
  */
 const roleLabel = (r: string) => (r ? r.charAt(0).toUpperCase() + r.slice(1) : r)
 
-export function WorkspaceSwitcher() {
+export function WorkspaceSwitcher({ className = "px-3 pb-3" }: { className?: string }) {
   const { t } = useLanguage()
   const { tr } = useTr()
   const [workspaces, setWorkspaces] = useState<WorkspaceOption[]>([])
@@ -144,7 +144,7 @@ export function WorkspaceSwitcher() {
   }
 
   return (
-    <div className="relative px-3 pb-3" ref={dropdownRef}>
+    <div className={cn("relative", className)} ref={dropdownRef}>
       {/* Switcher trigger button */}
       <button
         type="button"
@@ -153,7 +153,7 @@ export function WorkspaceSwitcher() {
         aria-expanded={open}
         aria-haspopup="listbox"
         className={cn(
-          "w-full flex items-center justify-between gap-2 p-2 rounded-[8px] bg-[var(--s2)] border border-[var(--line2)] hover:border-[var(--line3)] transition-colors text-start outline-none focus-visible:outline-2 focus-visible:outline-[var(--t1)] focus-visible:outline-offset-1 cursor-pointer",
+          "w-full flex items-center justify-between gap-2 p-2 rounded-[10px] bg-[var(--bg)] border border-[var(--line)] hover:border-[var(--line3)] transition-colors text-start outline-none focus-visible:outline-2 focus-visible:outline-[var(--t1)] focus-visible:outline-offset-1 cursor-pointer",
           busy && "opacity-60 pointer-events-none"
         )}
       >
@@ -175,7 +175,7 @@ export function WorkspaceSwitcher() {
 
       {/* Dropdown Popover */}
       {open && (
-        <div className="absolute start-3 end-3 top-full mt-1.5 z-50 rounded-[8px] bg-[var(--s1)] border border-[var(--line2)] shadow-xl p-1.5 space-y-1">
+        <div className="absolute inset-x-0 top-full mt-1.5 z-50 rounded-[8px] bg-[var(--s1)] border border-[var(--line2)] shadow-xl p-1.5 space-y-1">
           <div className="max-h-48 overflow-y-auto space-y-0.5">
             {workspaces.map((ws) => {
               const selected = ws.id === activeId
@@ -216,7 +216,7 @@ export function WorkspaceSwitcher() {
                   <button
                     type="submit"
                     disabled={busy || !name.trim()}
-                    className="h-[24px] px-2 text-[12px] font-medium rounded-[4px] bg-[var(--t1)] text-[#0B0B0D] hover:bg-white transition-colors disabled:opacity-40 cursor-pointer"
+                    className="h-[24px] px-2 text-[12px] font-medium rounded-[4px] bg-[var(--t1)] text-[var(--bg)] hover:opacity-90 transition-opacity disabled:opacity-40 cursor-pointer"
                   >
                     {busy ? <Loader2 className="size-3 animate-spin" /> : (t.createWorkspace || "Create")}
                   </button>

@@ -240,7 +240,7 @@ export default function CampaignDetailsPage() {
         
         {campaign.status === "scheduled" && (
           <div className="flex items-center gap-3">
-            <span className="text-[var(--t2)] text-xs font-mono">
+            <span className="text-[var(--t2)] text-xs tabular-nums">
               Scheduled: {campaign.scheduled_at ? new Date(campaign.scheduled_at).toLocaleString() : "N/A"}
             </span>
             <Button 
@@ -276,7 +276,7 @@ export default function CampaignDetailsPage() {
                 type="datetime-local" 
                 value={scheduleTime}
                 onChange={e => setScheduleTime(e.target.value)}
-                className="bg-[var(--s2)] text-[var(--t1)] border border-[var(--line)] rounded px-2 py-1 text-xs outline-none font-mono"
+                className="bg-[var(--s2)] text-[var(--t1)] border border-[var(--line)] rounded px-2 py-1 text-xs outline-none tabular-nums"
               />
               <Button 
                 onClick={handleScheduleCampaign}

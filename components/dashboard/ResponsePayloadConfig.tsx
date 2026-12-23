@@ -12,7 +12,7 @@ import { useTr } from "@/lib/i18n/useTr"
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="font-mono text-[12px] font-medium text-[var(--t3)] mb-1.5">
+    <p className="tabular-nums text-[12px] font-medium text-[var(--t3)] mb-1.5">
       {children}
     </p>
   )
@@ -213,7 +213,7 @@ export function ResponsePayloadConfig({
                   )}
                   <span>{tr("Generate AI alternatives")}</span>
                 </button>
-                <p className="font-mono text-[12px] text-[var(--t4)] text-end">
+                <p className="tabular-nums text-[12px] text-[var(--t4)] text-end">
                   {messageText.length}/1000
                 </p>
               </div>
@@ -288,7 +288,7 @@ export function ResponsePayloadConfig({
                     type="button"
                     onClick={addButton}
                     disabled={buttons.length >= 3}
-                    className="font-mono text-[12px] text-[var(--t3)] hover:text-[var(--t1)] disabled:opacity-40 flex items-center gap-1 transition-colors cursor-pointer"
+                    className="tabular-nums text-[12px] text-[var(--t3)] hover:text-[var(--t1)] disabled:opacity-40 flex items-center gap-1 transition-colors cursor-pointer"
                   >
                     <Plus className="w-3 h-3" /> {tr("Add button")}
                   </button>
@@ -380,7 +380,7 @@ export function ResponsePayloadConfig({
                   type="button"
                   onClick={addQuickReply}
                   disabled={quickReplies.length >= 4}
-                  className="font-mono text-[12px] text-[var(--t3)] hover:text-[var(--t1)] disabled:opacity-40 flex items-center gap-1 transition-colors cursor-pointer"
+                  className="tabular-nums text-[12px] text-[var(--t3)] hover:text-[var(--t1)] disabled:opacity-40 flex items-center gap-1 transition-colors cursor-pointer"
                 >
                   <Plus className="w-3 h-3" /> {tr("Add chip")}
                 </button>
@@ -419,7 +419,7 @@ export function ResponsePayloadConfig({
                 onClick={() =>
                   setVariants([...variants, { id: "new_" + Date.now(), text: "", weight: 20 }])
                 }
-                className="font-mono text-[12px] text-[var(--gold)] hover:text-white flex items-center gap-1 transition-colors cursor-pointer"
+                className="tabular-nums text-[12px] text-[var(--gold)] hover:text-white flex items-center gap-1 transition-colors cursor-pointer"
               >
                 <Plus className="w-3 h-3" /> {tr("Add variant")}
               </button>

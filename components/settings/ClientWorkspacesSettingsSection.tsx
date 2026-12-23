@@ -45,7 +45,7 @@ export function ClientWorkspacesSettingsSection() {
   return (
     <div className="space-y-8 select-none">
       <div className="space-y-1">
-        <h1 className="text-[20px] font-bold text-[var(--t1)] tracking-tight">
+        <h1 className="text-[26px] font-medium text-[var(--t1)] tracking-tight">
           {tr("Client workspaces")}
         </h1>
         <p className="text-[12.5px] text-[var(--t2)]">
@@ -74,7 +74,7 @@ export function ClientWorkspacesSettingsSection() {
             <div className="overflow-x-auto">
               <table className="w-full text-start text-[12px] border-collapse" aria-label={tr("Workspaces table")}>
                 <thead>
-                  <tr className="border-b border-[var(--line)] bg-[var(--s2)]/40 font-mono text-[12px] uppercase tracking-wider text-[var(--t3)]">
+                  <tr className="border-b border-[var(--line)] bg-[var(--s2)]/40 text-[12px] text-[var(--t3)]">
                     <th scope="col" className="py-2.5 px-4 font-medium">{tr("Workspace")}</th>
                     <th scope="col" className="py-2.5 px-3 font-medium">{tr("Channels")}</th>
                     <th scope="col" className="py-2.5 px-3 font-medium">{tr("Status")}</th>
@@ -88,11 +88,11 @@ export function ClientWorkspacesSettingsSection() {
                         <span className="font-medium text-[12.5px] text-[var(--t1)] block">
                           {ws.name}
                         </span>
-                        <span className="font-mono text-[12px] text-[var(--t3)] block">
+                        <span className="tabular-nums text-[12px] text-[var(--t3)] block">
                           {ws.handle}
                         </span>
                       </td>
-                      <td className="py-3 px-3 font-mono text-[12px] text-[var(--t2)] tabular-nums">
+                      <td className="py-3 px-3 text-[12px] text-[var(--t2)] tabular-nums">
                         {ws.channels} connected
                       </td>
                       <td className="py-3 px-3">

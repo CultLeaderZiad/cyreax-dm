@@ -38,7 +38,7 @@ export function TimelineStepper({
               >
                 <div
                   className={cn(
-                    "w-8 h-8 rounded-lg flex items-center justify-center text-xs font-semibold font-mono transition-colors",
+                    "w-8 h-8 rounded-lg flex items-center justify-center text-xs font-semibold tabular-nums transition-colors",
                     isCompleted
                       ? "bg-[var(--gold)] text-black"
                       : isActive
@@ -57,7 +57,7 @@ export function TimelineStepper({
                   >
                     {s.label}
                   </p>
-                  <p className="text-[12px] text-[var(--t4)] font-mono">{s.sub}</p>
+                  <p className="text-[12px] text-[var(--t4)] tabular-nums">{s.sub}</p>
                 </div>
               </button>
               {i < STEPS.length - 1 && (

@@ -24,21 +24,28 @@ export async function GET(request: NextRequest) {
         // Fetch last message for each conversation to show preview
         const convIds = (conversations || []).map((c: any) => c.id)
         const lastMessages: Record<string, string> = {}
+        const lastDirections: Record<string, "in" | "out"> = {}
 
         if (convIds.length > 0) {
             // Get the latest message per conversation using a subquery
-            const { data: msgs } = await supabase
-                .from("messages")
-                .select("conversation_id, content")
-                .in("conversation_id", convIds)
-                .order("created_at", { ascending: false })
-                .limit(convIds.length * 3) // Fetch a few per conversation
+            const latest = (columns: string) =>
+                supabase
+                    .from("messages")
+                    .select(columns)
+                    .in("conversation_id", convIds)
+                    .order("created_at", { ascending: false })
+                    .limit(convIds.length * 3) // Fetch a few per conversation
+            const withDirection = (await latest("conversation_id, content, direction, is_from_instagram")) as { data: any[] | null; error: unknown }
+            let msgs = withDirection.data
+            // Databases without the direction column still get their previews.
+            if (withDirection.error) msgs = ((await latest("conversation_id, content, is_from_instagram")) as { data: any[] | null }).data
 
             if (msgs) {
                 // Keep only the first (most recent) message per conversation
                 for (const msg of msgs) {
-                    if (!lastMessages[msg.conversation_id]) {
+                    if (!lastDirections[msg.conversation_id]) {
                         lastMessages[msg.conversation_id] = msg.content
+                        lastDirections[msg.conversation_id] = (msg.direction ? msg.direction === "in" : msg.is_from_instagram) ? "in" : "out"
                     }
                 }
             }
@@ -72,6 +79,7 @@ export async function GET(request: NextRequest) {
             // A snooze that has run out is open again, with no job needed to flip it.
             status: c.status === "snoozed" && c.snoozed_until && Date.parse(c.snoozed_until) <= nowMs ? "open" : c.status || "open",
             last_message_preview: lastMessages[c.id] || null,
+            last_message_direction: lastDirections[c.id] || null,
             bot_paused: Boolean(
                 c.bot_paused ||
                 pausedSet.has(c.recipient_id) ||

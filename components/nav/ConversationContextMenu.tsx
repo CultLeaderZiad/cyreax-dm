@@ -155,48 +155,48 @@ export function ConversationContextMenu({
 
         <ContextMenu.Portal>
           <ContextMenu.Content
-            className="z-50 w-[240px] bg-[var(--s1)] border border-[var(--line)] rounded-[20px] p-2 shadow-[0_20px_40px_rgba(0,0,0,0.6)] text-[var(--t1)] select-none focus:outline-none animate-in fade-in-50 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 duration-120"
+            className="z-50 w-[240px] bg-[var(--s1)] border border-[var(--line)] rounded-[12px] p-2 shadow-[var(--shadow-pop)] text-[var(--t1)] select-none focus:outline-none animate-in fade-in-50 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 duration-120"
           >
             {/* Reply */}
             <ContextMenu.Item
               onSelect={handleReply}
-              className="h-[40px] rounded-[12px] px-3 flex items-center justify-between text-[13px] text-[var(--t1)] hover:bg-[var(--s3)] focus:bg-[var(--s3)] focus:outline-none cursor-pointer transition-colors"
+              className="h-[40px] rounded-[8px] px-3 flex items-center justify-between text-[13px] text-[var(--t1)] hover:bg-[var(--s3)] focus:bg-[var(--s3)] focus:outline-none cursor-pointer transition-colors"
             >
               <div className="flex items-center gap-2.5">
                 <CornerUpLeft className="size-[17px] text-[var(--t2)]" />
                 <span>{tr("Reply")}</span>
               </div>
-              <span className="text-[12px] font-mono text-[var(--t3)]">R</span>
+              <span className="text-[12px] tabular-nums text-[var(--t3)]">R</span>
             </ContextMenu.Item>
 
             {/* Assign to... */}
             <ContextMenu.Item
               onSelect={() => void handleAssign()}
-              className="h-[40px] rounded-[12px] px-3 flex items-center justify-between text-[13px] text-[var(--t1)] hover:bg-[var(--s3)] focus:bg-[var(--s3)] focus:outline-none cursor-pointer transition-colors"
+              className="h-[40px] rounded-[8px] px-3 flex items-center justify-between text-[13px] text-[var(--t1)] hover:bg-[var(--s3)] focus:bg-[var(--s3)] focus:outline-none cursor-pointer transition-colors"
             >
               <div className="flex items-center gap-2.5">
                 <UserPlus className="size-[17px] text-[var(--t2)]" />
                 <span>{assignedToMe ? "Unassign" : "Assign to me"}</span>
               </div>
-              <span className="text-[12px] font-mono text-[var(--t3)]">A</span>
+              <span className="text-[12px] tabular-nums text-[var(--t3)]">A</span>
             </ContextMenu.Item>
 
             {/* Mark as done */}
             <ContextMenu.Item
               onSelect={() => void handleMarkDone()}
-              className="h-[40px] rounded-[12px] px-3 flex items-center justify-between text-[13px] text-[var(--t1)] hover:bg-[var(--s3)] focus:bg-[var(--s3)] focus:outline-none cursor-pointer transition-colors"
+              className="h-[40px] rounded-[8px] px-3 flex items-center justify-between text-[13px] text-[var(--t1)] hover:bg-[var(--s3)] focus:bg-[var(--s3)] focus:outline-none cursor-pointer transition-colors"
             >
               <div className="flex items-center gap-2.5">
                 <Check className="size-[17px] text-[var(--t2)]" />
                 <span>{resolved ? "Reopen" : "Mark as done"}</span>
               </div>
-              <span className="text-[12px] font-mono text-[var(--t3)]">E</span>
+              <span className="text-[12px] tabular-nums text-[var(--t3)]">E</span>
             </ContextMenu.Item>
 
             {/* Snooze */}
             <ContextMenu.Item
               onSelect={() => void handleSnooze(1, "for 1 hour")}
-              className="h-[40px] rounded-[12px] px-3 flex items-center justify-between text-[13px] text-[var(--t1)] hover:bg-[var(--s3)] focus:bg-[var(--s3)] focus:outline-none cursor-pointer transition-colors"
+              className="h-[40px] rounded-[8px] px-3 flex items-center justify-between text-[13px] text-[var(--t1)] hover:bg-[var(--s3)] focus:bg-[var(--s3)] focus:outline-none cursor-pointer transition-colors"
             >
               <div className="flex items-center gap-2.5">
                 <Clock className="size-[17px] text-[var(--t2)]" />
@@ -205,25 +205,25 @@ export function ConversationContextMenu({
             </ContextMenu.Item>
             <ContextMenu.Item
               onSelect={() => void handleSnooze(24, "until tomorrow")}
-              className="h-[40px] rounded-[12px] px-3 flex items-center justify-between text-[13px] text-[var(--t1)] hover:bg-[var(--s3)] focus:bg-[var(--s3)] focus:outline-none cursor-pointer transition-colors"
+              className="h-[40px] rounded-[8px] px-3 flex items-center justify-between text-[13px] text-[var(--t1)] hover:bg-[var(--s3)] focus:bg-[var(--s3)] focus:outline-none cursor-pointer transition-colors"
             >
               <div className="flex items-center gap-2.5">
                 <Clock className="size-[17px] text-[var(--t2)]" />
                 <span>{tr("Snooze until tomorrow")}</span>
               </div>
-              <span className="text-[12px] font-mono text-[var(--t3)]">H</span>
+              <span className="text-[12px] tabular-nums text-[var(--t3)]">H</span>
             </ContextMenu.Item>
 
             {/* Pause AI for chat */}
             <ContextMenu.Item
               onSelect={() => void handlePauseAi()}
-              className="h-[40px] rounded-[12px] px-3 flex items-center justify-between text-[13px] text-[var(--t1)] hover:bg-[var(--s3)] focus:bg-[var(--s3)] focus:outline-none cursor-pointer transition-colors"
+              className="h-[40px] rounded-[8px] px-3 flex items-center justify-between text-[13px] text-[var(--t1)] hover:bg-[var(--s3)] focus:bg-[var(--s3)] focus:outline-none cursor-pointer transition-colors"
             >
               <div className="flex items-center gap-2.5">
                 <Pause className="size-[17px] text-[var(--t2)]" />
                 <span>{botPaused ? "Resume AI for chat" : "Pause AI for chat"}</span>
               </div>
-              <span className="text-[12px] font-mono text-[var(--t3)]">P</span>
+              <span className="text-[12px] tabular-nums text-[var(--t3)]">P</span>
             </ContextMenu.Item>
 
             {/* 1px Separator */}
@@ -232,13 +232,13 @@ export function ConversationContextMenu({
             {/* Delete conversation (red) */}
             <ContextMenu.Item
               onSelect={handleDeleteTrigger}
-              className="h-[40px] rounded-[12px] px-3 flex items-center justify-between text-[13px] text-[var(--red)] hover:bg-[var(--redbg)] focus:bg-[var(--redbg)] focus:outline-none cursor-pointer transition-colors"
+              className="h-[40px] rounded-[8px] px-3 flex items-center justify-between text-[13px] text-[var(--red)] hover:bg-[var(--redbg)] focus:bg-[var(--redbg)] focus:outline-none cursor-pointer transition-colors"
             >
               <div className="flex items-center gap-2.5">
                 <Trash2 className="size-[17px] text-[var(--red)]" />
                 <span className="font-medium">{tr("Delete conversation")}</span>
               </div>
-              <span className="text-[12px] font-mono text-[var(--red)]">⌫</span>
+              <span className="text-[12px] tabular-nums text-[var(--red)]">⌫</span>
             </ContextMenu.Item>
           </ContextMenu.Content>
         </ContextMenu.Portal>
@@ -248,7 +248,7 @@ export function ConversationContextMenu({
       <Dialog.Root open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 animate-in fade-in-0 duration-140" />
-          <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-full max-w-[360px] bg-[var(--s1)] border border-[var(--line)] rounded-[20px] p-5 shadow-[0_20px_40px_rgba(0,0,0,0.8)] text-[var(--t1)] space-y-4 focus:outline-none">
+          <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-full max-w-[360px] bg-[var(--s1)] border border-[var(--line)] rounded-[12px] p-5 shadow-[0_20px_40px_rgba(0,0,0,0.8)] text-[var(--t1)] space-y-4 focus:outline-none">
             <div className="flex items-center gap-3">
               <div className="size-10 rounded-full bg-[var(--redbg)] border border-[rgba(242,85,90,0.25)] flex items-center justify-center text-[var(--red)] shrink-0">
                 <AlertTriangle className="size-5" />

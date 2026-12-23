@@ -33,7 +33,7 @@ export function StickyCTA({
       {/* Summary Line */}
       <div className="flex items-center justify-between text-[12.5px]">
         <span className="text-[var(--t2)] font-medium">{targetPlanTitle}</span>
-        <span className="text-[var(--t1)] font-mono font-bold tabular-nums">
+        <span className="text-[var(--t1)] font-bold tabular-nums">
           {priceText}
         </span>
       </div>

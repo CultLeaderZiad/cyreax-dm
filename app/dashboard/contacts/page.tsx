@@ -69,22 +69,22 @@ export default function ContactsPage() {
   const nameOf = (contact: ContactRow) =>
     contact.display_name || contact.username || `${tr("Unnamed contact")} · ${contact.external_id.slice(-4)}`
   const stat = (label: string, value: number, tone = "text-[var(--t1)]") => (
-    <div className="rounded-[24px] bg-[var(--s1)] p-4 sm:p-6">
+    <div className="rounded-[16px] bg-[var(--s1)] p-4 sm:p-6 border border-[var(--line)] surface">
       <p className="text-[14px] text-[var(--t3)]">{label}</p>
       <p className={`mt-1 text-[40px] font-semibold leading-tight tabular-nums ${tone}`}>{value.toLocaleString()}</p>
     </div>
   )
-  const field = "rounded-full border border-[var(--line2)] bg-[var(--s1)] py-2.5 text-[14px] text-[var(--t1)] outline-none focus-visible:outline-2 focus-visible:outline-[var(--gold2)]"
+  const field = "rounded-[10px] border border-[var(--line2)] bg-[var(--s1)] py-2.5 text-[14px] text-[var(--t1)] outline-none focus-visible:outline-2 focus-visible:outline-[var(--gold2)]"
 
   return (
-    <div className="p-4 sm:p-6 max-w-[1500px] mx-auto space-y-4">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-[1400px] mx-auto space-y-5">
       <PageHeader
         title={tr("Contacts")}
         description={tr("One person per channel. Tags, fields, and the bot pause live here.")}
         actions={
           <a
             href={`/api/contacts/export?${exportParams.toString()}`}
-            className="inline-flex items-center gap-2 rounded-full bg-[var(--t1)] px-4 py-2.5 text-[14px] font-semibold text-[var(--bg)]"
+            className="inline-flex items-center gap-2 rounded-[8px] bg-[var(--t1)] h-9 px-4 text-[14px] font-semibold text-[var(--bg)]"
           >
             <Download className="w-4 h-4" />
             {tr("Export CSV")}
@@ -94,8 +94,8 @@ export default function ContactsPage() {
 
       <div className="grid grid-cols-3 gap-2 sm:gap-4">
         {stat(tr("People"), loaded.length)}
-        {stat(tr("With email or phone"), reachable, "text-[var(--violet)]")}
-        {stat(tr("Bot paused"), paused, "text-[var(--gold)]")}
+        {stat(tr("With email or phone"), reachable, "text-[var(--t1)]")}
+        {stat(tr("Bot paused"), paused, "text-[var(--t1)]")}
       </div>
 
       <div className="flex flex-col sm:flex-row gap-2">
@@ -126,7 +126,7 @@ export default function ContactsPage() {
       ) : contacts.length === 0 ? (
         <EmptyState icon={Users} title={tr("No contacts yet")} description={tr("People who message or comment on a connected channel show up here.")} />
       ) : (
-        <div className="overflow-x-auto rounded-[24px] bg-[var(--s1)] px-2 py-2">
+        <div className="overflow-x-auto rounded-[16px] bg-[var(--s1)] px-2 py-2 border border-[var(--line)] surface">
           <table className="w-full text-[14px] text-start">
             <thead className="text-[var(--t3)]">
               <tr>

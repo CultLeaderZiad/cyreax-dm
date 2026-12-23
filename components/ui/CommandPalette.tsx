@@ -58,6 +58,9 @@ interface CommandItem {
 /*  Static Items                                                       */
 /* ------------------------------------------------------------------ */
 
+/** Dispatched by the search buttons in the navigation. */
+export const OPEN_SEARCH_EVENT = "cyreax:open-search"
+
 const NAV_ITEMS: CommandItem[] = [
   {
     id: "nav-overview",
@@ -306,9 +309,36 @@ export function CommandPalette() {
         setOpen((prev) => !prev)
       }
     }
+    const onOpen = () => setOpen(true)
+    window.addEventListener("keydown", onKeyDown)
+    window.addEventListener(OPEN_SEARCH_EVENT, onOpen)
+    return () => {
+      window.removeEventListener("keydown", onKeyDown)
+      window.removeEventListener(OPEN_SEARCH_EVENT, onOpen)
+    }
+  }, [])
+
+  // "G" then a letter jumps to a page. Read from the physical key, so it also works on an Arabic layout.
+  useEffect(() => {
+    let armedAt = 0
+    function onKeyDown(e: KeyboardEvent) {
+      if (open || e.metaKey || e.ctrlKey || e.altKey) return
+      const target = e.target as HTMLElement | null
+      if (target?.closest("input, textarea, select, [contenteditable='true'], [role='dialog'], [role='menu']")) return
+      if (Date.now() - armedAt < 1000) {
+        armedAt = 0
+        const item = NAV_ITEMS.find((nav) => nav.shortcut && `Key${nav.shortcut.split(" ")[1]}` === e.code)
+        if (item?.href) {
+          e.preventDefault()
+          router.push(item.href)
+        }
+        return
+      }
+      armedAt = e.code === "KeyG" ? Date.now() : 0
+    }
     window.addEventListener("keydown", onKeyDown)
     return () => window.removeEventListener("keydown", onKeyDown)
-  }, [])
+  }, [open, router])
 
   // Execute item
   const executeItem = useCallback(
