@@ -50,7 +50,7 @@ Return ONLY the comma-separated string. No markdown, no explanations.`
     if (automationId) {
       const supabase = await getSupabaseBypassClient()
       const { data, error } = await supabase.from("ai_keyword_suggestions").insert({
-        user_id: account.id,
+        user_id: igUser?.id || account.id,
         automation_id: automationId,
         suggested_keywords: suggestedKeywords,
         accepted: null
@@ -90,7 +90,7 @@ export async function PATCH(request: NextRequest) {
       .from("ai_keyword_suggestions")
       .update({ accepted })
       .eq("id", suggestionId)
-      .eq("user_id", account.id)
+      .eq("user_id", igUser?.id || account.id)
 
     if (error) {
       console.error("[keyword-suggestion] Patch error:", error)
