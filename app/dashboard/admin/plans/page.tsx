@@ -302,7 +302,7 @@ export default function DashboardAdminPlansPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[var(--t1)]">Plans & Billing</h1>
+          <h1 className="text-[26px] font-medium leading-tight tracking-[-0.02em] text-[var(--t1)]">Plans & Billing</h1>
           <p className="text-xs text-[var(--t3)] mt-1">
             Changes go live on the public pricing page immediately.
           </p>
@@ -338,7 +338,7 @@ export default function DashboardAdminPlansPage() {
           <p className="text-sm text-[var(--t2)] mb-6">
             Create your first subscription tier or enterprise plan to display on the public pricing page.
           </p>
-          <Button onClick={openCreate} className="bg-[var(--gold)] hover:bg-[var(--gold2)] text-black font-semibold text-xs font-mono-ui uppercase tracking-wider cursor-pointer">
+          <Button onClick={openCreate} className="bg-[var(--gold)] hover:bg-[var(--gold2)] text-black font-semibold text-xs cursor-pointer">
             <Plus className="w-4 h-4 me-1.5" /> Add Plan
           </Button>
         </div>
@@ -380,14 +380,14 @@ export default function DashboardAdminPlansPage() {
 
                 <div className="mt-auto pt-4 border-t border-[var(--line)] flex items-center justify-between">
                   <div className="flex items-baseline gap-1">
-                    <span className="font-mono text-2xl text-[var(--t1)] font-bold">${plan.price_usd}</span>
-                    <span className="text-[12px] text-[var(--t3)] uppercase tracking-wider">
+                    <span className="tabular-nums text-2xl text-[var(--t1)] font-bold">${plan.price_usd}</span>
+                    <span className="text-[12px] text-[var(--t3)]">
                       /{plan.billing_cycle}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span
-                      className={`text-[12px] uppercase tracking-wider font-bold ${
+                      className={`text-[12px] font-bold ${
                         plan.is_active ? "text-green-400" : "text-[var(--t3)]"
                       }`}
                     >
@@ -423,9 +423,9 @@ export default function DashboardAdminPlansPage() {
             <table className="w-full text-start text-sm whitespace-nowrap">
               <thead className="bg-[var(--s2)] border-b border-[var(--line)]">
                 <tr>
-                  <th className="px-6 py-4 font-mono-ui text-[12px] uppercase tracking-widest text-[var(--t3)] sticky start-0 bg-[var(--s1)] z-10 border-e border-[var(--line)]">Agent</th>
+                  <th className="px-6 py-4 text-[12px] st text-[var(--t3)] sticky start-0 bg-[var(--s1)] z-10 border-e border-[var(--line)]">Agent</th>
                   {plans.map(plan => (
-                    <th key={plan.id} className="px-6 py-4 font-mono-ui text-[12px] uppercase tracking-widest text-[var(--t3)] text-center">
+                    <th key={plan.id} className="px-6 py-4 text-[12px] st text-[var(--t3)] text-center">
                       {plan.name}
                     </th>
                   ))}
@@ -534,12 +534,12 @@ export default function DashboardAdminPlansPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label className="text-[var(--t2)]">Card checkout plan ID (Mo / one-time)</Label>
-                  <Input dir="ltr" className="bg-[var(--s2)] border-[var(--line)] text-[var(--t1)] font-mono" placeholder="plan_XXXXXXXX"
+                  <Input dir="ltr" className="bg-[var(--s2)] border-[var(--line)] text-[var(--t1)] tabular-nums" placeholder="plan_XXXXXXXX"
                     value={form.whop_variant_id} onChange={(e) => setForm({ ...form, whop_variant_id: e.target.value })} />
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-[var(--t2)]">Card checkout plan ID (Yr)</Label>
-                  <Input dir="ltr" className="bg-[var(--s2)] border-[var(--line)] text-[var(--t1)] font-mono" placeholder="plan_XXXXXXXX"
+                  <Input dir="ltr" className="bg-[var(--s2)] border-[var(--line)] text-[var(--t1)] tabular-nums" placeholder="plan_XXXXXXXX"
                     value={form.whop_variant_id_yearly} onChange={(e) => setForm({ ...form, whop_variant_id_yearly: e.target.value })} />
                 </div>
               </div>

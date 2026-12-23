@@ -103,7 +103,7 @@ export function PaymentMethodCard(_props: PaymentMethodCardProps) {
         </span>
         <div className="flex items-center justify-between gap-3" dir="ltr">
           <div>
-            <p className="font-mono text-[20px] font-bold tracking-wider text-[var(--gold2)] select-all">
+            <p className="tabular-nums text-[20px] font-bold tracking-wider text-[var(--gold2)] select-all">
               {current?.local || "…"}
             </p>
             <p className="font-mono text-[12px] text-[var(--t3)] select-all">{current?.international || ""}</p>

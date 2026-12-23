@@ -106,7 +106,7 @@ export default function AdminPaymentsPage() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <Link href="/dashboard/admin" className="font-mono text-xs text-[var(--t3)] hover:text-white">← Admin</Link>
-            <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] mt-2">Payments</h1>
+            <h1 className="text-[26px] font-medium leading-tight tracking-[-0.02em] mt-2">Payments</h1>
             <p className="text-sm text-[var(--t3)] mt-1">E-wallet and InstaPay transfers waiting for review. A plan activates only when you approve.</p>
           </div>
           <button onClick={load} className="inline-flex items-center gap-2 text-sm border border-[var(--line)] rounded-lg px-3 py-2 hover:bg-white/5">
@@ -163,10 +163,10 @@ export default function AdminPaymentsPage() {
                       <dl className="grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
                         <div><dt className="text-[var(--t3)] text-xs">Plan</dt><dd>{p.plan_name || p.plan_slug || "—"} {p.interval ? <span className="text-[var(--t3)]">· {p.interval}</span> : null}</dd></div>
                         <div><dt className="text-[var(--t3)] text-xs">Method</dt><dd>{METHOD_LABEL[p.payment_method || ""] || p.payment_method || "—"}</dd></div>
-                        <div><dt className="text-[var(--t3)] text-xs">Expected</dt><dd className="font-mono">EGP {expected ?? "—"}</dd></div>
+                        <div><dt className="text-[var(--t3)] text-xs">Expected</dt><dd className="tabular-nums">EGP {expected ?? "—"}</dd></div>
                         <div>
                           <dt className="text-[var(--t3)] text-xs">Customer says they sent</dt>
-                          <dd className={`font-mono ${mismatch ? "text-red-400" : ""}`}>
+                          <dd className={`tabular-nums ${mismatch ? "text-red-400" : ""}`}>
                             {paid != null ? `EGP ${paid}` : "—"}
                             {mismatch && <span className="inline-flex items-center gap-1 ms-2 text-xs"><AlertTriangle className="w-3 h-3" />differs</span>}
                           </dd>

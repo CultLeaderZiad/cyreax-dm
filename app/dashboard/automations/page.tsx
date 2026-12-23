@@ -242,7 +242,7 @@ function AutomationsPageContent() {
             variant="secondary"
             size="sm"
             onClick={() => setTemplatesModalOpen(true)}
-            className="h-9 rounded-full px-4 text-[14px] font-medium gap-1.5"
+            className="h-9 rounded-[8px] px-4 text-[14px] font-medium gap-1.5"
           >
             <BookOpen className="w-3.5 h-3.5 text-[var(--t3)]" />
             <span>{tr("Templates")}</span>
@@ -256,7 +256,7 @@ function AutomationsPageContent() {
                 if (showCreateForm) setEditRule(null)
                 setShowCreateForm(!showCreateForm)
               }}
-              className="h-9 rounded-full px-4 text-[14px] font-medium gap-1.5"
+              className="h-9 rounded-[8px] px-4 text-[14px] font-medium gap-1.5"
             >
               <Plus
                 className={cn(
@@ -273,7 +273,7 @@ function AutomationsPageContent() {
 
           {/* Collapsible Create Rule Form */}
           {showCreateForm && (
-            <div className="rounded-[20px] border border-[var(--line)] bg-[var(--s1)] p-6 shadow-xl animate-in fade-in slide-in-from-top-2 duration-200">
+            <div className="rounded-[16px] border border-[var(--line)] bg-[var(--s1)] p-6 shadow-xl animate-in fade-in slide-in-from-top-2 duration-200">
               <div className="flex items-center justify-between mb-4 pb-2 border-b border-[var(--line)]">
                 <h3 className="text-sm font-semibold text-[var(--t1)]">
                   {editRule ? "Edit automation" : "Create new automation"}
@@ -324,7 +324,7 @@ function AutomationsPageContent() {
                 )}
               >
                 <span>{tr("All")}</span>
-                <span className="font-mono text-[12px] opacity-80">{channelCounts.all}</span>
+                <span className="tabular-nums text-[12px] opacity-80">{channelCounts.all}</span>
               </button>
 
               {/* Instagram */}
@@ -340,7 +340,7 @@ function AutomationsPageContent() {
               >
                 <ChannelBadge channel="instagram" size="sm" className="w-3.5 h-3.5 rounded-full" />
                 <span>{tr("Instagram")}</span>
-                <span className="font-mono text-[12px] opacity-80">{channelCounts.instagram}</span>
+                <span className="tabular-nums text-[12px] opacity-80">{channelCounts.instagram}</span>
               </button>
 
               {/* Facebook */}
@@ -356,7 +356,7 @@ function AutomationsPageContent() {
               >
                 <ChannelBadge channel="facebook" size="sm" className="w-3.5 h-3.5 rounded-full" />
                 <span>{tr("Facebook")}</span>
-                <span className="font-mono text-[12px] opacity-80">{channelCounts.facebook}</span>
+                <span className="tabular-nums text-[12px] opacity-80">{channelCounts.facebook}</span>
               </button>
 
               {/* Telegram */}
@@ -372,7 +372,7 @@ function AutomationsPageContent() {
               >
                 <ChannelBadge channel="telegram" size="sm" className="w-3.5 h-3.5 rounded-full" />
                 <span>{tr("Telegram")}</span>
-                <span className="font-mono text-[12px] opacity-80">{channelCounts.telegram}</span>
+                <span className="tabular-nums text-[12px] opacity-80">{channelCounts.telegram}</span>
               </button>
             </div>
 
@@ -479,7 +479,7 @@ function AutomationsPageContent() {
                 <div
                   key={tmpl.id}
                   onClick={() => handleSelectTemplate(tmpl)}
-                  className="rounded-[20px] border border-[var(--line)] bg-[var(--s1)] p-3.5 hover:bg-[var(--s2)] transition-colors cursor-pointer space-y-2 group"
+                  className="rounded-[16px] border border-[var(--line)] bg-[var(--s1)] p-3.5 hover:bg-[var(--s2)] transition-colors cursor-pointer space-y-2 group surface"
                 >
                   <div className="flex items-center gap-2">
                     <ChannelBadge
@@ -500,7 +500,7 @@ function AutomationsPageContent() {
           </div>
 
           {/* Tracked posts & ice breakers migration banner */}
-          <div className="rounded-[20px] border border-[var(--line)] bg-[var(--s1)] p-3.5 flex items-center justify-between gap-4">
+          <div className="rounded-[16px] border border-[var(--line)] bg-[var(--s1)] p-3.5 flex items-center justify-between gap-4 surface">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-8 h-8 rounded-lg bg-[var(--s2)] border border-[var(--line)] flex items-center justify-center text-[var(--t3)] shrink-0">
                 <LinkIcon className="w-4 h-4" />

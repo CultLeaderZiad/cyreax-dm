@@ -1,9 +1,8 @@
 "use client"
 
-import { TopNav } from "@/components/nav/TopNav"
-import { useState, useEffect } from "react"
-import { useRouter, usePathname } from "next/navigation"
-import { IconRail, MobileTabBar, MobileDrawer } from "@/components/nav"
+import { Suspense, useState, useEffect, useRef } from "react"
+import { useRouter, usePathname, useSearchParams } from "next/navigation"
+import { IconRail, MobileTabBar, MobileDrawer, SidebarTree } from "@/components/nav"
 import { TopBar } from "@/components/layout/TopBar"
 import { useInstagramSession } from "@/hooks/use-instagram-session"
 import { Loader2, Menu } from "lucide-react"
@@ -20,6 +19,9 @@ import { PendingReview } from "@/components/onboarding/PendingReview"
 import { AwaitingAccess } from "@/components/onboarding/AwaitingAccess"
 import { gateReason as gateReasonFor } from "@/lib/billing/gate"
 import { useTr } from "@/lib/i18n/useTr"
+import { cn } from "@/lib/utils"
+
+const NAV_COLLAPSED_KEY = "cyreax_nav_collapsed"
 
 function MobileTabBarWrapper({
     username,
@@ -35,7 +37,10 @@ function MobileTabBarWrapper({
     onLogout?: () => void
 }) {
     const pathname = usePathname()
+    const openConversation = useSearchParams()?.get('c')
     if (pathname?.startsWith('/dashboard/billing')) return null
+    // An open conversation needs the bottom of the screen for its reply box.
+    if (pathname?.startsWith('/dashboard/inbox') && openConversation) return null
     return (
         <MobileTabBar
             username={username}
@@ -77,7 +82,25 @@ export default function DashboardShell({
 
     const router = useRouter()
     const pathname = usePathname()
+    // From 768px the page scrolls inside <main>, so a new page has to start at its top.
+    const mainRef = useRef<HTMLElement>(null)
+    useEffect(() => {
+        mainRef.current?.scrollTo({ top: 0 })
+    }, [pathname])
     const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false)
+    // Desktop navigation: full by default, icons only when the person collapses it.
+    const [navCollapsed, setNavCollapsed] = useState(false)
+    useEffect(() => {
+        try {
+            setNavCollapsed(localStorage.getItem(NAV_COLLAPSED_KEY) === "1")
+        } catch {}
+    }, [])
+    const collapseNav = (next: boolean) => {
+        setNavCollapsed(next)
+        try {
+            localStorage.setItem(NAV_COLLAPSED_KEY, next ? "1" : "0")
+        } catch {}
+    }
     // Landed here from the card checkout: confirm the payment before anything else.
     const [activating, setActivating] = useState(false)
     useEffect(() => {
@@ -163,8 +186,8 @@ export default function DashboardShell({
 
                     {bannedReason && (
                         <div className="bg-[var(--s2)] border border-[var(--line2)] rounded-[8px] p-3 text-start">
-                            <span className="text-[12px] font-mono text-[var(--red)] block mb-1">{tr("Reason:")}</span>
-                            <p className="text-[12px] text-[var(--t2)] font-mono">{bannedReason}</p>
+                            <span className="text-[12px] tabular-nums text-[var(--red)] block mb-1">{tr("Reason:")}</span>
+                            <p className="text-[12px] text-[var(--t2)] tabular-nums">{bannedReason}</p>
                         </div>
                     )}
 
@@ -182,12 +205,25 @@ export default function DashboardShell({
     }
 
     return (
-        <div className="flex min-h-[100dvh] text-[var(--t1)]">
+        <div data-app-shell className="flex min-h-[100dvh] text-[var(--t1)] md:h-[100dvh] md:overflow-hidden md:bg-[var(--frame)]">
             {/* ⌘K Command Palette (global) */}
             <CommandPalette />
 
-            {/* Tablet Icon Rail (64px fixed: 768px - 1023px) */}
-            <div className="hidden md:flex lg:hidden w-[64px] flex-col fixed inset-y-0 start-0 z-40">
+            {/* Side navigation: icons from 768px, the full tree from 1280px unless collapsed */}
+            {!navCollapsed && (
+                <div className="hidden xl:block fixed inset-y-0 start-0 z-40">
+                    <SidebarTree
+                        username={username || "Workspace owner"}
+                        profilePic={profilePic}
+                        email={email}
+                        userRole={role}
+                        plan={plan}
+                        onLogout={logout}
+                        onCollapse={() => collapseNav(true)}
+                    />
+                </div>
+            )}
+            <div className={cn("hidden md:flex w-[64px] flex-col fixed inset-y-0 start-0 z-40", !navCollapsed && "xl:hidden")}>
                 <IconRail
                     className="h-full w-[64px]"
                     username={username || "Workspace owner"}
@@ -195,11 +231,13 @@ export default function DashboardShell({
                     userRole={role}
                     plan={plan}
                     onLogout={logout}
+                    onExpand={() => collapseNav(false)}
                 />
             </div>
 
             {/* Main Content Area */}
-            <div className="flex-1 flex flex-col md:ps-[64px] lg:ps-0 min-w-0 min-h-[100dvh]">
+            <div className={cn("flex-1 flex flex-col min-w-0 min-h-[100dvh] md:h-full md:min-h-0 md:py-2 md:pe-2 md:ps-[64px]", !navCollapsed && "xl:ps-[248px]")}>
+                <div data-app-stage className="flex min-h-0 flex-1 flex-col md:overflow-hidden md:rounded-[18px] md:border md:border-[var(--line)] md:bg-[var(--bg)]">
                 {/* Mobile Top Bar (52px, rendered on all pages except inbox & billing which provide dedicated mobile headers) */}
                 {!pathname?.startsWith('/dashboard/inbox') && !pathname?.startsWith('/dashboard/billing') && (
                     <header className="md:hidden h-[52px] border-b border-[var(--line)] bg-[var(--s1)] flex items-center justify-between px-4 sticky top-0 z-30">
@@ -218,25 +256,17 @@ export default function DashboardShell({
                     </header>
                 )}
 
-                <TopNav
-                    username={username || "Workspace owner"}
-                    profilePic={profilePic}
-                    email={email}
-                    userRole={role}
-                    plan={plan}
-                    onLogout={logout}
-                />
-
-                {/* Page bar: tablets use it; on desktop only billing keeps its currency and invoices here */}
-                <div className={pathname === "/dashboard/billing" ? "hidden md:block" : "hidden md:block lg:hidden"}>
+                {/* Page bar: narrower screens use it; on desktop only billing keeps its currency and invoices here */}
+                <div className={pathname === "/dashboard/billing" ? "hidden md:block" : "hidden md:block xl:hidden"}>
                     <TopBar workspaceName={username || "Workspace"} />
                 </div>
 
                 <main
                     id="main-content"
-                    className={`flex-1 relative z-10 ${
+                    ref={mainRef}
+                    className={`flex-1 relative z-10 md:min-h-0 ${
                         pathname?.startsWith('/dashboard/inbox')
-                            ? 'overflow-hidden md:flex md:flex-col md:h-[calc(100dvh-var(--shell-top,52px))]'
+                            ? 'overflow-hidden flex flex-col h-[100dvh] flex-none md:h-auto md:flex-1'
                             : pathname?.startsWith('/dashboard/billing')
                             ? 'overflow-auto pb-28 md:pb-0'
                             : 'overflow-auto pb-[calc(56px+env(safe-area-inset-bottom,0px))] md:pb-0'
@@ -260,9 +290,11 @@ export default function DashboardShell({
                     )}
                     {children}
                 </main>
+                </div>
             </div>
 
             {/* Mobile Tab Bar (<768px, hidden on pages with sticky CTA like billing or chat conversation) */}
+            <Suspense fallback={null}>
             <MobileTabBarWrapper
                 username={username || "Workspace owner"}
                 email={email}
@@ -270,6 +302,7 @@ export default function DashboardShell({
                 userRole={role}
                 onLogout={logout}
             />
+            </Suspense>
 
             {/* Mobile Navigation Drawer */}
             <MobileDrawer

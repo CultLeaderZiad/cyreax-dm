@@ -49,39 +49,17 @@ export function ConversationListSkeleton() {
 }
 
 export function OverviewSkeleton() {
+  const block = "rounded-[16px] border border-[var(--line)] bg-[var(--s1)] animate-pulse surface"
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto">
-      {/* Header skeleton */}
+    <div className="mx-auto max-w-[1400px] space-y-4 p-4 sm:p-6" aria-busy="true">
       <div className="space-y-2">
-        <div className="h-6 w-48 rounded bg-[var(--s3)] animate-pulse" />
-        <div className="h-4 w-72 rounded bg-[var(--s3)] animate-pulse" />
+        <div className="h-7 w-56 rounded-[8px] bg-[var(--s2)] animate-pulse" />
+        <div className="h-4 w-32 rounded-[8px] bg-[var(--s2)] animate-pulse" />
       </div>
-
-      {/* 4 KPI cards skeleton */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <StatCardSkeleton />
-        <StatCardSkeleton />
-        <StatCardSkeleton />
-        <StatCardSkeleton />
-      </div>
-
-      {/* Weekly coach skeleton */}
-      <div className="rounded-[12px] border border-[var(--line)] bg-[var(--s1)] p-4 space-y-3">
-        <div className="h-4 w-32 rounded bg-[var(--s3)] animate-pulse" />
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div className="h-24 rounded-[8px] bg-[var(--s2)] animate-pulse" />
-          <div className="h-24 rounded-[8px] bg-[var(--s2)] animate-pulse" />
-          <div className="h-24 rounded-[8px] bg-[var(--s2)] animate-pulse" />
-        </div>
-      </div>
-
-      {/* 2-col content skeleton */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-7 rounded-[12px] border border-[var(--line)] bg-[var(--s1)] p-4 h-80 animate-pulse" />
-        <div className="lg:col-span-5 space-y-4">
-          <div className="rounded-[12px] border border-[var(--line)] bg-[var(--s1)] p-4 h-36 animate-pulse" />
-          <div className="rounded-[12px] border border-[var(--line)] bg-[var(--s1)] p-4 h-40 animate-pulse" />
-        </div>
+      <div className={`${block} h-[212px] lg:h-[122px]`} />
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className={`${block} h-[420px] lg:col-span-7`} />
+        <div className={`${block} h-[420px] lg:col-span-5`} />
       </div>
     </div>
   )

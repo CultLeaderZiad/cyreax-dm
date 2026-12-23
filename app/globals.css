@@ -10,10 +10,10 @@
   --violetbg: #EEEBFF;
   /* ─── Light, Restrained-Gold WCAG AA Tokens ─── */
   /* Warm, low-glare neutrals: no pure white surfaces or pure black text. */
-  --bg: #F5F3EF;
-  --s1: #FCFBF8;
-  --s2: #EFEDE8;
-  --s3: #E8E5DE;
+  --bg: #FAF8F4;
+  --s1: #FFFEFB;
+  --s2: #F3F0EA;
+  --s3: #EAE6DE;
   --s4: #DEDAD2;
 
   --line: #E4E0D8;
@@ -39,7 +39,7 @@
   --blue: #2563EB;
   --bluebg: rgba(37, 99, 235, 0.10);
 
-  --bubble-out: #E0E7FF;
+  --bubble-out: #E9E5FB;
 
   /* ─── Radii ─── */
   --radius-ctrl: 8px;
@@ -108,22 +108,22 @@
 .dark,
 .gold {
   /* ─── Dark, Restrained-Gold Redesign Tokens ─── */
-  --bg: #0B0B10;
+  --bg: #111114;
   --violet: #8B7CFF;
-  --violetbg: #1C1836;
-  --s1: #15161E;
-  --s2: #1C1D28;
-  --s3: #272938;
-  --s4: #33354A;
+  --violetbg: #221E3B;
+  --s1: #18181C;
+  --s2: #212126;
+  --s3: #2B2B32;
+  --s4: #393942;
 
-  --line: #262835;
-  --line2: #34374A;
-  --line3: #4A4E66;
+  --line: #29292F;
+  --line2: #383840;
+  --line3: #54545F;
 
-  --t1: #F4F4F8;
-  --t2: #C3C6D6;
-  --t3: #9A9DB0;
-  --t4: #70748A;
+  --t1: #F6F4EF;
+  --t2: #CDCAC3;
+  --t3: #A19E97;
+  --t4: #7F7C76;
 
   --gold: #E8C268;
   --gold2: #F3D58F;
@@ -139,7 +139,7 @@
   --blue: #6EA8FE;
   --bluebg: rgba(110, 168, 254, 0.10);
 
-  --bubble-out: #1E2230;
+  --bubble-out: #2A2640;
 
   /* ─── Radii ─── */
   --radius-ctrl: 8px;
@@ -556,7 +556,86 @@ html[dir="rtl"] pre {
   unicode-bidi: plaintext;
 }
 
-/* Height of the bar above a page: the tablet page bar, or the desktop top navigation. */
-@media (min-width: 1024px) {
-  :root { --shell-top: 68px; }
+/* ─── Signed-in app shell ───
+   Scoped to pages that mount the shell, so the public site keeps its own radii. */
+:root { --shadow-pop: 0 12px 32px rgba(34, 38, 44, 0.14); }
+.dark,
+.gold { --shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.55); }
+
+body:has([data-app-shell]) {
+  --radius-card: 16px;
+  --radius-modal: 16px;
+}
+
+/* Height of the bar above a page: tablets have a page bar, desktops have the side navigation only. */
+@media (min-width: 768px) {
+  :root { --shell-top: 70px; }
+}
+@media (min-width: 1280px) {
+  :root { --shell-top: 18px; }
+}
+
+/* The reply-window meter: drains toward the inline start as the 24 hours run out. */
+.window-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transform: scaleX(var(--left, 1));
+  transform-origin: left;
+}
+html[dir="rtl"] .window-meter > span { transform-origin: right; }
+
+/* Three levels of depth. --frame is the desk the app sits on, --bg the sheet of
+   paper, --s1 a card on it. --edge is how a card catches light along its top. */
+:root {
+  --frame: #ECE8E0;
+  --edge: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 1px 2px rgba(60, 50, 30, 0.05), 0 6px 16px -8px rgba(60, 50, 30, 0.10);
+}
+.dark,
+.gold {
+  --frame: #08080A;
+  --edge: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 24px -14px rgba(0, 0, 0, 0.7);
+}
+.gold { --frame: #060502; }
+
+.surface { box-shadow: var(--edge); }
+
+/* Headings and headline figures. The rtl rules above pin Cairo on every tag, hence !important. */
+[data-app-shell] :is(h1, main h2, .font-display),
+html[dir="rtl"] [data-app-shell] :is(h1, h1 *, main h2, .font-display, .font-display *) {
+  font-family: var(--font-alexandria), var(--font-cairo), system-ui, sans-serif !important;
+}
+
+/* Entrances play once when a page opens; nothing loops. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+}
+@keyframes grow-x {
+  from { transform: scaleX(0); }
+}
+@keyframes reveal-x {
+  from { clip-path: inset(-20px 100% 0 0); }
+  to { clip-path: inset(-20px 0 0 0); }
+}
+.rise-group > * {
+  animation: rise 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.rise-group > :nth-child(2) { animation-delay: 60ms; }
+.rise-group > :nth-child(3) { animation-delay: 120ms; }
+.rise-group > :nth-child(n + 4) { animation-delay: 180ms; }
+.timeline-pin {
+  animation: rise 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(200ms + min(var(--i, 0), 8) * 45ms);
+}
+.grow-x {
+  transform-origin: left;
+  animation: grow-x 600ms cubic-bezier(0.22, 1, 0.36, 1) 160ms backwards;
+}
+html[dir="rtl"] .grow-x { transform-origin: right; }
+.chart-reveal { animation: reveal-x 700ms cubic-bezier(0.22, 1, 0.36, 1) 160ms backwards; }
+
+/* The page scrolls inside the sheet on screen, and flows normally on paper. */
+@media print {
+  [data-app-shell],
+  [data-app-shell] :is(main, [data-app-stage]) { height: auto !important; overflow: visible !important; }
 }

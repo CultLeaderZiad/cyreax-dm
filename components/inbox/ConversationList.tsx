@@ -2,32 +2,41 @@
 
 import Link from "next/link"
 import { useEffect, useState, useRef, useMemo, useCallback } from "react"
-import { Search, SlidersHorizontal, ChevronDown, Check, Clock, Sparkles, MessageSquare, X } from "lucide-react"
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu"
+import { Bot, Check, ChevronDown, Clock, MessageSquare, Search, SlidersHorizontal, UserRound, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { Conversation } from "@/types/db"
-import useSWR, { mutate as globalMutate } from "swr"
-import { fetcher } from "@/lib/fetcher"
+import { mutate as globalMutate } from "swr"
+import { useConversations } from "@/hooks/use-conversations"
+import { useNow } from "@/hooks/use-now"
+import { byDeadline, replyWindow } from "@/lib/inbox/reply-window"
+import { ReplyWindowMeter } from "@/components/inbox/ReplyWindowMeter"
 import { ConversationListSkeleton } from "@/components/ui/DashboardSkeleton"
 import { EmptyState } from "@/components/ui/EmptyState"
 import { ChannelBadge, type ChannelType } from "@/components/ui/ChannelBadge"
-import { Pill } from "@/components/ui/Pill"
 import { ContactAvatar, avatarSrc } from "@/components/ui/ContactAvatar"
 import { Tag } from "@/components/ui/Tag"
 import { displayName } from "@/lib/ui/contactName"
 import { formatMessagePreview } from "@/lib/ui/eventLabels"
 import { useLanguage } from "@/lib/i18n/LanguageContext"
-import { MobileNav } from "@/components/layout/mobile-nav"
 import { useInstagramSession } from "@/hooks/use-instagram-session"
 import { ConversationContextMenu } from "@/components/nav"
-import { useTr } from "@/lib/i18n/useTr"
+import { fillSlots, useTr } from "@/lib/i18n/useTr"
 
 interface ConversationListProps {
+  /** The view a link asked for, such as "closing" from the overview. */
+  initialView?: InboxView
   userId: string
   selectedId: string | null
   onSelect: (id: string, username: string, recipientId: string, platform: string) => void
 }
 
-type TabFilter = "open" | "needs_human" | "mine" | "unassigned" | "ai" | "done"
+const VIEWS = ["open", "needs_human", "mine", "closing", "unassigned", "ai", "snoozed", "done"] as const
+export type InboxView = (typeof VIEWS)[number]
+
+export function parseInboxView(value: string | null): InboxView {
+  return VIEWS.includes(value as InboxView) ? (value as InboxView) : "open"
+}
 
 const normalizePlatform = (p?: string | null) => {
   const v = (p || "instagram").toLowerCase()
@@ -41,51 +50,38 @@ const CHANNEL_LABELS: Record<string, string> = {
   webchat: "Website chat",
 }
 
-function formatRelativeTime(dateStr?: string): string {
+function formatRelativeTime(dateStr: string | undefined, ar: boolean): string {
   if (!dateStr) return ""
   const date = new Date(dateStr)
   if (isNaN(date.getTime())) return ""
   const now = new Date()
   const diffSec = Math.floor((now.getTime() - date.getTime()) / 1000)
 
-  if (diffSec < 60) return "now"
+  if (diffSec < 60) return ar ? "الآن" : "now"
   const diffMin = Math.floor(diffSec / 60)
-  if (diffMin < 60) return `${diffMin}m`
+  if (diffMin < 60) return `${diffMin}${ar ? " د" : "m"}`
   const diffHours = Math.floor(diffMin / 60)
-  if (diffHours < 24) return `${diffHours}h`
+  if (diffHours < 24) return `${diffHours}${ar ? " س" : "h"}`
   const diffDays = Math.floor(diffHours / 24)
-  if (diffDays < 7) return `${diffDays}d`
-  return date.toLocaleDateString([], { month: "short", day: "numeric" })
+  if (diffDays < 7) return `${diffDays}${ar ? " ي" : "d"}`
+  return date.toLocaleDateString(ar ? "ar-EG" : "en-GB", { month: "short", day: "numeric" })
 }
 
-function getInitials(name: string): string {
-  if (!name) return "?"
-  const cleaned = name.replace(/[@_.]+/g, " ").trim()
-  const parts = cleaned.split(/\s+/).filter(Boolean)
-  if (parts.length >= 2) {
-    return (parts[0][0] + parts[1][0]).toUpperCase()
-  }
-  return name.slice(0, 2).toUpperCase()
-}
-
-export function ConversationList({ userId, selectedId, onSelect }: ConversationListProps) {
-  const { tr } = useTr()
+export function ConversationList({ userId, selectedId, onSelect, initialView = "open" }: ConversationListProps) {
+  const { tr, trf } = useTr()
   const { language } = useLanguage()
   const isAr = language === "ar"
-  const { username, profilePic, email, role, logout, accountId } = useInstagramSession()
+  const { accountId } = useInstagramSession()
 
   const searchInputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const [searchQuery, setSearchQuery] = useState("")
   const [selectedChannel, setSelectedChannel] = useState<string>("all")
-  const [channelMenuOpen, setChannelMenuOpen] = useState(false)
-  const [activeTab, setActiveTab] = useState<TabFilter>("open")
+  const [activeTab, setActiveTab] = useState<InboxView>(initialView)
+  useEffect(() => setActiveTab(initialView), [initialView])
+  const now = useNow()
 
-  const { data, isLoading: loading } = useSWR(
-    userId ? `/api/inbox/conversations?userId=${userId}` : null,
-    fetcher
-  )
-  const rawConversations: Conversation[] = Array.isArray(data) ? data : []
+  const { conversations: rawConversations, isLoading: loading } = useConversations(Boolean(userId))
   const refresh = useCallback(() => {
     void globalMutate((key) => typeof key === "string" && key.startsWith("/api/inbox/conversations"))
   }, [])
@@ -101,7 +97,7 @@ export function ConversationList({ userId, selectedId, onSelect }: ConversationL
       const key = normalizePlatform(c.platform)
       const entry = counts.get(key) || { total: 0, unread: 0 }
       entry.total += 1
-      if ((c as any).unread && isOpen(c)) entry.unread += 1
+      if (c.unread && isOpen(c)) entry.unread += 1
       counts.set(key, entry)
     }
     return Array.from(counts.entries()).map(([value, v]) => ({ value, label: CHANNEL_LABELS[value] || value, ...v }))
@@ -109,10 +105,10 @@ export function ConversationList({ userId, selectedId, onSelect }: ConversationL
 
   // Filter conversations
   const filteredConversations = useMemo(() => {
-    return rawConversations.filter((c) => {
+    const list = rawConversations.filter((c) => {
       if (selectedChannel !== "all" && normalizePlatform(c.platform) !== selectedChannel) return false
-      if (activeTab === "done") return !isOpen(c)
-      if (!isOpen(c)) return false
+      if (activeTab === "done" ? c.status !== "resolved" : activeTab === "snoozed" ? c.status !== "snoozed" : !isOpen(c)) return false
+      if (activeTab === "closing" && !replyWindow(c, now)) return false
       if (activeTab === "needs_human" && !c.bot_paused) return false
       if (activeTab === "mine" && !(accountId && c.assigned_to === accountId)) return false
       if (activeTab === "unassigned" && c.assigned_to) return false
@@ -126,7 +122,8 @@ export function ConversationList({ userId, selectedId, onSelect }: ConversationL
       }
       return true
     })
-  }, [rawConversations, selectedChannel, searchQuery, activeTab, accountId])
+    return activeTab === "closing" ? byDeadline(list, now).map((row) => row.item) : list
+  }, [rawConversations, selectedChannel, searchQuery, activeTab, accountId, now])
 
   // Tab counts follow the channel that is selected, so the numbers match what the list shows.
   const counts = useMemo(() => {
@@ -134,13 +131,16 @@ export function ConversationList({ userId, selectedId, onSelect }: ConversationL
     const open = inChannel.filter(isOpen)
     return {
       open: open.length,
-      needsHuman: open.filter((c) => c.bot_paused).length,
+      closing: open.filter((c) => replyWindow(c, now)).length,
+      closingSoon: open.filter((c) => replyWindow(c, now)?.state === "closing").length,
+      needs_human: open.filter((c) => c.bot_paused).length,
       mine: open.filter((c) => accountId && c.assigned_to === accountId).length,
       unassigned: open.filter((c) => !c.assigned_to).length,
       ai: open.filter((c) => !c.bot_paused).length,
-      done: inChannel.length - open.length,
+      snoozed: inChannel.filter((c) => c.status === "snoozed").length,
+      done: inChannel.filter((c) => c.status === "resolved").length,
     }
-  }, [rawConversations, selectedChannel, accountId])
+  }, [rawConversations, selectedChannel, accountId, now])
 
   // Auto-select first conversation on desktop load if available
   useEffect(() => {
@@ -216,7 +216,7 @@ export function ConversationList({ userId, selectedId, onSelect }: ConversationL
 
   if (loading) {
     return (
-      <div className="flex flex-col h-full border-e border-[var(--line)] bg-[var(--bg)] w-full md:w-[300px] shrink-0">
+      <div className="flex flex-col h-full border-e border-[var(--line)] bg-[var(--bg)] w-full  shrink-0">
         <div className="p-3.5 border-b border-[var(--line)] space-y-3">
           <div className="h-5 w-24 rounded bg-[var(--s2)] animate-pulse" />
           <div className="h-8 w-full rounded-[6px] bg-[var(--s2)] animate-pulse" />
@@ -229,136 +229,145 @@ export function ConversationList({ userId, selectedId, onSelect }: ConversationL
 
   const displayItems = filteredConversations
 
+  const viewLabels: Record<InboxView, string> = {
+    open: tr("Open"),
+    needs_human: tr("Needs human"),
+    mine: tr("Mine"),
+    closing: tr("Deadline"),
+    unassigned: tr("Unassigned"),
+    ai: tr("AI handling"),
+    snoozed: tr("Snoozed"),
+    done: tr("Done"),
+  }
+  // Three everyday views stay visible. Picking one from the menu shows it in the third place.
+  const pinned: InboxView[] = ["open", "needs_human", ["open", "needs_human"].includes(activeTab) ? "mine" : activeTab]
+  const menuViews = VIEWS.filter((view) => !pinned.includes(view))
+  const channelLabel = selectedChannel === "all" ? tr("All channels") : tr(CHANNEL_LABELS[selectedChannel] || selectedChannel)
+  const focusRing = "outline-none focus-visible:outline-2 focus-visible:outline-[var(--gold2)] focus-visible:-outline-offset-1"
+  const menuItem = "flex h-9 cursor-pointer items-center gap-2.5 rounded-[8px] px-2.5 text-[13px] text-[var(--t1)] outline-none data-[highlighted]:bg-[var(--s2)]"
+  const menuPanel = "motion-fade-in z-50 min-w-[210px] rounded-[12px] border border-[var(--line)] bg-[var(--s1)] p-1.5 shadow-[var(--shadow-pop)]"
+
   return (
-    <div className="flex flex-col h-full border-e border-[var(--line)] bg-[var(--bg)] w-full md:w-[300px] shrink-0 select-none overflow-hidden">
-      {/* 56px Sticky Header */}
-      <div className="h-[56px] px-3 md:px-3.5 border-b border-[var(--line)] flex items-center justify-between shrink-0 bg-[var(--bg)] z-10 sticky top-0">
-        <div className="flex items-center gap-2 min-w-0">
-          {/* Mobile hamburger menu (opens MobileNav sidebar) */}
-          <div className="md:hidden">
-            <MobileNav
-              username={username || "Creator"}
-              profilePic={profilePic}
-              email={email}
-              userRole={role}
-              onLogout={logout}
-            />
-          </div>
-          <h2 className="text-[16px] font-semibold text-[var(--t1)] tracking-tight truncate">
-            {isAr ? "صندوق الوارد" : "Inbox"}
-          </h2>
+    <div className="flex h-full w-full shrink-0 select-none flex-col overflow-hidden bg-[var(--s1)]">
+      <div className="shrink-0 space-y-2.5 border-b border-[var(--line)] p-3">
+        <div className="flex h-9 items-center justify-between gap-2">
+          <h1 className="ps-1 text-[20px] font-medium text-[var(--t1)]">{tr("Inbox")}</h1>
+          <DropdownMenu.Root>
+            <DropdownMenu.Trigger asChild>
+              <button type="button" aria-label={fillSlots(tr("Channel: {name}"), { name: channelLabel })} className={cn("flex h-8 min-w-0 items-center gap-1.5 rounded-[8px] px-2 text-[13px] text-[var(--t2)] transition-colors hover:bg-[var(--s2)] hover:text-[var(--t1)] cursor-pointer", focusRing)}>
+                {selectedChannel !== "all" && <ChannelBadge channel={selectedChannel as ChannelType} size="sm" className="size-4" />}
+                <span className="truncate">{channelLabel}</span>
+                <ChevronDown className="size-3.5 shrink-0 text-[var(--t3)]" />
+              </button>
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Portal>
+              <DropdownMenu.Content align="end" sideOffset={4} className={menuPanel}>
+                <DropdownMenu.RadioGroup value={selectedChannel} onValueChange={setSelectedChannel}>
+                  {[{ value: "all", label: "All channels", total: rawConversations.length, unread: 0 }, ...channelTabs].map((tab) => (
+                    <DropdownMenu.RadioItem key={tab.value} value={tab.value} className={menuItem}>
+                      {tab.value === "all" ? <span className="size-4" /> : <ChannelBadge channel={tab.value as ChannelType} size="sm" className="size-4" />}
+                      <span className="flex-1">{tr(tab.label)}</span>
+                      {tab.unread > 0 && <span className="text-[12px] text-[var(--gold)]">{trf("{count} unread", { count: tab.unread })}</span>}
+                      <span className="tabular-nums text-[12px] text-[var(--t3)]">{tab.total}</span>
+                      <DropdownMenu.ItemIndicator><Check className="size-3.5 text-[var(--gold)]" /></DropdownMenu.ItemIndicator>
+                    </DropdownMenu.RadioItem>
+                  ))}
+                </DropdownMenu.RadioGroup>
+              </DropdownMenu.Content>
+            </DropdownMenu.Portal>
+          </DropdownMenu.Root>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
-        </div>
-      </div>
-
-      {/* Search and Tabs sub-header */}
-      <div className="p-3 border-b border-[var(--line)] flex flex-col gap-2.5 shrink-0 bg-[var(--bg)]">
-        {/* One inbox per channel: pick Instagram, Messenger, Telegram... or see them all */}
-        {(
-          <div className="flex flex-wrap items-center gap-1.5 text-[12px]" role="tablist" aria-label={tr("Channels")}>
-            {[{ value: "all", label: isAr ? "الكل" : tr("All"), total: rawConversations.length, unread: rawConversations.filter((c: any) => c.unread && isOpen(c)).length }, ...channelTabs].map((tab) => {
-              const active = selectedChannel === tab.value
-              return (
-                <button
-                  key={tab.value}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setSelectedChannel(tab.value)}
-                  className={cn(
-                    "h-8 px-2.5 rounded-full border flex items-center gap-1.5 shrink-0 whitespace-nowrap transition-colors cursor-pointer",
-                    active ? "border-[var(--gold)] bg-[var(--goldbg)] text-[var(--t1)] font-semibold" : "border-[var(--line)] text-[var(--t3)] hover:text-[var(--t1)] hover:bg-[var(--s2)]"
-                  )}
-                >
-                  {tab.value !== "all" && <ChannelBadge channel={tab.value as ChannelType} size="sm" className="w-3.5 h-3.5" />}
-                  <span>{tab.label}</span>
-                  <span className="font-mono text-[12px] tabular-nums text-[var(--t3)]">{tab.total}</span>
-                  {tab.unread > 0 && <span className="size-1.5 rounded-full bg-[var(--blue)]" aria-label={`${tab.unread} unread`} />}
-                </button>
-              )
-            })}
-          </div>
-        )}
-
-        {/* Search input */}
         <div className="relative">
-          <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 md:w-3.5 md:h-3.5 text-[var(--t3)] pointer-events-none" />
+          <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-[var(--t3)]" />
           <input
             ref={searchInputRef}
-            type="text"
+            type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full h-10 md:h-[32px] bg-[var(--s2)] border border-[var(--line)] rounded-[8px] md:rounded-[6px] ps-9 pe-8 text-[13px] md:text-[12px] text-[var(--t1)] placeholder:text-[var(--t4)] focus:outline-none focus:border-[var(--line2)] focus:bg-[var(--s3)] transition-colors"
-            placeholder={isAr ? "بحث بالاسم، الرسالة، الوسم..." : "Search name, message, tag…"}
+            aria-label={tr("Search conversations")}
+            placeholder={tr("Search name or message")}
+            className={cn("h-9 w-full rounded-[10px] border border-[var(--line)] bg-[var(--bg)] pe-9 ps-9 text-[13px] text-[var(--t1)] transition-colors placeholder:text-[var(--t4)] [&::-webkit-search-cancel-button]:hidden", focusRing)}
           />
           {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              className="absolute end-2.5 top-1/2 -translate-y-1/2 text-[var(--t3)] hover:text-[var(--t1)] cursor-pointer p-1"
-            >
-              <X className="w-4 h-4 md:w-3.5 md:h-3.5" />
+            <button type="button" onClick={() => setSearchQuery("")} aria-label={tr("Clear search")} className={cn("absolute end-1 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-[6px] text-[var(--t3)] hover:text-[var(--t1)] cursor-pointer", focusRing)}>
+              <X className="size-3.5" />
             </button>
           )}
         </div>
 
-        {/* Horizontally scrollable segmented control tabs / filter chips */}
-        <div className="flex flex-wrap gap-1 text-[12px]">
-          {[
-            { id: "open", label: isAr ? "مفتوح" : "Open", count: counts.open },
-            { id: "needs_human", label: isAr ? "تدخل بشري" : "Needs human", count: counts.needsHuman },
-            { id: "mine", label: isAr ? "خاص بي" : tr("Mine"), count: counts.mine },
-            { id: "unassigned", label: isAr ? "غير معين" : "Unassigned", count: counts.unassigned },
-            { id: "ai", label: isAr ? "الذكاء الاصطناعي" : tr("AI handling"), count: counts.ai },
-            { id: "done", label: isAr ? "منتهي" : "Done", count: counts.done },
-          ].map((tab) => {
-            const isActive = activeTab === tab.id
-            return (
+        <div className="flex items-center gap-1" role="group" aria-label={tr("Conversation views")}>
+          <div className="flex min-w-0 flex-1 gap-1">
+            {pinned.map((view) => (
               <button
-                key={tab.id}
+                key={view}
                 type="button"
-                onClick={() => setActiveTab(tab.id as TabFilter)}
+                aria-pressed={activeTab === view}
+                onClick={() => setActiveTab(view)}
                 className={cn(
-                  "px-2.5 rounded-full font-medium transition-colors cursor-pointer flex items-center gap-1 shrink-0 whitespace-nowrap h-8",
-                  isActive
-                    ? "bg-[var(--s3)] text-[var(--t1)] shadow-xs"
-                    : "text-[var(--t3)] hover:text-[var(--t2)] hover:bg-[var(--s3)]/50"
+                  "flex h-8 items-center gap-1 whitespace-nowrap rounded-[8px] px-1.5 text-[13px] transition-colors cursor-pointer",
+                  focusRing,
+                  activeTab === view ? "bg-[var(--s3)] font-medium text-[var(--t1)]" : "text-[var(--t3)] hover:bg-[var(--s2)] hover:text-[var(--t1)]"
                 )}
               >
-                <span>{tab.label}</span>
-                <span className={cn(
-                  "font-mono text-[12px] px-1 rounded-full",
-                  isActive ? "bg-[var(--line2)] text-[var(--t1)]" : "text-[var(--t4)]"
-                )}>
-                  {tab.count}
-                </span>
+                <span>{viewLabels[view]}</span>
+                {counts[view] > 0 && <span className="text-[12px] tabular-nums text-[var(--t3)]">{counts[view]}</span>}
               </button>
-            )
-          })}
+            ))}
+          </div>
+          <DropdownMenu.Root>
+            <DropdownMenu.Trigger asChild>
+              <button type="button" aria-label={tr("More views")} title={tr("More views")} className={cn("grid size-8 shrink-0 place-items-center rounded-[8px] text-[var(--t3)] transition-colors hover:bg-[var(--s2)] hover:text-[var(--t1)] cursor-pointer", focusRing)}>
+                <SlidersHorizontal className="size-4" />
+              </button>
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Portal>
+              <DropdownMenu.Content align="end" sideOffset={4} className={menuPanel}>
+                {menuViews.map((view) => (
+                  <DropdownMenu.Item key={view} onSelect={() => setActiveTab(view)} className={menuItem}>
+                    <span className="flex-1">{viewLabels[view]}</span>
+                    <span className="text-[12px] tabular-nums text-[var(--t3)]">{counts[view]}</span>
+                  </DropdownMenu.Item>
+                ))}
+              </DropdownMenu.Content>
+            </DropdownMenu.Portal>
+          </DropdownMenu.Root>
         </div>
       </div>
+
+      {counts.closingSoon > 0 && activeTab !== "closing" && (
+        <button
+          type="button"
+          onClick={() => setActiveTab("closing")}
+          className={cn("flex shrink-0 items-center gap-2 border-b border-[var(--goldline)] bg-[var(--goldbg)] px-4 py-2.5 text-start text-[13px] text-[var(--t1)] cursor-pointer", focusRing)}
+        >
+          <Clock className="size-4 shrink-0 text-[var(--gold)]" />
+          <span className="flex-1">{trf("{count} close within 4 hours", { count: counts.closingSoon })}</span>
+          <span className="font-medium text-[var(--gold)]">{tr("Show")}</span>
+        </button>
+      )}
 
       {/* Conversations List with .fade-b */}
       <div
         ref={listRef}
-        className="flex-1 overflow-y-auto divide-y divide-[var(--line)] fade-b scrollbar-thin scrollbar-thumb-[var(--line2)] scrollbar-track-transparent"
+        className="flex-1 overflow-y-auto divide-y divide-[var(--line)] scrollbar-thin scrollbar-thumb-[var(--line2)] scrollbar-track-transparent"
       >
         {displayItems.length === 0 ? (
           <div className="p-4">
             <EmptyState
               icon={MessageSquare}
-              title={searchQuery ? "No matching conversations" : selectedChannel === "all" ? "No conversations yet" : `${tr("No conversations yet")}: ${CHANNEL_LABELS[selectedChannel] || selectedChannel}`}
+              title={searchQuery ? tr("No matching conversations") : rawConversations.length > 0 ? tr("Nothing in this view") : tr("No conversations yet")}
               description={
                 searchQuery
-                  ? `No chats found for "${searchQuery}".`
-                  : "Conversations appear here when someone DMs or comments on a connected channel."
+                  ? tr("Check the spelling, or search for fewer words.")
+                  : rawConversations.length > 0
+                    ? tr("Pick another view or channel above.")
+                    : tr("Conversations appear here when someone messages or comments on a connected channel.")
               }
               compact
             />
-            {!searchQuery && (
-              <Link href="/dashboard/connected-platforms" className="mt-3 block text-center text-[12px] text-[var(--blue)] underline">
+            {!searchQuery && rawConversations.length === 0 && (
+              <Link href="/dashboard/connected-platforms" className="mt-3 block text-center text-[13px] text-[var(--t2)] underline underline-offset-4">
                 {tr("Check the channel connection")}
               </Link>
             )}
@@ -378,16 +387,16 @@ export function ConversationList({ userId, selectedId, onSelect }: ConversationL
               isAr ? "ar" : "en"
             )
 
-            const initials = getInitials(contactName)
-            const timeStr = formatRelativeTime(conv.last_message_at || conv.created_at)
+            const timeStr = formatRelativeTime(conv.last_message_at || conv.created_at, isAr)
             const previewText = formatMessagePreview(conv.last_message_preview, isAr ? "ar" : "en")
 
             // Real conversation status badges
             const hasUnread = Boolean((conv as any).unread)
             const isAiHandling = isOpen(conv) && !conv.bot_paused
-            const isBotPaused = Boolean((conv as any).bot_paused)
+            const isBotPaused = Boolean(conv.bot_paused)
+            const window = replyWindow(conv, now)
             const tags = Array.isArray((conv as any).tags) ? (conv as any).tags : []
-            const assignedTo = accountId && conv.assigned_to === accountId ? "Assigned to you" : conv.assigned_to ? "Assigned" : null
+            const assignedTo = accountId && conv.assigned_to === accountId ? tr("Assigned to you") : conv.assigned_to ? tr("Assigned") : null
 
             return (
               <ConversationContextMenu
@@ -434,10 +443,10 @@ export function ConversationList({ userId, selectedId, onSelect }: ConversationL
                     }
                   }}
                   className={cn(
-                    "p-3 flex items-start gap-3 transition-colors cursor-pointer relative group focus:outline-none focus-visible:bg-[var(--s3)] min-h-[56px]",
+                    "p-3 flex items-start gap-3 transition-colors cursor-pointer relative group outline-none focus-visible:outline-2 focus-visible:outline-[var(--gold2)] focus-visible:-outline-offset-2 min-h-[56px]",
                     isSelected
                       ? "bg-[var(--s2)] before:absolute before:inset-y-0 before:start-0 before:w-[2px] before:bg-[var(--gold)]"
-                      : "hover:bg-[var(--s3)]"
+                      : "hover:bg-[var(--s2)]"
                   )}
                 >
                   {/* 36px Avatar with 14px ChannelBadge */}
@@ -454,47 +463,40 @@ export function ConversationList({ userId, selectedId, onSelect }: ConversationL
                     <div className="flex items-center justify-between gap-1 mb-0.5">
                       <span className="flex items-center gap-1.5 truncate">
                         <span
-                          className={cn(
-                            "text-[13px] font-semibold truncate transition-colors",
-                            isSelected ? "text-[var(--t1)]" : "text-[var(--t1)] group-hover:text-white"
-                          )}
+                          className={cn("truncate text-[14px] text-[var(--t1)]", hasUnread ? "font-semibold" : "font-medium")}
                         >
                           {contactName}
                         </span>
                         {hasUnread && (
-                          <span className="size-2 rounded-full bg-[var(--blue)] shrink-0 inline-block" />
+                          <span className="size-2 shrink-0 rounded-full bg-[var(--gold)]"><span className="sr-only">{tr("Unread message")}</span></span>
                         )}
                       </span>
-                      <span className="font-mono text-[12px] text-[var(--t3)] shrink-0">
+                      <span className="shrink-0 text-[12px] tabular-nums text-[var(--t3)]">
                         {timeStr}
                       </span>
                     </div>
 
                     {/* Middle Line: Message Preview */}
                     <p
-                      dir="auto"
-                      className="text-[12px] text-[var(--t3)] line-clamp-1 leading-snug mb-1.5"
+                      className={cn("mb-1.5 line-clamp-1 text-[13px] leading-snug", hasUnread ? "text-[var(--t2)]" : "text-[var(--t3)]")}
                     >
-                      {previewText}
+                      <bdi>{previewText}</bdi>
                     </p>
 
-                    {/* Bottom Line: Real Meta Pills */}
-                    <div className="flex items-center gap-1.5 flex-wrap">
+                    {window && <ReplyWindowMeter window={window} className="mb-1.5" />}
+
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-[var(--t3)]">
                       {isAiHandling && (
-                        <Pill variant="green" icon={<Sparkles className="w-2.5 h-2.5" />}>
-                          {tr("AI active")}
-                        </Pill>
-                      )}
-                      {isBotPaused && (
-                        <Pill variant="amber">
-                          {isAr ? "تدخل بشري" : "Needs human"}
-                        </Pill>
-                      )}
-                      {assignedTo && (
-                        <span className="text-[12px] px-1.5 py-0.5 rounded-[4px] bg-[var(--s3)] border border-[var(--line2)] text-[var(--t2)] font-mono">
-                          {assignedTo}
+                        <span className="flex items-center gap-1">
+                          <Bot className="size-3.5" /> {tr("AI active")}
                         </span>
                       )}
+                      {isBotPaused && (
+                        <span className="flex items-center gap-1 font-medium text-[var(--amber)]">
+                          <UserRound className="size-3.5" /> {tr("Needs human")}
+                        </span>
+                      )}
+                      {assignedTo && <span>{assignedTo}</span>}
                       {tags.map((t: string) => (
                         <Tag key={t}>{t}</Tag>
                       ))}

@@ -49,7 +49,7 @@ export default function GrowthAgentPage() {
   if (lock) {
     return (
       <div className="p-6 max-w-xl mx-auto">
-        <div className="rounded-[20px] border border-[var(--line)] bg-[var(--s1)] p-6 text-center space-y-3 motion-fade-in-up">
+        <div className="rounded-[16px] border border-[var(--line)] bg-[var(--s1)] p-6 text-center space-y-3 motion-fade-in-up surface">
           <Lock className="size-6 mx-auto text-[var(--t3)]" />
           <p className="text-[14px] text-[var(--t1)]">{lock.message}</p>
           <Link href="/dashboard/billing" className="inline-flex h-9 items-center rounded-lg bg-[var(--gold)] px-4 text-[13px] font-semibold text-black hover:bg-[var(--gold2)] transition-colors">
@@ -64,7 +64,7 @@ export default function GrowthAgentPage() {
     <div className="mx-auto flex h-[calc(100dvh-4rem)] max-w-3xl flex-col p-4 sm:p-6">
       <div className="mb-4 flex items-center gap-2">
         <Sparkles className="size-5 text-[var(--gold)]" />
-        <h1 className="text-[18px] font-semibold text-[var(--t1)]">{ar ? "مساعد النمو" : "Growth Agent"}</h1>
+        <h1 className="text-[26px] font-medium text-[var(--t1)]">{ar ? "مساعد النمو" : "Growth Agent"}</h1>
       </div>
 
       <div className="flex-1 space-y-3 overflow-y-auto pe-1" aria-live="polite">
@@ -82,11 +82,11 @@ export default function GrowthAgentPage() {
         {turns.map((t, i) => (
           <div key={i} className={`flex ${t.role === "user" ? "justify-end" : "justify-start"} motion-fade-in-up`}>
             <div className="max-w-[85%] space-y-2">
-              <div className={`rounded-[24px] px-3.5 py-2 text-[13.5px] leading-relaxed whitespace-pre-wrap ${t.role === "user" ? "bg-[var(--gold)] text-black" : "border border-[var(--line)] bg-[var(--s1)] text-[var(--t1)]"}`} dir="auto">
+              <div className={`rounded-[16px] px-3.5 py-2 text-[13.5px] leading-relaxed whitespace-pre-wrap ${t.role === "user" ? "bg-[var(--gold)] text-black" : "border border-[var(--line)] bg-[var(--s1)] text-[var(--t1)]"}`} dir="auto">
                 {t.content}
               </div>
               {t.proposals?.map((p) => (
-                <div key={p.id} className="rounded-[20px] border border-[var(--gold)]/30 bg-[var(--s1)] p-3 space-y-2">
+                <div key={p.id} className="rounded-[16px] border border-[var(--gold)]/30 bg-[var(--s1)] p-3 space-y-2 surface">
                   <p className="text-[12.5px] text-[var(--t1)]" dir="auto">{p.summary}</p>
                   {p.status === "pending" ? (
                     <div className="flex gap-2">
@@ -108,8 +108,8 @@ export default function GrowthAgentPage() {
       </div>
 
       <form onSubmit={(e) => { e.preventDefault(); send(input) }} className="mt-3 flex gap-2">
-        <input value={input} onChange={(e) => setInput(e.target.value)} maxLength={2000} dir="auto" placeholder={ar ? "اسأل مساعد النمو..." : "Ask the Growth Agent..."} className="h-11 flex-1 rounded-[20px] border border-[var(--line)] bg-[var(--s1)] px-4 text-[13.5px] text-[var(--t1)] outline-none transition-colors focus:border-[var(--gold)]" />
-        <button type="submit" disabled={busy || !input.trim()} aria-label={ar ? "إرسال" : "Send"} className="grid size-11 place-items-center rounded-[20px] bg-[var(--gold)] text-black transition-all hover:bg-[var(--gold2)] disabled:opacity-40 cursor-pointer"><Send className="size-4 rtl:-scale-x-100" /></button>
+        <input value={input} onChange={(e) => setInput(e.target.value)} maxLength={2000} dir="auto" placeholder={ar ? "اسأل مساعد النمو..." : "Ask the Growth Agent..."} className="h-11 flex-1 rounded-[16px] border border-[var(--line)] bg-[var(--s1)] px-4 text-[13.5px] text-[var(--t1)] outline-none transition-colors focus:border-[var(--gold)] surface" />
+        <button type="submit" disabled={busy || !input.trim()} aria-label={ar ? "إرسال" : "Send"} className="grid size-11 place-items-center rounded-[16px] bg-[var(--gold)] text-black transition-all hover:bg-[var(--gold2)] disabled:opacity-40 cursor-pointer"><Send className="size-4 rtl:-scale-x-100" /></button>
       </form>
     </div>
   )

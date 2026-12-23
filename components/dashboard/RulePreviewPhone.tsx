@@ -106,7 +106,7 @@ export function RulePreviewPhone({
   return (
     <div className="hidden lg:block sticky top-6">
       <div className="flex items-center justify-between mb-3 px-1">
-        <span className="font-mono text-[10.5px] text-[var(--t3)] font-medium">
+        <span className="tabular-nums text-[10.5px] text-[var(--t3)] font-medium">
           {tr("Interactive preview")}
         </span>
         <div className="flex items-center gap-1 bg-[var(--s2)] p-0.5 rounded-md border border-[var(--line)]">
@@ -262,7 +262,7 @@ export function RulePreviewPhone({
                 <div className="w-7 h-7 rounded-full bg-neutral-800 flex items-center justify-center text-[10px] text-white shrink-0">
                   U
                 </div>
-                <div className="bg-[#262626] text-white rounded-2xl rounded-bl-sm px-3.5 py-2 text-[13px] max-w-[75%] leading-snug font-mono">
+                <div className="bg-[#262626] text-white rounded-2xl rounded-bl-sm px-3.5 py-2 text-[13px] max-w-[75%] leading-snug tabular-nums">
                   {tr("Customer phone number")}
                 </div>
               </div>

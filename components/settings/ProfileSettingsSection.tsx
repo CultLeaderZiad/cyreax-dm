@@ -58,7 +58,7 @@ export function ProfileSettingsSection() {
   return (
     <div className="space-y-8 select-none">
       <div className="space-y-1">
-        <h1 className="text-[20px] font-bold text-[var(--t1)] tracking-tight">
+        <h1 className="text-[26px] font-medium text-[var(--t1)] tracking-tight">
           {tr("Profile")}
         </h1>
         <p className="text-[12.5px] text-[var(--t2)]">
@@ -114,10 +114,10 @@ export function ProfileSettingsSection() {
                 {tr("Email address")}
               </label>
               <div className="h-[34px] rounded-[6px] bg-[var(--s2)]/50 border border-[var(--line)] px-3 flex items-center justify-between">
-                <span className="font-mono text-[12px] text-[var(--t2)]">
+                <span className="tabular-nums text-[12px] text-[var(--t2)]">
                   <bdi dir="ltr">{email}</bdi>
                 </span>
-                <span className="text-[12px] text-[var(--t3)] font-mono">
+                <span className="text-[12px] text-[var(--t3)] tabular-nums">
                   {tr("Read-only")}
                 </span>
               </div>

@@ -133,6 +133,6 @@ export default function IntegrationsPage() {
   )
 }
 
-const card = "rounded-[24px] bg-[var(--s1)] p-6 space-y-3"
-const field = "w-full rounded-[20px] border border-[var(--line2)] bg-[var(--bg)] px-4 py-2.5 text-[14px] text-[var(--t1)] outline-none focus-visible:outline-2 focus-visible:outline-[var(--gold2)]"
-const button = "rounded-full bg-[var(--t1)] px-4 py-2 text-[14px] font-semibold text-[var(--bg)] cursor-pointer"
+const card = "rounded-[16px] bg-[var(--s1)] p-6 space-y-3 border border-[var(--line)] surface"
+const field = "w-full rounded-[10px] border border-[var(--line2)] bg-[var(--bg)] px-4 py-2.5 text-[14px] text-[var(--t1)] outline-none focus-visible:outline-2 focus-visible:outline-[var(--gold2)]"
+const button = "rounded-[8px] bg-[var(--t1)] px-4 py-2 text-[14px] font-semibold text-[var(--bg)] cursor-pointer"

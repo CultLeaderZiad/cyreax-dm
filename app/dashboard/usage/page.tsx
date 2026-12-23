@@ -32,7 +32,7 @@ export default function UsagePage() {
   return (
     <div className="p-4 md:p-8 max-w-4xl mx-auto space-y-6">
       <div>
-        <h1 className="text-[28px] font-semibold text-[var(--t1)]">{tr("Usage")}</h1>
+        <h1 className="text-[26px] font-medium text-[var(--t1)]">{tr("Usage")}</h1>
         <p className="text-sm text-neutral-400 mt-1">
           {plan ? `${plan.name} · ${usage.data?.status || "active"}` : "Plan limits are enforced on the server."}
         </p>
@@ -45,7 +45,7 @@ export default function UsagePage() {
           const ratio = unlimited || metric.limit === 0 ? 0 : Math.min(1, metric.used / metric.limit)
           const tone = metric.level === "hard" || metric.remaining === 0 ? "bg-red-400" : metric.level === "soft" ? "bg-amber-300" : "bg-emerald-400"
           return (
-            <section key={metric.metric} className="border border-white/10 rounded-[24px] p-4 space-y-2">
+            <section key={metric.metric} className="border border-white/10 rounded-[16px] p-4 space-y-2">
               <div className="flex items-baseline justify-between gap-3">
                 <h2 className="text-sm text-white">{tr(LABELS[metric.metric] || metric.metric)}</h2>
                 <span className="text-sm tabular-nums text-neutral-300">
@@ -60,7 +60,7 @@ export default function UsagePage() {
           )
         })}
       </div>
-      <section className="border border-white/10 rounded-[24px] p-4 text-sm text-neutral-300 space-y-2">
+      <section className="border border-white/10 rounded-[16px] p-4 text-sm text-neutral-300 space-y-2">
         <p>{tr("Soft warnings start at 80% of a limit. Creating another workspace, channel, contact, seat, broadcast, or AI reply past the limit is rejected.")}</p>
         <p>{tr("When the free trial ends you get a short grace period to subscribe, shown in the banner at the top. After it, automations pause until a plan is paid. A subscription that is not renewed pauses at the end of its paid period.")}</p>
         <Link href="/dashboard/billing" className="inline-block text-white underline">{tr("Change plan")}</Link>

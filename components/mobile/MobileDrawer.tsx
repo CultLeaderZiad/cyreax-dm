@@ -28,7 +28,7 @@ import { useWorkspaceUsage } from "@/hooks/use-workspace-usage"
 import { useLanguage } from "@/lib/i18n/LanguageContext"
 import { useTr } from "@/lib/i18n/useTr"
 import { BRAND } from "@/lib/brand"
-import useSWR from "swr"
+import { useUnreadConversations } from "@/hooks/use-unread-conversations"
 
 interface MobileDrawerProps {
   isOpen: boolean
@@ -64,12 +64,7 @@ export function MobileDrawer({
   const planName = usage?.plan?.name || "Pro plan"
 
   // Unread count
-  const { data: inboxData } = useSWR<{ unreadCount?: number }>(
-    isOpen ? "/api/inbox/conversations?limit=1" : null,
-    (url) => fetch(url).then((r) => (r.ok ? r.json() : {})),
-    { revalidateOnFocus: false, dedupingInterval: 30000 }
-  )
-  const unreadCount = inboxData?.unreadCount ?? 0
+  const unreadCount = useUnreadConversations()
 
   // Close drawer on path change
   useEffect(() => {
@@ -227,7 +222,7 @@ export function MobileDrawer({
               {/* Workspace Switcher Card */}
               <div className="p-2.5 rounded-[10px] bg-[var(--s2)] border border-[var(--line)] flex items-center justify-between gap-3 cursor-pointer hover:border-[var(--line2)] transition-colors">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-full bg-[var(--s3)] border border-[var(--line2)] flex items-center justify-center font-mono text-[12px] font-bold text-[var(--t1)] shrink-0">
+                  <div className="w-8 h-8 rounded-full bg-[var(--s3)] border border-[var(--line2)] flex items-center justify-center tabular-nums text-[12px] font-bold text-[var(--t1)] shrink-0">
                     {initials}
                   </div>
                   <div className="min-w-0">
@@ -259,7 +254,7 @@ export function MobileDrawer({
                     <span>{tr("Inbox")}</span>
                   </div>
                   {unreadCount > 0 && (
-                    <span className="px-2 py-0.5 rounded-full bg-[var(--s3)] border border-[var(--line2)] font-mono text-[12px] text-[var(--t2)] font-semibold">
+                    <span className="px-2 py-0.5 rounded-full bg-[var(--s3)] border border-[var(--line2)] tabular-nums text-[12px] text-[var(--t2)] font-semibold">
                       {unreadCount}
                     </span>
                   )}
@@ -383,7 +378,7 @@ export function MobileDrawer({
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-[12px]">
                   <span className="text-[var(--t3)] font-medium">{tr("AI replies")}</span>
-                  <span className="font-mono text-[var(--t2)] font-semibold tabular-nums">
+                  <span className="text-[var(--t2)] font-semibold tabular-nums">
                     {formattedAiUsed} / {formattedAiLimit}
                   </span>
                 </div>
@@ -402,7 +397,7 @@ export function MobileDrawer({
               <div className="relative">
                 <div className="flex items-center justify-between gap-2.5 pt-1">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-full bg-[var(--s3)] border border-[var(--line2)] flex items-center justify-center font-mono text-[12px] font-bold text-[var(--t1)] shrink-0">
+                    <div className="w-8 h-8 rounded-full bg-[var(--s3)] border border-[var(--line2)] flex items-center justify-center tabular-nums text-[12px] font-bold text-[var(--t1)] shrink-0">
                       {userInitials}
                     </div>
                     <div className="min-w-0">
@@ -468,7 +463,7 @@ export function MobileDrawer({
               </div>
 
               <div className="pt-1">
-                <h4 className="text-[12px] font-mono uppercase tracking-wider text-[var(--t3)] font-semibold px-2 mb-2">
+                <h4 className="text-[12px] text-[var(--t3)] font-semibold px-2 mb-2">
                   {tr("Settings")}
                 </h4>
                 <div className="space-y-1">

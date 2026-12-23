@@ -41,8 +41,8 @@ function CopyValue({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-2 rounded-md border border-[var(--line)] bg-[var(--s2)] px-3 py-2">
       <div className="min-w-0">
-        <p className="text-[12px] uppercase tracking-wider text-[var(--t3)]">{label}</p>
-        <p className="truncate font-mono text-[13px] text-[var(--t1)]" dir="ltr">{value}</p>
+        <p className="text-[12px] text-[var(--t3)]">{label}</p>
+        <p className="truncate tabular-nums text-[13px] text-[var(--t1)]" dir="ltr">{value}</p>
       </div>
       <button
         type="button"
@@ -123,7 +123,7 @@ function Row({ item, onChanged }: { item: Item; onChanged: () => void }) {
               <div className="space-y-2 sm:col-span-2">
                 {token ? <CopyValue label="Telegram bot token" value={token} /> : (
                   <div className="flex items-center justify-between gap-2 rounded-md border border-[var(--line)] bg-[var(--s2)] px-3 py-2">
-                    <div><p className="text-[12px] uppercase tracking-wider text-[var(--t3)]">Telegram bot token</p><p className="font-mono text-[13px] text-[var(--t1)]" dir="ltr">{item.telegramToken}</p></div>
+                    <div><p className="text-[12px] text-[var(--t3)]">Telegram bot token</p><p className="font-mono text-[13px] text-[var(--t1)]" dir="ltr">{item.telegramToken}</p></div>
                     <Button type="button" size="sm" variant="secondary" onClick={reveal}><Eye className="me-1.5 size-3.5" /> Show</Button>
                   </div>
                 )}
@@ -160,7 +160,7 @@ export default function AdminOnboardingPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[var(--t1)]">Onboarding</h1>
+        <h1 className="text-[26px] font-medium leading-tight tracking-[-0.02em] text-[var(--t1)]">Onboarding</h1>
         <p className="mt-1 text-xs text-[var(--t3)]">After a customer pays, approve their access. They then send their account details; approve those, connect their accounts, send the invitation, then mark them connected.</p>
       </div>
       {isLoading ? (

@@ -1,13 +1,10 @@
 "use client"
 
-import { useDateRange } from "@/hooks/use-date-range"
-import { parseRange } from "@/lib/analytics/period"
 import * as React from "react"
 import { usePathname } from "next/navigation"
 import Link from "next/link"
 import { Bell, Plus, FileText, MessageSquare } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { SegmentedControl } from "@/components/ui/SegmentedControl"
 import { useLanguage } from "@/lib/i18n/LanguageContext"
 import { useTr } from "@/lib/i18n/useTr"
 import { cn } from "@/lib/utils"
@@ -78,7 +75,6 @@ export function TopBar({
   const pathname = usePathname()
   const { t } = useLanguage()
   const { tr } = useTr()
-  const [range, setRange] = useDateRange()
   const [currency, setCurrency] = React.useState<"EGP" | "SAR" | "USD">("EGP")
 
   const isSettings = pathname.startsWith("/dashboard/settings")
@@ -179,20 +175,6 @@ export function TopBar({
           </div>
         ) : (
           <>
-            {/* Date range of the overview cards (the analytics page has its own) */}
-            {pathname === "/dashboard" && (
-              <SegmentedControl
-                size="sm"
-                value={range}
-                onChange={(value) => setRange(parseRange(value))}
-                options={[
-                  { value: "today", label: "Today" },
-                  { value: "7d", label: "7 days" },
-                  { value: "30d", label: "30 days" },
-                ]}
-              />
-            )}
-
             {/* Notification bell */}
             <Link
               href="/dashboard/updates"

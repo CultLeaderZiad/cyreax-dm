@@ -28,7 +28,7 @@ export function ClientPortalSettingsSection() {
   return (
     <div className="space-y-8 select-none">
       <div className="space-y-1">
-        <h1 className="text-[20px] font-bold text-[var(--t1)] tracking-tight">
+        <h1 className="text-[26px] font-medium text-[var(--t1)] tracking-tight">
           {tr("Client portal")}
         </h1>
         <p className="text-[12.5px] text-[var(--t2)]">

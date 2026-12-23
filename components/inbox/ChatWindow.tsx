@@ -32,9 +32,10 @@ import { getSupabaseBrowserClient } from "@/lib/supabase-client"
 import { toast } from "sonner"
 import { displayName as getDisplayName } from "@/lib/ui/contactName"
 import { getWindowCountdown } from "@/lib/ui/eventLabels"
+import { formatLeft } from "@/lib/inbox/reply-window"
 import { useLanguage } from "@/lib/i18n/LanguageContext"
 import { ContactAvatar, avatarSrc } from "@/components/ui/ContactAvatar"
-import { useTr } from "@/lib/i18n/useTr"
+import { fillSlots, useTr } from "@/lib/i18n/useTr"
 
 interface ChatWindowProps {
   conversationId: string | null
@@ -76,7 +77,7 @@ const PLATFORM_THEMES: Record<
     placeholder: "Reply on Instagram DM…",
     focusBorder: "focus-within:border-pink-500/40",
     sendBg: "bg-[var(--t1)] text-[#09090B]",
-    outBubble: "bg-[#6D28D9] text-white border-transparent",
+    outBubble: "bg-[var(--bubble-out)] text-[var(--t1)] border-[var(--line2)]",
     sendText: "text-[#09090B]",
   },
   telegram: {
@@ -87,7 +88,7 @@ const PLATFORM_THEMES: Record<
     placeholder: "Send Telegram message (supports Markdown)…",
     focusBorder: "focus-within:border-cyan-500/40",
     sendBg: "bg-[#229ED9] text-white",
-    outBubble: "bg-[#17709F] text-white border-transparent",
+    outBubble: "bg-[var(--bubble-out)] text-[var(--t1)] border-[var(--line2)]",
     sendText: "text-white",
   },
   facebook: {
@@ -98,7 +99,7 @@ const PLATFORM_THEMES: Record<
     placeholder: "Reply on Messenger…",
     focusBorder: "focus-within:border-blue-500/40",
     sendBg: "bg-[#0084FF] text-white",
-    outBubble: "bg-[#0866FF] text-white border-transparent",
+    outBubble: "bg-[var(--bubble-out)] text-[var(--t1)] border-[var(--line2)]",
     sendText: "text-white",
   },
   messenger: {
@@ -109,7 +110,7 @@ const PLATFORM_THEMES: Record<
     placeholder: "Reply on Messenger…",
     focusBorder: "focus-within:border-blue-500/40",
     sendBg: "bg-[#0084FF] text-white",
-    outBubble: "bg-[#0866FF] text-white border-transparent",
+    outBubble: "bg-[var(--bubble-out)] text-[var(--t1)] border-[var(--line2)]",
     sendText: "text-white",
   },
   webchat: {
@@ -217,13 +218,13 @@ export function ChatWindow({
 
   // Scroll to bottom helper
   const scrollToBottom = () => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" })
+    bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" })
     setHasNewMessages(false)
   }
 
   // Initial scroll to bottom on mount or conversation change
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "instant" as any })
+    bottomRef.current?.scrollIntoView({ behavior: "instant" as any, block: "nearest" })
     setCopilotDismissed(false)
     setHasNewMessages(false)
     setIsAtBottom(true)
@@ -291,7 +292,7 @@ export function ChatWindow({
 
     const handleViewportResize = () => {
       if (isAtBottom) {
-        bottomRef.current?.scrollIntoView({ behavior: "instant" as any })
+        bottomRef.current?.scrollIntoView({ behavior: "instant" as any, block: "nearest" })
       }
     }
 
@@ -469,20 +470,23 @@ export function ChatWindow({
 
   const countdown = useMemo(() => {
     if (channel === "telegram" || channel === "webchat") {
-      return { formatted: "Direct messaging", isClosed: false, isWarning: false, hours: 24, minutes: 0 }
+      return { formatted: tr("No reply deadline"), isClosed: false, isWarning: false, hours: 24, minutes: 0 }
     }
     if (windowStatus === "closed") {
-      return { formatted: "Window closed", isClosed: true, isWarning: false, hours: 0, minutes: 0 }
+      return { formatted: tr("Reply window closed"), isClosed: true, isWarning: false, hours: 0, minutes: 0 }
     }
     const lastTime =
       contactContext?.window?.last_inbound_at ||
       lastInboundMsg?.created_at ||
       null
     if (!lastTime) {
-      return { formatted: "24h Window active", isClosed: false, isWarning: false, hours: 24, minutes: 0 }
+      return { formatted: tr("24-hour reply window"), isClosed: false, isWarning: false, hours: 24, minutes: 0 }
     }
-    return getWindowCountdown(lastTime)
-  }, [windowStatus, contactContext?.window?.last_inbound_at, lastInboundMsg?.created_at, channel])
+    const left = getWindowCountdown(lastTime)
+    if (left.isClosed) return { ...left, formatted: tr("Reply window closed") }
+    const time = formatLeft((left.hours * 60 + left.minutes) * 60_000, isAr)
+    return { ...left, formatted: fillSlots(tr("{time} left to reply"), { time }) }
+  }, [tr, isAr, windowStatus, contactContext?.window?.last_inbound_at, lastInboundMsg?.created_at, channel])
 
   // Copilot suggestions
   const copilotSuggestion = useMemo(() => {
@@ -507,7 +511,7 @@ export function ChatWindow({
   }
 
   return (
-    <div className="flex-1 flex flex-col h-[100dvh] md:h-full bg-[var(--bg)] overflow-hidden relative">
+    <div className="flex-1 flex flex-col h-full min-h-0 bg-[var(--bg)] overflow-hidden relative">
       {/* 1. Header (56px sticky, --bg, bottom border) matching 08-mobile-inbox.png */}
       <div className="h-[56px] border-b border-[var(--line)] px-2.5 sm:px-4 flex items-center justify-between bg-[var(--bg)] shrink-0 z-20 sticky top-0">
         {/* Left: Back chevron + 40px Avatar + Name & Subtitle */}
@@ -536,7 +540,7 @@ export function ChatWindow({
 
             {/* Name + Second Line (Channel + Timer) */}
             <div className="min-w-0">
-              <h1 className="text-[16px] font-semibold text-[var(--t1)] truncate leading-tight group-hover:text-white">
+              <h1 className="text-[16px] font-semibold text-[var(--t1)] truncate leading-tight">
                 {resolvedDisplayName}
               </h1>
               <div className="flex items-center gap-1.5 text-[12px] text-[var(--t3)] leading-tight mt-0.5">
@@ -570,15 +574,15 @@ export function ChatWindow({
           <button
             type="button"
             onClick={handleToggleBot}
-            aria-label={botPaused ? "Resume AI Agent" : "Pause AI Agent"}
+            aria-label={botPaused ? tr("Resume AI") : tr("Pause AI")}
             className={cn(
-              "h-[28px] px-3 rounded-full text-[12px] font-medium transition-colors cursor-pointer flex items-center gap-1 leading-none",
+              "h-8 px-3 rounded-[8px] text-[13px] font-medium transition-colors cursor-pointer flex items-center gap-1 leading-none",
               botPaused
                 ? "border border-[var(--goldline)] bg-[var(--goldbg)]/40 text-[var(--gold)] hover:bg-[var(--goldbg)]"
-                : "border border-[var(--gold)] bg-[var(--gold)] text-[#09090B] hover:opacity-90"
+                : "border border-[var(--line2)] bg-[var(--s2)] text-[var(--t1)] hover:bg-[var(--s3)]"
             )}
           >
-            <span>{botPaused ? "AI paused" : tr("AI handling")}</span>
+            <span>{botPaused ? tr("AI paused") : tr("AI handling")}</span>
           </button>
 
           {/* Desktop Resolve Button */}
@@ -586,10 +590,10 @@ export function ChatWindow({
             variant={isResolved ? "secondary" : "default"}
             size="sm"
             onClick={handleToggleResolved}
-            className="hidden md:inline-flex h-[28px] px-2.5 text-[12px] font-medium gap-1"
+            className="hidden md:inline-flex"
           >
             <Check className="w-3.5 h-3.5" />
-            <span>{isResolved ? "Reopen" : "Resolve"}</span>
+            <span className="sr-only lg:not-sr-only">{isResolved ? tr("Reopen") : tr("Resolve")}</span>
           </Button>
 
           {/* Desktop/Tablet Context Rail button */}
@@ -598,7 +602,7 @@ export function ChatWindow({
               type="button"
               onClick={onOpenContextRail}
               aria-label={tr("Conversation context")}
-              className="hidden sm:flex lg:hidden w-8 h-8 rounded-[6px] text-[var(--t3)] hover:text-[var(--t1)] hover:bg-[var(--s2)] items-center justify-center transition-colors cursor-pointer"
+              className="hidden sm:flex min-[1400px]:hidden w-8 h-8 rounded-[6px] text-[var(--t3)] hover:text-[var(--t1)] hover:bg-[var(--s2)] items-center justify-center transition-colors cursor-pointer"
             >
               <Info className="w-4 h-4" />
             </button>
@@ -631,7 +635,7 @@ export function ChatWindow({
         ) : messagesError ? (
           /* Error state */
           <div className="flex flex-col items-center justify-center py-16 text-center gap-3">
-            <p className="text-[13px] text-[var(--red)]">Couldn&apos;t load this conversation.</p>
+            <p className="text-[13px] text-[var(--red)]">{tr("This conversation did not load.")}</p>
             <button
               type="button"
               onClick={() => mutateMessages()}
@@ -655,7 +659,7 @@ export function ChatWindow({
             <p className="text-[12px] text-[var(--t3)] mt-0.5 flex items-center gap-1.5 justify-center">
               <span>{platformTheme.name}</span>
               <span>·</span>
-              <span>{platformTheme.subtitle}</span>
+              <span>{countdown.formatted}</span>
             </p>
             <div className="mt-4 px-3.5 py-2 rounded-full bg-[var(--s2)] border border-[var(--line)] text-[12px] text-[var(--t3)] max-w-sm">
               {tr("No messages exchanged yet in this conversation. Type a message below to start chatting.")}
@@ -701,7 +705,7 @@ export function ChatWindow({
                     <div className={cn("flex flex-col max-w-[78%]", isMe ? "items-end self-end" : "items-start self-start", grouped ? "mt-1" : "mt-3")}>
                       {!grouped && (
                         <span className="text-[12px] text-[var(--t4)] mb-1 px-1">
-                          {isAi ? "AI Agent" : isMe ? (msg as any).sender_username || "You" : resolvedDisplayName}
+                          {isAi ? tr("AI Agent") : isMe ? (msg as any).sender_username || tr("You") : resolvedDisplayName}
                           {timeStr ? ` · ${timeStr}` : ""}
                         </span>
                       )}
@@ -742,9 +746,9 @@ export function ChatWindow({
         <button
           type="button"
           onClick={scrollToBottom}
-          className="absolute bottom-24 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1.5 rounded-full bg-[var(--s3)] border border-[var(--goldline)] text-[var(--gold)] text-[12px] font-medium shadow-xl hover:bg-[var(--s4)] flex items-center gap-1.5 transition-all animate-bounce cursor-pointer"
+          className="absolute bottom-24 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1.5 rounded-full bg-[var(--s3)] border border-[var(--goldline)] text-[var(--gold)] text-[12px] font-medium shadow-[var(--shadow-pop)] hover:bg-[var(--s4)] flex items-center gap-1.5 transition-colors motion-fade-in-up cursor-pointer"
         >
-          <span>New messages ↓</span>
+          <span>{tr("New messages")} ↓</span>
         </button>
       )}
 
@@ -794,7 +798,7 @@ export function ChatWindow({
       {/* Quick Automations Popup */}
       {isAutomationOpen && (
         <div className="absolute bottom-24 start-4 end-4 md:left-auto md:right-4 md:w-80 bg-[var(--s2)] border border-[var(--line)] rounded-xl shadow-2xl p-2 z-50 animate-in fade-in zoom-in-95 duration-150">
-          <div className="px-2.5 py-1.5 text-[12px] font-mono text-[var(--t3)] uppercase tracking-wider flex items-center justify-between border-b border-[var(--line)] mb-1">
+          <div className="px-2.5 py-1.5 text-[12px] tabular-nums text-[var(--t3)] flex items-center justify-between border-b border-[var(--line)] mb-1">
             <span className="flex items-center gap-1.5 text-[var(--gold)]">
               <Zap className="w-3 h-3" /> {tr("Quick Automations")}
             </span>
@@ -838,7 +842,7 @@ export function ChatWindow({
             <button
               type="button"
               onClick={() => handleSendMessage(lastFailedText || inputText)}
-              className="underline font-medium hover:text-white cursor-pointer ms-2"
+              className="underline font-medium hover:text-[var(--t1)] cursor-pointer ms-2"
             >
               {tr("Retry")}
             </button>
@@ -932,12 +936,12 @@ export function ChatWindow({
               title={tr("Rewrite message in friendly Egyptian dialect")}
             >
               {rewriting ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3 text-[var(--gold)]" />}
-              <span>{rewriting ? "Rewriting..." : "Rewrite in Egyptian"}</span>
+              <span>{rewriting ? tr("Rewriting…") : tr("Rewrite in Egyptian")}</span>
             </button>
           </div>
 
-          <div className="flex items-center gap-2 text-[12px] text-[var(--t3)] font-mono">
-            <span>⌘ + Enter to send</span>
+          <div className="flex items-center gap-2 text-[12px] text-[var(--t3)]">
+            <span>{tr("Ctrl + Enter to send")}</span>
           </div>
         </div>
       </div>

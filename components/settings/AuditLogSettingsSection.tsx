@@ -27,7 +27,7 @@ export function AuditLogSettingsSection() {
   return (
     <div className="space-y-6">
       <div className="space-y-1">
-        <h1 className="text-[20px] font-bold tracking-tight text-[var(--t1)]">{tr("Audit log")}</h1>
+        <h1 className="text-[26px] font-medium tracking-tight text-[var(--t1)]">{tr("Audit log")}</h1>
         <p className="text-[12.5px] text-[var(--t2)]">{tr("Administrative actions on accounts, plans and payments, newest first.")}</p>
       </div>
 
@@ -39,7 +39,7 @@ export function AuditLogSettingsSection() {
         <div className="overflow-x-auto rounded-xl border border-[var(--line)] bg-[var(--s1)]">
           <table className="w-full border-collapse text-start text-[12px]" aria-label={tr("Audit log table")}>
             <thead>
-              <tr className="border-b border-[var(--line)] bg-[var(--s2)]/40 font-mono text-[12px] uppercase tracking-wider text-[var(--t3)]">
+              <tr className="border-b border-[var(--line)] bg-[var(--s2)]/40 text-[12px] text-[var(--t3)]">
                 <th scope="col" className="px-4 py-2.5 font-medium">{tr("Event")}</th>
                 <th scope="col" className="px-3 py-2.5 font-medium">{tr("By")}</th>
                 <th scope="col" className="px-3 py-2.5 font-medium">{tr("Account")}</th>

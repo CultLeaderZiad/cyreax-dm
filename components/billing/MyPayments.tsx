@@ -73,7 +73,7 @@ export function MyPayments() {
 
   return (
     <section dir={language === "ar" ? "rtl" : "ltr"} className="border border-white/[0.08] rounded-2xl p-6 bg-white/[0.02] mb-8 space-y-4">
-      <p className="font-mono text-xs text-neutral-500 uppercase tracking-wider">{t.title}</p>
+      <p className="tabular-nums text-xs text-neutral-500">{t.title}</p>
       <ul className="space-y-3">
         {payments.map((p) => {
           const { icon: Icon, cls } = STYLE[p.status]

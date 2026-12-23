@@ -46,7 +46,7 @@ export function AutomationsTable({
       <div className="overflow-x-auto">
         <table className="w-full text-start text-[12px] border-collapse select-none">
           <thead className="sticky top-0 z-10 bg-[var(--s1)]">
-            <tr className="border-b border-[var(--line)] bg-[var(--s2)]/70 font-mono text-[12px] uppercase tracking-wider text-[var(--t3)]">
+            <tr className="border-b border-[var(--line)] bg-[var(--s2)]/70 text-[12px] text-[var(--t3)]">
               <th className="py-2.5 px-4 font-medium">{tr("Automation")}</th>
               <th className="py-2.5 px-3 font-medium">{tr("Channel")}</th>
               <th className="py-2.5 px-3 font-medium text-end">{tr("Runs 7d")}</th>
@@ -145,7 +145,7 @@ export function AutomationsTable({
                   </td>
 
                   {/* Runs 7d column */}
-                  <td className="py-3 px-3 text-end font-mono text-[12px] text-[var(--t2)] tabular-nums">
+                  <td className="py-3 px-3 text-end text-[12px] text-[var(--t2)] tabular-nums">
                     {runsCount}
                   </td>
 

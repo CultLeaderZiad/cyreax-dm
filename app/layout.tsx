@@ -1,6 +1,6 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { Geist, Geist_Mono, Noto_Sans_Arabic, Cairo } from "next/font/google"
+import { Geist, Geist_Mono, Noto_Sans_Arabic, Cairo, Alexandria } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import "./globals.css"
 import { Toaster } from "@/components/ui/sonner"
@@ -21,6 +21,8 @@ import CookieBanner from "@/components/layout/CookieBanner"
 const _geist = Geist({ subsets: ["latin"], variable: "--font-geist-sans" })
 const _geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" })
 const _notoSansArabic = Noto_Sans_Arabic({ subsets: ["arabic"], variable: "--font-noto-arabic", display: "swap" })
+// Headings and figures: drawn for Latin and Arabic together, so both languages share one voice.
+const _alexandria = Alexandria({ subsets: ["arabic", "latin"], variable: "--font-alexandria", display: "swap" })
 const _cairo = Cairo({ subsets: ["arabic", "latin"], variable: "--font-cairo", display: "swap" })
 
 import { BRAND } from "@/lib/brand"
@@ -67,7 +69,7 @@ export const viewport = {
   viewportFit: "cover",
 }
 
-const fontVariables = [_geist.variable, _geistMono.variable, _notoSansArabic.variable, _cairo.variable].filter(Boolean).join(' ')
+const fontVariables = [_geist.variable, _geistMono.variable, _notoSansArabic.variable, _cairo.variable, _alexandria.variable].filter(Boolean).join(' ')
 
 export default function RootLayout({
   children,

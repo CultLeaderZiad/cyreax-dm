@@ -426,11 +426,11 @@ export default function AdminPage() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[var(--line)]">
         <div>
-          <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[var(--t1)]">Admin Console</h1>
+          <h1 className="text-[26px] font-medium leading-tight tracking-[-0.02em] text-[var(--t1)]">Admin Console</h1>
           <p className="text-xs sm:text-sm text-[var(--t2)] mt-0.5">Users, payments, plans, and platform health at a glance.</p>
         </div>
         <div className="flex items-center gap-2.5 self-start sm:self-center">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#e5a93c]/10 border border-[#e5a93c]/25 text-[var(--gold)] text-[12px] font-mono font-bold uppercase tracking-wider">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#e5a93c]/10 border border-[#e5a93c]/25 text-[var(--gold)] text-[12px] font-bold ">
             <Shield className="w-3 h-3" /> Admin Access
           </span>
           <button
@@ -448,7 +448,7 @@ export default function AdminPage() {
         <div className="bg-[#e5a93c]/10 border border-[#e5a93c]/20 rounded-xl p-4 flex items-center gap-3 animate-in fade-in duration-500">
           <Zap className="w-5 h-5 text-[var(--gold)]" />
           <div>
-            <p className="text-[var(--t1)] font-mono text-sm">
+            <p className="text-[var(--t1)] tabular-nums text-sm">
               <span className="font-bold text-[var(--gold)]">{trialsThisWeek}</span> people started a trial this week.
             </p>
           </div>
@@ -460,13 +460,13 @@ export default function AdminPage() {
         <div className="bg-blue-500/10 border border-blue-500/30 rounded-xl p-4 flex items-center gap-3 animate-in fade-in duration-500">
           <CreditCard className="w-5 h-5 text-blue-400" />
           <div className="flex-1">
-            <p className="text-[var(--t1)] font-mono text-sm">
+            <p className="text-[var(--t1)] tabular-nums text-sm">
               <span className="font-bold text-blue-400">{pendingPayments.length}</span> pending payment{pendingPayments.length !== 1 ? 's' : ''} require your review.
             </p>
           </div>
           <button 
             onClick={() => setActiveTab('payments' as any)}
-            className="text-xs font-mono font-bold bg-blue-500/20 text-blue-400 px-3 py-1 rounded hover:bg-blue-500/30 transition-colors"
+            className="text-xs tabular-nums font-bold bg-blue-500/20 text-blue-400 px-3 py-1 rounded hover:bg-blue-500/30 transition-colors"
           >
             Review Now
           </button>
@@ -502,7 +502,7 @@ export default function AdminPage() {
                 </div>
                 <div className="min-w-0">
                   <p className="text-2xl font-extrabold text-[var(--t1)] tracking-tight tabular-nums leading-none">{value}</p>
-                  <p className="font-mono text-[12px] text-[var(--t3)] uppercase tracking-[0.2em] mt-1.5 truncate">{label}</p>
+                  <p className="tabular-nums text-[12px] text-[var(--t3)] mt-1.5 truncate">{label}</p>
                 </div>
               </div>
               <div
@@ -520,7 +520,7 @@ export default function AdminPage() {
           <button
             key={tab}
             onClick={() => setActiveTab(tab as any)}
-            className={`relative px-4 py-2 rounded-xl font-mono text-[12px] uppercase tracking-wider transition-all whitespace-nowrap ${
+            className={`relative px-4 py-2 rounded-xl text-[12px]  transition-all whitespace-nowrap ${
               activeTab === tab
                 ? "bg-[#e5a93c]/15 text-[var(--gold)] border border-[#e5a93c]/25"
                 : "text-[var(--t3)] hover:text-white border border-transparent hover:bg-[var(--s3)]"
@@ -550,7 +550,7 @@ export default function AdminPage() {
                 />
               </div>
               <select
-                className="border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-xs text-[var(--t2)] outline-none"
+                className="border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] tabular-nums text-xs text-[var(--t2)] outline-none"
                 value={filterPlan}
                 onChange={e => { setFilterPlan(e.target.value); setPage(1) }}
               >
@@ -561,7 +561,7 @@ export default function AdminPage() {
                 <option value="expired">Expired</option>
               </select>
               <select
-                className="border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-xs text-[var(--t2)] outline-none"
+                className="border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] tabular-nums text-xs text-[var(--t2)] outline-none"
                 value={filterFlagged}
                 onChange={e => { setFilterFlagged(e.target.value); setPage(1) }}
               >
@@ -578,11 +578,11 @@ export default function AdminPage() {
             </div>
 
             <div className="border border-[var(--line)] rounded-xl overflow-hidden">
-              <table className="w-full font-mono text-xs">
+              <table className="w-full tabular-nums text-xs">
                 <thead>
                   <tr className="border-b border-[var(--line)] bg-[var(--s2)]">
                     {["Email", "Plan", "Role", "Trial Left", "Flagged", "Joined"].map(h => (
-                      <th key={h} className="px-4 py-3 text-start text-[var(--t3)] uppercase tracking-wider text-[12px]">{h}</th>
+                      <th key={h} className="px-4 py-3 text-start text-[var(--t3)] text-[12px]">{h}</th>
                     ))}
                   </tr>
                 </thead>
@@ -637,7 +637,7 @@ export default function AdminPage() {
             {/* Pagination */}
             {totalPages > 1 && (
               <div className="flex items-center justify-between mt-4">
-                <span className="font-mono text-xs text-[var(--t3)]">Page {page} of {totalPages}</span>
+                <span className="tabular-nums text-xs text-[var(--t3)]">Page {page} of {totalPages}</span>
                 <div className="flex gap-2">
                   <button
                     disabled={page <= 1}
@@ -662,7 +662,7 @@ export default function AdminPage() {
           {selectedUser && (
             <div className="w-72 flex-shrink-0 border border-[var(--line)] rounded-xl p-5 bg-[var(--s2)] h-fit space-y-5">
               <div className="flex items-center justify-between">
-                <h3 className="font-mono text-sm font-bold text-[var(--t1)] truncate max-w-[200px]" title={selectedUser.email}>{selectedUser.email}</h3>
+                <h3 className="tabular-nums text-sm font-bold text-[var(--t1)] truncate max-w-[200px]" title={selectedUser.email}>{selectedUser.email}</h3>
                 <button onClick={() => setSelectedUser(null)} className="text-[var(--t3)] hover:text-white flex-shrink-0">
                   <X className="w-4 h-4" />
                 </button>
@@ -686,8 +686,8 @@ export default function AdminPage() {
               {/* IP / Fraud Risk Info */}
               <div className="p-3 border border-[var(--line)] rounded-lg bg-[var(--s2)] space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[12px] text-[var(--t3)] uppercase tracking-wider">IP Risk</span>
-                  <span className={`font-mono text-xs font-bold ${
+                  <span className="tabular-nums text-[12px] text-[var(--t3)]">IP Risk</span>
+                  <span className={`tabular-nums text-xs font-bold ${
                     (selectedUser.ip_risk_score ?? 0) > 85 ? 'text-red-400' :
                     (selectedUser.ip_risk_score ?? 0) > 50 ? 'text-orange-400' : 'text-green-400'
                   }`}>
@@ -695,8 +695,8 @@ export default function AdminPage() {
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[12px] text-[var(--t3)] uppercase tracking-wider">VPN/Proxy</span>
-                  <span className={`font-mono text-xs font-bold ${selectedUser.vpn_suspected ? 'text-red-400' : 'text-[var(--t2)]'}`}>
+                  <span className="tabular-nums text-[12px] text-[var(--t3)]">VPN/Proxy</span>
+                  <span className={`tabular-nums text-xs font-bold ${selectedUser.vpn_suspected ? 'text-red-400' : 'text-[var(--t2)]'}`}>
                     {selectedUser.vpn_suspected ? "Yes" : "No"}
                   </span>
                 </div>
@@ -704,9 +704,9 @@ export default function AdminPage() {
 
               <div className="space-y-3">
                 <div>
-                  <label className="font-mono text-[12px] text-[var(--t3)] uppercase tracking-wider">Plan</label>
+                  <label className="tabular-nums text-[12px] text-[var(--t3)]">Plan</label>
                   <select
-                    className="mt-1 w-full border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-xs text-[var(--t1)] outline-none"
+                    className="mt-1 w-full border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] tabular-nums text-xs text-[var(--t1)] outline-none"
                     value={editPlan}
                     onChange={e => setEditPlan(e.target.value)}
                   >
@@ -722,14 +722,14 @@ export default function AdminPage() {
 
                 {PLAN_CATALOG.some((plan) => !plan.hidden && plan.id === editPlan) && selectedUser && editPlan !== selectedUser.plan && (
                   <div>
-                    <label className="font-mono text-[12px] text-[var(--t3)] uppercase tracking-wider block mb-1">Paid period to grant (days)</label>
+                    <label className="font-mono text-[12px] text-[var(--t3)] block mb-1">Paid period to grant (days)</label>
                     <input
                       type="number"
                       min={1}
                       max={3650}
                       value={editGrantDays}
                       onChange={(e) => setEditGrantDays(Math.max(1, Math.min(3650, Math.trunc(Number(e.target.value)) || 30)))}
-                      className="w-28 border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-xs text-[var(--t1)] outline-none"
+                      className="w-28 border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] tabular-nums text-xs text-[var(--t1)] outline-none"
                     />
                     <p className="text-[12px] text-[var(--t3)] mt-1">The plan is active for this long, then the account is paused unless the customer pays.</p>
                   </div>
@@ -737,9 +737,9 @@ export default function AdminPage() {
 
                 {editPlan === "trial" && (
                   <div>
-                    <label className="font-mono text-[12px] text-[var(--t3)] uppercase tracking-wider block mb-1">Trial Access</label>
+                    <label className="tabular-nums text-[12px] text-[var(--t3)] block mb-1">Trial Access</label>
                     <div className="flex items-center gap-3">
-                      <span className="font-mono text-xs text-[var(--t1)]">
+                      <span className="tabular-nums text-xs text-[var(--t1)]">
                         {editTrialEndsAt ? new Date(editTrialEndsAt).toLocaleString() : "No trial date"}
                       </span>
                       {[7, 14, 30].map((days) => (
@@ -751,7 +751,7 @@ export default function AdminPage() {
                             future.setDate(future.getDate() + days)
                             setEditTrialEndsAt(future.toISOString())
                           }}
-                          className="px-2 py-1 bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 rounded text-xs font-mono"
+                          className="px-2 py-1 bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 rounded text-xs tabular-nums"
                         >
                           {days} days from now
                         </button>
@@ -761,9 +761,9 @@ export default function AdminPage() {
                 )}
 
                 <div>
-                  <label className="font-mono text-[12px] text-[var(--t3)] uppercase tracking-wider">Role</label>
+                  <label className="tabular-nums text-[12px] text-[var(--t3)]">Role</label>
                   <select
-                    className="mt-1 w-full border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-xs text-[var(--t1)] outline-none"
+                    className="mt-1 w-full border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] tabular-nums text-xs text-[var(--t1)] outline-none"
                     value={editRole}
                     onChange={e => setEditRole(e.target.value)}
                   >
@@ -773,7 +773,7 @@ export default function AdminPage() {
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <label className="font-mono text-[12px] text-[var(--t3)] uppercase tracking-wider">Flagged</label>
+                  <label className="tabular-nums text-[12px] text-[var(--t3)]">Flagged</label>
                   <button
                     onClick={() => setEditFlagged(f => !f)}
                     className={`relative w-10 h-5 rounded-full transition-colors ${editFlagged ? "bg-orange-500" : "bg-white/10"}`}
@@ -784,7 +784,7 @@ export default function AdminPage() {
 
                 {editFlagged && (
                   <div>
-                    <label className="font-mono text-[12px] text-[var(--t3)] uppercase tracking-wider">Reason</label>
+                    <label className="font-mono text-[12px] text-[var(--t3)]">Reason</label>
                     <input
                       className="mt-1 w-full border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-xs text-[var(--t1)] outline-none placeholder:text-[var(--t3)]"
                       placeholder="Flag reason..."
@@ -795,7 +795,7 @@ export default function AdminPage() {
                 )}
 
                 <div className="flex items-center gap-3 mt-4">
-                  <label className="font-mono text-[12px] text-red-500 uppercase tracking-wider font-bold">Ban User</label>
+                  <label className="tabular-nums text-[12px] text-red-500 font-bold">Ban User</label>
                   <button
                     onClick={() => setEditBanned(b => !b)}
                     className={`relative w-10 h-5 rounded-full transition-colors ${editBanned ? "bg-red-500" : "bg-white/10"}`}
@@ -806,7 +806,7 @@ export default function AdminPage() {
 
                 {editBanned && (
                   <div>
-                    <label className="font-mono text-[12px] text-[var(--t3)] uppercase tracking-wider">Ban Reason</label>
+                    <label className="font-mono text-[12px] text-[var(--t3)]">Ban Reason</label>
                     <input
                       className="mt-1 w-full border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-xs text-[var(--t1)] outline-none placeholder:text-[var(--t3)]"
                       placeholder="Ban reason..."
@@ -820,7 +820,7 @@ export default function AdminPage() {
               <button
                 onClick={saveUser}
                 disabled={updating}
-                className="w-full bg-[var(--gold)] text-black font-mono text-xs font-bold py-2.5 rounded-lg hover:bg-[var(--gold2)] transition-all disabled:opacity-50"
+                className="w-full bg-[var(--gold)] text-black tabular-nums text-xs font-bold py-2.5 rounded-lg hover:bg-[var(--gold2)] transition-all disabled:opacity-50"
               >
                 {updating ? "Saving..." : "Save Changes"}
               </button>
@@ -831,11 +831,11 @@ export default function AdminPage() {
 
       {activeTab === "audit" && (
         <div className="border border-[var(--line)] rounded-xl overflow-hidden">
-          <table className="w-full font-mono text-xs">
+          <table className="w-full tabular-nums text-xs">
             <thead>
               <tr className="border-b border-[var(--line)] bg-[var(--s2)]">
                 {["Time", "Admin", "Action", "Target", "Details"].map(h => (
-                  <th key={h} className="px-4 py-3 text-start text-[var(--t3)] uppercase tracking-wider text-[12px]">{h}</th>
+                  <th key={h} className="px-4 py-3 text-start text-[var(--t3)] text-[12px]">{h}</th>
                 ))}
               </tr>
             </thead>
@@ -860,11 +860,11 @@ export default function AdminPage() {
 
       {activeTab === "payments" && (
         <div className="border border-[var(--line)] rounded-xl overflow-hidden">
-          <table className="w-full font-mono text-xs">
+          <table className="w-full tabular-nums text-xs">
             <thead>
               <tr className="border-b border-[var(--line)] bg-[var(--s2)]">
                 {["Time", "Email", "Transaction Ref", "Amount", "Ordered Plan", "Note (Client Name)", "Actions"].map(h => (
-                  <th key={h} className="px-4 py-3 text-start text-[var(--t3)] uppercase tracking-wider text-[12px]">{h}</th>
+                  <th key={h} className="px-4 py-3 text-start text-[var(--t3)] text-[12px]">{h}</th>
                 ))}
               </tr>
             </thead>
@@ -909,13 +909,13 @@ export default function AdminPage() {
       {activeTab === "banner" && (
         <div className="border border-[var(--line)] rounded-xl overflow-hidden p-6 bg-[var(--s2)] space-y-6 max-w-2xl">
           <div className="space-y-2">
-            <h2 className="text-xl font-bold text-[var(--t1)] font-mono">Global Announcement Banner</h2>
-            <p className="text-[var(--t2)] font-mono text-xs">Update the banner shown at the top of every page across the app.</p>
+            <h2 className="text-xl font-bold text-[var(--t1)] tabular-nums">Global Announcement Banner</h2>
+            <p className="text-[var(--t2)] tabular-nums text-xs">Update the banner shown at the top of every page across the app.</p>
           </div>
 
           <div className="space-y-4">
             <div className="flex items-center gap-3">
-              <label className="font-mono text-xs text-[var(--t3)] uppercase tracking-wider w-24">Active</label>
+              <label className="tabular-nums text-xs text-[var(--t3)] w-24">Active</label>
               <button
                 onClick={() => setBannerState(s => ({ ...s, isActive: !s.isActive }))}
                 className={`relative w-12 h-6 rounded-full transition-colors ${bannerState.isActive ? "bg-green-500" : "bg-white/10"}`}
@@ -925,7 +925,7 @@ export default function AdminPage() {
             </div>
 
             <div className="flex items-center gap-3">
-              <label className="font-mono text-xs text-[var(--t3)] uppercase tracking-wider w-24">Message</label>
+              <label className="font-mono text-xs text-[var(--t3)] w-24">Message</label>
               <input
                 className="flex-1 border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-sm text-[var(--t1)] outline-none placeholder:text-[var(--t3)]"
                 placeholder={`e.g. ${BRAND.name} v2.0 is now live!`}
@@ -935,7 +935,7 @@ export default function AdminPage() {
             </div>
 
             <div className="flex items-center gap-3">
-              <label className="font-mono text-xs text-[var(--t3)] uppercase tracking-wider w-24">Link URL</label>
+              <label className="font-mono text-xs text-[var(--t3)] w-24">Link URL</label>
               <input
                 className="flex-1 border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-sm text-[var(--t1)] outline-none placeholder:text-[var(--t3)]"
                 placeholder="e.g. /dashboard/agents"
@@ -945,9 +945,9 @@ export default function AdminPage() {
             </div>
 
             <div className="flex items-center gap-3">
-              <label className="font-mono text-xs text-[var(--t3)] uppercase tracking-wider w-24">Banner Type</label>
+              <label className="tabular-nums text-xs text-[var(--t3)] w-24">Banner Type</label>
               <select
-                className="flex-1 border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-sm text-[var(--t1)] outline-none"
+                className="flex-1 border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] tabular-nums text-sm text-[var(--t1)] outline-none"
                 value={bannerState.type || "standard"}
                 onChange={e => setBannerState(s => ({ ...s, type: e.target.value }))}
               >
@@ -957,7 +957,7 @@ export default function AdminPage() {
             </div>
 
             <div className="space-y-3 pt-2">
-              <label className="font-mono text-xs text-[var(--t3)] uppercase tracking-wider block">Update Page Content (Markdown)</label>
+              <label className="font-mono text-xs text-[var(--t3)] block">Update Page Content (Markdown)</label>
               <textarea
                 className="w-full h-48 border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-sm text-[var(--t1)] outline-none placeholder:text-[var(--t3)] resize-none"
                 placeholder="# New Updates\n\n- Feature A..."
@@ -970,7 +970,7 @@ export default function AdminPage() {
               <button
                 onClick={saveBanner}
                 disabled={savingBanner}
-                className="bg-[var(--gold)] text-black font-mono text-sm font-bold px-6 py-2 rounded-lg hover:bg-[var(--gold2)] transition-all disabled:opacity-50"
+                className="bg-[var(--gold)] text-black tabular-nums text-sm font-bold px-6 py-2 rounded-lg hover:bg-[var(--gold2)] transition-all disabled:opacity-50"
               >
                 {savingBanner ? "Saving..." : "Save Banner"}
               </button>
@@ -983,13 +983,13 @@ export default function AdminPage() {
         <div className="space-y-6">
           <div className="flex items-center justify-between">
             <div className="space-y-2">
-              <h2 className="text-xl font-bold text-[var(--t1)] font-mono">Plan-Agent Matrix</h2>
-              <p className="text-[var(--t2)] font-mono text-xs">Configure which agents are available in each plan.</p>
+              <h2 className="text-xl font-bold text-[var(--t1)] tabular-nums">Plan-Agent Matrix</h2>
+              <p className="text-[var(--t2)] tabular-nums text-xs">Configure which agents are available in each plan.</p>
             </div>
             <button
                 onClick={savePlanAgents}
                 disabled={savingMatrix}
-                className="bg-[var(--gold)] text-black font-mono text-sm font-bold px-6 py-2 rounded-lg hover:bg-[var(--gold2)] transition-all disabled:opacity-50 flex items-center gap-2"
+                className="bg-[var(--gold)] text-black tabular-nums text-sm font-bold px-6 py-2 rounded-lg hover:bg-[var(--gold2)] transition-all disabled:opacity-50 flex items-center gap-2"
               >
                 {savingMatrix ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
                 {savingMatrix ? "Saving..." : "Save Matrix"}
@@ -997,7 +997,7 @@ export default function AdminPage() {
           </div>
 
           <div className="border border-[var(--line)] rounded-xl overflow-x-auto">
-            <table className="w-full font-mono text-sm text-start">
+            <table className="w-full tabular-nums text-sm text-start">
               <thead>
                 <tr className="border-b border-[var(--line)] bg-[var(--s2)]">
                   <th className="px-6 py-4 text-[var(--t2)] font-medium">Agent</th>
@@ -1021,7 +1021,7 @@ export default function AdminPage() {
                           <p className="text-xs text-[var(--t3)] max-w-xs truncate">{agent.description}</p>
                         </div>
                         {!agent.is_active && (
-                          <span className="text-[12px] bg-red-500/10 text-red-400 border border-red-500/20 px-2 py-0.5 rounded uppercase tracking-wider ms-2">
+                          <span className="text-[12px] bg-red-500/10 text-red-400 border border-red-500/20 px-2 py-0.5 rounded ms-2">
                             Inactive
                           </span>
                         )}
@@ -1069,7 +1069,7 @@ export default function AdminPage() {
           
           {matrixDirty && (
               <div className="flex justify-end">
-                <p className="text-orange-400 text-xs font-mono flex items-center gap-2">
+                <p className="text-orange-400 text-xs tabular-nums flex items-center gap-2">
                     <AlertTriangle className="w-3.5 h-3.5" />
                     You have unsaved changes
                 </p>
@@ -1082,15 +1082,15 @@ export default function AdminPage() {
           <div className="flex items-center gap-3 border-b border-[var(--line)] pb-4">
             <Mail className="w-5 h-5 text-[var(--gold)]" />
             <div>
-              <h2 className="font-mono text-sm font-bold text-[var(--t1)]">SMTP Settings</h2>
-              <p className="font-mono text-xs text-[var(--t3)]">Configure outbound email provider credentials.</p>
+              <h2 className="tabular-nums text-sm font-bold text-[var(--t1)]">SMTP Settings</h2>
+              <p className="tabular-nums text-xs text-[var(--t3)]">Configure outbound email provider credentials.</p>
             </div>
           </div>
 
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="font-mono text-xs text-[var(--t3)] uppercase tracking-wider block mb-1">SMTP Host</label>
+                <label className="font-mono text-xs text-[var(--t3)] block mb-1">SMTP Host</label>
                 <input
                   className="w-full border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-sm text-[var(--t1)] outline-none placeholder:text-[var(--t3)]"
                   placeholder="smtp.example.com"
@@ -1099,7 +1099,7 @@ export default function AdminPage() {
                 />
               </div>
               <div>
-                <label className="font-mono text-xs text-[var(--t3)] uppercase tracking-wider block mb-1">SMTP Port</label>
+                <label className="font-mono text-xs text-[var(--t3)] block mb-1">SMTP Port</label>
                 <input
                   className="w-full border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-sm text-[var(--t1)] outline-none placeholder:text-[var(--t3)]"
                   placeholder="465"
@@ -1110,7 +1110,7 @@ export default function AdminPage() {
             </div>
 
             <div className="flex items-center gap-3 pt-2">
-              <label className="font-mono text-xs text-[var(--t3)] uppercase tracking-wider">Use Secure Connection (TLS/SSL)</label>
+              <label className="tabular-nums text-xs text-[var(--t3)]">Use Secure Connection (TLS/SSL)</label>
               <button
                 onClick={() => setSmtpSettings(s => ({ ...s, secure: !s.secure }))}
                 className={`relative w-10 h-5 rounded-full transition-colors ${smtpSettings.secure ? "bg-green-500" : "bg-white/10"}`}
@@ -1121,7 +1121,7 @@ export default function AdminPage() {
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="font-mono text-xs text-[var(--t3)] uppercase tracking-wider block mb-1">SMTP User / Email</label>
+                <label className="font-mono text-xs text-[var(--t3)] block mb-1">SMTP User / Email</label>
                 <input
                   className="w-full border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-sm text-[var(--t1)] outline-none placeholder:text-[var(--t3)]"
                   placeholder="user@example.com"
@@ -1130,7 +1130,7 @@ export default function AdminPage() {
                 />
               </div>
               <div>
-                <label className="font-mono text-xs text-[var(--t3)] uppercase tracking-wider block mb-1">SMTP Password / Key</label>
+                <label className="font-mono text-xs text-[var(--t3)] block mb-1">SMTP Password / Key</label>
                 <input
                   type="password"
                   className="w-full border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-sm text-[var(--t1)] outline-none placeholder:text-[var(--t3)]"
@@ -1143,7 +1143,7 @@ export default function AdminPage() {
 
             <div className="grid grid-cols-2 gap-4 pt-4 border-t border-[var(--line)]">
               <div>
-                <label className="font-mono text-xs text-[var(--t3)] uppercase tracking-wider block mb-1">Default From Name</label>
+                <label className="font-mono text-xs text-[var(--t3)] block mb-1">Default From Name</label>
                 <input
                   className="w-full border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-sm text-[var(--t1)] outline-none placeholder:text-[var(--t3)]"
                   placeholder={BRAND.name}
@@ -1152,7 +1152,7 @@ export default function AdminPage() {
                 />
               </div>
               <div>
-                <label className="font-mono text-xs text-[var(--t3)] uppercase tracking-wider block mb-1">Default From Email</label>
+                <label className="font-mono text-xs text-[var(--t3)] block mb-1">Default From Email</label>
                 <input
                   className="w-full border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-sm text-[var(--t1)] outline-none placeholder:text-[var(--t3)]"
                   placeholder={BRAND.emails.support}
@@ -1166,7 +1166,7 @@ export default function AdminPage() {
               <button
                 onClick={saveSmtpSettings}
                 disabled={savingSmtp}
-                className="bg-[var(--gold)] text-black font-mono text-sm font-bold px-6 py-2 rounded-lg hover:bg-[var(--gold2)] transition-all disabled:opacity-50 flex items-center gap-2"
+                className="bg-[var(--gold)] text-black tabular-nums text-sm font-bold px-6 py-2 rounded-lg hover:bg-[var(--gold2)] transition-all disabled:opacity-50 flex items-center gap-2"
               >
                 {savingSmtp ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                 {savingSmtp ? "Saving..." : "Save SMTP Settings"}
@@ -1181,8 +1181,8 @@ export default function AdminPage() {
             <div className="flex items-center gap-3">
               <Mail className="w-5 h-5 text-[var(--gold)]" />
               <div>
-                <h2 className="font-mono text-sm font-bold text-[var(--t1)]">Newsletter Subscribers</h2>
-                <p className="font-mono text-xs text-[var(--t3)]">View and manage users who subscribed to the weekly newsletter.</p>
+                <h2 className="tabular-nums text-sm font-bold text-[var(--t1)]">Newsletter Subscribers</h2>
+                <p className="tabular-nums text-xs text-[var(--t3)]">View and manage users who subscribed to the weekly newsletter.</p>
               </div>
             </div>
             {/* Search Input */}
@@ -1198,12 +1198,12 @@ export default function AdminPage() {
           </div>
 
           {subscribersLoading ? (
-            <div className="text-center font-mono text-[var(--t3)] text-xs py-8 text-[var(--t1)]">Loading subscribers...</div>
+            <div className="text-center tabular-nums text-[var(--t3)] text-xs py-8 text-[var(--t1)]">Loading subscribers...</div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-start border-collapse">
                 <thead>
-                  <tr className="border-b border-[var(--line)] font-mono text-[12px] text-[var(--t3)] uppercase tracking-wider">
+                  <tr className="border-b border-[var(--line)] tabular-nums text-[12px] text-[var(--t3)]">
                     <th className="pb-3 ps-4">Name</th>
                     <th className="pb-3">Email</th>
                     <th className="pb-3">Subscribed At</th>
@@ -1231,7 +1231,7 @@ export default function AdminPage() {
                     ))}
                   {subscribers.filter(s => s.email.toLowerCase().includes(subscribersSearch.toLowerCase()) || (s.name && s.name.toLowerCase().includes(subscribersSearch.toLowerCase()))).length === 0 && (
                     <tr>
-                      <td colSpan={4} className="text-center py-8 text-[var(--t3)] font-mono text-xs">No subscribers found.</td>
+                      <td colSpan={4} className="text-center py-8 text-[var(--t3)] tabular-nums text-xs">No subscribers found.</td>
                     </tr>
                   )}
                 </tbody>

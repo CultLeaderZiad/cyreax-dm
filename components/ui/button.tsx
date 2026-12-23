@@ -6,7 +6,7 @@ import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] text-[12.5px] font-medium transition-colors duration-120 disabled:pointer-events-none disabled:opacity-40 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-3.5 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:outline-2 focus-visible:outline-[var(--t1)] focus-visible:outline-offset-2 cursor-pointer",
+  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-[8px] text-[13px] font-medium transition-colors duration-120 disabled:pointer-events-none disabled:opacity-40 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-3.5 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:outline-2 focus-visible:outline-[var(--t1)] focus-visible:outline-offset-2 cursor-pointer",
   {
     variants: {
       variant: {
@@ -27,12 +27,12 @@ const buttonVariants = cva(
         link: 'text-[var(--t1)] underline-offset-4 hover:underline p-0 h-auto',
       },
       size: {
-        default: 'h-[30px] px-3',
-        sm: 'h-[26px] px-2.5 text-[12px]',
-        lg: 'h-[34px] px-4 text-[13px]',
-        icon: 'size-[30px]',
-        'icon-sm': 'size-[26px]',
-        'icon-lg': 'size-[34px]',
+        default: 'h-9 px-3.5',
+        sm: 'h-8 px-3 text-[13px]',
+        lg: 'h-10 px-4 text-[14px]',
+        icon: 'size-9',
+        'icon-sm': 'size-8',
+        'icon-lg': 'size-10',
       },
     },
     defaultVariants: {
@@ -121,7 +121,7 @@ function HoldToConfirm({
       onTouchStart={startHold}
       onTouchEnd={cancelHold}
       className={cn(
-        "relative overflow-hidden h-[30px] px-3 rounded-[6px] text-[12.5px] font-medium border border-[rgba(242,85,90,0.25)] text-[var(--red)] bg-[rgba(242,85,90,0.10)] select-none transition-colors",
+        "relative overflow-hidden h-[30px] px-3 rounded-[8px] text-[13px] font-medium border border-[rgba(242,85,90,0.25)] text-[var(--red)] bg-[rgba(242,85,90,0.10)] select-none transition-colors",
         className
       )}
       {...props}

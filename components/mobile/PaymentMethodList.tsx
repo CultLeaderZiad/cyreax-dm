@@ -94,7 +94,7 @@ export function PaymentMethodList({
               {/* Badge */}
               <div
                 className={cn(
-                  "w-7 h-7 rounded-[6px] font-mono text-[12px] font-bold flex items-center justify-center shrink-0 overflow-hidden",
+                  "w-7 h-7 rounded-[6px] tabular-nums text-[12px] font-bold flex items-center justify-center shrink-0 overflow-hidden",
                   item.badgeColor || "bg-[var(--s3)] text-[var(--t1)]"
                 )}
               >

@@ -201,7 +201,7 @@ export function TeamSettingsSection() {
     <div className="space-y-8 select-none">
       {/* Section Header */}
       <div className="space-y-1">
-        <h1 className="text-[20px] font-bold text-[var(--t1)] tracking-tight">
+        <h1 className="text-[26px] font-medium text-[var(--t1)] tracking-tight">
           Team &amp; white-label
         </h1>
         <p className="text-[12.5px] text-[var(--t2)]">
@@ -238,7 +238,7 @@ export function TeamSettingsSection() {
             <div className="overflow-x-auto">
               <table className="w-full text-start text-[12px] border-collapse" aria-label={tr("Agency team members")}>
                 <thead>
-                  <tr className="border-b border-[var(--line)] bg-[var(--s2)]/40 font-mono text-[12px] uppercase tracking-wider text-[var(--t3)]">
+                  <tr className="border-b border-[var(--line)] bg-[var(--s2)]/40 text-[12px] text-[var(--t3)]">
                     <th scope="col" className="py-2.5 px-4 font-medium">{tr("Member")}</th>
                     <th scope="col" className="py-2.5 px-3 font-medium">{tr("Role")}</th>
                     <th scope="col" className="py-2.5 px-3 font-medium">{tr("Clients")}</th>
@@ -279,11 +279,11 @@ export function TeamSettingsSection() {
                                 </span>
                               )}
                             </div>
-                            <span className="text-[12px] text-[var(--t3)] block truncate font-mono">
+                            <span className="text-[12px] text-[var(--t3)] block truncate tabular-nums">
                               <bdi dir="ltr">{m.email}</bdi>
                             </span>
                             {m.inviteSentAgo && (
-                              <span className="text-[12px] text-[var(--t3)] block font-mono">
+                              <span className="text-[12px] text-[var(--t3)] block tabular-nums">
                                 {m.inviteSentAgo}
                               </span>
                             )}
@@ -294,7 +294,7 @@ export function TeamSettingsSection() {
                       {/* Role column */}
                       <td className="py-3 px-3">
                         {m.role === "owner" ? (
-                          <span className="px-2 py-0.5 rounded-[4px] bg-[var(--s2)] border border-[var(--line2)] text-[12px] font-medium text-[var(--t2)] font-mono">
+                          <span className="px-2 py-0.5 rounded-[4px] bg-[var(--s2)] border border-[var(--line2)] text-[12px] font-medium text-[var(--t2)] tabular-nums">
                             {tr("Owner")}
                           </span>
                         ) : (
@@ -331,7 +331,7 @@ export function TeamSettingsSection() {
                             ))}
                           </div>
                         ) : (
-                          <span className="font-mono text-[12px] text-[var(--t2)] tabular-nums">
+                          <span className="text-[12px] text-[var(--t2)] tabular-nums">
                             {m.clientsText}
                           </span>
                         )}
@@ -429,7 +429,7 @@ export function TeamSettingsSection() {
                     type="text"
                     value={customDomain}
                     onChange={(e) => setCustomDomain(e.target.value)}
-                    className="font-mono text-[12px] text-[var(--t1)] bg-transparent outline-none flex-1"
+                    className="tabular-nums text-[12px] text-[var(--t1)] bg-transparent outline-none flex-1"
                     placeholder="portal.youragency.com"
                   />
                 </div>
@@ -457,7 +457,7 @@ export function TeamSettingsSection() {
                   <div className="h-[34px] rounded-[6px] bg-[var(--s2)] border border-[var(--line2)] flex items-center justify-between px-2.5 text-[12px]">
                     <div className="flex items-center gap-1.5 truncate">
                       <Upload className="w-3.5 h-3.5 text-[var(--t3)] shrink-0" />
-                      <span className="text-[var(--t1)] font-mono text-[12px] truncate">
+                      <span className="text-[var(--t1)] tabular-nums text-[12px] truncate">
                         {logoName}
                       </span>
                     </div>
@@ -517,7 +517,7 @@ export function TeamSettingsSection() {
                     type="email"
                     value={senderEmail}
                     onChange={(e) => setSenderEmail(e.target.value)}
-                    className="font-mono text-[12px] text-[var(--t1)] bg-transparent outline-none flex-1"
+                    className="tabular-nums text-[12px] text-[var(--t1)] bg-transparent outline-none flex-1"
                     placeholder="reports@youragency.com"
                   />
                 </div>
@@ -607,34 +607,34 @@ export function TeamSettingsSection() {
                 {/* 2x2 stats */}
                 <div className="grid grid-cols-2 gap-2 text-start">
                   <div className="p-1.5 rounded bg-neutral-50 border border-neutral-100">
-                    <span className="text-[8.5px] text-neutral-500 uppercase font-mono block">
+                    <span className="text-[8.5px] text-neutral-500 uppercase tabular-nums block">
                       {tr("Conversations")}
                     </span>
-                    <span className="text-[13px] font-bold text-neutral-900 font-mono">
+                    <span className="text-[13px] font-bold text-neutral-900 tabular-nums">
                       —
                     </span>
                   </div>
                   <div className="p-1.5 rounded bg-neutral-50 border border-neutral-100">
-                    <span className="text-[8.5px] text-neutral-500 uppercase font-mono block">
+                    <span className="text-[8.5px] text-neutral-500 uppercase tabular-nums block">
                       {tr("Leads")}
                     </span>
-                    <span className="text-[13px] font-bold text-neutral-900 font-mono">
+                    <span className="text-[13px] font-bold text-neutral-900 tabular-nums">
                       —
                     </span>
                   </div>
                   <div className="p-1.5 rounded bg-neutral-50 border border-neutral-100">
-                    <span className="text-[8.5px] text-neutral-500 uppercase font-mono block">
+                    <span className="text-[8.5px] text-neutral-500 uppercase tabular-nums block">
                       {tr("AI handled")}
                     </span>
-                    <span className="text-[13px] font-bold text-neutral-900 font-mono">
+                    <span className="text-[13px] font-bold text-neutral-900 tabular-nums">
                       —
                     </span>
                   </div>
                   <div className="p-1.5 rounded bg-neutral-50 border border-neutral-100">
-                    <span className="text-[8.5px] text-neutral-500 uppercase font-mono block">
+                    <span className="text-[8.5px] text-neutral-500 uppercase tabular-nums block">
                       {tr("Sales")}
                     </span>
-                    <span className="text-[13px] font-bold text-neutral-900 font-mono">
+                    <span className="text-[13px] font-bold text-neutral-900 tabular-nums">
                       —
                     </span>
                   </div>

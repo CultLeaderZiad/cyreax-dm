@@ -103,7 +103,7 @@ function AiAgentContent() {
         {/* Header with Title and Actions */}
         <div className="flex items-center justify-between flex-wrap gap-4 pt-1">
           <div className="space-y-1">
-            <h1 className="text-[28px] font-semibold text-[var(--t1)] tracking-[-0.02em]">
+            <h1 className="text-[26px] font-medium text-[var(--t1)] tracking-[-0.02em]">
               {tr("AI Agent")}
             </h1>
             <p className="text-[12.5px] text-[var(--t3)]">
@@ -137,10 +137,10 @@ function AiAgentContent() {
         {/* 4 Tabs Navigation: Agents · Knowledge · Insights · Model & keys */}
         <div className="flex items-center gap-1 border-b border-[var(--line)] pb-px">
           {[
-            { id: "agents" as const, label: tr("Agents"), count: "3" },
-            { id: "knowledge" as const, label: tr("Knowledge"), count: "14" },
-            { id: "insights" as const, label: tr("Insights"), count: null },
-            { id: "models" as const, label: tr("Model & keys"), count: null },
+            { id: "agents" as const, label: tr("Agents") },
+            { id: "knowledge" as const, label: tr("Knowledge") },
+            { id: "insights" as const, label: tr("Insights") },
+            { id: "models" as const, label: tr("Model & keys") },
           ].map((tab) => {
             const isActive = activeTab === tab.id
             return (
@@ -156,11 +156,6 @@ function AiAgentContent() {
                 )}
               >
                 <span>{tab.label}</span>
-                {tab.count && (
-                  <bdi className="font-mono text-[12px] opacity-75 tabular-nums">
-                    {tab.count}
-                  </bdi>
-                )}
               </button>
             )
           })}

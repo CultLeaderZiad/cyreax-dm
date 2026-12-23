@@ -3,7 +3,8 @@
 import { useState, useEffect, Suspense, useCallback } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
 import { useInstagramSession } from "@/hooks/use-instagram-session"
-import { ConversationList } from "@/components/inbox/ConversationList"
+import { useConversations } from "@/hooks/use-conversations"
+import { ConversationList, parseInboxView } from "@/components/inbox/ConversationList"
 import { ChatWindow } from "@/components/inbox/ChatWindow"
 import { CustomerCopilotRail } from "@/components/inbox/CustomerCopilotRail"
 import { MobileInboxView } from "@/components/mobile"
@@ -20,6 +21,7 @@ function InboxContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const cParam = searchParams.get("c")
+  const view = parseInboxView(searchParams.get("view"))
 
   const { userId, isLoading } = useInstagramSession()
   const [selectedConversationId, setSelectedConversationId] = useState<string | null>(cParam)
@@ -30,11 +32,7 @@ function InboxContent() {
   const [isMobileScreen, setIsMobileScreen] = useState<boolean>(false)
 
   // Fetch real conversations for mobile inbox view
-  const { data: convData, isLoading: convLoading } = useSWR(
-    userId ? `/api/inbox/conversations?userId=${userId}` : null,
-    fetcher
-  )
-  const rawConversations = Array.isArray(convData) ? convData : []
+  const { conversations: rawConversations, isLoading: convLoading } = useConversations(Boolean(userId))
 
   // Track responsive screen size for bottom sheet vs side drawer
   useEffect(() => {
@@ -157,17 +155,18 @@ function InboxContent() {
   }
 
   return (
-    <div className="h-[100dvh] md:h-auto md:flex-1 md:min-h-0 md:gap-3 md:px-3 md:pb-3 md:pt-1 flex bg-[var(--bg)] overflow-hidden w-full relative">
+    <div className="h-auto flex-1 min-h-0 flex bg-[var(--bg)] overflow-hidden w-full relative">
       {/* Column 1: Conversations List */}
       {/* Mobile (<768px): MobileInboxView matching 03-inbox-tabbar.png when no conversation is selected */}
       <div
         className={cn(
-          "w-full shrink-0 h-full md:hidden",
+          "w-full shrink-0 h-full pb-[calc(50px+env(safe-area-inset-bottom,0px))] md:hidden",
           selectedConversationId ? "hidden" : "flex flex-col"
         )}
       >
         <MobileInboxView
           conversations={rawConversations}
+          initialView={view}
           loading={convLoading}
           activeConversationId={selectedConversationId}
           onSelectConversation={(id, name, recipientId, platform) => {
@@ -178,19 +177,20 @@ function InboxContent() {
 
       {/* Desktop (>=768px): Standard 300px ConversationList */}
       <div
-        className="hidden md:flex w-[300px] shrink-0 h-full flex-col overflow-hidden rounded-[20px] border border-[var(--line)]"
+        className="hidden md:flex w-[300px] 2xl:w-[348px] shrink-0 h-full flex-col overflow-hidden border-e border-[var(--line)]"
       >
         <ConversationList
           userId={userId}
           selectedId={selectedConversationId}
           onSelect={handleSelect}
+          initialView={view}
         />
       </div>
 
       {/* Column 2: Chat Window / Thread (<768: visible only if c selected; >=768: flex-1 fluid) */}
       <div
         className={cn(
-          "flex-1 w-full h-full flex flex-col min-w-0 md:overflow-hidden md:rounded-[20px] md:border md:border-[var(--line)]",
+          "flex-1 w-full h-full flex flex-col min-w-0 md:overflow-hidden",
           selectedConversationId ? "flex" : "hidden md:flex"
         )}
       >
@@ -210,9 +210,9 @@ function InboxContent() {
         />
       </div>
 
-      {/* Column 3: Customer Copilot Rail (desktop >=1024px fixed 300px column) */}
+      {/* Column 3: Customer Copilot Rail (>=1400px; narrower screens open it from the thread header) */}
       {/* Only with a conversation open: an empty rail would show placeholder contact details. */}
-      <div className={cn("w-[300px] h-full shrink-0 overflow-hidden rounded-[20px] border border-[var(--line)]", selectedConversationId ? "hidden lg:flex" : "hidden")}>
+      <div className={cn("w-[300px] h-full shrink-0 overflow-hidden border-s border-[var(--line)]", selectedConversationId ? "hidden min-[1400px]:flex" : "hidden")}>
         <CustomerCopilotRail
           recipientName={selectedRecipientName}
           recipientId={selectedRecipientId || undefined}

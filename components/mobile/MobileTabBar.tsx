@@ -5,7 +5,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { MessageSquare, Zap, Sparkles, Users, MoreHorizontal } from "lucide-react"
 import { cn } from "@/lib/utils"
-import useSWR from "swr"
+import { useUnreadConversations } from "@/hooks/use-unread-conversations"
 import { useTr } from "@/lib/i18n/useTr"
 
 interface MobileTabBarProps {
@@ -22,14 +22,8 @@ export function MobileTabBar({
   const { tr } = useTr()
   const pathname = usePathname()
 
-  // Real unread count fetch
-  const { data: inboxData } = useSWR<{ unreadCount?: number }>(
-    overrideUnread === undefined ? "/api/inbox/conversations?limit=1" : null,
-    (url) => fetch(url).then((r) => (r.ok ? r.json() : {})),
-    { revalidateOnFocus: false, dedupingInterval: 30000 }
-  )
-
-  const unreadCount = overrideUnread !== undefined ? overrideUnread : (inboxData?.unreadCount ?? 0)
+  const unread = useUnreadConversations()
+  const unreadCount = overrideUnread ?? unread
 
   const TABS = [
     {
@@ -109,7 +103,7 @@ export function MobileTabBar({
                   strokeWidth={isActive ? 2.2 : 1.8}
                 />
                 {tab.badge && (
-                  <span className="absolute -top-1.5 -end-2.5 px-1 py-0.2 min-w-[14px] h-[14px] rounded-full bg-[var(--blue)] text-[12px] font-mono font-bold text-black flex items-center justify-center leading-none">
+                  <span className="absolute -top-1.5 -end-2.5 px-1 py-0.2 min-w-[14px] h-[14px] rounded-full bg-[var(--blue)] text-[12px] tabular-nums font-bold text-black flex items-center justify-center leading-none">
                     {tab.badge}
                   </span>
                 )}

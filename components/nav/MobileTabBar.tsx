@@ -20,6 +20,7 @@ import {
 import * as Dialog from "@radix-ui/react-dialog"
 import { SlideMenu, SETTINGS_SLIDE_ITEMS, type SlideMenuItem } from "./SlideMenu"
 import { useTr } from "@/lib/i18n/useTr"
+import { useUnreadConversations } from "@/hooks/use-unread-conversations"
 
 export interface MobileTabBarProps {
   className?: string
@@ -33,7 +34,7 @@ export interface MobileTabBarProps {
 
 export function MobileTabBar({
   className,
-  unreadCount = 0,
+  unreadCount: overrideUnread,
   username = "Workspace owner",
   email,
   plan = "Pro",
@@ -42,6 +43,8 @@ export function MobileTabBar({
 }: MobileTabBarProps) {
   const { tr } = useTr()
   const pathname = usePathname()
+  const unread = useUnreadConversations()
+  const unreadCount = overrideUnread ?? unread
   const [moreOpen, setMoreOpen] = useState(false)
 
   // 5 primary tabs
@@ -141,7 +144,7 @@ export function MobileTabBar({
                   </span>
                 )}
               </div>
-              <span className="text-[12px] font-medium leading-none">{tr(tab.label)}</span>
+              <span className="whitespace-nowrap text-[12px] font-medium leading-none">{tr(tab.label)}</span>
             </Link>
           )
         })}

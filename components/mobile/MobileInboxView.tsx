@@ -10,13 +10,19 @@ import { ChannelBadge, type ChannelType } from "@/components/ui/ChannelBadge"
 import { displayName as getDisplayName } from "@/lib/ui/contactName"
 import { ConversationContextMenu } from "@/components/nav"
 import { useTr } from "@/lib/i18n/useTr"
+import { useLanguage } from "@/lib/i18n/LanguageContext"
+import { useNow } from "@/hooks/use-now"
+import { byDeadline, replyWindow } from "@/lib/inbox/reply-window"
+import { ReplyWindowMeter } from "@/components/inbox/ReplyWindowMeter"
+import { formatMessagePreview } from "@/lib/ui/eventLabels"
+import type { InboxView } from "@/components/inbox/ConversationList"
 
 export interface ConversationSummary {
   id: string
   recipient_name?: string
   recipient_username?: string
   recipient_id?: string
-  platform?: string
+  platform?: string | null
   last_message_at?: string | null
   last_message_text?: string | null
   last_message_preview?: string | null
@@ -27,6 +33,8 @@ export interface ConversationSummary {
   recipient_avatar_url?: string | null
   status?: string | null
   assigned_to?: string | null
+  last_inbound_at?: string | null
+  last_message_direction?: "in" | "out" | null
   contact?: {
     display_name?: string
     channel?: string
@@ -40,23 +48,25 @@ export interface MobileInboxViewProps {
   onSelectConversation: (id: string, name?: string, recipientId?: string, platform?: string) => void
   onNewConversation?: () => void
   loading?: boolean
+  /** The view a link asked for, such as "closing" from the overview. */
+  initialView?: InboxView
   className?: string
 }
 
-function formatRelativeTime(dateStr?: string | null): string {
+function formatRelativeTime(dateStr: string | null | undefined, ar: boolean): string {
   if (!dateStr) return ""
   const d = new Date(dateStr)
   if (isNaN(d.getTime())) return ""
   const now = Date.now()
   const diffSec = Math.floor((now - d.getTime()) / 1000)
 
-  if (diffSec < 60) return "now"
+  if (diffSec < 60) return ar ? "الآن" : "now"
   const diffMin = Math.floor(diffSec / 60)
-  if (diffMin < 60) return `${diffMin}m`
+  if (diffMin < 60) return `${diffMin}${ar ? " د" : "m"}`
   const diffHours = Math.floor(diffMin / 60)
-  if (diffHours < 24) return `${diffHours}h`
+  if (diffHours < 24) return `${diffHours}${ar ? " س" : "h"}`
   const diffDays = Math.floor(diffHours / 24)
-  return `${diffDays}d`
+  return `${diffDays}${ar ? " ي" : "d"}`
 }
 
 export function MobileInboxView({
@@ -65,11 +75,15 @@ export function MobileInboxView({
   onSelectConversation,
   onNewConversation,
   loading = false,
+  initialView,
   className,
 }: MobileInboxViewProps) {
   const { tr } = useTr()
+  const { language } = useLanguage()
+  const isAr = language === "ar"
+  const now = useNow()
   const { accountId } = useInstagramSession()
-  const [activeChip, setActiveChip] = useState<string>("all")
+  const [activeChip, setActiveChip] = useState<string>(initialView === "closing" ? "closing" : initialView === "needs_human" ? "needs_human" : "all")
   const [searchQuery, setSearchQuery] = useState("")
   const [searchOpen, setSearchOpen] = useState(false)
 
@@ -80,6 +94,10 @@ export function MobileInboxView({
 
     if (activeChip === "unread") {
       list = list.filter((c) => c.unread)
+    } else if (activeChip === "closing") {
+      list = byDeadline(list, now).map((row) => row.item)
+    } else if (activeChip === "needs_human") {
+      list = list.filter((c) => c.bot_paused)
     } else if (activeChip === "ai") {
       list = list.filter((c) => !c.bot_paused)
     } else if (activeChip === "mine") {
@@ -93,32 +111,34 @@ export function MobileInboxView({
       const q = searchQuery.toLowerCase()
       list = list.filter((c) => {
         const name = (c.recipient_name || c.contact?.display_name || "").toLowerCase()
-        const text = (c.last_message_text || "").toLowerCase()
+        const text = (c.last_message_text || c.last_message_preview || "").toLowerCase()
         return name.includes(q) || text.includes(q)
       })
     }
 
     return list
-  }, [conversations, activeChip, searchQuery, accountId])
+  }, [conversations, activeChip, searchQuery, accountId, now])
 
   const openList = conversations.filter((c) => (c.status || "open") === "open")
   const totalCount = openList.length
-  const channelLabels: Record<string, string> = { instagram: "Instagram", messenger: "Messenger", telegram: "Telegram", webchat: "Website chat" }
+  const channelLabels: Record<string, string> = { instagram: "Instagram", messenger: "Messenger", telegram: "Telegram", webchat: tr("Website chat") }
   const presentChannels = Array.from(new Set(openList.map((c) => (c.platform === "facebook" ? "messenger" : c.platform || "instagram"))))
 
   const CHIPS: { id: string; label: string }[] = [
-    { id: "all", label: `All ${totalCount}` },
-    ...presentChannels.map((ch) => ({ id: `channel:${ch}`, label: `${channelLabels[ch] || ch} ${openList.filter((c) => (c.platform === "facebook" ? "messenger" : c.platform || "instagram") === ch).length}` })),
-    { id: "unread", label: `Unread ${openList.filter((c) => c.unread).length}` },
+    { id: "all", label: `${tr("All")} ${totalCount}` },
+    { id: "closing", label: `${tr("Deadline")} ${byDeadline(openList, now).length}` },
+    { id: "needs_human", label: `${tr("Needs human")} ${openList.filter((c) => c.bot_paused).length}` },
+    { id: "unread", label: `${tr("Unread")} ${openList.filter((c) => c.unread).length}` },
     { id: "mine", label: tr("Mine") },
     { id: "ai", label: tr("AI handling") },
+    ...presentChannels.map((ch) => ({ id: `channel:${ch}`, label: `${channelLabels[ch] || ch} ${openList.filter((c) => (c.platform === "facebook" ? "messenger" : c.platform || "instagram") === ch).length}` })),
   ]
 
   return (
     <div className={cn("w-full h-full flex flex-col bg-[var(--bg)] select-none", className)}>
       {/* Top Header */}
       <div className="px-4 pt-4 pb-2.5 flex items-center justify-between border-b border-[var(--line)]/50 shrink-0">
-        <h1 className="text-[24px] font-bold text-[var(--t1)] tracking-tight leading-none">
+        <h1 className="text-[26px] font-medium text-[var(--t1)] tracking-tight leading-none">
           {tr("Inbox")}
         </h1>
 
@@ -199,8 +219,8 @@ export function MobileInboxView({
             <p className="text-[14px] font-medium text-[var(--t2)]">{tr("No conversations")}</p>
             <p className="text-[12px] text-[var(--t3)] mt-1">
               {activeChip === "unread"
-                ? "You're all caught up on unread messages."
-                : "Inbound DMs from your connected channels will appear here."}
+                ? tr("You have read every message.")
+                : tr("Conversations appear here when someone messages or comments on a connected channel.")}
             </p>
           </div>
         ) : (
@@ -212,21 +232,13 @@ export function MobileInboxView({
                 recipient_id: conv.recipient_id || conv.recipient_username,
                 platform: conv.platform,
               },
-              "en"
+              isAr ? "ar" : "en"
             )
 
-            const initials =
-              name
-                .replace(/[@_.]+/g, " ")
-                .trim()
-                .split(/\s+/)
-                .slice(0, 2)
-                .map((w) => w[0]?.toUpperCase() || "")
-                .join("") || "CU"
-
-            const isUnread = (conv.unread_count ?? 0) > 0
+            const isUnread = Boolean(conv.unread)
+            const window = replyWindow(conv, now)
             const isSelected = activeConversationId === conv.id
-            const timeAgo = formatRelativeTime(conv.last_message_at)
+            const timeAgo = formatRelativeTime(conv.last_message_at, isAr)
             const channel = (conv.platform || conv.contact?.channel || "instagram") as ChannelType
 
             return (
@@ -261,7 +273,7 @@ export function MobileInboxView({
                     }
                   }}
                   className={cn(
-                    "min-h-[72px] h-[72px] px-4 flex items-center justify-between gap-3 transition-colors cursor-pointer",
+                    "min-h-[72px] px-4 py-3 flex items-center justify-between gap-3 transition-colors cursor-pointer",
                     isSelected
                       ? "bg-[var(--s2)]"
                       : "hover:bg-[var(--s1)] active:bg-[var(--s2)]"
@@ -283,20 +295,21 @@ export function MobileInboxView({
                           {name}
                         </h3>
                       </div>
-                      <p className="text-[12.5px] text-[var(--t3)] truncate leading-normal mt-0.5" dir="auto">
-                        {conv.last_message_text || conv.last_message_preview || "No message yet"}
+                      <p className="text-[13px] text-[var(--t3)] truncate leading-normal mt-0.5" dir="auto">
+                        {formatMessagePreview(conv.last_message_text || conv.last_message_preview || "", isAr ? "ar" : "en") || tr("No message yet")}
                       </p>
+                      {window && <ReplyWindowMeter window={window} className="mt-1" />}
                     </div>
                   </div>
 
                   {/* Right: Timestamp + Unread Blue Dot */}
                   <div className="flex flex-col items-end justify-center gap-1.5 shrink-0 ps-2">
-                    <span className="font-mono text-[12px] text-[var(--t3)] tabular-nums leading-none">
+                    <span className="text-[12px] text-[var(--t3)] tabular-nums leading-none">
                       {timeAgo}
                     </span>
                     {isUnread ? (
                       <span
-                        className="size-2 rounded-full bg-[var(--blue)] shadow-xs"
+                        className="size-2 rounded-full bg-[var(--gold)]"
                         aria-label={tr("Unread message")}
                       />
                     ) : (

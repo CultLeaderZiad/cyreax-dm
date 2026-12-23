@@ -88,7 +88,7 @@ function ChannelsPageContent() {
         {/* Header */}
         <div className="flex items-start justify-between gap-4 flex-wrap pt-1">
           <div className="space-y-1">
-            <h1 className="text-[28px] font-semibold text-[var(--t1)] tracking-[-0.02em]">
+            <h1 className="text-[26px] font-medium text-[var(--t1)] tracking-[-0.02em]">
               {tr("Channels & Connected Platforms")}
             </h1>
             <p className="text-[12.5px] text-[var(--t3)]">
@@ -118,7 +118,7 @@ function ChannelsPageContent() {
         />
 
         {/* Bottom Banner 1: Let the client connect it */}
-        <div className="rounded-[20px] border border-[var(--line)] bg-[var(--s1)] p-4 flex items-center justify-between gap-4 flex-wrap">
+        <div className="rounded-[16px] border border-[var(--line)] bg-[var(--s1)] p-4 flex items-center justify-between gap-4 flex-wrap surface">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-8 h-8 rounded-lg bg-[var(--s2)] border border-[var(--line)] flex items-center justify-center text-[var(--gold)] shrink-0">
               <LinkIcon className="w-4 h-4" />
@@ -149,7 +149,7 @@ function ChannelsPageContent() {
         </div>
 
         {/* Bottom Banner 2: Webhook health */}
-        <div className="rounded-[20px] border border-[var(--line)] bg-[var(--s1)] p-4 flex items-center justify-between gap-4 flex-wrap">
+        <div className="rounded-[16px] border border-[var(--line)] bg-[var(--s1)] p-4 flex items-center justify-between gap-4 flex-wrap surface">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-8 h-8 rounded-lg bg-[var(--s2)] border border-[var(--line)] flex items-center justify-center text-[var(--green)] shrink-0">
               <ShieldCheck className="w-4 h-4" />

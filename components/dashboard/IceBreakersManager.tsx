@@ -199,7 +199,7 @@ export function IceBreakersManager() {
               onClick={handleToggleAI}
               disabled={aiToggling}
               className={cn(
-                "flex items-center gap-1.5 h-8 px-3 rounded-[6px] font-mono text-[12px] font-medium transition-colors cursor-pointer",
+                "flex items-center gap-1.5 h-8 px-3 rounded-[6px] tabular-nums text-[12px] font-medium transition-colors cursor-pointer",
                 aiEnabled
                   ? "bg-[var(--goldbg)] border border-[var(--goldline)] text-[var(--gold2)]"
                   : "border border-[var(--line)] bg-[var(--s2)] text-[var(--t3)] hover:text-[var(--t1)]"
@@ -268,7 +268,7 @@ export function IceBreakersManager() {
             <div className="flex justify-between items-start gap-3">
               <div className="flex-1 space-y-3">
                 <div>
-                  <label className="text-[12px] font-mono text-[var(--t3)] uppercase tracking-wider block mb-1">
+                  <label className="text-[12px] tabular-nums text-[var(--t3)] block mb-1">
                     Question {idx + 1}
                   </label>
                   <Input
@@ -280,7 +280,7 @@ export function IceBreakersManager() {
                   />
                 </div>
                 <div>
-                  <label className="text-[12px] font-mono text-[var(--t3)] uppercase tracking-wider block mb-1">
+                  <label className="text-[12px] tabular-nums text-[var(--t3)] block mb-1">
                     {tr("Auto-response")}
                   </label>
                   <Textarea

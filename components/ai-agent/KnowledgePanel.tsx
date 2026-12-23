@@ -240,7 +240,7 @@ export function KnowledgePanel({
             className="h-[26px] px-2 text-[12px] font-medium gap-1"
           >
             <Plus className="w-3 h-3 text-[var(--t3)]" />
-            <span>+ Add</span>
+            <span>{tr("Add")}</span>
           </Button>
         </div>
 

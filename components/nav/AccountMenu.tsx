@@ -78,7 +78,7 @@ export function AccountMenu({
           align="start"
           side="top"
           sideOffset={8}
-          className="z-50 w-[240px] bg-[var(--s1)] border border-[var(--line)] rounded-[20px] p-2 shadow-[0_20px_40px_rgba(0,0,0,0.6)] text-[var(--t1)] select-none focus:outline-none animate-in fade-in-50 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 duration-120"
+          className="z-50 w-[240px] bg-[var(--s1)] border border-[var(--line)] rounded-[12px] p-2 shadow-[var(--shadow-pop)] text-[var(--t1)] select-none focus:outline-none animate-in fade-in-50 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 duration-120"
         >
           {/* Header Card */}
           <div className="flex items-center gap-3 px-2 py-2 mb-1 rounded-[12px] bg-[var(--s2)]">
@@ -100,19 +100,19 @@ export function AccountMenu({
           {/* Profile */}
           <DropdownMenu.Item
             onSelect={() => router.push("/dashboard/settings/profile")}
-            className="h-[40px] rounded-[12px] px-3 flex items-center justify-between text-[13px] text-[var(--t1)] hover:bg-[var(--s3)] focus:bg-[var(--s3)] focus:outline-none cursor-pointer transition-colors"
+            className="h-[40px] rounded-[8px] px-3 flex items-center justify-between text-[13px] text-[var(--t1)] hover:bg-[var(--s3)] focus:bg-[var(--s3)] focus:outline-none cursor-pointer transition-colors"
           >
             <div className="flex items-center gap-2.5">
               <User className="size-[17px] text-[var(--t2)]" />
               <span>{tr("Profile")}</span>
             </div>
-            <span className="text-[12px] font-mono text-[var(--t3)]">⇧⌘P</span>
+            <span className="text-[12px] tabular-nums text-[var(--t3)]">⇧⌘P</span>
           </DropdownMenu.Item>
 
           {/* Switch Workspace */}
           <DropdownMenu.Item
             onSelect={() => router.push("/dashboard/settings/workspaces")}
-            className="h-[40px] rounded-[12px] px-3 flex items-center justify-between text-[13px] text-[var(--t1)] hover:bg-[var(--s3)] focus:bg-[var(--s3)] focus:outline-none cursor-pointer transition-colors"
+            className="h-[40px] rounded-[8px] px-3 flex items-center justify-between text-[13px] text-[var(--t1)] hover:bg-[var(--s3)] focus:bg-[var(--s3)] focus:outline-none cursor-pointer transition-colors"
           >
             <div className="flex items-center gap-2.5">
               <LayoutGrid className="size-[17px] text-[var(--t2)]" />
@@ -124,14 +124,14 @@ export function AccountMenu({
           {/* Notifications */}
           <DropdownMenu.Item
             onSelect={() => router.push("/dashboard/inbox")}
-            className="h-[40px] rounded-[12px] px-3 flex items-center justify-between text-[13px] text-[var(--t1)] hover:bg-[var(--s3)] focus:bg-[var(--s3)] focus:outline-none cursor-pointer transition-colors"
+            className="h-[40px] rounded-[8px] px-3 flex items-center justify-between text-[13px] text-[var(--t1)] hover:bg-[var(--s3)] focus:bg-[var(--s3)] focus:outline-none cursor-pointer transition-colors"
           >
             <div className="flex items-center gap-2.5">
               <Bell className="size-[17px] text-[var(--t2)]" />
               <span>{tr("Notifications")}</span>
             </div>
             {unreadCount > 0 ? (
-              <span className="min-w-[16px] h-4 px-1 rounded-full bg-[var(--gold)] text-black text-[12px] font-mono font-bold flex items-center justify-center tabular-nums leading-none">
+              <span className="min-w-[16px] h-4 px-1 rounded-full bg-[var(--gold)] text-black text-[12px] font-bold flex items-center justify-center tabular-nums leading-none">
                 {unreadCount}
               </span>
             ) : null}
@@ -141,7 +141,7 @@ export function AccountMenu({
           <div className="px-2 py-1.5 rounded-[12px] my-0.5">
             <div className="flex items-center justify-between px-1 mb-1.5 text-xs text-[var(--t2)] font-medium">
               <span>{tr("Theme")}</span>
-              <span className="text-[12px] font-mono text-[var(--t3)] capitalize">
+              <span className="text-[12px] tabular-nums text-[var(--t3)] capitalize">
                 {mounted ? theme : "system"}
               </span>
             </div>
@@ -212,25 +212,25 @@ export function AccountMenu({
           {/* Settings */}
           <DropdownMenu.Item
             onSelect={() => router.push("/dashboard/settings")}
-            className="h-[40px] rounded-[12px] px-3 flex items-center justify-between text-[13px] text-[var(--t1)] hover:bg-[var(--s3)] focus:bg-[var(--s3)] focus:outline-none cursor-pointer transition-colors"
+            className="h-[40px] rounded-[8px] px-3 flex items-center justify-between text-[13px] text-[var(--t1)] hover:bg-[var(--s3)] focus:bg-[var(--s3)] focus:outline-none cursor-pointer transition-colors"
           >
             <div className="flex items-center gap-2.5">
               <Sliders className="size-[17px] text-[var(--t2)]" />
               <span>{tr("Settings")}</span>
             </div>
-            <span className="text-[12px] font-mono text-[var(--t3)]">⌘,</span>
+            <span className="text-[12px] tabular-nums text-[var(--t3)]">⌘,</span>
           </DropdownMenu.Item>
 
           {/* Help & docs */}
           <DropdownMenu.Item
             onSelect={() => router.push("/faq")}
-            className="h-[40px] rounded-[12px] px-3 flex items-center justify-between text-[13px] text-[var(--t1)] hover:bg-[var(--s3)] focus:bg-[var(--s3)] focus:outline-none cursor-pointer transition-colors"
+            className="h-[40px] rounded-[8px] px-3 flex items-center justify-between text-[13px] text-[var(--t1)] hover:bg-[var(--s3)] focus:bg-[var(--s3)] focus:outline-none cursor-pointer transition-colors"
           >
             <div className="flex items-center gap-2.5">
               <HelpCircle className="size-[17px] text-[var(--t2)]" />
               <span>{tr("Help & docs")}</span>
             </div>
-            <span className="text-[12px] font-mono text-[var(--t3)]">?</span>
+            <span className="text-[12px] tabular-nums text-[var(--t3)]">?</span>
           </DropdownMenu.Item>
 
           {/* 1px Separator */}
@@ -239,7 +239,7 @@ export function AccountMenu({
           {/* Sign out */}
           <DropdownMenu.Item
             onSelect={handleSignOut}
-            className="h-[40px] rounded-[12px] px-3 flex items-center gap-2.5 text-[13px] text-[var(--red)] hover:bg-[var(--redbg)] focus:bg-[var(--redbg)] focus:outline-none cursor-pointer transition-colors"
+            className="h-[40px] rounded-[8px] px-3 flex items-center gap-2.5 text-[13px] text-[var(--red)] hover:bg-[var(--redbg)] focus:bg-[var(--redbg)] focus:outline-none cursor-pointer transition-colors"
           >
             <LogOut className="size-[17px] text-[var(--red)]" />
             <span className="font-medium">{tr("Sign out")}</span>

@@ -24,7 +24,7 @@ interface ReelPostPickerProps {
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="font-mono-ui text-[12px] font-bold uppercase tracking-[0.18em] text-neutral-500 mb-2">
+    <p className="text-[12px] font-bold text-neutral-500 mb-2">
       {children}
     </p>
   )
@@ -153,7 +153,7 @@ export function ReelPostPicker({
                     )}
 
                     {/* Type Overlay */}
-                    <span className="absolute top-2 start-2 px-1.5 py-0.5 rounded-md bg-black/60 text-[8px] font-mono-ui text-white uppercase tracking-wider">
+                    <span className="absolute top-2 start-2 px-1.5 py-0.5 rounded-md bg-black/60 text-[8px] font-mono-ui text-white">
                       {reel.media_type === "STORY" ? "Story" : reel.media_type === "VIDEO" ? "Reel" : "Post"}
                     </span>
 

@@ -20,9 +20,9 @@ export default function BroadcastDetailPage({ params }: { params: Promise<{ id: 
       <p className="text-sm text-neutral-400">{data.broadcast.channel} · {data.broadcast.status}</p>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {["sent", "opened", "clicked", "skipped", "failed", "queued"].map((key) => (
-          <div key={key} className="rounded-[20px] border border-white/10 p-3">
+          <div key={key} className="rounded-[16px] border border-white/10 p-3">
             <div className="text-xl text-white tabular-nums">{stats[key] || 0}</div>
-            <div className="text-[12px] uppercase tracking-wide text-neutral-500">{key}</div>
+            <div className="text-[12px] text-neutral-500 capitalize">{key}</div>
           </div>
         ))}
       </div>

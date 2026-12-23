@@ -77,7 +77,7 @@ export function SecuritySettingsSection() {
   return (
     <div className="space-y-8 select-none">
       <div className="space-y-1">
-        <h1 className="text-[20px] font-bold text-[var(--t1)] tracking-tight">
+        <h1 className="text-[26px] font-medium text-[var(--t1)] tracking-tight">
           {tr("Security")}
         </h1>
         <p className="text-[12.5px] text-[var(--t2)]">
@@ -172,7 +172,7 @@ export function SecuritySettingsSection() {
                 <span className="text-[12px] font-medium text-[var(--t1)] block">
                   {tr("Current session")}
                 </span>
-                <span className="text-[12px] text-[var(--t3)] font-mono block">
+                <span className="text-[12px] text-[var(--t3)] tabular-nums block">
                   {browserLabel || "This browser"}
                 </span>
               </div>

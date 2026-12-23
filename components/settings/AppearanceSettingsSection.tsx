@@ -20,7 +20,7 @@ export function AppearanceSettingsSection() {
       </div>
 
       {/* Theme Selection */}
-      <div className="bg-[var(--s1)] border border-[var(--line)] rounded-[16px] p-5 space-y-4">
+      <div className="bg-[var(--s1)] border border-[var(--line)] rounded-[16px] p-5 space-y-4 surface">
         <div>
           <h3 className="text-[14px] font-medium text-[var(--t1)]">{tr("Theme Mode")}</h3>
           <p className="text-[12px] text-[var(--t3)]">
@@ -64,7 +64,7 @@ export function AppearanceSettingsSection() {
       </div>
 
       {/* Accent Color */}
-      <div className="bg-[var(--s1)] border border-[var(--line)] rounded-[16px] p-5 space-y-4">
+      <div className="bg-[var(--s1)] border border-[var(--line)] rounded-[16px] p-5 space-y-4 surface">
         <div>
           <h3 className="text-[14px] font-medium text-[var(--t1)]">{tr("Accent Hue")}</h3>
           <p className="text-[12px] text-[var(--t3)]">

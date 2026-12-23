@@ -198,7 +198,7 @@ export function AnalyticsDashboardView() {
                         </div>
                         <div className="flex items-center gap-3">
                             {themesLastAnalyzed && (
-                                <span className="text-[12px] text-[var(--t3)] font-mono">
+                                <span className="text-[12px] text-[var(--t3)] tabular-nums">
                                     Updated {timeAgo(themesLastAnalyzed)}
                                 </span>
                             )}
@@ -231,7 +231,7 @@ export function AnalyticsDashboardView() {
                                     <div>
                                         <div className="flex items-start justify-between gap-2 mb-1">
                                             <h4 className="text-[13px] font-semibold text-[var(--t1)]">{t.theme}</h4>
-                                            <span className="text-[12px] font-mono bg-[var(--s3)] text-[var(--t3)] border border-[var(--line)] px-2 py-0.5 rounded shrink-0">
+                                            <span className="text-[12px] tabular-nums bg-[var(--s3)] text-[var(--t3)] border border-[var(--line)] px-2 py-0.5 rounded shrink-0">
                                                 {t.count} comments
                                             </span>
                                         </div>
@@ -274,7 +274,7 @@ export function AnalyticsDashboardView() {
                         </div>
                         <div className="flex items-center gap-3">
                             {faqsLastAnalyzed && (
-                                <span className="text-[12px] text-[var(--t3)] font-mono">
+                                <span className="text-[12px] text-[var(--t3)] tabular-nums">
                                     Updated {timeAgo(faqsLastAnalyzed)}
                                 </span>
                             )}
@@ -307,12 +307,12 @@ export function AnalyticsDashboardView() {
                                     <div className="space-y-1 min-w-0">
                                         <div className="flex items-center gap-2 flex-wrap">
                                             <h4 className="text-[13px] font-semibold text-[var(--t1)]">{faq.question}</h4>
-                                            <span className="text-[12px] font-mono bg-[var(--s3)] text-[var(--t3)] border border-[var(--line)] px-2 py-0.5 rounded shrink-0">
+                                            <span className="text-[12px] tabular-nums bg-[var(--s3)] text-[var(--t3)] border border-[var(--line)] px-2 py-0.5 rounded shrink-0">
                                                 Asked {faq.count}x
                                             </span>
                                         </div>
                                         <p className="text-xs text-[var(--t3)]">
-                                            <span className="text-[var(--t4)] font-mono">{tr("Suggested reply:")} </span>
+                                            <span className="text-[var(--t4)] tabular-nums">{tr("Suggested reply:")} </span>
                                             &ldquo;{faq.suggested_answer}&rdquo;
                                         </p>
                                     </div>
@@ -389,7 +389,7 @@ export function AnalyticsDashboardView() {
                     )}
                     {Array.isArray(funnelData?.series) && funnelData.series.some((day: { sent: number; inbound: number; linkClicks: number }) => day.sent || day.inbound || day.linkClicks) && (
                         <div className="mt-4 pt-3 border-t border-[var(--line)] space-y-1.5">
-                            <p className="text-[12px] uppercase tracking-wider text-[var(--t3)] font-mono">{tr("Last 14 days")}</p>
+                            <p className="text-[12px] text-[var(--t3)] font-mono">{tr("Last 14 days")}</p>
                             {funnelData.series.filter((day: { sent: number; inbound: number; linkClicks: number }) => day.sent || day.inbound || day.linkClicks).map((day: { date: string; sent: number; inbound: number; linkClicks: number }) => (
                                 <div key={day.date} className="flex items-center justify-between text-xs font-mono text-[var(--t3)]">
                                     <span>{day.date}</span>

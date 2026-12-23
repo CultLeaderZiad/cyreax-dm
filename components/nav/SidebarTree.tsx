@@ -11,7 +11,9 @@ import { AccountMenu } from "./AccountMenu"
 import { NotificationDropdown } from "./NotificationDropdown"
 import { OnboardingNavBadge } from "./OnboardingNavBadge"
 import { useWorkspaceUsage } from "@/hooks/use-workspace-usage"
-import { ChevronRight, ChevronDown, MoreHorizontal } from "lucide-react"
+import { useUnreadConversations } from "@/hooks/use-unread-conversations"
+import { OPEN_SEARCH_EVENT } from "@/components/ui/CommandPalette"
+import { ChevronRight, MoreHorizontal, PanelLeftClose, Search } from "lucide-react"
 import { useTr } from "@/lib/i18n/useTr"
 
 export interface SidebarTreeProps {
@@ -24,6 +26,8 @@ export interface SidebarTreeProps {
   isDrawer?: boolean
   onLogout?: () => void
   onNavigate?: () => void
+  /** Shrinks the navigation to the icon rail. */
+  onCollapse?: () => void
 }
 
 export function SidebarTree({
@@ -36,11 +40,13 @@ export function SidebarTree({
   isDrawer = false,
   onLogout,
   onNavigate,
+  onCollapse,
 }: SidebarTreeProps) {
   const { tr, trf } = useTr()
   const pathname = usePathname()
   const router = useRouter()
   const { usage } = useWorkspaceUsage()
+  const unread = useUnreadConversations()
   const items = useMemo(() => filterNavByRole(NAV, userRole), [userRole])
 
   // The parent that owns the current route. Derived from the URL so the server
@@ -116,7 +122,7 @@ export function SidebarTree({
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
       const focusable = treeRef.current?.querySelectorAll<HTMLElement>(
-        '[role="treeitem"], [role="button"], a[href]'
+        '[data-nav-row]'
       )
       if (!focusable || focusable.length === 0) return
       const arr = Array.from(focusable)
@@ -162,135 +168,111 @@ export function SidebarTree({
   const planLabel = usage?.plan?.name || (plan ? plan.toUpperCase() : null)
   const workspaceTitle = usage?.workspace?.name || "Workspace"
 
-  const parentHeight = isDrawer ? "h-[44px]" : "h-[40px]"
-  const childHeight = isDrawer ? "h-[40px]" : "h-[34px]"
+  const parentHeight = isDrawer ? "h-[44px]" : "h-[36px]"
+  const childHeight = isDrawer ? "h-[40px]" : "h-[32px]"
+  const focusRing = "outline-none focus-visible:outline-2 focus-visible:outline-[var(--gold2)] focus-visible:-outline-offset-1"
 
   return (
     <aside
       className={cn(
-        "flex flex-col h-full bg-[var(--s1)] select-none text-[var(--t1)]",
-        isDrawer ? "w-full" : "w-[260px] min-w-[260px] max-w-[260px] border-e border-[var(--line)]",
+        "flex flex-col h-full select-none text-[var(--t1)]",
+        isDrawer ? "w-full bg-[var(--s1)]" : "w-[248px] bg-[var(--frame)]",
         className
       )}
     >
-      {/* Brand Header & Workspace Switcher */}
-      <div className="p-3.5 space-y-3 shrink-0">
-        <div className="flex items-center gap-2.5 px-1.5 pt-0.5">
-          <BrandLogo variant="mark" size="sm" />
-          <span className="font-semibold text-[14px] text-[var(--t1)] tracking-tight">{tr("CYREAX DM")}</span>
+      <div className="shrink-0 space-y-2 p-3">
+        <div className="flex h-9 items-center justify-between ps-1.5">
+          <Link href="/dashboard" onClick={onNavigate} className={cn("flex items-center gap-2.5 rounded-[8px]", focusRing)}>
+            <BrandLogo variant="mark" size="sm" />
+            <span className="font-display text-[15px] font-semibold tracking-tight">{tr("CYREAX DM")}</span>
+          </Link>
+          {onCollapse && (
+            <button
+              type="button"
+              onClick={onCollapse}
+              aria-label={tr("Collapse navigation")}
+              title={tr("Collapse navigation")}
+              className={cn("grid size-8 place-items-center rounded-[8px] text-[var(--t3)] transition-colors hover:bg-[var(--s2)] hover:text-[var(--t1)] cursor-pointer", focusRing)}
+            >
+              <PanelLeftClose className="size-4 rtl:-scale-x-100" />
+            </button>
+          )}
         </div>
-        <WorkspaceSwitcher />
+        <WorkspaceSwitcher className="" />
+        {!isDrawer && (
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event(OPEN_SEARCH_EVENT))}
+            className={cn("flex h-9 w-full items-center gap-2.5 rounded-[10px] border border-[var(--line)] ps-3 pe-2 text-[13px] text-[var(--t3)] transition-colors hover:border-[var(--line2)] hover:bg-[var(--s1)] hover:text-[var(--t1)] cursor-pointer", focusRing)}
+          >
+            <Search className="size-4 shrink-0" />
+            <span className="flex-1 text-start">{tr("Search")}</span>
+            <kbd className="rounded-[4px] border border-[var(--line2)] px-1.5 text-[12px] leading-5 text-[var(--t3)]" dir="ltr">Ctrl K</kbd>
+          </button>
+        )}
       </div>
 
-      {/* Main Navigation Tree */}
-      <nav
-        aria-label={tr("Main")}
-        ref={treeRef}
-        onKeyDown={handleKeyDown}
-        className="flex-1 overflow-y-auto px-3 py-1 space-y-0.5"
-      >
+      <nav aria-label={tr("Main")} ref={treeRef} onKeyDown={handleKeyDown} className="flex-1 space-y-0.5 overflow-y-auto px-3 pb-3">
         {items.map((item) => {
-          const hasChildren = item.children && item.children.length > 0
+          const hasChildren = Boolean(item.children?.length)
           const isOpen = expandedId === item.id
           const Icon = item.icon
-
-          // Active state calculation
-          const isDirectActive = item.href ? pathname === item.href : false
-          const isChildActive = hasChildren
-            ? item.children!.some(
-                (child) => child.href && (pathname === child.href || pathname.startsWith(child.href + "/"))
-              )
-            : false
-          const isParentActive = isDirectActive || isChildActive
+          const isDirectActive = item.href ? pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href + "/")) : false
+          const isActive = isDirectActive || activeParentId === item.id
+          const row = cn(
+            "flex w-full min-w-0 items-center gap-2.5 rounded-[10px] ps-3 pe-2 text-start text-[14px] transition-colors cursor-pointer",
+            parentHeight,
+            focusRing,
+            isActive
+              ? "surface bg-[var(--s1)] dark:bg-[var(--s2)] font-medium text-[var(--t1)]"
+              : "text-[var(--t2)] hover:bg-[var(--s2)] hover:text-[var(--t1)]"
+          )
+          const label = (
+            <>
+              {Icon && <Icon className={cn("size-[18px] shrink-0", isActive ? "text-[var(--gold)]" : "text-[var(--t3)]")} />}
+              <span className="flex-1 truncate">{tr(item.label)}</span>
+              {item.badge === "unread" && unread > 0 && (
+                <span className="rounded-full bg-[var(--gold)] px-1.5 text-[12px] font-semibold leading-5 tabular-nums text-[var(--bg)]">
+                  {unread > 99 ? "99+" : unread}
+                  <span className="sr-only"> {tr("unread")}</span>
+                </span>
+              )}
+            </>
+          )
 
           return (
-            <div key={item.id} className="relative">
-              {/* Parent Item Row */}
+            <div key={item.id} className={cn(item.id === "billing" && "mt-3 border-t border-[var(--line)] pt-3")}>
               {hasChildren ? (
-                <div
-                  data-parent-id={item.id}
-                  onClick={() => handleParentClick(item)}
-                  aria-expanded={isOpen}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault()
-                      handleParentClick(item)
-                    }
-                  }}
-                  className={cn(
-                    "w-full flex items-center justify-between ps-3 pe-1.5 rounded-[10px] transition-colors cursor-pointer text-start group",
-                    parentHeight,
-                    isParentActive
-                      ? "text-[var(--t1)] font-semibold bg-[var(--goldbg)]"
-                      : "text-[var(--t2)] hover:text-[var(--t1)] hover:bg-[var(--s2)]",
-                    "focus-visible:outline-2 focus-visible:outline-[var(--gold2)] focus-visible:outline-offset-1"
-                  )}
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    {Icon && (
-                      <Icon
-                        className={cn(
-                          "size-[18px] shrink-0",
-                          isParentActive ? "text-[var(--gold)]" : "text-[var(--t3)]"
-                        )}
-                      />
-                    )}
-                    <span className="text-[14px] truncate">{tr(item.label)}</span>
-                  </div>
+                <div className="relative">
                   <button
                     type="button"
-                    aria-label={`${isOpen ? tr("Collapse") : tr("Expand")} ${tr(item.label)}`}
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      toggleExpand(item.id)
-                    }}
-                    className="p-1 rounded-[6px] hover:bg-[var(--s3)] text-[var(--t3)] hover:text-[var(--t1)] transition-colors cursor-pointer"
+                    data-nav-row
+                    data-parent-id={item.id}
+                    onClick={() => handleParentClick(item)}
+                    aria-expanded={isOpen}
+                    aria-controls={`sub-${item.id}`}
+                    className={cn(row, "pe-9")}
                   >
-                    {isOpen ? (
-                      <ChevronDown className="size-3.5 shrink-0" />
-                    ) : (
-                      <ChevronRight className="size-3.5 shrink-0" />
-                    )}
+                    {label}
+                  </button>
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    aria-label={`${isOpen ? tr("Collapse") : tr("Expand")} ${tr(item.label)}`}
+                    onClick={() => toggleExpand(item.id)}
+                    className="absolute end-1 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-[6px] text-[var(--t3)] transition-colors hover:bg-[var(--s3)] hover:text-[var(--t1)] cursor-pointer"
+                  >
+                    <ChevronRight className={cn("size-3.5 transition-transform duration-150", isOpen ? "rotate-90" : "rtl:rotate-180")} />
                   </button>
                 </div>
               ) : (
-                <Link
-                  href={item.href || "#"}
-                  onClick={onNavigate}
-                  aria-current={isDirectActive ? "page" : undefined}
-                  className={cn(
-                    "w-full flex items-center justify-between ps-3 pe-2.5 rounded-[10px] transition-colors cursor-pointer",
-                    parentHeight,
-                    isDirectActive
-                      ? "text-[var(--t1)] font-semibold bg-[var(--goldbg)]"
-                      : "text-[var(--t2)] hover:text-[var(--t1)] hover:bg-[var(--s2)]",
-                    "focus-visible:outline-2 focus-visible:outline-[var(--gold2)] focus-visible:outline-offset-1"
-                  )}
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    {Icon && (
-                      <Icon
-                        className={cn(
-                          "size-[18px] shrink-0",
-                          isDirectActive ? "text-[var(--gold)]" : "text-[var(--t3)]"
-                        )}
-                      />
-                    )}
-                    <span className="text-[14px] truncate">{tr(item.label)}</span>
-                  </div>
-                  {/* No placeholder counts: the unread badge only renders a real number. */}
+                <Link href={item.href || "#"} data-nav-row onClick={onNavigate} aria-current={isDirectActive ? "page" : undefined} className={row}>
+                  {label}
                 </Link>
               )}
 
-              {/* Children List with Curved Connectors */}
               {hasChildren && isOpen && (
-                <div
-                  id={`sub-${item.id}`}
-                  role="group"
-                  className="ms-[22px] border-s border-[var(--line)] ps-2 py-1 space-y-0.5"
-                >
+                <div id={`sub-${item.id}`} role="group" aria-label={tr(item.label)} className="motion-fade-in ms-[20px] space-y-0.5 border-s border-[var(--line)] py-1 ps-2">
                   {item.children!.map((child) => {
                     // A child is active on its own path or below it, unless a sibling is a closer match
                     // (so "Users" at /dashboard/admin is not lit on /dashboard/admin/plans).
@@ -302,29 +284,28 @@ export function SidebarTree({
                         other.href.length > child.href.length &&
                         (pathname === other.href || pathname.startsWith(other.href + "/")),
                     )
-                    const isChildRowActive =
+                    const isChildActive =
                       child.href && !closerSibling && (pathname === child.href || pathname.startsWith(child.href + "/"))
 
                     return (
-                      <div key={child.id} className="relative flex items-center">
-                        {/* Child Link Row */}
-                        <Link
-                          href={child.href || "#"}
-                          onClick={onNavigate}
-                          aria-current={isChildRowActive ? "page" : undefined}
-                          className={cn(
-                            "w-full flex items-center justify-between ps-3 pe-2 rounded-[8px] transition-colors cursor-pointer",
-                            childHeight,
-                            isChildRowActive
-                              ? "text-[var(--gold)] font-semibold bg-[var(--s2)]"
-                              : "text-[var(--t3)] hover:text-[var(--t1)] hover:bg-[var(--s2)]",
-                            "focus-visible:outline-2 focus-visible:outline-[var(--gold2)] focus-visible:outline-offset-1"
-                          )}
-                        >
-                          <span className="text-[13px] truncate">{tr(child.label)}</span>
-                          {child.id === "onboarding" && <OnboardingNavBadge />}
-                        </Link>
-                      </div>
+                      <Link
+                        key={child.id}
+                        href={child.href || "#"}
+                        data-nav-row
+                        onClick={onNavigate}
+                        aria-current={isChildActive ? "page" : undefined}
+                        className={cn(
+                          "flex w-full items-center justify-between rounded-[8px] ps-3 pe-2 text-[13px] transition-colors",
+                          childHeight,
+                          focusRing,
+                          isChildActive
+                            ? "font-medium text-[var(--gold)]"
+                            : "text-[var(--t3)] hover:bg-[var(--s2)] hover:text-[var(--t1)]"
+                        )}
+                      >
+                        <span className="truncate">{tr(child.label)}</span>
+                        {child.id === "onboarding" && <OnboardingNavBadge />}
+                      </Link>
                     )
                   })}
                 </div>
@@ -334,69 +315,50 @@ export function SidebarTree({
         })}
       </nav>
 
-      {/* Bottom Area: AI Replies Meter + User Profile Row */}
-      <div className="p-3 border-t border-[var(--line)] space-y-3 shrink-0">
-        {/* AI Replies Progress Meter (only real numbers; hidden until usage loads or when unlimited) */}
+      <div className="shrink-0 space-y-2 p-3">
+        {/* Only real numbers: hidden until usage loads, or when the plan is unlimited. */}
         {maxReplies > 0 && (
-        <div className="bg-[var(--s2)] border border-[var(--line2)] rounded-[10px] p-2.5 space-y-1.5">
-          <div className="flex items-center justify-between text-[12px]">
-            <span className="text-[var(--t3)] font-medium">{tr("AI replies")}</span>
-            <span className="font-mono tabular-nums text-[var(--t2)]">
-              {usedReplies.toLocaleString()} / {maxReplies.toLocaleString()}
+          <Link href="/dashboard/usage" onClick={onNavigate} className={cn("surface block space-y-2.5 rounded-[12px] border border-[var(--line)] bg-[var(--s1)] p-3 transition-colors hover:border-[var(--line2)]", focusRing)}>
+            <span className="flex items-center justify-between text-[12px]">
+              <span className="text-[var(--t3)]">{tr("AI replies")}</span>
+              <span className="tabular-nums text-[var(--t2)]" dir="ltr">
+                {usedReplies.toLocaleString()} / {maxReplies.toLocaleString()}
+              </span>
             </span>
-          </div>
-          <div className="h-[3.5px] w-full bg-[var(--s4)] rounded-full overflow-hidden">
-            <div
-              className="h-full bg-[var(--gold)] transition-all duration-300 rounded-full"
-              style={{ width: `${usagePercent}%` }}
+            <span
+              className="block h-1 overflow-hidden rounded-full bg-[var(--s4)]"
               role="progressbar"
+              aria-label={tr("AI replies")}
               aria-valuenow={usedReplies}
               aria-valuemin={0}
               aria-valuemax={maxReplies}
-            />
-          </div>
-        </div>
+            >
+              <span className="grow-x block h-full rounded-full bg-[var(--gold)]" style={{ width: `${usagePercent}%` }} />
+            </span>
+          </Link>
         )}
 
-        {/* User Row with Account Popover Trigger */}
-        <div className="flex items-center justify-between px-1 py-1">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="size-7 rounded-full bg-[var(--s3)] border border-[var(--line2)] flex items-center justify-center shrink-0">
-              <span className="text-[12px] font-semibold text-[var(--t1)] uppercase">
-                {username ? username.slice(0, 2) : "WO"}
-              </span>
-            </div>
-            <div className="min-w-0 flex flex-col text-start">
-              <span className="text-[12.5px] font-medium text-[var(--t1)] truncate leading-tight">
-                {username}
-              </span>
-              <span className="text-[12px] text-[var(--t3)] truncate leading-tight">
-                {planLabel ? trf("{plan} plan", { plan: planLabel }) : tr("No plan")}
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1 shrink-0">
-            {/* Notification Menu with unread badge */}
-            <NotificationDropdown />
-
-            {/* Account Popover Menu */}
-            <AccountMenu
-              username={username}
-              email={email}
-              plan={planLabel}
-              workspaceName={workspaceTitle}
-              onLogout={onLogout}
+        <div className="flex items-center gap-1">
+          <AccountMenu username={username} email={email} plan={planLabel} workspaceName={workspaceTitle} onLogout={onLogout}>
+            <button
+              type="button"
+              aria-label={tr("Account options")}
+              className={cn("flex min-w-0 flex-1 items-center gap-2.5 rounded-[10px] p-1.5 text-start transition-colors hover:bg-[var(--s2)] cursor-pointer", focusRing)}
             >
-              <button
-                type="button"
-                aria-label={tr("Account options")}
-                className="size-7 rounded-[6px] text-[var(--t3)] hover:text-[var(--t1)] hover:bg-[var(--s2)] flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--gold2)]"
-              >
-                <MoreHorizontal className="size-4" />
-              </button>
-            </AccountMenu>
-          </div>
+              <span className="grid size-8 shrink-0 place-items-center overflow-hidden rounded-full bg-[var(--s3)] text-[12px] font-semibold uppercase">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {profilePic ? <img src={profilePic} alt="" className="size-full object-cover" /> : username.slice(0, 2)}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[13px] font-medium leading-tight">{username}</span>
+                <span className="block truncate text-[12px] leading-tight text-[var(--t3)]">
+                  {planLabel ? trf("{plan} plan", { plan: planLabel }) : tr("No plan")}
+                </span>
+              </span>
+              <MoreHorizontal className="size-4 shrink-0 text-[var(--t3)]" />
+            </button>
+          </AccountMenu>
+          <NotificationDropdown placement={isDrawer ? "up" : "up-start"} />
         </div>
       </div>
     </aside>

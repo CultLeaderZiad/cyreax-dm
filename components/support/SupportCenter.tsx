@@ -133,7 +133,7 @@ export function SupportCenter({ admin = false }: { admin?: boolean }) {
       </div>
 
       <div className="grid md:grid-cols-[320px_1fr] gap-4">
-        <aside className="border border-[var(--line)] rounded-2xl bg-[var(--s2)] overflow-hidden">
+        <aside className="border border-[var(--line)] rounded-[16px] bg-[var(--s1)] surface overflow-hidden">
           {tickets === null ? (
             <div className="p-6 flex justify-center"><Loader2 className="w-5 h-5 animate-spin text-[var(--t3)]" /></div>
           ) : tickets.length === 0 ? (
@@ -159,7 +159,7 @@ export function SupportCenter({ admin = false }: { admin?: boolean }) {
           )}
         </aside>
 
-        <section className="border border-[var(--line)] rounded-2xl bg-[var(--s2)] p-5 min-h-[420px]">
+        <section className="border border-[var(--line)] rounded-[16px] bg-[var(--s1)] surface p-5 min-h-[420px]">
           {creating && !admin ? (
             <form onSubmit={createTicket} className="space-y-4">
               <h2 className="text-lg font-semibold">{tr("New ticket")}</h2>

@@ -100,7 +100,7 @@ export function AutomationFlowPreview({ automation }: AutomationFlowPreviewProps
               {tr("Paused")}
             </Pill>
           )}
-          <span className="text-[12px] text-[var(--t3)] font-mono">
+          <span className="text-[12px] text-[var(--t3)] tabular-nums">
             {createdLabel ? `Created ${createdLabel}` : ""}
           </span>
         </div>
@@ -130,28 +130,28 @@ export function AutomationFlowPreview({ automation }: AutomationFlowPreviewProps
           <div className="grid grid-cols-3 gap-2">
             {stats.runs && (
               <div className="rounded-lg border border-[var(--line)] bg-[var(--s2)] p-2.5 text-center">
-                <div className="font-mono text-[14px] font-semibold text-[var(--t1)] tabular-nums">
+                <div className="text-[14px] font-semibold text-[var(--t1)] tabular-nums">
                   {stats.runs}
                 </div>
-                <div className="text-[12px] text-[var(--t3)] font-mono mt-0.5">{tr("Runs")}</div>
+                <div className="text-[12px] text-[var(--t3)] tabular-nums mt-0.5">{tr("Runs")}</div>
               </div>
             )}
 
             {stats.leads && (
               <div className="rounded-lg border border-[var(--line)] bg-[var(--s2)] p-2.5 text-center">
-                <div className="font-mono text-[14px] font-semibold text-[var(--t1)] tabular-nums">
+                <div className="text-[14px] font-semibold text-[var(--t1)] tabular-nums">
                   {stats.leads}
                 </div>
-                <div className="text-[12px] text-[var(--t3)] font-mono mt-0.5">{tr("Leads")}</div>
+                <div className="text-[12px] text-[var(--t3)] tabular-nums mt-0.5">{tr("Leads")}</div>
               </div>
             )}
 
             {stats.sales && (
               <div className="rounded-lg border border-[var(--line)] bg-[var(--s2)] p-2.5 text-center">
-                <div className="font-mono text-[14px] font-semibold text-[var(--t1)] tabular-nums">
+                <div className="text-[14px] font-semibold text-[var(--t1)] tabular-nums">
                   {stats.sales}
                 </div>
-                <div className="text-[12px] text-[var(--t3)] font-mono mt-0.5">{tr("Attributed sales")}</div>
+                <div className="text-[12px] text-[var(--t3)] tabular-nums mt-0.5">{tr("Attributed sales")}</div>
               </div>
             )}
           </div>
@@ -167,7 +167,7 @@ export function AutomationFlowPreview({ automation }: AutomationFlowPreviewProps
         <div className="p-4 space-y-3 flex-1">
           {/* Step 1: Trigger */}
           <div className="space-y-1.5">
-            <div className="flex items-center gap-1.5 font-mono text-[12px] font-semibold text-[var(--gold)]">
+            <div className="flex items-center gap-1.5 tabular-nums text-[12px] font-semibold text-[var(--gold)]">
               <Sparkles className="w-3 h-3 text-[var(--gold)]" />
               <span>⚡ Trigger</span>
             </div>
@@ -198,7 +198,7 @@ export function AutomationFlowPreview({ automation }: AutomationFlowPreviewProps
               </div>
 
               <div className="space-y-1.5">
-                <div className="flex items-center gap-1.5 font-mono text-[12px] font-semibold text-[var(--t3)]">
+                <div className="flex items-center gap-1.5 tabular-nums text-[12px] font-semibold text-[var(--t3)]">
                   <MessageSquare className="w-3 h-3" />
                   <span>{tr("Public reply")}</span>
                 </div>
@@ -220,7 +220,7 @@ export function AutomationFlowPreview({ automation }: AutomationFlowPreviewProps
               </div>
 
               <div className="space-y-1.5">
-                <div className="flex items-center gap-1.5 font-mono text-[12px] font-semibold text-[var(--t3)]">
+                <div className="flex items-center gap-1.5 tabular-nums text-[12px] font-semibold text-[var(--t3)]">
                   <Send className="w-3 h-3" />
                   <span>{tr("Send DM")}</span>
                 </div>
