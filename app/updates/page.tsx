@@ -56,7 +56,7 @@ export default async function UpdatesPage() {
             </p>
           </div>
 
-          <div className="bg-gradient-to-b from-[#0c0c14] to-[#06060a] border border-white/10 rounded-2xl p-6 sm:p-10 shadow-2xl space-y-6">
+          <div className="bg-[#0d0e13] border border-white/10 rounded-2xl p-6 sm:p-10 shadow-2xl space-y-6">
             <div className="flex items-center justify-between pb-4 border-b border-white/[0.08] text-xs font-mono-ui text-neutral-500">
               <span className="flex items-center gap-1.5 text-neutral-300">
                 <Calendar className="w-3.5 h-3.5 text-[#e5a93c]" />

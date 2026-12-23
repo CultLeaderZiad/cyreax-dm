@@ -9,7 +9,7 @@ export const en = {
   login: "Log in",
   signup: "Sign up",
   getStarted: "Get Started",
-  startBuild: "Start Build",
+  startBuild: "Start free",
   logout: "Logout",
   settings: "Settings",
   privacy: "Privacy",

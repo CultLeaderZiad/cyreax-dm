@@ -36,7 +36,7 @@ export function BrandLogo({
   const src = isWordmark ? BRAND.logo.wordmark : BRAND.logo.mark
 
   const content = (
-    <div className={`inline-flex items-center gap-1.5 select-none ${className}`}>
+    <div className={`inline-flex items-center gap-1.5 select-none ${isWordmark ? "brand-wordmark" : ""} ${className}`}>
       <Image
         src={src}
         alt={BRAND.name}

@@ -86,6 +86,14 @@ export default function RootLayout({
             __html: `try{var l=localStorage.getItem("cyreax-language")||localStorage.getItem("helixa-language");if(l==="ar"||l==="en"){document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr"}}catch(e){}`,
           }}
         />
+        {/* A refresh starts at the top instead of where the visitor had scrolled to.
+            Back and forward keep their position: the browser takes over again
+            at the first interaction, or shortly after load. A refresh on a #section stays there. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var n=performance.getEntriesByType("navigation")[0];if(n&&n.type==="reload"&&(!location.hash||location.pathname==="/")){history.scrollRestoration="manual";if(location.pathname==="/"&&/^#[\\w-]+$/.test(location.hash))history.replaceState(history.state,"","/"+location.search);var s=function(){if(scrollY)scrollTo({top:0,behavior:"instant"})};addEventListener("scroll",s);var d=function(){removeEventListener("scroll",s);history.scrollRestoration="auto"};addEventListener("load",function(){setTimeout(d,500)});["pointerdown","keydown","wheel","touchstart"].forEach(function(e){addEventListener(e,d,{once:true,passive:true})})}}catch(e){}`,
+          }}
+        />
       </head>
       <body className="font-sans antialiased bg-[var(--bg)] text-[var(--t1)]" suppressHydrationWarning>
         <ErrorBoundary>

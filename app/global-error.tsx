@@ -2,11 +2,13 @@
 
 import { useEffect } from "react"
 import { captureException } from "@/lib/monitoring"
+import { reloadIfStaleBuild } from "@/lib/stale-build"
 import { useTr } from "@/lib/i18n/useTr"
 
 export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   const { tr } = useTr()
   useEffect(() => {
+    if (reloadIfStaleBuild(error)) return
     void captureException(error, { source: "global-error", digest: error.digest || "" })
   }, [error])
 

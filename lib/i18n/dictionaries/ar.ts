@@ -9,7 +9,7 @@ export const ar = {
   login: "تسجيل الدخول",
   signup: "إنشاء حساب",
   getStarted: "ابدأ الآن",
-  startBuild: "ابدأ البناء",
+  startBuild: "ابدأ مجانًا",
   logout: "تسجيل الخروج",
   settings: "الإعدادات",
   privacy: "الخصوصية",
