@@ -16,7 +16,7 @@ export default function Loading() {
                     
                     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                         {[1, 2, 3].map((card) => (
-                            <div key={card} className="border border-white/10 bg-white/[0.03] rounded-xl p-6 flex flex-col gap-4">
+                            <div key={card} className="border border-white/10 bg-white/[0.03] rounded-[20px] p-6 flex flex-col gap-4">
                                 <div className="space-y-3">
                                     <div className="h-5 w-3/4 bg-white/10 rounded animate-pulse" />
                                     <div className="space-y-2">

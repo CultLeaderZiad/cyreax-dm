@@ -88,7 +88,7 @@ export default function GrowthPage() {
 
   const input = "h-10 w-full rounded-lg border border-[var(--line)] bg-[var(--s2)] px-3 text-[13px] text-[var(--t1)] outline-none transition-colors placeholder:text-[var(--t4)] focus:border-[var(--gold)]"
   const primary = "h-10 shrink-0 cursor-pointer rounded-lg bg-[var(--gold)] px-4 text-[13px] font-semibold text-black transition-colors hover:bg-[var(--gold2)] disabled:opacity-50"
-  const card = "space-y-4 rounded-xl border border-[var(--line)] bg-[var(--s1)] p-5 transition-colors hover:border-[var(--line2)]"
+  const card = "space-y-4 rounded-[20px] border border-[var(--line)] bg-[var(--s1)] p-5 transition-colors hover:border-[var(--line2)]"
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6 lg:p-7 motion-fade-in">
@@ -109,7 +109,7 @@ export default function GrowthPage() {
         </Field>
         <div className="grid gap-3 md:grid-cols-3">
           {COMMENT_TO_DM_TEMPLATES.map((template) => (
-            <button key={template.id} onClick={() => setupTemplate(template.id)} className="cursor-pointer rounded-xl border border-[var(--line)] bg-[var(--s2)] p-4 text-start transition-all hover:-translate-y-0.5 hover:border-[var(--gold)]/50">
+            <button key={template.id} onClick={() => setupTemplate(template.id)} className="cursor-pointer rounded-[20px] border border-[var(--line)] bg-[var(--s2)] p-4 text-start transition-all hover:-translate-y-0.5 hover:border-[var(--gold)]/50">
               <div className="text-[13.5px] font-medium text-[var(--t1)]">{template.name}</div>
               <div className="mt-1 text-[12px] text-[var(--t3)]">Keyword {template.keyword}</div>
             </button>
@@ -152,7 +152,7 @@ export default function GrowthPage() {
           </Field>
           <button onClick={saveRef} disabled={!refForm.handle.trim()} className={primary}>{tr("Create")}</button>
         </div>
-        {svg && <div className="w-fit rounded-xl bg-white p-3" dangerouslySetInnerHTML={{ __html: svg }} />}
+        {svg && <div className="w-fit rounded-[20px] bg-white p-3" dangerouslySetInnerHTML={{ __html: svg }} />}
         {(data?.refs || []).length > 0 && (
           <ul className="space-y-1 text-[13px] text-[var(--t2)]">
             {(data?.refs || []).map((ref: { id: string; url: string; channel: string }) => (
@@ -183,7 +183,7 @@ export default function GrowthPage() {
         {(data?.giveaways || []).length > 0 && (
           <ul className="space-y-2">
             {(data?.giveaways || []).map((row: { id: string; name: string; keyword: string; status: string; winners?: string[] }) => (
-              <li key={row.id} className="flex items-center justify-between gap-3 rounded-xl border border-[var(--line)] bg-[var(--s2)] px-4 py-3 text-[13px]">
+              <li key={row.id} className="flex items-center justify-between gap-3 rounded-[20px] border border-[var(--line)] bg-[var(--s2)] px-4 py-3 text-[13px]">
                 <span className="text-[var(--t1)]">{row.name} · {row.keyword} · {row.status} {row.winners?.length ? `· ${row.winners.join(", ")}` : ""}</span>
                 {row.status === "open" && <button onClick={() => draw(row.id)} className="cursor-pointer font-medium text-[var(--gold)] hover:underline">{tr("Pick winners")}</button>}
               </li>

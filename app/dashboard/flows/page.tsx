@@ -137,7 +137,7 @@ export default function FlowsPage() {
         {/* Top Header */}
         <div className="flex items-center justify-between flex-wrap gap-4 pt-1">
           <div className="space-y-1">
-            <h1 className="text-[20px] font-bold text-[var(--t1)] tracking-tight">
+            <h1 className="text-[28px] font-semibold text-[var(--t1)] tracking-[-0.02em]">
               {tr("Visual Flows")}
             </h1>
             <p className="text-[12.5px] text-[var(--t3)]">
@@ -180,7 +180,7 @@ export default function FlowsPage() {
           ].map((stat, idx) => (
             <div
               key={idx}
-              className="p-3.5 rounded-xl border border-[var(--line)] bg-[var(--s1)] space-y-1"
+              className="p-3.5 rounded-[20px] border border-[var(--line)] bg-[var(--s1)] space-y-1"
             >
               <span className="text-[12px] text-[var(--t3)] font-medium">{stat.label}</span>
               <div className="text-[20px] font-bold text-[var(--t1)] tabular-nums">{stat.value}</div>
@@ -223,31 +223,31 @@ export default function FlowsPage() {
 
         {/* Loading State */}
         {isLoading && (
-          <div className="h-48 flex items-center justify-center bg-[var(--s1)] border border-[var(--line)] rounded-xl">
+          <div className="h-48 flex items-center justify-center bg-[var(--s1)] border border-[var(--line)] rounded-[20px]">
             <Loader2 className="w-6 h-6 text-[var(--t3)] animate-spin" />
           </div>
         )}
 
         {/* Load problems and empty state */}
         {!isLoading && error && (
-          <div role="alert" className="rounded-xl border border-[var(--line)] bg-[var(--s1)] p-4 text-sm text-[var(--t2)] flex items-center justify-between gap-3">
+          <div role="alert" className="rounded-[20px] border border-[var(--line)] bg-[var(--s1)] p-4 text-sm text-[var(--t2)] flex items-center justify-between gap-3">
             <span>Could not load your flows. {String((error as Error).message || "")}</span>
             <Button variant="secondary" size="sm" onClick={() => mutate()}>{tr("Retry")}</Button>
           </div>
         )}
         {!isLoading && !error && data?.migration_required && (
-          <div role="alert" className="rounded-xl border border-[var(--goldline)] bg-[var(--goldbg)] p-4 text-sm text-[var(--t1)]">
+          <div role="alert" className="rounded-[20px] border border-[var(--goldline)] bg-[var(--goldbg)] p-4 text-sm text-[var(--t1)]">
             {tr("Flows are not set up on this database yet. Run the flows migration, then reload.")}
           </div>
         )}
         {!isLoading && !error && !data?.migration_required && flows.length === 0 && (
-          <div className="rounded-xl border border-dashed border-[var(--line)] p-8 text-center space-y-2">
+          <div className="rounded-[20px] border border-dashed border-[var(--line)] p-8 text-center space-y-2">
             <p className="text-sm font-semibold text-[var(--t1)]">{tr("No flows yet")}</p>
             <p className="text-xs text-[var(--t3)]">{tr("Create one, or start from a template below.")}</p>
           </div>
         )}
         {!isLoading && flows.length > 0 && filteredFlows.length === 0 && (
-          <div className="rounded-xl border border-dashed border-[var(--line)] p-6 text-center text-xs text-[var(--t3)]">
+          <div className="rounded-[20px] border border-dashed border-[var(--line)] p-6 text-center text-xs text-[var(--t3)]">
             {tr("No flow matches this search or channel.")}
           </div>
         )}
@@ -258,7 +258,7 @@ export default function FlowsPage() {
             {filteredFlows.map((flow: any) => (
               <div
                 key={flow.id}
-                className="rounded-xl border border-[var(--line)] bg-[var(--s1)] p-4 flex items-center justify-between gap-4 transition-colors hover:border-[var(--line3)] group"
+                className="rounded-[20px] border border-[var(--line)] bg-[var(--s1)] p-4 flex items-center justify-between gap-4 transition-colors hover:border-[var(--line3)] group"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
                   <div className="w-10 h-10 rounded-lg bg-[var(--s2)] border border-[var(--line)] flex items-center justify-center text-[var(--gold)] shrink-0">
@@ -315,7 +315,7 @@ export default function FlowsPage() {
             {FLOW_TEMPLATES.map((tmpl, idx) => (
               <div
                 key={idx}
-                className="rounded-xl border border-[var(--line)] bg-[var(--s1)] p-4 flex flex-col justify-between space-y-3 hover:border-[var(--goldline)] transition-colors"
+                className="rounded-[20px] border border-[var(--line)] bg-[var(--s1)] p-4 flex flex-col justify-between space-y-3 hover:border-[var(--goldline)] transition-colors"
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">

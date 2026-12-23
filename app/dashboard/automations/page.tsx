@@ -1,5 +1,6 @@
 "use client"
 
+import { PageHeader } from "@/components/ui/PageHeader"
 import { useState, useEffect, Suspense, useMemo } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
 import { useInstagramSession } from "@/hooks/use-instagram-session"
@@ -228,14 +229,20 @@ function AutomationsPageContent() {
 
   return (
     <div className="min-h-[calc(100vh-var(--shell-top,52px))] bg-[var(--bg)] text-[var(--t1)] flex flex-col select-none">
-      {/* Top Actions Bar */}
-      <div className="h-[52px] border-b border-[var(--line)] px-6 flex items-center justify-end bg-[var(--s1)] shrink-0 z-10">
-        <div className="flex items-center gap-2.5 ms-auto">
+      {/* Main 2-Pane Split View */}
+      <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
+        {/* Left Pane (Table + Templates + Migration Banner, fluid padding 20/28) */}
+        <div className="flex-1 p-5 lg:p-7 overflow-y-auto space-y-6 scrollbar-thin scrollbar-thumb-[var(--line2)]">
+          <PageHeader
+            title={tr("Automations")}
+            description={tr("Rules that reply, tag and route conversations across every channel.")}
+            actions={
+              <>
           <Button
             variant="secondary"
             size="sm"
             onClick={() => setTemplatesModalOpen(true)}
-            className="h-[30px] px-3 text-[12px] font-medium gap-1.5"
+            className="h-9 rounded-full px-4 text-[14px] font-medium gap-1.5"
           >
             <BookOpen className="w-3.5 h-3.5 text-[var(--t3)]" />
             <span>{tr("Templates")}</span>
@@ -243,13 +250,13 @@ function AutomationsPageContent() {
 
           {userRole !== "viewer" && (
             <Button
-              variant="default"
+              variant="primary"
               size="sm"
               onClick={() => {
                 if (showCreateForm) setEditRule(null)
                 setShowCreateForm(!showCreateForm)
               }}
-              className="h-[30px] px-3.5 text-[12px] font-medium gap-1.5"
+              className="h-9 rounded-full px-4 text-[14px] font-medium gap-1.5"
             >
               <Plus
                 className={cn(
@@ -257,29 +264,16 @@ function AutomationsPageContent() {
                   showCreateForm && "rotate-45"
                 )}
               />
-              <span>{showCreateForm ? "Close" : "New automation"}</span>
+              <span>{showCreateForm ? tr("Close") : tr("New automation")}</span>
             </Button>
           )}
-        </div>
-      </div>
-
-      {/* Main 2-Pane Split View */}
-      <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
-        {/* Left Pane (Table + Templates + Migration Banner, fluid padding 20/28) */}
-        <div className="flex-1 p-5 lg:p-7 overflow-y-auto space-y-6 scrollbar-thin scrollbar-thumb-[var(--line2)]">
-          {/* Header */}
-          <div className="space-y-1">
-            <h1 className="text-[20px] font-bold text-[var(--t1)] tracking-tight">
-              {tr("Automations")}
-            </h1>
-            <p className="text-[12.5px] text-[var(--t2)]">
-              {tr("Rules that reply, tag and route conversations across every channel.")}
-            </p>
-          </div>
+              </>
+            }
+          />
 
           {/* Collapsible Create Rule Form */}
           {showCreateForm && (
-            <div className="rounded-xl border border-[var(--line)] bg-[var(--s1)] p-6 shadow-xl animate-in fade-in slide-in-from-top-2 duration-200">
+            <div className="rounded-[20px] border border-[var(--line)] bg-[var(--s1)] p-6 shadow-xl animate-in fade-in slide-in-from-top-2 duration-200">
               <div className="flex items-center justify-between mb-4 pb-2 border-b border-[var(--line)]">
                 <h3 className="text-sm font-semibold text-[var(--t1)]">
                   {editRule ? "Edit automation" : "Create new automation"}
@@ -390,18 +384,8 @@ function AutomationsPageContent() {
                 className="h-[28px] px-2.5 rounded-[6px] border border-[var(--line)] bg-[var(--s2)] hover:bg-[var(--s3)] text-[12px] font-medium text-[var(--t2)] hover:text-[var(--t1)] flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <span>
-                  Type:{" "}
-                  {selectedType === "all"
-                    ? "All"
-                    : selectedType === "comment"
-                    ? "Comment"
-                    : selectedType === "dm"
-                    ? "DM keyword"
-                    : selectedType === "story"
-                    ? "Story mention"
-                    : selectedType === "ice_breaker"
-                    ? "Ice breaker"
-                    : selectedType}
+                  {tr("Type")}:{" "}
+                  {({ all: tr("All"), comment: tr("Comment"), dm: tr("DM keyword"), story: tr("Story mention"), ice_breaker: tr("Ice breaker") } as Record<string, string>)[selectedType] || selectedType}
                 </span>
                 <ChevronDown className="w-3 h-3 text-[var(--t3)]" />
               </button>
@@ -495,7 +479,7 @@ function AutomationsPageContent() {
                 <div
                   key={tmpl.id}
                   onClick={() => handleSelectTemplate(tmpl)}
-                  className="rounded-xl border border-[var(--line)] bg-[var(--s1)] p-3.5 hover:bg-[var(--s2)] transition-colors cursor-pointer space-y-2 group"
+                  className="rounded-[20px] border border-[var(--line)] bg-[var(--s1)] p-3.5 hover:bg-[var(--s2)] transition-colors cursor-pointer space-y-2 group"
                 >
                   <div className="flex items-center gap-2">
                     <ChannelBadge
@@ -516,7 +500,7 @@ function AutomationsPageContent() {
           </div>
 
           {/* Tracked posts & ice breakers migration banner */}
-          <div className="rounded-xl border border-[var(--line)] bg-[var(--s1)] p-3.5 flex items-center justify-between gap-4">
+          <div className="rounded-[20px] border border-[var(--line)] bg-[var(--s1)] p-3.5 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-8 h-8 rounded-lg bg-[var(--s2)] border border-[var(--line)] flex items-center justify-center text-[var(--t3)] shrink-0">
                 <LinkIcon className="w-4 h-4" />

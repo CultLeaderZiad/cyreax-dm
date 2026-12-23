@@ -117,7 +117,7 @@ export default function AnalyticsPage() {
         {/* Header */}
         <div className="flex items-center justify-between flex-wrap gap-4 pt-1">
           <div className="space-y-1">
-            <h1 className="text-[20px] font-bold text-[var(--t1)] tracking-tight">
+            <h1 className="text-[28px] font-semibold text-[var(--t1)] tracking-[-0.02em]">
               {isAr ? "التحليلات والمؤشرات" : "Analytics & insights"}
             </h1>
             <p className="text-[12.5px] text-[var(--t3)]">
@@ -137,7 +137,7 @@ export default function AnalyticsPage() {
                 className={cn(
                   "h-7 px-3 rounded-md text-xs font-medium transition-colors cursor-pointer",
                   timeRange === range
-                    ? "bg-[var(--gold)] text-black font-semibold"
+                    ? "bg-[var(--t1)] text-[var(--bg)] font-semibold"
                     : "text-[var(--t3)] hover:text-[var(--t1)]"
                 )}
               >
@@ -154,7 +154,7 @@ export default function AnalyticsPage() {
         {/* 4 Core Metric Cards with real API data */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {/* 1. Conversations */}
-          <div className="p-4 rounded-xl border border-[var(--line)] bg-[var(--s1)] space-y-2">
+          <div className="p-6 rounded-[24px] bg-[var(--s1)] space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs text-[var(--t3)] font-medium">
                 {isAr ? "المحادثات الخاصة" : "Conversations"}
@@ -163,7 +163,7 @@ export default function AnalyticsPage() {
                 <MessageCircle className="size-3.5" />
               </div>
             </div>
-            <div className="text-2xl font-bold font-mono text-[var(--t1)] tabular-nums tracking-tight">
+            <div className="text-[40px] font-semibold leading-none text-[var(--t1)] tabular-nums tracking-[-0.03em]">
               {isLoading ? (
                 <div className="h-7 w-20 bg-[var(--s2)] rounded animate-pulse" />
               ) : (
@@ -188,7 +188,7 @@ export default function AnalyticsPage() {
           </div>
 
           {/* 2. Qualified Leads */}
-          <div className="p-4 rounded-xl border border-[var(--line)] bg-[var(--s1)] space-y-2">
+          <div className="p-6 rounded-[24px] bg-[var(--s1)] space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs text-[var(--t3)] font-medium">
                 {isAr ? "العملاء المؤهلون" : "Qualified leads"}
@@ -197,7 +197,7 @@ export default function AnalyticsPage() {
                 <Users className="size-3.5" />
               </div>
             </div>
-            <div className="text-2xl font-bold font-mono text-[var(--t1)] tabular-nums tracking-tight">
+            <div className="text-[40px] font-semibold leading-none text-[var(--t1)] tabular-nums tracking-[-0.03em]">
               {isLoading ? (
                 <div className="h-7 w-16 bg-[var(--s2)] rounded animate-pulse" />
               ) : (
@@ -222,7 +222,7 @@ export default function AnalyticsPage() {
           </div>
 
           {/* 3. Paid Orders */}
-          <div className="p-4 rounded-xl border border-[var(--line)] bg-[var(--s1)] space-y-2">
+          <div className="p-6 rounded-[24px] bg-[var(--s1)] space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs text-[var(--t3)] font-medium">
                 {isAr ? "الطلبات المدفوعة" : "Paid orders"}
@@ -231,7 +231,7 @@ export default function AnalyticsPage() {
                 <Package className="size-3.5" />
               </div>
             </div>
-            <div className="text-2xl font-bold font-mono text-[var(--t1)] tabular-nums tracking-tight">
+            <div className="text-[40px] font-semibold leading-none text-[var(--t1)] tabular-nums tracking-[-0.03em]">
               {isLoading ? (
                 <div className="h-7 w-16 bg-[var(--s2)] rounded animate-pulse" />
               ) : (
@@ -256,7 +256,7 @@ export default function AnalyticsPage() {
           </div>
 
           {/* 4. Total Revenue */}
-          <div className="p-4 rounded-xl border border-[var(--line)] bg-[var(--s1)] space-y-2">
+          <div className="p-6 rounded-[24px] bg-[var(--s1)] space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs text-[var(--t3)] font-medium">
                 {t.totalRevenue || (isAr ? "إجمالي الإيرادات" : "Total revenue")}
@@ -265,7 +265,7 @@ export default function AnalyticsPage() {
                 <CreditCard className="size-3.5" />
               </div>
             </div>
-            <div className="text-2xl font-bold font-mono text-[var(--t1)] tabular-nums tracking-tight">
+            <div className="text-[40px] font-semibold leading-none text-[var(--t1)] tabular-nums tracking-[-0.03em]">
               {isLoading ? (
                 <div className="h-7 w-24 bg-[var(--s2)] rounded animate-pulse" />
               ) : (
@@ -293,7 +293,7 @@ export default function AnalyticsPage() {
         {/* Funnel & Channel Breakdown Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-4">
           {/* Reel-to-Order Conversion Funnel */}
-          <div className="rounded-xl border border-[var(--line)] bg-[var(--s1)] p-5 space-y-4">
+          <div className="rounded-[20px] border border-[var(--line)] bg-[var(--s1)] p-5 space-y-4">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <div>
                 <h2 className="text-sm font-semibold text-[var(--t1)]">
@@ -400,7 +400,7 @@ export default function AnalyticsPage() {
           </div>
 
           {/* Channel Share */}
-          <div className="rounded-xl border border-[var(--line)] bg-[var(--s1)] p-5 space-y-4">
+          <div className="rounded-[20px] border border-[var(--line)] bg-[var(--s1)] p-5 space-y-4">
             <h2 className="text-sm font-semibold text-[var(--t1)]">
               {t.trafficByChannel || (isAr ? "الزيارات حسب القناة" : "Traffic by channel")}
             </h2>
@@ -473,7 +473,7 @@ export default function AnalyticsPage() {
         </div>
 
         {/* AI Performance Insights & Comment Themes View */}
-        <div className="rounded-xl border border-[var(--line)] bg-[var(--s1)] p-5 space-y-4">
+        <div className="rounded-[20px] border border-[var(--line)] bg-[var(--s1)] p-5 space-y-4">
           <AnalyticsDashboardView />
         </div>
       </div>

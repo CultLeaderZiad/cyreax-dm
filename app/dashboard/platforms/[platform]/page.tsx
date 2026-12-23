@@ -229,7 +229,7 @@ export default function PlatformDashboardPage() {
       </div>
 
       {/* Connection Details */}
-      <div className={`rounded-2xl border ${colors.border} bg-[#0b0b0a] p-6`}>
+      <div className={`rounded-[24px] border ${colors.border} bg-[#0b0b0a] p-6`}>
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-bold text-white flex items-center gap-2">
             <CheckCircle2 className="w-5 h-5 text-green-400" />
@@ -276,7 +276,7 @@ export default function PlatformDashboardPage() {
         )}
         <div className="space-y-3">
           {displayedConnections.map((conn: any) => (
-            <div key={conn.id} className="flex items-center justify-between bg-white/[0.03] p-4 rounded-xl border border-white/5">
+            <div key={conn.id} className="flex items-center justify-between bg-white/[0.03] p-4 rounded-[20px] border border-white/5">
               <div className="flex items-center gap-3">
                 <div className={`w-10 h-10 rounded-full ${colors.bg} flex items-center justify-center ${colors.text}`}>
                   <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
@@ -358,7 +358,7 @@ export default function PlatformDashboardPage() {
       </div>
 
       {/* Automations List */}
-      <div className="rounded-2xl border border-white/10 bg-[#0b0b0a] p-6">
+      <div className="rounded-[24px] border border-white/10 bg-[#0b0b0a] p-6">
         <div className="flex items-center justify-between mb-5">
           <h2 className="text-lg font-bold text-white flex items-center gap-2">
             <Zap className="w-5 h-5 text-[#e5a93c]" />
@@ -375,7 +375,7 @@ export default function PlatformDashboardPage() {
         ) : platformAutomations.length > 0 ? (
           <div className="space-y-3">
             {platformAutomations.slice(0, 5).map((auto) => (
-              <div key={auto.id} className="flex items-center justify-between p-4 bg-white/[0.02] rounded-xl border border-white/5 hover:bg-white/[0.04] transition-colors">
+              <div key={auto.id} className="flex items-center justify-between p-4 bg-white/[0.02] rounded-[20px] border border-white/5 hover:bg-white/[0.04] transition-colors">
                 <div className="flex items-center gap-3">
                   <div className={`w-8 h-8 rounded-lg ${auto.is_active ? "bg-green-500/10 text-green-400" : "bg-white/5 text-neutral-500"} flex items-center justify-center`}>
                     <Zap className="w-4 h-4" />
@@ -414,7 +414,7 @@ export default function PlatformDashboardPage() {
       </div>
 
       {/* Recent Activity */}
-      <div className="rounded-2xl border border-white/10 bg-[#0b0b0a] p-6">
+      <div className="rounded-[24px] border border-white/10 bg-[#0b0b0a] p-6">
         <h2 className="text-lg font-bold text-white flex items-center gap-2 mb-5">
           <BarChart3 className="w-5 h-5 text-[#e5a93c]" />
           {tr("Recent Activity")}
@@ -448,17 +448,17 @@ export default function PlatformDashboardPage() {
 
       {/* Quick Links */}
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-        <Link href={`/dashboard/automations?platform=${platform}`} className="p-5 rounded-2xl border border-white/10 bg-[#0b0b0a] hover:border-white/20 transition-colors group">
+        <Link href={`/dashboard/automations?platform=${platform}`} className="p-5 rounded-[24px] border border-white/10 bg-[#0b0b0a] hover:border-white/20 transition-colors group">
           <Zap className="w-6 h-6 text-neutral-400 group-hover:text-[#e5a93c] mb-3 transition-colors" />
           <p className="text-sm text-white font-medium">{tr("Automations")}</p>
           <p className="text-xs text-neutral-500">Manage rules for {config.name}</p>
         </Link>
-        <Link href={`/dashboard/inbox?platform=${platform}`} className="p-5 rounded-2xl border border-white/10 bg-[#0b0b0a] hover:border-white/20 transition-colors group">
+        <Link href={`/dashboard/inbox?platform=${platform}`} className="p-5 rounded-[24px] border border-white/10 bg-[#0b0b0a] hover:border-white/20 transition-colors group">
           <MessageCircle className="w-6 h-6 text-neutral-400 group-hover:text-[#e5a93c] mb-3 transition-colors" />
           <p className="text-sm text-white font-medium">{tr("Inbox")}</p>
           <p className="text-xs text-neutral-500">View {config.name} conversations</p>
         </Link>
-        <Link href="/dashboard/connected-platforms" className="p-5 rounded-2xl border border-white/10 bg-[#0b0b0a] hover:border-white/20 transition-colors group">
+        <Link href="/dashboard/connected-platforms" className="p-5 rounded-[24px] border border-white/10 bg-[#0b0b0a] hover:border-white/20 transition-colors group">
           <Settings className="w-6 h-6 text-neutral-400 group-hover:text-[#e5a93c] mb-3 transition-colors" />
           <p className="text-sm text-white font-medium">{tr("Settings")}</p>
           <p className="text-xs text-neutral-500">{tr("Manage connections")}</p>

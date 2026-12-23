@@ -21,7 +21,7 @@ export const AUTOMATION_TEMPLATES: TemplateItem[] = [
     id: "ramadan-offer",
     title: "Ramadan offer DM",
     platform: "instagram",
-    description: 'Comment "رمضان" → send your offer',
+    description: "Comment “رمضان” → send your offer",
     triggerSource: "comment",
     keywords: "رمضان, عرض",
     defaultReply: "كل سنة وحضرتك طيب! 🌙 خصم خاص بمناسبة شهر رمضان. اكتب هنا تفاصيل عرضك ورابط الشراء.",
@@ -139,7 +139,7 @@ export function AutomationTemplatesModal({
                     {tmpl.title}
                   </h4>
                   <p className="text-[12px] text-[var(--t3)] mt-0.5">
-                    {tmpl.description}
+                    {tr(tmpl.description)}
                   </p>
                 </div>
               </div>

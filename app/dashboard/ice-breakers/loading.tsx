@@ -14,7 +14,7 @@ export default function Loading() {
 
                 <div className="space-y-4">
                     {[1, 2, 3].map((card) => (
-                        <div key={card} className="bg-white/5 border border-white/10 p-4 rounded-xl space-y-3">
+                        <div key={card} className="bg-white/5 border border-white/10 p-4 rounded-[20px] space-y-3">
                             <div className="flex justify-between items-start gap-4">
                                 <div className="flex-1 space-y-4">
                                     <div className="space-y-2">
@@ -34,7 +34,7 @@ export default function Loading() {
                     <div className="h-10 w-full rounded border border-dashed border-white/20 bg-white/5 animate-pulse" />
                 </div>
                 
-                <div className="bg-white/[0.04] border border-white/10 p-4 rounded-xl h-16 animate-pulse" />
+                <div className="bg-white/[0.04] border border-white/10 p-4 rounded-[20px] h-16 animate-pulse" />
             </div>
         </div>
     )
