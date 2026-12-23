@@ -381,13 +381,13 @@ export default function DashboardAdminPlansPage() {
                 <div className="mt-auto pt-4 border-t border-[var(--line)] flex items-center justify-between">
                   <div className="flex items-baseline gap-1">
                     <span className="font-mono text-2xl text-[var(--t1)] font-bold">${plan.price_usd}</span>
-                    <span className="text-[10px] text-[var(--t3)] uppercase tracking-wider">
+                    <span className="text-[12px] text-[var(--t3)] uppercase tracking-wider">
                       /{plan.billing_cycle}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span
-                      className={`text-[10px] uppercase tracking-wider font-bold ${
+                      className={`text-[12px] uppercase tracking-wider font-bold ${
                         plan.is_active ? "text-green-400" : "text-[var(--t3)]"
                       }`}
                     >
@@ -423,9 +423,9 @@ export default function DashboardAdminPlansPage() {
             <table className="w-full text-start text-sm whitespace-nowrap">
               <thead className="bg-[var(--s2)] border-b border-[var(--line)]">
                 <tr>
-                  <th className="px-6 py-4 font-mono-ui text-[10px] uppercase tracking-widest text-[var(--t3)] sticky start-0 bg-[var(--s1)] z-10 border-e border-[var(--line)]">Agent</th>
+                  <th className="px-6 py-4 font-mono-ui text-[12px] uppercase tracking-widest text-[var(--t3)] sticky start-0 bg-[var(--s1)] z-10 border-e border-[var(--line)]">Agent</th>
                   {plans.map(plan => (
-                    <th key={plan.id} className="px-6 py-4 font-mono-ui text-[10px] uppercase tracking-widest text-[var(--t3)] text-center">
+                    <th key={plan.id} className="px-6 py-4 font-mono-ui text-[12px] uppercase tracking-widest text-[var(--t3)] text-center">
                       {plan.name}
                     </th>
                   ))}
@@ -529,7 +529,7 @@ export default function DashboardAdminPlansPage() {
                     <option key={entry.id} value={entry.id}>{entry.name}</option>
                   ))}
                 </select>
-                <p className="text-[11px] text-[var(--t3)]">Egyptian customers can pay the EGP price by e-wallet or InstaPay.</p>
+                <p className="text-[12px] text-[var(--t3)]">Egyptian customers can pay the EGP price by e-wallet or InstaPay.</p>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
@@ -543,7 +543,7 @@ export default function DashboardAdminPlansPage() {
                     value={form.whop_variant_id_yearly} onChange={(e) => setForm({ ...form, whop_variant_id_yearly: e.target.value })} />
                 </div>
               </div>
-              <p className="text-[11px] text-[var(--t3)]">The plan ID of the pricing option in your card checkout dashboard. Card checkout is offered only when this is set.</p>
+              <p className="text-[12px] text-[var(--t3)]">The plan ID of the pricing option in your card checkout dashboard. Card checkout is offered only when this is set.</p>
               <EntitlementsEditor
                 catalogPlanId={form.catalog_plan_id}
                 value={form.entitlements}
@@ -665,24 +665,24 @@ export default function DashboardAdminPlansPage() {
 
 function WhopLine({ id, status, localPrice }: { id?: string | null; status?: { whop: { title: string | null; price: number | null; currency: string | null } | null; error: string | null }; localPrice: number }) {
   if (!id) {
-    return <p className="text-[11px] text-amber-400">No card checkout plan id: card checkout is off for this plan. Edit the plan to add one.</p>
+    return <p className="text-[12px] text-amber-400">No card checkout plan id: card checkout is off for this plan. Edit the plan to add one.</p>
   }
   const live = status?.whop
   const mismatch = live?.price != null && live.currency === "USD" && Math.abs(live.price - Number(localPrice)) > 0.001
   return (
     <div className="rounded-lg border border-[var(--line)] bg-[var(--s2)] p-3 space-y-1">
       <div className="flex items-center justify-between gap-2">
-        <code className="font-mono text-[11px] text-[var(--t2)] truncate" dir="ltr">{id}</code>
+        <code className="font-mono text-[12px] text-[var(--t2)] truncate" dir="ltr">{id}</code>
         <a href={`https://whop.com/checkout/${id}`} target="_blank" rel="noopener noreferrer" className="shrink-0 text-[var(--t2)] hover:text-white transition-colors" title="Open this plan's checkout page">
           <ExternalLink className="w-3.5 h-3.5" />
         </a>
       </div>
       {!status ? (
-        <p className="text-[11px] text-[var(--t3)] animate-pulse">Checking card checkout...</p>
+        <p className="text-[12px] text-[var(--t3)] animate-pulse">Checking card checkout...</p>
       ) : status.error ? (
-        <p className="text-[11px] text-red-400">{status.error}</p>
+        <p className="text-[12px] text-red-400">{status.error}</p>
       ) : (
-        <p className="text-[11px] text-[var(--t2)]" dir="ltr">
+        <p className="text-[12px] text-[var(--t2)]" dir="ltr">
           Live price: {live?.title || "plan"}{live?.price != null ? ` · ${live.price} ${live.currency || ""}` : ""}
           {mismatch && <span className="text-amber-400"> · differs from the price shown here (${localPrice})</span>}
         </p>

@@ -1,8 +1,9 @@
 "use client"
 
+import { TopNav } from "@/components/nav/TopNav"
 import { useState, useEffect } from "react"
 import { useRouter, usePathname } from "next/navigation"
-import { SidebarTree, IconRail, MobileTabBar, MobileDrawer } from "@/components/nav"
+import { IconRail, MobileTabBar, MobileDrawer } from "@/components/nav"
 import { TopBar } from "@/components/layout/TopBar"
 import { useInstagramSession } from "@/hooks/use-instagram-session"
 import { Loader2, Menu } from "lucide-react"
@@ -162,7 +163,7 @@ export default function DashboardShell({
 
                     {bannedReason && (
                         <div className="bg-[var(--s2)] border border-[var(--line2)] rounded-[8px] p-3 text-start">
-                            <span className="text-[11px] font-mono text-[var(--red)] block mb-1">{tr("Reason:")}</span>
+                            <span className="text-[12px] font-mono text-[var(--red)] block mb-1">{tr("Reason:")}</span>
                             <p className="text-[12px] text-[var(--t2)] font-mono">{bannedReason}</p>
                         </div>
                     )}
@@ -197,21 +198,8 @@ export default function DashboardShell({
                 />
             </div>
 
-            {/* Desktop SidebarTree (260px fixed: ≥1024px) */}
-            <div className="hidden lg:flex lg:w-[260px] lg:flex-col lg:fixed lg:inset-y-0 lg:start-0 z-40">
-                <SidebarTree
-                    className="h-full w-[260px]"
-                    username={username || "Workspace owner"}
-                    profilePic={profilePic}
-                    email={email}
-                    userRole={role}
-                    plan={plan}
-                    onLogout={logout}
-                />
-            </div>
-
             {/* Main Content Area */}
-            <div className="flex-1 flex flex-col md:ps-[64px] lg:ps-[260px] min-w-0 min-h-[100dvh]">
+            <div className="flex-1 flex flex-col md:ps-[64px] lg:ps-0 min-w-0 min-h-[100dvh]">
                 {/* Mobile Top Bar (52px, rendered on all pages except inbox & billing which provide dedicated mobile headers) */}
                 {!pathname?.startsWith('/dashboard/inbox') && !pathname?.startsWith('/dashboard/billing') && (
                     <header className="md:hidden h-[52px] border-b border-[var(--line)] bg-[var(--s1)] flex items-center justify-between px-4 sticky top-0 z-30">
@@ -230,8 +218,17 @@ export default function DashboardShell({
                     </header>
                 )}
 
-                {/* 52px Desktop Top Bar */}
-                <div className="hidden md:block">
+                <TopNav
+                    username={username || "Workspace owner"}
+                    profilePic={profilePic}
+                    email={email}
+                    userRole={role}
+                    plan={plan}
+                    onLogout={logout}
+                />
+
+                {/* Page bar: tablets use it; on desktop only billing keeps its currency and invoices here */}
+                <div className={pathname === "/dashboard/billing" ? "hidden md:block" : "hidden md:block lg:hidden"}>
                     <TopBar workspaceName={username || "Workspace"} />
                 </div>
 
@@ -239,7 +236,7 @@ export default function DashboardShell({
                     id="main-content"
                     className={`flex-1 relative z-10 ${
                         pathname?.startsWith('/dashboard/inbox')
-                            ? 'overflow-hidden'
+                            ? 'overflow-hidden md:flex md:flex-col md:h-[calc(100dvh-var(--shell-top,52px))]'
                             : pathname?.startsWith('/dashboard/billing')
                             ? 'overflow-auto pb-28 md:pb-0'
                             : 'overflow-auto pb-[calc(56px+env(safe-area-inset-bottom,0px))] md:pb-0'
@@ -255,7 +252,7 @@ export default function DashboardShell({
                             </p>
                             <a
                                 href="/api/instagram/auth"
-                                className="shrink-0 rounded-[6px] bg-[var(--amber)] px-3 py-1.5 text-[11.5px] font-semibold text-black hover:opacity-90 transition-opacity"
+                                className="shrink-0 rounded-[6px] bg-[var(--amber)] px-3 py-1.5 text-[12px] font-semibold text-black hover:opacity-90 transition-opacity"
                             >
                                 {tr("Reconnect Instagram")}
                             </a>

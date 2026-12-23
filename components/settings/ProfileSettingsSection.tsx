@@ -73,7 +73,7 @@ export function ProfileSettingsSection() {
             <h3 className="text-[13px] font-semibold text-[var(--t1)]">
               {tr("Personal info")}
             </h3>
-            <p className="text-[11.5px] text-[var(--t3)] leading-relaxed">
+            <p className="text-[12px] text-[var(--t3)] leading-relaxed">
               {tr("Your name and photo appear on internal team notes and customer conversations.")}
             </p>
           </div>
@@ -84,14 +84,14 @@ export function ProfileSettingsSection() {
               <div className="w-14 h-14 rounded-full bg-[#E9C77E] text-black font-semibold text-lg flex items-center justify-center shrink-0" aria-hidden="true">
                 {initialsOf(name || email)}
               </div>
-              <p className="text-[11.5px] text-[var(--t3)] leading-relaxed">{tr("Your initials are shown until profile photos are supported.")}</p>
+              <p className="text-[12px] text-[var(--t3)] leading-relaxed">{tr("Your initials are shown until profile photos are supported.")}</p>
             </div>
 
             {/* Name */}
             <div className="space-y-1.5">
               <label
                 htmlFor="profile-name"
-                className="text-[11.5px] text-[var(--t2)] font-medium block"
+                className="text-[12px] text-[var(--t2)] font-medium block"
               >
                 {tr("Full name")}
               </label>
@@ -109,7 +109,7 @@ export function ProfileSettingsSection() {
             <div className="space-y-1.5">
               <label
                 htmlFor="profile-email"
-                className="text-[11.5px] text-[var(--t2)] font-medium block"
+                className="text-[12px] text-[var(--t2)] font-medium block"
               >
                 {tr("Email address")}
               </label>
@@ -117,11 +117,11 @@ export function ProfileSettingsSection() {
                 <span className="font-mono text-[12px] text-[var(--t2)]">
                   <bdi dir="ltr">{email}</bdi>
                 </span>
-                <span className="text-[10.5px] text-[var(--t3)] font-mono">
+                <span className="text-[12px] text-[var(--t3)] font-mono">
                   {tr("Read-only")}
                 </span>
               </div>
-              <p className="text-[11px] text-[var(--t3)]">
+              <p className="text-[12px] text-[var(--t3)]">
                 {tr("Email address is tied to your primary Google authentication.")}
               </p>
             </div>
@@ -134,7 +134,7 @@ export function ProfileSettingsSection() {
             <h3 className="text-[13px] font-semibold text-[var(--t1)]">
               {tr("Preferences")}
             </h3>
-            <p className="text-[11.5px] text-[var(--t3)] leading-relaxed">
+            <p className="text-[12px] text-[var(--t3)] leading-relaxed">
               {tr("Default language and timezone for reporting timestamps.")}
             </p>
           </div>
@@ -144,7 +144,7 @@ export function ProfileSettingsSection() {
             <div className="space-y-1.5">
               <label
                 htmlFor="profile-language"
-                className="text-[11.5px] text-[var(--t2)] font-medium block"
+                className="text-[12px] text-[var(--t2)] font-medium block"
               >
                 {tr("Interface language")}
               </label>

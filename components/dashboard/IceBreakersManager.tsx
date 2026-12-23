@@ -199,7 +199,7 @@ export function IceBreakersManager() {
               onClick={handleToggleAI}
               disabled={aiToggling}
               className={cn(
-                "flex items-center gap-1.5 h-8 px-3 rounded-[6px] font-mono text-[11px] font-medium transition-colors cursor-pointer",
+                "flex items-center gap-1.5 h-8 px-3 rounded-[6px] font-mono text-[12px] font-medium transition-colors cursor-pointer",
                 aiEnabled
                   ? "bg-[var(--goldbg)] border border-[var(--goldline)] text-[var(--gold2)]"
                   : "border border-[var(--line)] bg-[var(--s2)] text-[var(--t3)] hover:text-[var(--t1)]"
@@ -235,7 +235,7 @@ export function IceBreakersManager() {
             {tr("AI personality context")}
           </span>
         </div>
-        <p className="text-[11.5px] text-[var(--t3)] leading-relaxed">
+        <p className="text-[12px] text-[var(--t3)] leading-relaxed">
           {tr("Tell AI about your brand, tone, products, and what to avoid when replying to ice breakers.")}
         </p>
         <Textarea
@@ -251,7 +251,7 @@ export function IceBreakersManager() {
             size="sm"
             onClick={handleSaveAiContext}
             disabled={aiContextSaving}
-            className="h-7 px-3 text-[11px] font-medium"
+            className="h-7 px-3 text-[12px] font-medium"
           >
             {aiContextSaving ? "Saving..." : aiContextSaved ? "Saved ✓" : "Save AI context"}
           </Button>
@@ -268,7 +268,7 @@ export function IceBreakersManager() {
             <div className="flex justify-between items-start gap-3">
               <div className="flex-1 space-y-3">
                 <div>
-                  <label className="text-[11px] font-mono text-[var(--t3)] uppercase tracking-wider block mb-1">
+                  <label className="text-[12px] font-mono text-[var(--t3)] uppercase tracking-wider block mb-1">
                     Question {idx + 1}
                   </label>
                   <Input
@@ -280,7 +280,7 @@ export function IceBreakersManager() {
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] font-mono text-[var(--t3)] uppercase tracking-wider block mb-1">
+                  <label className="text-[12px] font-mono text-[var(--t3)] uppercase tracking-wider block mb-1">
                     {tr("Auto-response")}
                   </label>
                   <Textarea
@@ -331,7 +331,7 @@ export function IceBreakersManager() {
         )}
       </div>
 
-      <div className="rounded-xl border border-[var(--line)] bg-[var(--s1)] p-3.5 flex items-center gap-3 text-[11.5px] text-[var(--t3)]">
+      <div className="rounded-xl border border-[var(--line)] bg-[var(--s1)] p-3.5 flex items-center gap-3 text-[12px] text-[var(--t3)]">
         <RefreshCw className="w-4 h-4 text-[var(--t3)] shrink-0" />
         <p>
           {tr("Changes made here are automatically synced to your Instagram professional profile.")}

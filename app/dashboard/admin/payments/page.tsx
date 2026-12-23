@@ -143,7 +143,7 @@ export default function AdminPaymentsPage() {
                         <a href={p.proof_url} target="_blank" rel="noopener noreferrer" className="block w-full h-full relative group">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src={p.proof_url} alt={`Transfer proof ${p.reference_code || ""}`} className="w-full h-full max-h-96 object-contain" />
-                          <span className="absolute bottom-2 end-2 inline-flex items-center gap-1 text-[11px] bg-black/70 rounded px-2 py-1 opacity-0 group-hover:opacity-100">
+                          <span className="absolute bottom-2 end-2 inline-flex items-center gap-1 text-[12px] bg-black/70 rounded px-2 py-1 opacity-0 group-hover:opacity-100">
                             Open <ExternalLink className="w-3 h-3" />
                           </span>
                         </a>

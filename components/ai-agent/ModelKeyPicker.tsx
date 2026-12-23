@@ -119,7 +119,7 @@ export function ModelKeyPicker({
               if (onManageKeys) onManageKeys()
               else setDialogOpen(true)
             }}
-            className="h-[26px] px-2 text-[11px] font-medium gap-1 text-[var(--gold2)]"
+            className="h-[26px] px-2 text-[12px] font-medium gap-1 text-[var(--gold2)]"
           >
             <KeyRound className="w-3 h-3 text-[var(--gold)]" />
             <span>{tr("Manage keys")}</span>
@@ -128,9 +128,9 @@ export function ModelKeyPicker({
 
         {/* Facts Table (Replaces invented dot ratings with verified facts) */}
         <div className="overflow-x-auto">
-          <table className="w-full text-start text-[11.5px] border-collapse">
+          <table className="w-full text-start text-[12px] border-collapse">
             <thead>
-              <tr className="border-b border-[var(--line)] text-[10.5px] font-mono uppercase text-[var(--t3)]">
+              <tr className="border-b border-[var(--line)] text-[12px] font-mono uppercase text-[var(--t3)]">
                 <th className="pb-2 font-medium">{tr("Provider")}</th>
                 <th className="pb-2 font-medium">{tr("Context")}</th>
                 <th className="pb-2 font-medium text-end">{tr("Price / 1M tokens")}</th>
@@ -152,15 +152,15 @@ export function ModelKeyPicker({
                     <td className="py-2.5 font-medium text-[var(--t1)] flex items-center gap-1.5 ps-2">
                       <span>{p.name}</span>
                       {p.isDefault && (
-                        <span className="font-mono text-[9.5px] px-1 py-0.2 rounded bg-[var(--s3)] text-[var(--t3)] border border-[var(--line2)] leading-none">
+                        <span className="font-mono text-[12px] px-1 py-0.2 rounded bg-[var(--s3)] text-[var(--t3)] border border-[var(--line2)] leading-none">
                           {tr("Default")}
                         </span>
                       )}
                     </td>
-                    <td className="py-2.5 font-mono text-[var(--t3)] text-[11px]">
+                    <td className="py-2.5 font-mono text-[var(--t3)] text-[12px]">
                       {p.context}
                     </td>
-                    <td className="py-2.5 font-mono text-[var(--t2)] text-[11px] text-end pe-2">
+                    <td className="py-2.5 font-mono text-[var(--t2)] text-[12px] text-end pe-2">
                       {p.price}
                     </td>
                   </tr>
@@ -170,7 +170,7 @@ export function ModelKeyPicker({
           </table>
         </div>
 
-        <p className="text-[10.5px] text-[var(--t4)] font-mono">
+        <p className="text-[12px] text-[var(--t4)] font-mono">
           {tr("Models run strictly in verified stateless inference modes with zero persistent training retention.")}
         </p>
 
@@ -188,7 +188,7 @@ export function ModelKeyPicker({
 
             <div className="space-y-3 py-2">
               <div>
-                <label className="text-[11.5px] text-[var(--t2)] font-medium block mb-1">
+                <label className="text-[12px] text-[var(--t2)] font-medium block mb-1">
                   {tr("Provider")}
                 </label>
                 <select
@@ -203,7 +203,7 @@ export function ModelKeyPicker({
               </div>
 
               <div>
-                <label className="text-[11.5px] text-[var(--t2)] font-medium block mb-1">
+                <label className="text-[12px] text-[var(--t2)] font-medium block mb-1">
                   {tr("API key")}
                 </label>
                 <input
@@ -274,7 +274,7 @@ export function ModelKeyPicker({
                 <span className="text-[13px] font-semibold text-[var(--t1)]">
                   {byokProvider}
                 </span>
-                <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--s3)] text-emerald-400 border border-[var(--line)]">
+                <span className="font-mono text-[12px] px-1.5 py-0.5 rounded bg-[var(--s3)] text-emerald-400 border border-[var(--line)]">
                   {tr("Active")}
                 </span>
               </div>
@@ -313,7 +313,7 @@ export function ModelKeyPicker({
             <p className="text-xs font-medium text-[var(--t1)]">
               Using {BRAND.name} managed inference infrastructure
             </p>
-            <p className="text-[11.5px] text-[var(--t3)] max-w-md mx-auto">
+            <p className="text-[12px] text-[var(--t3)] max-w-md mx-auto">
               {tr("Your agents run seamlessly on high-throughput managed clusters. Add your own provider key anytime to route requests directly.")}
             </p>
             <Button
@@ -342,7 +342,7 @@ export function ModelKeyPicker({
         <div className="overflow-x-auto">
           <table className="w-full text-start text-xs border-collapse">
             <thead>
-              <tr className="border-b border-[var(--line)] text-[11px] font-mono uppercase text-[var(--t3)]">
+              <tr className="border-b border-[var(--line)] text-[12px] font-mono uppercase text-[var(--t3)]">
                 <th className="pb-2.5 font-medium">{tr("Provider & Model")}</th>
                 <th className="pb-2.5 font-medium">{tr("Context Window")}</th>
                 <th className="pb-2.5 font-medium text-end">{tr("Input / Output per 1M")}</th>
@@ -364,7 +364,7 @@ export function ModelKeyPicker({
                     <td className="py-3 font-medium text-[var(--t1)] flex items-center gap-2 ps-2">
                       <span>{p.name}</span>
                       {p.isDefault && (
-                        <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--goldbg)] text-[var(--gold2)] border border-[var(--goldline)] leading-none">
+                        <span className="font-mono text-[12px] px-1.5 py-0.5 rounded bg-[var(--goldbg)] text-[var(--gold2)] border border-[var(--goldline)] leading-none">
                           {tr("Default")}
                         </span>
                       )}
@@ -397,7 +397,7 @@ export function ModelKeyPicker({
 
           <div className="space-y-3 py-2">
             <div>
-              <label className="text-[11.5px] text-[var(--t2)] font-medium block mb-1">
+              <label className="text-[12px] text-[var(--t2)] font-medium block mb-1">
                 {tr("Provider")}
               </label>
               <select
@@ -412,7 +412,7 @@ export function ModelKeyPicker({
             </div>
 
             <div>
-              <label className="text-[11.5px] text-[var(--t2)] font-medium block mb-1">
+              <label className="text-[12px] text-[var(--t2)] font-medium block mb-1">
                 {tr("API key")}
               </label>
               <input

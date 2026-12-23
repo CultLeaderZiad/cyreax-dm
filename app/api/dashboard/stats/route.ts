@@ -136,7 +136,37 @@ export async function GET(request: NextRequest) {
         // The cards for the chosen range, each against the same length right before it.
         const kpis = await loadOverviewKpis(supabase, igUserId, parseRange(request.nextUrl.searchParams.get("range")))
 
+        const channels = ["instagram", "messenger", "telegram", "webchat"] as const
+        const names = { instagram: "Instagram", messenger: "Messenger", telegram: "Telegram", webchat: "Website chat" }
+        const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()
+        const days = parseRange(request.nextUrl.searchParams.get("range")) === "30d" ? 30 : 7
+        const [perChannel, waiting, started] = await Promise.all([
+            Promise.all(channels.map(async (channel) => {
+                const { count } = await supabase
+                    .from("conversations")
+                    .select("*", { count: "exact", head: true })
+                    .eq("user_id", igUserId)
+                    .in("platform", channel === "messenger" ? ["messenger", "facebook"] : [channel])
+                    .gte("last_message_at", weekAgo)
+                return { channel, name: names[channel], count: count || 0 }
+            })),
+            supabase
+                .from("contacts")
+                .select("*", { count: "exact", head: true })
+                .eq("account_id", account.id)
+                .eq("bot_paused", true),
+            supabase
+                .from("conversations")
+                .select("created_at")
+                .eq("user_id", igUserId)
+                .gte("created_at", new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString())
+                .limit(5000),
+        ])
+
         return NextResponse.json({
+            conversationsByChannel: perChannel.filter((item) => item.count > 0),
+            waitingForHuman: waiting.count || 0,
+            conversationStarts: (started.data || []).map((row: { created_at: string }) => row.created_at),
             kpis,
             metrics: {
                 totalAutomations: automationsResult.count || 0,

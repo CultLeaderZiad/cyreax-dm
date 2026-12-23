@@ -162,8 +162,8 @@ export function SidebarTree({
   const planLabel = usage?.plan?.name || (plan ? plan.toUpperCase() : null)
   const workspaceTitle = usage?.workspace?.name || "Workspace"
 
-  const parentHeight = isDrawer ? "h-[42px]" : "h-[34px]"
-  const childHeight = isDrawer ? "h-[38px]" : "h-[30px]"
+  const parentHeight = isDrawer ? "h-[44px]" : "h-[40px]"
+  const childHeight = isDrawer ? "h-[40px]" : "h-[34px]"
 
   return (
     <aside
@@ -205,20 +205,6 @@ export function SidebarTree({
 
           return (
             <div key={item.id} className="relative">
-              {/* Vertical Rail Segment */}
-              <div
-                className="absolute start-0 top-0 bottom-0 w-[1px] bg-[var(--line)] pointer-events-none"
-                aria-hidden="true"
-              />
-
-              {/* 2px x 20px Gold Bar on Rail when Parent is Open */}
-              {isOpen && (
-                <div
-                  className="absolute start-0 top-[7px] w-[2px] h-[20px] bg-[var(--gold)] rounded-e-full z-10 pointer-events-none"
-                  aria-hidden="true"
-                />
-              )}
-
               {/* Parent Item Row */}
               {hasChildren ? (
                 <div
@@ -234,11 +220,11 @@ export function SidebarTree({
                     }
                   }}
                   className={cn(
-                    "w-full flex items-center justify-between ps-3.5 pe-1.5 rounded-[8px] transition-colors cursor-pointer text-start group",
+                    "w-full flex items-center justify-between ps-3 pe-1.5 rounded-[10px] transition-colors cursor-pointer text-start group",
                     parentHeight,
-                    isOpen || isParentActive
-                      ? "text-[var(--t1)] font-medium bg-[var(--s2)]"
-                      : "text-[var(--t3)] hover:text-[var(--t1)] hover:bg-[var(--s2)]",
+                    isParentActive
+                      ? "text-[var(--t1)] font-semibold bg-[var(--goldbg)]"
+                      : "text-[var(--t2)] hover:text-[var(--t1)] hover:bg-[var(--s2)]",
                     "focus-visible:outline-2 focus-visible:outline-[var(--gold2)] focus-visible:outline-offset-1"
                   )}
                 >
@@ -246,12 +232,12 @@ export function SidebarTree({
                     {Icon && (
                       <Icon
                         className={cn(
-                          "size-[16px] shrink-0",
-                          isOpen || isParentActive ? "text-[var(--t1)]" : "text-[var(--t3)]"
+                          "size-[18px] shrink-0",
+                          isParentActive ? "text-[var(--gold)]" : "text-[var(--t3)]"
                         )}
                       />
                     )}
-                    <span className="text-[13px] truncate">{tr(item.label)}</span>
+                    <span className="text-[14px] truncate">{tr(item.label)}</span>
                   </div>
                   <button
                     type="button"
@@ -275,11 +261,11 @@ export function SidebarTree({
                   onClick={onNavigate}
                   aria-current={isDirectActive ? "page" : undefined}
                   className={cn(
-                    "w-full flex items-center justify-between ps-3.5 pe-2.5 rounded-[8px] transition-colors cursor-pointer",
+                    "w-full flex items-center justify-between ps-3 pe-2.5 rounded-[10px] transition-colors cursor-pointer",
                     parentHeight,
                     isDirectActive
-                      ? "text-[var(--t1)] font-medium bg-[var(--s2)]"
-                      : "text-[var(--t3)] hover:text-[var(--t1)] hover:bg-[var(--s2)]",
+                      ? "text-[var(--t1)] font-semibold bg-[var(--goldbg)]"
+                      : "text-[var(--t2)] hover:text-[var(--t1)] hover:bg-[var(--s2)]",
                     "focus-visible:outline-2 focus-visible:outline-[var(--gold2)] focus-visible:outline-offset-1"
                   )}
                 >
@@ -287,12 +273,12 @@ export function SidebarTree({
                     {Icon && (
                       <Icon
                         className={cn(
-                          "size-[16px] shrink-0",
-                          isDirectActive ? "text-[var(--t1)]" : "text-[var(--t3)]"
+                          "size-[18px] shrink-0",
+                          isDirectActive ? "text-[var(--gold)]" : "text-[var(--t3)]"
                         )}
                       />
                     )}
-                    <span className="text-[13px] truncate">{tr(item.label)}</span>
+                    <span className="text-[14px] truncate">{tr(item.label)}</span>
                   </div>
                   {/* No placeholder counts: the unread badge only renders a real number. */}
                 </Link>
@@ -303,14 +289,8 @@ export function SidebarTree({
                 <div
                   id={`sub-${item.id}`}
                   role="group"
-                  className="relative ps-4 pe-1 py-0.5 space-y-0.5"
+                  className="ms-[22px] border-s border-[var(--line)] ps-2 py-1 space-y-0.5"
                 >
-                  {/* Subtle 1px vertical continuation line */}
-                  <div
-                    className="absolute start-[12px] top-0 bottom-3 w-[1px] bg-[var(--line2)]"
-                    aria-hidden="true"
-                  />
-
                   {item.children!.map((child) => {
                     // A child is active on its own path or below it, unless a sibling is a closer match
                     // (so "Users" at /dashboard/admin is not lit on /dashboard/admin/plans).
@@ -327,24 +307,13 @@ export function SidebarTree({
 
                     return (
                       <div key={child.id} className="relative flex items-center">
-                        {/* Curved Connector: 12×30px box with start and bottom 1px border, 8px radius */}
-                        <div
-                          className={cn(
-                            "absolute start-[-4px] top-[-10px] w-[12px] h-[25px] border-s border-b rounded-es-[8px] pointer-events-none transition-colors",
-                            isChildRowActive
-                              ? "border-[var(--gold)]"
-                              : "border-[var(--line2)]"
-                          )}
-                          aria-hidden="true"
-                        />
-
                         {/* Child Link Row */}
                         <Link
                           href={child.href || "#"}
                           onClick={onNavigate}
                           aria-current={isChildRowActive ? "page" : undefined}
                           className={cn(
-                            "w-full flex items-center justify-between ps-3 pe-2 rounded-[6px] transition-colors cursor-pointer",
+                            "w-full flex items-center justify-between ps-3 pe-2 rounded-[8px] transition-colors cursor-pointer",
                             childHeight,
                             isChildRowActive
                               ? "text-[var(--gold)] font-semibold bg-[var(--s2)]"
@@ -352,7 +321,7 @@ export function SidebarTree({
                             "focus-visible:outline-2 focus-visible:outline-[var(--gold2)] focus-visible:outline-offset-1"
                           )}
                         >
-                          <span className="text-[12.5px] truncate">{tr(child.label)}</span>
+                          <span className="text-[13px] truncate">{tr(child.label)}</span>
                           {child.id === "onboarding" && <OnboardingNavBadge />}
                         </Link>
                       </div>
@@ -370,7 +339,7 @@ export function SidebarTree({
         {/* AI Replies Progress Meter (only real numbers; hidden until usage loads or when unlimited) */}
         {maxReplies > 0 && (
         <div className="bg-[var(--s2)] border border-[var(--line2)] rounded-[10px] p-2.5 space-y-1.5">
-          <div className="flex items-center justify-between text-[11px]">
+          <div className="flex items-center justify-between text-[12px]">
             <span className="text-[var(--t3)] font-medium">{tr("AI replies")}</span>
             <span className="font-mono tabular-nums text-[var(--t2)]">
               {usedReplies.toLocaleString()} / {maxReplies.toLocaleString()}
@@ -393,7 +362,7 @@ export function SidebarTree({
         <div className="flex items-center justify-between px-1 py-1">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="size-7 rounded-full bg-[var(--s3)] border border-[var(--line2)] flex items-center justify-center shrink-0">
-              <span className="text-[11px] font-semibold text-[var(--t1)] uppercase">
+              <span className="text-[12px] font-semibold text-[var(--t1)] uppercase">
                 {username ? username.slice(0, 2) : "WO"}
               </span>
             </div>
@@ -401,7 +370,7 @@ export function SidebarTree({
               <span className="text-[12.5px] font-medium text-[var(--t1)] truncate leading-tight">
                 {username}
               </span>
-              <span className="text-[10.5px] text-[var(--t3)] truncate leading-tight">
+              <span className="text-[12px] text-[var(--t3)] truncate leading-tight">
                 {planLabel ? trf("{plan} plan", { plan: planLabel }) : tr("No plan")}
               </span>
             </div>

@@ -138,7 +138,7 @@ export function AutomationTemplatesModal({
                   <h4 className="text-[13px] font-semibold text-[var(--t1)] group-hover:text-white transition-colors">
                     {tmpl.title}
                   </h4>
-                  <p className="text-[11.5px] text-[var(--t3)] mt-0.5">
+                  <p className="text-[12px] text-[var(--t3)] mt-0.5">
                     {tmpl.description}
                   </p>
                 </div>
@@ -147,7 +147,7 @@ export function AutomationTemplatesModal({
               <Button
                 variant="secondary"
                 size="sm"
-                className="h-[28px] px-2.5 text-[11.5px] font-medium gap-1 shrink-0"
+                className="h-[28px] px-2.5 text-[12px] font-medium gap-1 shrink-0"
               >
                 <span>{tr("Use template")}</span>
                 <ArrowRight className="w-3 h-3 text-[var(--t3)]" />

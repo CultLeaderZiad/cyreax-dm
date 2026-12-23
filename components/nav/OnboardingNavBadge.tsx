@@ -9,7 +9,7 @@ export function OnboardingNavBadge() {
   const count = Number(data?.count || 0)
   if (!count) return null
   return (
-    <span aria-label={`${count} waiting`} className="ms-2 inline-flex min-w-[18px] items-center justify-center rounded-full bg-[var(--gold)] px-1.5 text-[10.5px] font-bold leading-[18px] text-black">
+    <span aria-label={`${count} waiting`} className="ms-2 inline-flex min-w-[18px] items-center justify-center rounded-full bg-[var(--gold)] px-1.5 text-[12px] font-bold leading-[18px] text-black">
       {count > 99 ? "99+" : count}
     </span>
   )

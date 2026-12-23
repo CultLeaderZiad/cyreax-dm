@@ -142,7 +142,7 @@ export function TopBar({
         ) : pathname === "/dashboard/billing" ? (
           <div className="flex items-center gap-3">
             {/* Currency Segmented Control */}
-            <div className="flex items-center p-0.5 rounded-[6px] bg-[var(--s2)] border border-[var(--line)] text-[11px] font-mono">
+            <div className="flex items-center p-0.5 rounded-[6px] bg-[var(--s2)] border border-[var(--line)] text-[12px] font-mono">
               {(["EGP", "SAR", "USD"] as const).map((curr) => (
                 <button
                   key={curr}

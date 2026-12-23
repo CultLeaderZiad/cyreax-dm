@@ -225,7 +225,7 @@ export function KnowledgePanel({
             <h3 className="text-[13.5px] font-semibold text-[var(--t1)] tracking-tight">
               {tr("Knowledge")}
             </h3>
-            <span className="font-mono text-[10.5px] px-1.5 py-0.5 rounded-[4px] bg-[var(--s2)] text-[var(--t2)] border border-[var(--line)] leading-none">
+            <span className="font-mono text-[12px] px-1.5 py-0.5 rounded-[4px] bg-[var(--s2)] text-[var(--t2)] border border-[var(--line)] leading-none">
               {sources.length} sources
             </span>
           </div>
@@ -237,7 +237,7 @@ export function KnowledgePanel({
               if (onAddSource) onAddSource()
               else fileInputRef.current?.click()
             }}
-            className="h-[26px] px-2 text-[11px] font-medium gap-1"
+            className="h-[26px] px-2 text-[12px] font-medium gap-1"
           >
             <Plus className="w-3 h-3 text-[var(--t3)]" />
             <span>+ Add</span>
@@ -248,8 +248,8 @@ export function KnowledgePanel({
         <div className="space-y-2">
           {sources.length === 0 ? (
             <div className="py-4 text-center text-xs text-[var(--t3)] rounded-lg border border-dashed border-[var(--line)] bg-[var(--s2)]/40 p-3">
-              <p className="text-[11.5px] text-[var(--t2)] font-medium">{tr("No knowledge documents yet")}</p>
-              <p className="text-[10.5px] text-[var(--t3)]">{tr("Upload PDFs, catalogs, or policy files below")}</p>
+              <p className="text-[12px] text-[var(--t2)] font-medium">{tr("No knowledge documents yet")}</p>
+              <p className="text-[12px] text-[var(--t3)]">{tr("Upload PDFs, catalogs, or policy files below")}</p>
             </div>
           ) : (
             sources.map((src) => {
@@ -270,7 +270,7 @@ export function KnowledgePanel({
                     {src.pill ? (
                       src.pill
                     ) : (
-                      <span className="font-mono text-[11px] text-[var(--t3)]">
+                      <span className="font-mono text-[12px] text-[var(--t3)]">
                         {src.statusText}
                       </span>
                     )}
@@ -305,7 +305,7 @@ export function KnowledgePanel({
           <p className="text-[12px] font-medium text-[var(--t1)]">
             {tr("Drop PDFs, price lists or chat exports")}
           </p>
-          <p className="text-[10.5px] text-[var(--t3)] font-mono">
+          <p className="text-[12px] text-[var(--t3)] font-mono">
             {tr("Arabic and English · up to 20 MB")}
           </p>
         </div>
@@ -357,7 +357,7 @@ export function KnowledgePanel({
                 <div className="py-8 text-center text-xs text-[var(--t3)] rounded-lg border border-dashed border-[var(--line)] bg-[var(--s2)]/30 p-6 my-2">
                   <div className="w-8 h-8 rounded-full bg-[var(--gold)]/10 text-[var(--gold)] flex items-center justify-center mx-auto mb-2 font-mono text-xs">?</div>
                   <p className="font-semibold text-[var(--t1)] mb-1 text-[13px]">{tr("No Q&A entries yet")}</p>
-                  <p className="text-[11.5px] text-[var(--t3)] max-w-sm mx-auto mb-3.5 leading-relaxed">
+                  <p className="text-[12px] text-[var(--t3)] max-w-sm mx-auto mb-3.5 leading-relaxed">
                     {tr("Add customer questions and your approved answers. The AI agent will respond to customer inquiries across all channels using this exact knowledge.")}
                   </p>
                   <Button
@@ -379,7 +379,7 @@ export function KnowledgePanel({
                 >
                   <div className="space-y-1.5 min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--s3)] text-[var(--t3)] border border-[var(--line)]">
+                      <span className="font-mono text-[12px] px-1.5 py-0.5 rounded bg-[var(--s3)] text-[var(--t3)] border border-[var(--line)]">
                         {qa.category}
                       </span>
                       <h4
@@ -437,7 +437,7 @@ export function KnowledgePanel({
           {editingQa && (
             <div className="space-y-3 py-2">
               <div>
-                <label className="text-[11.5px] text-[var(--t2)] font-medium block mb-1">
+                <label className="text-[12px] text-[var(--t2)] font-medium block mb-1">
                   {tr("Category")}
                 </label>
                 <input
@@ -450,7 +450,7 @@ export function KnowledgePanel({
               </div>
 
               <div>
-                <label className="text-[11.5px] text-[var(--t2)] font-medium block mb-1">
+                <label className="text-[12px] text-[var(--t2)] font-medium block mb-1">
                   {tr("Question")}
                 </label>
                 <input
@@ -464,7 +464,7 @@ export function KnowledgePanel({
               </div>
 
               <div>
-                <label className="text-[11.5px] text-[var(--t2)] font-medium block mb-1">
+                <label className="text-[12px] text-[var(--t2)] font-medium block mb-1">
                   {tr("Answer")}
                 </label>
                 <textarea
@@ -515,7 +515,7 @@ export function KnowledgePanel({
 
           <div className="space-y-3 py-2">
             <div>
-              <label className="text-[11.5px] text-[var(--t2)] font-medium block mb-1">
+              <label className="text-[12px] text-[var(--t2)] font-medium block mb-1">
                 {tr("Category")}
               </label>
               <input
@@ -527,7 +527,7 @@ export function KnowledgePanel({
             </div>
 
             <div>
-              <label className="text-[11.5px] text-[var(--t2)] font-medium block mb-1">
+              <label className="text-[12px] text-[var(--t2)] font-medium block mb-1">
                 {tr("Customer Question")}
               </label>
               <input
@@ -540,7 +540,7 @@ export function KnowledgePanel({
             </div>
 
             <div>
-              <label className="text-[11.5px] text-[var(--t2)] font-medium block mb-1">
+              <label className="text-[12px] text-[var(--t2)] font-medium block mb-1">
                 {tr("Agent Response")}
               </label>
               <textarea

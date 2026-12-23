@@ -85,7 +85,7 @@ export function PaymentMethodCard(_props: PaymentMethodCardProps) {
               {m === "wallet" ? <Wallet className="w-4 h-4 text-[var(--gold)]" /> : <Smartphone className="w-4 h-4 text-[var(--gold)]" />}
               {m === "wallet" ? "Any e-wallet" : "InstaPay"}
             </span>
-            <span className="text-[10px] text-[var(--t3)] font-mono">
+            <span className="text-[12px] text-[var(--t3)] font-mono">
               {m === "wallet" ? "Vodafone · Etisalat · Orange · WE" : "Any Egyptian bank app"}
             </span>
           </button>
@@ -98,7 +98,7 @@ export function PaymentMethodCard(_props: PaymentMethodCardProps) {
         </p>
       ) : (
       <div className="rounded-xl border border-[var(--line)] bg-[var(--s2)] p-4 space-y-3">
-        <span className="text-[10.5px] text-[var(--t3)] font-mono block">
+        <span className="text-[12px] text-[var(--t3)] font-mono block">
           {activeMethod === "wallet" ? "Send to e-wallet number" : "Send to InstaPay number"}
         </span>
         <div className="flex items-center justify-between gap-3" dir="ltr">
@@ -106,11 +106,11 @@ export function PaymentMethodCard(_props: PaymentMethodCardProps) {
             <p className="font-mono text-[20px] font-bold tracking-wider text-[var(--gold2)] select-all">
               {current?.local || "…"}
             </p>
-            <p className="font-mono text-[11px] text-[var(--t3)] select-all">{current?.international || ""}</p>
+            <p className="font-mono text-[12px] text-[var(--t3)] select-all">{current?.international || ""}</p>
           </div>
           <CopyButton value={current?.local || ""} label={activeMethod === "wallet" ? "wallet number" : "InstaPay number"} />
         </div>
-        <ol className="list-decimal ps-5 space-y-1 text-[11.5px] text-[var(--t2)]">
+        <ol className="list-decimal ps-5 space-y-1 text-[12px] text-[var(--t2)]">
           {STEPS[activeMethod].map((step) => (
             <li key={step}>{step}</li>
           ))}
@@ -121,7 +121,7 @@ export function PaymentMethodCard(_props: PaymentMethodCardProps) {
         >
           Choose plan &amp; upload proof <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
         </Link>
-        <p className="text-[10.5px] text-[var(--t3)]">
+        <p className="text-[12px] text-[var(--t3)]">
           {tr("Your plan activates after an admin reviews the transfer, usually within 24 hours.")}
         </p>
       </div>

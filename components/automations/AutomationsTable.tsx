@@ -46,7 +46,7 @@ export function AutomationsTable({
       <div className="overflow-x-auto">
         <table className="w-full text-start text-[12px] border-collapse select-none">
           <thead className="sticky top-0 z-10 bg-[var(--s1)]">
-            <tr className="border-b border-[var(--line)] bg-[var(--s2)]/70 font-mono text-[10.5px] uppercase tracking-wider text-[var(--t3)]">
+            <tr className="border-b border-[var(--line)] bg-[var(--s2)]/70 font-mono text-[12px] uppercase tracking-wider text-[var(--t3)]">
               <th className="py-2.5 px-4 font-medium">{tr("Automation")}</th>
               <th className="py-2.5 px-3 font-medium">{tr("Channel")}</th>
               <th className="py-2.5 px-3 font-medium text-end">{tr("Runs 7d")}</th>
@@ -97,7 +97,7 @@ export function AutomationsTable({
                       <span className="font-semibold text-[13px] text-[var(--t1)] group-hover:text-white transition-colors">
                         {rule.name}
                       </span>
-                      <div className="flex items-center gap-1.5 text-[11px] text-[var(--t3)] flex-wrap">
+                      <div className="flex items-center gap-1.5 text-[12px] text-[var(--t3)] flex-wrap">
                         {(
                           <>
                             {rule.platform === "telegram" || rule.platform === "webchat" ? (
@@ -127,7 +127,7 @@ export function AutomationsTable({
                                 : "Story mention"}
                             </span>
                             {keywords.map((kw, i) => (
-                              <Tag key={i} className="text-[10.5px]" dir="auto">
+                              <Tag key={i} className="text-[12px]" dir="auto">
                                 {kw}
                               </Tag>
                             ))}
@@ -145,7 +145,7 @@ export function AutomationsTable({
                   </td>
 
                   {/* Runs 7d column */}
-                  <td className="py-3 px-3 text-end font-mono text-[11.5px] text-[var(--t2)] tabular-nums">
+                  <td className="py-3 px-3 text-end font-mono text-[12px] text-[var(--t2)] tabular-nums">
                     {runsCount}
                   </td>
 

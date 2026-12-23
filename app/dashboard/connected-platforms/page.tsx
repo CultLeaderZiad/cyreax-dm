@@ -82,7 +82,7 @@ function ChannelsPageContent() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-52px)] bg-[var(--bg)] text-[var(--t1)] flex flex-col select-none">
+    <div className="min-h-[calc(100vh-var(--shell-top,52px))] bg-[var(--bg)] text-[var(--t1)] flex flex-col select-none">
       {/* Main Content */}
       <div className="flex-1 p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6 overflow-y-auto scrollbar-thin scrollbar-thumb-[var(--line2)]">
         {/* Header */}
@@ -127,7 +127,7 @@ function ChannelsPageContent() {
               <h4 className="text-[12.5px] font-semibold text-[var(--t1)] truncate">
                 {tr("Let the client connect it")}
               </h4>
-              <p className="text-[11.5px] text-[var(--t3)]">
+              <p className="text-[12px] text-[var(--t3)]">
                 {tr("Send your client a secure link. They log in to Meta themselves; no passwords shared with your team. Link expires in 72h.")}
               </p>
             </div>
@@ -137,7 +137,7 @@ function ChannelsPageContent() {
             variant="secondary"
             size="sm"
             onClick={handleCopyClientLink}
-            className="h-[28px] px-3 text-[11.5px] font-medium gap-1.5 shrink-0"
+            className="h-[28px] px-3 text-[12px] font-medium gap-1.5 shrink-0"
           >
             {copiedLink ? (
               <Check className="w-3.5 h-3.5 text-[var(--green)]" />
@@ -158,7 +158,7 @@ function ChannelsPageContent() {
               <h4 className="text-[12.5px] font-semibold text-[var(--t1)] truncate">
                 {tr("Webhook health")}
               </h4>
-              <p className="text-[11.5px] text-[var(--t3)]">
+              <p className="text-[12px] text-[var(--t3)]">
                 {tr("Signatures verified on all channels · Active token verification and realtime webhook delivery")}
               </p>
             </div>
@@ -168,7 +168,7 @@ function ChannelsPageContent() {
             <Button
               variant="secondary"
               size="sm"
-              className="h-[28px] px-3 text-[11.5px] font-medium gap-1 shrink-0"
+              className="h-[28px] px-3 text-[12px] font-medium gap-1 shrink-0"
             >
               <span>{tr("Event log")}</span>
               <ArrowRight className="w-3 h-3 text-[var(--t3)]" />
@@ -184,7 +184,7 @@ export default function ConnectedPlatformsPage() {
   return (
     <Suspense
       fallback={
-        <div className="h-[calc(100vh-52px)] flex items-center justify-center bg-[var(--bg)]">
+        <div className="h-[calc(100vh-var(--shell-top,52px))] flex items-center justify-center bg-[var(--bg)]">
           <Loader2 className="w-7 h-7 text-[var(--t3)] animate-spin" />
         </div>
       }

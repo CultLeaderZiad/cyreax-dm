@@ -37,7 +37,7 @@ function MeterItem({
 
   return (
     <div className="space-y-1.5">
-      <p className="text-[11.5px] text-[var(--t3)] font-normal leading-none">{label}</p>
+      <p className="text-[12px] text-[var(--t3)] font-normal leading-none">{label}</p>
       <div className="flex items-baseline gap-1">
         <span className="text-[22px] font-bold font-mono text-[var(--t1)] tabular-nums leading-none">
           {formattedUsed}
@@ -136,7 +136,7 @@ export function PlanCard({
           </p>
         </div>
 
-        <span className="px-2 py-0.5 rounded-[6px] bg-[var(--goldbg)] border border-[var(--goldline)] text-[11px] font-semibold text-[var(--gold)] shrink-0 capitalize">
+        <span className="px-2 py-0.5 rounded-[6px] bg-[var(--goldbg)] border border-[var(--goldline)] text-[12px] font-semibold text-[var(--gold)] shrink-0 capitalize">
           {displayStatus}
         </span>
       </div>

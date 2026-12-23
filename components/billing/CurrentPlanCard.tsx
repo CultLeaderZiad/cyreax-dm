@@ -120,7 +120,7 @@ export function CurrentPlanCard({
               </Pill>
             )}
           </div>
-          <span className="font-mono text-[11px] text-[var(--t3)]">
+          <span className="font-mono text-[12px] text-[var(--t3)]">
             <bdi>{renewsText}</bdi>
           </span>
         </div>
@@ -143,9 +143,9 @@ export function CurrentPlanCard({
                 const over = !unlimited && m.limit > 0 && m.used > m.limit
                 return (
                   <div key={m.metric} className="space-y-1">
-                    <div className="flex items-center justify-between text-[11.5px]">
+                    <div className="flex items-center justify-between text-[12px]">
                       <span className="text-[var(--t2)] font-medium">{METRIC_LABEL[m.metric] || m.metric}</span>
-                      <span className="font-mono text-[11px] tabular-nums text-[var(--t1)]">
+                      <span className="font-mono text-[12px] tabular-nums text-[var(--t1)]">
                         <bdi>
                           {new Intl.NumberFormat("en-US").format(m.used)} / {unlimited ? "∞" : new Intl.NumberFormat("en-US").format(m.limit)}
                         </bdi>
@@ -166,7 +166,7 @@ export function CurrentPlanCard({
         )}
 
         {paymentProvider && (
-          <div className="flex items-center justify-between text-[11.5px]">
+          <div className="flex items-center justify-between text-[12px]">
             <span className="text-[var(--t3)]">{tr("Paid with")}</span>
             <span className="text-[var(--t1)] font-medium">
               {paymentProvider === "whop" ? "Card" : "E-wallet / InstaPay"}
@@ -174,13 +174,13 @@ export function CurrentPlanCard({
           </div>
         )}
         {paymentProvider === "whop" && cancelAtPeriodEnd && (
-          <p className="text-[11.5px] text-[var(--amber)]">
+          <p className="text-[12px] text-[var(--amber)]">
             Set to cancel{periodEndLabel ? ` on ${periodEndLabel}` : " at the end of the period"}. Use Manage subscription to keep it.
           </p>
         )}
 
         {priceText && (
-          <div className="pt-2 border-t border-[var(--line)] flex items-center justify-between text-[11.5px]">
+          <div className="pt-2 border-t border-[var(--line)] flex items-center justify-between text-[12px]">
             <span className="text-[var(--t3)]">{tr("Plan price")}</span>
             <span className="font-mono font-medium text-[var(--gold2)] tabular-nums">
               <bdi>{priceText}</bdi>
@@ -203,7 +203,7 @@ export function CurrentPlanCard({
                 else toast.info(tr("Select a plan below to upgrade or modify your subscription"))
               })
             }
-            className="h-[28px] px-3 text-[11.5px] font-medium"
+            className="h-[28px] px-3 text-[12px] font-medium"
           >
             {tr("Change plan")}
           </Button>
@@ -216,7 +216,7 @@ export function CurrentPlanCard({
             href={manageUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[11.5px] font-medium text-[var(--gold2)] hover:underline"
+            className="text-[12px] font-medium text-[var(--gold2)] hover:underline"
           >
             {tr("Manage subscription")}
           </a>
@@ -224,7 +224,7 @@ export function CurrentPlanCard({
           <button
             type="button"
             onClick={() => setCancelOpen(true)}
-            className="text-[11.5px] text-[var(--t3)] hover:text-[var(--red)] transition-colors cursor-pointer"
+            className="text-[12px] text-[var(--t3)] hover:text-[var(--red)] transition-colors cursor-pointer"
           >
             {tr("Cancel subscription")}
           </button>

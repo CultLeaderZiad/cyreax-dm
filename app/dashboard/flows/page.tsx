@@ -132,7 +132,7 @@ export default function FlowsPage() {
   })
 
   return (
-    <div className="min-h-[calc(100vh-52px)] bg-[var(--bg)] text-[var(--t1)] flex flex-col select-none">
+    <div className="min-h-[calc(100vh-var(--shell-top,52px))] bg-[var(--bg)] text-[var(--t1)] flex flex-col select-none">
       <div className="flex-1 p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6 overflow-y-auto scrollbar-thin scrollbar-thumb-[var(--line2)]">
         {/* Top Header */}
         <div className="flex items-center justify-between flex-wrap gap-4 pt-1">
@@ -182,9 +182,9 @@ export default function FlowsPage() {
               key={idx}
               className="p-3.5 rounded-xl border border-[var(--line)] bg-[var(--s1)] space-y-1"
             >
-              <span className="text-[11.5px] text-[var(--t3)] font-medium">{stat.label}</span>
+              <span className="text-[12px] text-[var(--t3)] font-medium">{stat.label}</span>
               <div className="text-[20px] font-bold text-[var(--t1)] tabular-nums">{stat.value}</div>
-              <span className="text-[10.5px] text-[var(--gold)] font-medium block">{stat.change}</span>
+              <span className="text-[12px] text-[var(--gold)] font-medium block">{stat.change}</span>
             </div>
           ))}
         </div>
@@ -277,7 +277,7 @@ export default function FlowsPage() {
                         size="sm"
                       />
                     </div>
-                    <div className="flex items-center gap-2 mt-1 text-[11px] text-[var(--t3)]">
+                    <div className="flex items-center gap-2 mt-1 text-[12px] text-[var(--t3)]">
                       <span>Trigger: {TRIGGER_LABELS[String(flow.trigger?.type)] || "Not set"}</span>
                       <span>·</span>
                       <span>
@@ -322,10 +322,10 @@ export default function FlowsPage() {
                     <h4 className="text-xs font-semibold text-[var(--t1)]">{tmpl.name}</h4>
                     <ChannelBadge channel={tmpl.channel} size="sm" />
                   </div>
-                  <p className="text-[11.5px] text-[var(--t3)] leading-relaxed">{tmpl.description}</p>
+                  <p className="text-[12px] text-[var(--t3)] leading-relaxed">{tmpl.description}</p>
                 </div>
                 <div className="flex items-center justify-between pt-2 border-t border-[var(--line)]">
-                  <span className="text-[10.5px] text-[var(--t4)] font-mono">{tmpl.trigger}</span>
+                  <span className="text-[12px] text-[var(--t4)] font-mono">{tmpl.trigger}</span>
                   <Button
                     variant="ghost"
                     size="sm"

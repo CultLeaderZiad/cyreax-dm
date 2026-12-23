@@ -40,7 +40,7 @@ export function EmptyState({
     >
       {badge && (
         <div className="mb-3">
-          <span className="inline-flex items-center gap-1 rounded-full border border-[var(--line2)] bg-[var(--s2)] px-2.5 py-0.5 font-mono text-[10.5px] font-medium text-[var(--t2)]">
+          <span className="inline-flex items-center gap-1 rounded-full border border-[var(--line2)] bg-[var(--s2)] px-2.5 py-0.5 font-mono text-[12px] font-medium text-[var(--t2)]">
             {badge}
           </span>
         </div>

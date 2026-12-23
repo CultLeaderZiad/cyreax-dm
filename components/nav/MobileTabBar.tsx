@@ -136,12 +136,12 @@ export function MobileTabBar({
               <div className="relative">
                 <Icon className="size-[20px]" />
                 {tab.id === "inbox" && typeof tab.badge === "number" && tab.badge > 0 && (
-                  <span className="absolute -top-1 -end-2 size-4 rounded-full bg-[var(--gold)] text-black text-[9.5px] font-bold flex items-center justify-center tabular-nums">
+                  <span className="absolute -top-1 -end-2 size-4 rounded-full bg-[var(--gold)] text-black text-[12px] font-bold flex items-center justify-center tabular-nums">
                     {tab.badge > 99 ? "99+" : tab.badge}
                   </span>
                 )}
               </div>
-              <span className="text-[10px] font-medium leading-none">{tr(tab.label)}</span>
+              <span className="text-[12px] font-medium leading-none">{tr(tab.label)}</span>
             </Link>
           )
         })}
@@ -162,7 +162,7 @@ export function MobileTabBar({
             />
           )}
           <MoreHorizontal className="size-[20px]" />
-          <span className="text-[10px] font-medium leading-none">{tr("More")}</span>
+          <span className="text-[12px] font-medium leading-none">{tr("More")}</span>
         </button>
       </nav>
 
@@ -173,14 +173,14 @@ export function MobileTabBar({
           <Dialog.Content className="fixed bottom-0 inset-x-0 z-50 max-h-[85vh] bg-[var(--s1)] border-t border-[var(--line)] rounded-t-[24px] p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] overflow-y-auto animate-in slide-in-from-bottom duration-140 focus:outline-none">
             <div className="flex items-center justify-between pb-3 mb-2 border-b border-[var(--line)]">
               <div className="flex items-center gap-2.5">
-                <div className="size-8 rounded-full bg-[var(--s3)] border border-[var(--line2)] flex items-center justify-center text-[11.5px] font-semibold text-[var(--t1)]">
+                <div className="size-8 rounded-full bg-[var(--s3)] border border-[var(--line2)] flex items-center justify-center text-[12px] font-semibold text-[var(--t1)]">
                   {username ? username.slice(0, 2).toUpperCase() : "WO"}
                 </div>
                 <div>
                   <h3 className="text-[13.5px] font-semibold text-[var(--t1)] leading-tight">
                     {username}
                   </h3>
-                  <p className="text-[11px] text-[var(--t3)] leading-tight">{plan} plan</p>
+                  <p className="text-[12px] text-[var(--t3)] leading-tight">{plan} plan</p>
                 </div>
               </div>
               <Dialog.Close asChild>

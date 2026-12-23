@@ -198,7 +198,7 @@ export function AnalyticsDashboardView() {
                         </div>
                         <div className="flex items-center gap-3">
                             {themesLastAnalyzed && (
-                                <span className="text-[10.5px] text-[var(--t3)] font-mono">
+                                <span className="text-[12px] text-[var(--t3)] font-mono">
                                     Updated {timeAgo(themesLastAnalyzed)}
                                 </span>
                             )}
@@ -207,7 +207,7 @@ export function AnalyticsDashboardView() {
                                 size="sm"
                                 onClick={handleRefreshThemes}
                                 disabled={themesRefreshing}
-                                className="h-[26px] px-2.5 text-[11px] gap-1"
+                                className="h-[26px] px-2.5 text-[12px] gap-1"
                             >
                                 <RefreshCw className={`w-3 h-3 ${themesRefreshing ? "animate-spin" : ""}`} />
                                 <span>{tr("Refresh")}</span>
@@ -222,7 +222,7 @@ export function AnalyticsDashboardView() {
                     ) : themes.length === 0 ? (
                         <div className="text-center py-6 border border-dashed border-[var(--line2)] rounded-lg">
                             <p className="text-xs text-[var(--t3)]">{tr("Not enough comments analyzed yet to detect themes.")}</p>
-                            <p className="text-[11px] text-[var(--t4)] mt-0.5">{tr("Themes cluster automatically as people comment on your automated posts.")}</p>
+                            <p className="text-[12px] text-[var(--t4)] mt-0.5">{tr("Themes cluster automatically as people comment on your automated posts.")}</p>
                         </div>
                     ) : (
                         <div className="grid gap-3 sm:grid-cols-2">
@@ -231,19 +231,19 @@ export function AnalyticsDashboardView() {
                                     <div>
                                         <div className="flex items-start justify-between gap-2 mb-1">
                                             <h4 className="text-[13px] font-semibold text-[var(--t1)]">{t.theme}</h4>
-                                            <span className="text-[10px] font-mono bg-[var(--s3)] text-[var(--t3)] border border-[var(--line)] px-2 py-0.5 rounded shrink-0">
+                                            <span className="text-[12px] font-mono bg-[var(--s3)] text-[var(--t3)] border border-[var(--line)] px-2 py-0.5 rounded shrink-0">
                                                 {t.count} comments
                                             </span>
                                         </div>
                                         {t.examples && (
-                                            <p className="text-[11.5px] text-[var(--t3)] italic mb-2 line-clamp-2">
+                                            <p className="text-[12px] text-[var(--t3)] italic mb-2 line-clamp-2">
                                                 &ldquo;{t.examples.split(",")[0].replace(/^"|"$/g, "")}&rdquo;
                                             </p>
                                         )}
                                         {t.keywords && (
                                             <div className="flex flex-wrap gap-1 mb-3">
                                                 {t.keywords.split(",").slice(0, 4).map((kw: string) => (
-                                                    <span key={kw} className="text-[10px] font-mono bg-[var(--goldbg)] text-[var(--gold2)] border border-[var(--goldline)] px-1.5 py-0.5 rounded">
+                                                    <span key={kw} className="text-[12px] font-mono bg-[var(--goldbg)] text-[var(--gold2)] border border-[var(--goldline)] px-1.5 py-0.5 rounded">
                                                         #{kw.trim()}
                                                     </span>
                                                 ))}
@@ -254,7 +254,7 @@ export function AnalyticsDashboardView() {
                                         variant="secondary"
                                         size="sm"
                                         onClick={() => handleTurnThemeIntoAutomation(t)}
-                                        className="h-[28px] text-[11px] gap-1 font-medium w-full"
+                                        className="h-[28px] text-[12px] gap-1 font-medium w-full"
                                     >
                                         <Zap className="w-3 h-3 text-[var(--gold)]" />
                                         <span>{tr("Turn into automation")}</span>
@@ -274,7 +274,7 @@ export function AnalyticsDashboardView() {
                         </div>
                         <div className="flex items-center gap-3">
                             {faqsLastAnalyzed && (
-                                <span className="text-[10.5px] text-[var(--t3)] font-mono">
+                                <span className="text-[12px] text-[var(--t3)] font-mono">
                                     Updated {timeAgo(faqsLastAnalyzed)}
                                 </span>
                             )}
@@ -283,7 +283,7 @@ export function AnalyticsDashboardView() {
                                 size="sm"
                                 onClick={handleRefreshFaqs}
                                 disabled={faqsRefreshing}
-                                className="h-[26px] px-2.5 text-[11px] gap-1"
+                                className="h-[26px] px-2.5 text-[12px] gap-1"
                             >
                                 <RefreshCw className={`w-3 h-3 ${faqsRefreshing ? "animate-spin" : ""}`} />
                                 <span>{tr("Refresh")}</span>
@@ -298,7 +298,7 @@ export function AnalyticsDashboardView() {
                     ) : faqs.length === 0 ? (
                         <div className="text-center py-6 border border-dashed border-[var(--line2)] rounded-lg">
                             <p className="text-xs text-[var(--t3)]">{tr("No repeated questions detected yet in your inbox.")}</p>
-                            <p className="text-[11px] text-[var(--t4)] mt-0.5">{tr("When users ask similar questions in DMs, AI suggests instant auto-responses here.")}</p>
+                            <p className="text-[12px] text-[var(--t4)] mt-0.5">{tr("When users ask similar questions in DMs, AI suggests instant auto-responses here.")}</p>
                         </div>
                     ) : (
                         <div className="grid gap-3">
@@ -307,7 +307,7 @@ export function AnalyticsDashboardView() {
                                     <div className="space-y-1 min-w-0">
                                         <div className="flex items-center gap-2 flex-wrap">
                                             <h4 className="text-[13px] font-semibold text-[var(--t1)]">{faq.question}</h4>
-                                            <span className="text-[10px] font-mono bg-[var(--s3)] text-[var(--t3)] border border-[var(--line)] px-2 py-0.5 rounded shrink-0">
+                                            <span className="text-[12px] font-mono bg-[var(--s3)] text-[var(--t3)] border border-[var(--line)] px-2 py-0.5 rounded shrink-0">
                                                 Asked {faq.count}x
                                             </span>
                                         </div>
@@ -321,7 +321,7 @@ export function AnalyticsDashboardView() {
                                             variant="secondary"
                                             size="sm"
                                             onClick={() => handleTurnFaqIntoAutomation(faq)}
-                                            className="h-[28px] text-[11px] gap-1 font-medium"
+                                            className="h-[28px] text-[12px] gap-1 font-medium"
                                         >
                                             <Zap className="w-3 h-3 text-[var(--gold)]" />
                                             <span>{tr("Create auto-reply")}</span>
@@ -370,7 +370,7 @@ export function AnalyticsDashboardView() {
 
                                 return (
                                     <div key={stage.key} className="space-y-1">
-                                        <div className="flex justify-between text-[11.5px]">
+                                        <div className="flex justify-between text-[12px]">
                                             <span className="text-[var(--t3)] font-medium">{stage.label}</span>
                                             <span className="font-mono text-[var(--t1)] font-semibold">{count}</span>
                                         </div>
@@ -389,7 +389,7 @@ export function AnalyticsDashboardView() {
                     )}
                     {Array.isArray(funnelData?.series) && funnelData.series.some((day: { sent: number; inbound: number; linkClicks: number }) => day.sent || day.inbound || day.linkClicks) && (
                         <div className="mt-4 pt-3 border-t border-[var(--line)] space-y-1.5">
-                            <p className="text-[10.5px] uppercase tracking-wider text-[var(--t3)] font-mono">{tr("Last 14 days")}</p>
+                            <p className="text-[12px] uppercase tracking-wider text-[var(--t3)] font-mono">{tr("Last 14 days")}</p>
                             {funnelData.series.filter((day: { sent: number; inbound: number; linkClicks: number }) => day.sent || day.inbound || day.linkClicks).map((day: { date: string; sent: number; inbound: number; linkClicks: number }) => (
                                 <div key={day.date} className="flex items-center justify-between text-xs font-mono text-[var(--t3)]">
                                     <span>{day.date}</span>

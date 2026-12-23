@@ -186,7 +186,7 @@ export function AiAgentCards({
                     )}
                   </div>
 
-                  <div className="flex items-center gap-2 flex-wrap text-[11.5px] text-[var(--t3)]">
+                  <div className="flex items-center gap-2 flex-wrap text-[12px] text-[var(--t3)]">
                     {/* Channel badges */}
                     <div className="flex items-center gap-1">
                       {agent.channels.map((ch) => (
@@ -227,7 +227,7 @@ export function AiAgentCards({
                     <div className="font-mono text-[13px] font-semibold text-[var(--t1)] tabular-nums">
                       {m.value}
                     </div>
-                    <div className="text-[10.5px] text-[var(--t3)] font-mono">
+                    <div className="text-[12px] text-[var(--t3)] font-mono">
                       {m.label}
                     </div>
                   </div>
@@ -252,7 +252,7 @@ export function AiAgentCards({
 
           <div className="space-y-3 py-2">
             <div>
-              <label className="text-[11.5px] text-[var(--t2)] font-medium block mb-1">
+              <label className="text-[12px] text-[var(--t2)] font-medium block mb-1">
                 {tr("Agent name")}
               </label>
               <input
@@ -263,7 +263,7 @@ export function AiAgentCards({
             </div>
 
             <div>
-              <label className="text-[11.5px] text-[var(--t2)] font-medium block mb-1">
+              <label className="text-[12px] text-[var(--t2)] font-medium block mb-1">
                 {tr("Handoff and scope instructions")}
               </label>
               <textarea

@@ -291,7 +291,7 @@ export function MobileInboxView({
 
                   {/* Right: Timestamp + Unread Blue Dot */}
                   <div className="flex flex-col items-end justify-center gap-1.5 shrink-0 ps-2">
-                    <span className="font-mono text-[11px] text-[var(--t3)] tabular-nums leading-none">
+                    <span className="font-mono text-[12px] text-[var(--t3)] tabular-nums leading-none">
                       {timeAgo}
                     </span>
                     {isUnread ? (

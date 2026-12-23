@@ -83,7 +83,7 @@ export function WhiteLabelSettingsSection() {
             <h3 className="text-[13px] font-semibold text-[var(--t1)]">
               {tr("Branding")}
             </h3>
-            <p className="text-[11.5px] text-[var(--t3)] leading-relaxed">
+            <p className="text-[12px] text-[var(--t3)] leading-relaxed">
               {tr("Custom domain, brand colors, reports sender, and agency asset settings.")}
             </p>
           </div>
@@ -94,7 +94,7 @@ export function WhiteLabelSettingsSection() {
               <div className="space-y-1.5">
                 <label
                   htmlFor="wl-custom-domain"
-                  className="text-[11.5px] text-[var(--t2)] font-medium block"
+                  className="text-[12px] text-[var(--t2)] font-medium block"
                 >
                   {tr("Custom domain")}
                 </label>
@@ -113,7 +113,7 @@ export function WhiteLabelSettingsSection() {
               {/* Logo & Brand color */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <span className="text-[11.5px] text-[var(--t2)] font-medium block">
+                  <span className="text-[12px] text-[var(--t2)] font-medium block">
                     {tr("Logo")}
                   </span>
                   <input
@@ -128,17 +128,17 @@ export function WhiteLabelSettingsSection() {
                       }
                     }}
                   />
-                  <div className="h-[34px] rounded-[6px] bg-[var(--s2)] border border-[var(--line2)] flex items-center justify-between px-2.5 text-[11.5px]">
+                  <div className="h-[34px] rounded-[6px] bg-[var(--s2)] border border-[var(--line2)] flex items-center justify-between px-2.5 text-[12px]">
                     <div className="flex items-center gap-1.5 truncate">
                       <Upload className="w-3.5 h-3.5 text-[var(--t3)] shrink-0" />
-                      <span className="text-[var(--t1)] font-mono text-[11px] truncate">
+                      <span className="text-[var(--t1)] font-mono text-[12px] truncate">
                         {logoName}
                       </span>
                     </div>
                     <button
                       type="button"
                       onClick={() => logoInputRef.current?.click()}
-                      className="text-[11px] text-[var(--t3)] hover:text-[var(--t1)] shrink-0 transition-colors cursor-pointer"
+                      className="text-[12px] text-[var(--t3)] hover:text-[var(--t1)] shrink-0 transition-colors cursor-pointer"
                     >
                       {tr("Replace")}
                     </button>
@@ -146,7 +146,7 @@ export function WhiteLabelSettingsSection() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <span className="text-[11.5px] text-[var(--t2)] font-medium block">
+                  <span className="text-[12px] text-[var(--t2)] font-medium block">
                     {tr("Brand color")}
                   </span>
                   <div
@@ -180,7 +180,7 @@ export function WhiteLabelSettingsSection() {
               <div className="space-y-1.5">
                 <label
                   htmlFor="wl-sender-email"
-                  className="text-[11.5px] text-[var(--t2)] font-medium block"
+                  className="text-[12px] text-[var(--t2)] font-medium block"
                 >
                   {tr("Sender email for reports")}
                 </label>
@@ -262,13 +262,13 @@ export function WhiteLabelSettingsSection() {
 
             {/* Portal preview */}
             <div className="space-y-1.5">
-              <span className="text-[11.5px] text-[var(--t3)] block">
+              <span className="text-[12px] text-[var(--t3)] block">
                 {tr("Client portal preview")}
               </span>
               <div className="rounded-[8px] bg-white text-neutral-900 border border-neutral-200 overflow-hidden shadow-xs p-3 space-y-2.5">
                 <div
                   data-keep-dark
-                  className="text-white text-[10px] font-semibold py-1 px-2 rounded-[3px] flex items-center justify-between"
+                  className="text-white text-[12px] font-semibold py-1 px-2 rounded-[3px] flex items-center justify-between"
                   style={{ backgroundColor: selectedColor === "#0B0B0D" ? "#0B2E24" : selectedColor }}
                 >
                   <span>{BRAND.name} · Client Portal</span>
@@ -309,7 +309,7 @@ export function WhiteLabelSettingsSection() {
                   </div>
                 </div>
 
-                <div className="pt-1 border-t border-neutral-100 flex items-center justify-between text-[9.5px]">
+                <div className="pt-1 border-t border-neutral-100 flex items-center justify-between text-[12px]">
                   <span className="text-neutral-600 truncate max-w-[130px]">
                     {tr("Approve a broadcast before it is sent")}
                   </span>

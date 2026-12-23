@@ -52,11 +52,11 @@ export function FlowCard({ data }: NodeProps) {
       <Handle type="target" position={Position.Top} className="!bg-slate-300 !w-2.5 !h-2.5 !border-white" />
       <div className="px-3.5 pt-3 pb-2.5">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.14em]" style={{ color: accent }}>
+          <span className="text-[12px] font-semibold uppercase tracking-[0.14em]" style={{ color: accent }}>
             {LABEL[kind] || kind}
           </span>
           {(runs > 0 || clicks > 0) && (
-            <span className="text-[10px] text-slate-400 tabular-nums">{runs} runs{clicks ? ` · ${clicks} clicks` : ""}</span>
+            <span className="text-[12px] text-slate-400 tabular-nums">{runs} runs{clicks ? ` · ${clicks} clicks` : ""}</span>
           )}
         </div>
         <p className="mt-1.5 text-[13px] leading-snug font-medium text-slate-800 line-clamp-3">{String(data.summary || "Configure this step")}</p>
@@ -65,7 +65,7 @@ export function FlowCard({ data }: NodeProps) {
             {actions.slice(0, 3).map((item, index) => {
               const row = item as { title?: string; payload?: string }
               return (
-                <div key={row.payload || index} className="flex items-center justify-between rounded-lg bg-slate-50 px-2 py-1 text-[11px] text-slate-600">
+                <div key={row.payload || index} className="flex items-center justify-between rounded-lg bg-slate-50 px-2 py-1 text-[12px] text-slate-600">
                   <span>{row.title}</span>
                   <Handle
                     type="source"

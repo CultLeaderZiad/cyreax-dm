@@ -57,7 +57,7 @@ export function TimelineStepper({
                   >
                     {s.label}
                   </p>
-                  <p className="text-[10.5px] text-[var(--t4)] font-mono">{s.sub}</p>
+                  <p className="text-[12px] text-[var(--t4)] font-mono">{s.sub}</p>
                 </div>
               </button>
               {i < STEPS.length - 1 && (

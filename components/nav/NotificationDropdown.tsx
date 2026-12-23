@@ -40,7 +40,7 @@ function formatRelativeTime(dateStr?: string, isAr?: boolean): string {
   return date.toLocaleDateString([], { month: "short", day: "numeric" })
 }
 
-export function NotificationDropdown() {
+export function NotificationDropdown({ placement = "up" }: { placement?: "up" | "down" }) {
   const router = useRouter()
   const { language } = useLanguage()
   const isAr = language === "ar"
@@ -130,7 +130,7 @@ export function NotificationDropdown() {
       >
         <Bell className="size-4" />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -end-1 min-w-[16px] h-4 px-1 rounded-full bg-[var(--gold)] text-black text-[10px] font-mono font-bold flex items-center justify-center tabular-nums leading-none shadow-xs pointer-events-none">
+          <span className="absolute -top-1 -end-1 min-w-[16px] h-4 px-1 rounded-full bg-[var(--gold)] text-black text-[12px] font-mono font-bold flex items-center justify-center tabular-nums leading-none shadow-xs pointer-events-none">
             {unreadCount > 99 ? "99+" : unreadCount}
           </span>
         )}
@@ -138,7 +138,7 @@ export function NotificationDropdown() {
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="absolute end-0 bottom-full mb-2 w-[320px] max-w-[calc(100vw-2rem)] rounded-[16px] border border-[var(--line)] bg-[var(--s1)] shadow-[0_20px_40px_rgba(0,0,0,0.6)] text-[var(--t1)] p-2 z-50 select-none animate-in fade-in-50 zoom-in-95 duration-120">
+        <div className={`absolute end-0 ${placement === "up" ? "bottom-full mb-2" : "top-full mt-2"} w-[320px] max-w-[calc(100vw-2rem)] rounded-[16px] border border-[var(--line)] bg-[var(--s1)] shadow-[0_20px_40px_rgba(0,0,0,0.6)] text-[var(--t1)] p-2 z-50 select-none animate-in fade-in-50 zoom-in-95 duration-120`}>
           {/* Header */}
           <div className="flex items-center justify-between px-2.5 py-2 mb-1 border-b border-[var(--line)]">
             <div className="flex items-center gap-2">
@@ -146,7 +146,7 @@ export function NotificationDropdown() {
                 {isAr ? "الإشعارات" : "Notifications"}
               </span>
               {unreadCount > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full text-[10.5px] font-mono bg-[var(--gold)]/15 text-[var(--gold)] font-medium">
+                <span className="px-1.5 py-0.5 rounded-full text-[12px] font-mono bg-[var(--gold)]/15 text-[var(--gold)] font-medium">
                   {unreadCount} {isAr ? "جديد" : "new"}
                 </span>
               )}
@@ -155,7 +155,7 @@ export function NotificationDropdown() {
               <button
                 type="button"
                 onClick={handleMarkAllRead}
-                className="text-[11px] font-medium text-[var(--t3)] hover:text-[var(--gold)] transition-colors cursor-pointer flex items-center gap-1"
+                className="text-[12px] font-medium text-[var(--t3)] hover:text-[var(--gold)] transition-colors cursor-pointer flex items-center gap-1"
               >
                 <Check className="size-3" />
                 <span>{isAr ? "تحديد الكل كمقروء" : "Mark all read"}</span>
@@ -171,7 +171,7 @@ export function NotificationDropdown() {
                 <p className="text-[12px] font-medium text-[var(--t2)]">
                   {isAr ? "لا توجد إشعارات حتى الآن" : "No notifications yet"}
                 </p>
-                <p className="text-[11px] text-[var(--t4)] mt-0.5">
+                <p className="text-[12px] text-[var(--t4)] mt-0.5">
                   {isAr
                     ? "ستظهر تنبيهات تسليم المحادثات هنا"
                     : "Handoff and platform alerts appear here"}
@@ -213,11 +213,11 @@ export function NotificationDropdown() {
                         >
                           {notif.title}
                         </span>
-                        <span className="text-[10px] text-[var(--t4)] font-mono shrink-0">
+                        <span className="text-[12px] text-[var(--t4)] font-mono shrink-0">
                           {formatRelativeTime(notif.created_at, isAr)}
                         </span>
                       </div>
-                      <p className="text-[11px] text-[var(--t3)] line-clamp-2 leading-relaxed">
+                      <p className="text-[12px] text-[var(--t3)] line-clamp-2 leading-relaxed">
                         {notif.body}
                       </p>
                     </div>
@@ -240,7 +240,7 @@ export function NotificationDropdown() {
                   setIsOpen(false)
                   router.push("/dashboard/inbox")
                 }}
-                className="w-full h-[28px] rounded-[8px] text-[11.5px] font-medium text-[var(--t2)] hover:text-[var(--t1)] hover:bg-[var(--s2)] transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                className="w-full h-[28px] rounded-[8px] text-[12px] font-medium text-[var(--t2)] hover:text-[var(--t1)] hover:bg-[var(--s2)] transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <span>{isAr ? "الانتقال إلى صندوق الوارد" : "View all in Inbox"}</span>
                 <ExternalLink className="size-3 text-[var(--t3)]" />

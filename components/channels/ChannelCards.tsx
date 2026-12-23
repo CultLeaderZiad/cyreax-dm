@@ -202,7 +202,7 @@ export function ChannelCards({
                 <ChannelBadge channel="instagram" size="md" />
                 <div>
                   <h3 className="text-[14px] font-semibold text-[var(--t1)]">{tr("Instagram")}</h3>
-                  <p className="text-[11.5px] text-[var(--t3)]">{tr("Comments, DMs, stories")}</p>
+                  <p className="text-[12px] text-[var(--t3)]">{tr("Comments, DMs, stories")}</p>
                 </div>
               </div>
               {igConnection ? (
@@ -220,36 +220,25 @@ export function ChannelCards({
             {igConnection ? (
               <div className="rounded-lg border border-[var(--line)] bg-[var(--s2)] p-2.5 flex items-center justify-between">
                 <div className="flex items-center gap-2 min-w-0">
-                  <div className="w-6 h-6 rounded-full bg-[var(--s3)] border border-[var(--line2)] flex items-center justify-center font-mono text-[10.5px] font-semibold text-[var(--t1)] shrink-0">
+                  <div className="w-6 h-6 rounded-full bg-[var(--s3)] border border-[var(--line2)] flex items-center justify-center font-mono text-[12px] font-semibold text-[var(--t1)] shrink-0">
                     {(igConnection.metadata?.username || "I")[0].toUpperCase()}
                   </div>
                   <span className="text-[12px] font-medium text-[var(--t1)] truncate">
                     @{igConnection.metadata?.username || "instagram_user"}
                   </span>
                 </div>
-                <span className="font-mono text-[11px] text-[var(--t3)] tabular-nums shrink-0">
+                <span className="font-mono text-[12px] text-[var(--t3)] tabular-nums shrink-0">
                   {tr("Active")}
                 </span>
               </div>
             ) : (
-              <div className="rounded-lg border border-dashed border-[var(--line2)] p-2.5 text-center text-[11.5px] text-[var(--t3)]">
+              <div className="rounded-lg border border-dashed border-[var(--line2)] p-2.5 text-center text-[12px] text-[var(--t3)]">
                 {tr("No Instagram account connected. Connect to automate comments & DMs.")}
               </div>
             )}
 
-            {/* Token Health */}
-            {igConnection && (
-              <div className="text-[11px] text-[var(--t3)] font-mono flex items-center gap-1.5 flex-wrap">
-                <span>{tr("Webhook active")}</span>
-                <span>·</span>
-                <span>
-                  {igConnection.reconnect_required ? (
-                    <strong className="text-red-400 font-medium">{tr("Reconnect required")}</strong>
-                  ) : (
-                    <strong className="text-emerald-400 font-medium">{tr("Token valid")}</strong>
-                  )}
-                </span>
-              </div>
+            {igConnection?.reconnect_required && (
+              <p className="text-[12px] font-medium text-[var(--red)]">{tr("Reconnect required")}</p>
             )}
           </div>
 
@@ -262,7 +251,7 @@ export function ChannelCards({
                 onClick={() => {
                   window.location.href = "/api/instagram/auth"
                 }}
-                className="h-[28px] px-3 text-[11.5px] gap-1.5 font-semibold"
+                className="h-[28px] px-3 text-[12px] gap-1.5 font-semibold"
               >
                 <RefreshCw className="w-3 h-3" />
                 <span>{tr("Reconnect")}</span>
@@ -274,7 +263,7 @@ export function ChannelCards({
                 onClick={() => {
                   window.location.href = "/api/instagram/auth"
                 }}
-                className="h-[28px] px-3 text-[11.5px] gap-1.5 font-semibold"
+                className="h-[28px] px-3 text-[12px] gap-1.5 font-semibold"
               >
                 <span>{tr("Connect Instagram")}</span>
               </Button>
@@ -284,7 +273,7 @@ export function ChannelCards({
               variant="secondary"
               size="sm"
               onClick={() => router.push("/dashboard/platforms/instagram")}
-              className="h-[28px] px-2.5 text-[11.5px] font-medium"
+              className="h-[28px] px-2.5 text-[12px] font-medium"
             >
               {tr("Manage")}
             </Button>
@@ -302,7 +291,7 @@ export function ChannelCards({
                   <h3 className="text-[14px] font-semibold text-[var(--t1)]">
                     {tr("Facebook & Messenger")}
                   </h3>
-                  <p className="text-[11.5px] text-[var(--t3)]">{tr("Page comments and Messenger")}</p>
+                  <p className="text-[12px] text-[var(--t3)]">{tr("Page comments and Messenger")}</p>
                 </div>
               </div>
               {fbConnections.length > 0 ? (
@@ -328,29 +317,29 @@ export function ChannelCards({
                       className="rounded-lg border border-[var(--line)] bg-[var(--s2)] p-2 flex items-center justify-between"
                     >
                       <div className="flex items-center gap-2 min-w-0">
-                        <div className="w-5 h-5 rounded-full bg-[var(--s3)] border border-[var(--line2)] flex items-center justify-center font-mono text-[9.5px] font-semibold text-[var(--t1)] shrink-0">
+                        <div className="w-5 h-5 rounded-full bg-[var(--s3)] border border-[var(--line2)] flex items-center justify-center font-mono text-[12px] font-semibold text-[var(--t1)] shrink-0">
                           {(page.metadata?.name || page.page_id || "F")[0].toUpperCase()}
                         </div>
                         <div className="flex flex-col min-w-0">
                           <div className="flex items-center gap-1.5 min-w-0">
-                            <span className="text-[11.5px] font-medium text-[var(--t1)] truncate">
+                            <span className="text-[12px] font-medium text-[var(--t1)] truncate">
                               {page.metadata?.name || `Facebook ${page.page_id}`}
                             </span>
                             {page.reconnect_required && (
-                              <span className="text-[9px] px-1.5 py-0.5 rounded bg-[var(--redbg)] text-[var(--red)] font-medium shrink-0" title={tr("Meta rejected this token. Disconnect and connect again.")}>{tr("Reconnect required")}</span>
+                              <span className="text-[12px] px-1.5 py-0.5 rounded bg-[var(--redbg)] text-[var(--red)] font-medium shrink-0" title={tr("Meta rejected this token. Disconnect and connect again.")}>{tr("Reconnect required")}</span>
                             )}
                             {isPending && (
-                              <span className="text-[9px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 font-medium shrink-0">
+                              <span className="text-[12px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 font-medium shrink-0">
                                 {tr("Pending")}
                               </span>
                             )}
                             {isUser && (
-                              <span className="text-[9px] px-1.5 py-0.2 rounded bg-white/10 text-neutral-300 font-mono shrink-0">
+                              <span className="text-[12px] px-1.5 py-0.2 rounded bg-white/10 text-neutral-300 font-mono shrink-0">
                                 {tr("User Account")}
                               </span>
                             )}
                           </div>
-                          <span className="text-[9.5px] text-[var(--t3)] font-mono truncate">
+                          <span className="text-[12px] text-[var(--t3)] font-mono truncate">
                             ID: {page.metadata?.facebook_id || page.page_id} · Associated with main account
                           </span>
                         </div>
@@ -361,7 +350,7 @@ export function ChannelCards({
                         <button
                           onClick={() => handleDisconnect(page.id, page.metadata?.name || "Facebook Page")}
                           title={tr("Disconnect page")}
-                          className="text-[10px] text-[var(--t4)] hover:text-red-400 p-0.5 ms-1 transition-colors"
+                          className="text-[12px] text-[var(--t4)] hover:text-red-400 p-0.5 ms-1 transition-colors"
                         >
                           ✕
                         </button>
@@ -371,7 +360,7 @@ export function ChannelCards({
                 })}
               </div>
             ) : (
-              <div className="rounded-lg border border-dashed border-[var(--line2)] p-2.5 text-center text-[11.5px] text-[var(--t3)]">
+              <div className="rounded-lg border border-dashed border-[var(--line2)] p-2.5 text-center text-[12px] text-[var(--t3)]">
                 {tr("No Facebook pages connected. Connect a page to start automating comments and Messenger.")}
               </div>
             )}
@@ -383,7 +372,7 @@ export function ChannelCards({
               variant="secondary"
               size="sm"
               onClick={() => setFacebookModalOpen(true)}
-              className="h-[28px] px-2.5 text-[11.5px] font-medium gap-1"
+              className="h-[28px] px-2.5 text-[12px] font-medium gap-1"
             >
               <Plus className="w-3 h-3" />
               <span>{tr("Add page")}</span>
@@ -393,7 +382,7 @@ export function ChannelCards({
               variant="secondary"
               size="sm"
               onClick={() => router.push("/dashboard/platforms/facebook")}
-              className="h-[28px] px-2.5 text-[11.5px] font-medium"
+              className="h-[28px] px-2.5 text-[12px] font-medium"
             >
               {tr("Manage")}
             </Button>
@@ -409,7 +398,7 @@ export function ChannelCards({
                 <ChannelBadge channel="telegram" size="md" />
                 <div>
                   <h3 className="text-[14px] font-semibold text-[var(--t1)]">{tr("Telegram")}</h3>
-                  <p className="text-[11.5px] text-[var(--t3)]">{tr("Bot DMs and channel broadcasts")}</p>
+                  <p className="text-[12px] text-[var(--t3)]">{tr("Bot DMs and channel broadcasts")}</p>
                 </div>
               </div>
               {tgConnection && !telegramDisconnected ? (
@@ -427,7 +416,7 @@ export function ChannelCards({
             {tgConnection && !telegramDisconnected ? (
               <div className="rounded-lg border border-[var(--line)] bg-[var(--s2)] p-2.5 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
-                  <div className="w-6 h-6 rounded-full bg-[var(--s3)] border border-[var(--line2)] flex items-center justify-center font-mono text-[10.5px] font-semibold text-[var(--t1)] shrink-0">
+                  <div className="w-6 h-6 rounded-full bg-[var(--s3)] border border-[var(--line2)] flex items-center justify-center font-mono text-[12px] font-semibold text-[var(--t1)] shrink-0">
                     B
                   </div>
                   <span className="text-[12px] font-medium text-[var(--t1)] truncate">
@@ -442,11 +431,11 @@ export function ChannelCards({
                   onConfirm={() => {
                     handleDisconnect(tgConnection.id, tgConnection.metadata?.username || "Telegram bot")
                   }}
-                  className="h-[26px] px-2 text-[10.5px] shrink-0"
+                  className="h-[26px] px-2 text-[12px] shrink-0"
                 />
               </div>
             ) : (
-              <div className="rounded-lg border border-dashed border-[var(--line2)] p-2.5 text-center text-[11.5px] text-[var(--t3)]">
+              <div className="rounded-lg border border-dashed border-[var(--line2)] p-2.5 text-center text-[12px] text-[var(--t3)]">
                 {tr("No bot connected. Add your bot token to start receiving messages.")}
               </div>
             )}
@@ -458,7 +447,7 @@ export function ChannelCards({
               variant="secondary"
               size="sm"
               onClick={() => setTelegramModalOpen(true)}
-              className="h-[28px] px-2.5 text-[11.5px] font-medium gap-1"
+              className="h-[28px] px-2.5 text-[12px] font-medium gap-1"
             >
               <Plus className="w-3 h-3" />
               <span>{tr("Add bot")}</span>
@@ -468,7 +457,7 @@ export function ChannelCards({
               variant="secondary"
               size="sm"
               onClick={() => router.push("/dashboard/platforms/telegram")}
-              className="h-[28px] px-2.5 text-[11.5px] font-medium"
+              className="h-[28px] px-2.5 text-[12px] font-medium"
             >
               {tr("Manage")}
             </Button>
@@ -477,7 +466,7 @@ export function ChannelCards({
               variant="secondary"
               size="sm"
               onClick={() => window.open("https://t.me/BotFather", "_blank")}
-              className="h-[28px] px-2 text-[11px] font-medium gap-1"
+              className="h-[28px] px-2 text-[12px] font-medium gap-1"
             >
               <span>@BotFather</span>
               <ExternalLink className="w-3 h-3 text-[var(--t3)]" />
@@ -494,7 +483,7 @@ export function ChannelCards({
                 <ChannelBadge channel="webchat" size="md" />
                 <div>
                   <h3 className="text-[14px] font-semibold text-[var(--t1)]">{tr("Website chat")}</h3>
-                  <p className="text-[11.5px] text-[var(--t3)]">{tr("Embeddable web chat widget")}</p>
+                  <p className="text-[12px] text-[var(--t3)]">{tr("Embeddable web chat widget")}</p>
                 </div>
               </div>
               {activeWidget && activeWidget.enabled ? (
@@ -509,7 +498,7 @@ export function ChannelCards({
             </div>
 
             {/* Script Snippet Block with CopyButton */}
-            <div className="rounded-lg border border-[var(--line)] bg-[var(--s2)] p-2 font-mono text-[10.5px] text-[var(--t2)] flex items-center justify-between gap-2 overflow-hidden">
+            <div className="rounded-lg border border-[var(--line)] bg-[var(--s2)] p-2 font-mono text-[12px] text-[var(--t2)] flex items-center justify-between gap-2 overflow-hidden">
               <code dir="ltr" className="truncate max-w-[210px] text-[var(--t3)] select-all">
                 {scriptCode}
               </code>
@@ -523,7 +512,7 @@ export function ChannelCards({
               variant="secondary"
               size="sm"
               onClick={() => setWidgetModalOpen(true)}
-              className="h-[28px] px-2.5 text-[11.5px] font-medium"
+              className="h-[28px] px-2.5 text-[12px] font-medium"
             >
               {tr("Customize")}
             </Button>
@@ -532,7 +521,7 @@ export function ChannelCards({
               variant="secondary"
               size="sm"
               onClick={() => router.push("/dashboard/platforms/webchat")}
-              className="h-[28px] px-2.5 text-[11.5px] font-medium"
+              className="h-[28px] px-2.5 text-[12px] font-medium"
             >
               {tr("Manage")}
             </Button>
@@ -541,7 +530,7 @@ export function ChannelCards({
               variant="secondary"
               size="sm"
               onClick={() => setWidgetGuideOpen(true)}
-              className="h-[28px] px-2 text-[11px] font-medium"
+              className="h-[28px] px-2 text-[12px] font-medium"
             >
               {tr("Guide")}
             </Button>
@@ -563,7 +552,7 @@ export function ChannelCards({
 
           <div className="space-y-3 py-2">
             <div>
-              <label className="text-[11.5px] text-[var(--t2)] font-medium block mb-1">
+              <label className="text-[12px] text-[var(--t2)] font-medium block mb-1">
                 {tr("Telegram Bot Token")}
               </label>
               <input
@@ -617,7 +606,7 @@ export function ChannelCards({
             </p>
 
             <div className="rounded-lg border border-[var(--line)] bg-[var(--s2)] p-3 space-y-2.5">
-              <span className="text-[11.5px] font-semibold text-[var(--t1)] block">{tr("Link Page by ID")}</span>
+              <span className="text-[12px] font-semibold text-[var(--t1)] block">{tr("Link Page by ID")}</span>
               <div className="space-y-2">
                 <input
                   type="text"
@@ -645,16 +634,16 @@ export function ChannelCards({
               </div>
             </div>
 
-            <div className="flex items-center gap-2 text-[10.5px] text-[var(--t4)]">
+            <div className="flex items-center gap-2 text-[12px] text-[var(--t4)]">
               <div className="h-px bg-[var(--line)] flex-1" />
               <span>{tr("OR CONNECT VIA FACEBOOK LOGIN")}</span>
               <div className="h-px bg-[var(--line)] flex-1" />
             </div>
 
-            <div className="rounded-lg border border-[var(--line)] bg-[var(--s2)] p-2.5 text-[11px] text-[var(--t3)] space-y-1">
+            <div className="rounded-lg border border-[var(--line)] bg-[var(--s2)] p-2.5 text-[12px] text-[var(--t3)] space-y-1">
               <div>✓ Automatically loads all Pages managed by your Facebook user profile</div>
               <div>✓ Enables instant Messenger and comment automation</div>
-              <div className="text-[10px] text-[var(--gold)] pt-0.5">
+              <div className="text-[12px] text-[var(--gold)] pt-0.5">
                 💡 <em>Make sure you are switched to the personal Facebook account that manages your Facebook Business Pages when authorizing.</em>
               </div>
             </div>
@@ -702,7 +691,7 @@ export function ChannelCards({
 
           <div className="space-y-3 py-2">
             <div>
-              <label className="text-[11.5px] text-[var(--t2)] font-medium block mb-1">
+              <label className="text-[12px] text-[var(--t2)] font-medium block mb-1">
                 {tr("Accent Color")}
               </label>
               <div className="flex items-center gap-2">
@@ -717,7 +706,7 @@ export function ChannelCards({
             </div>
 
             <div>
-              <label className="text-[11.5px] text-[var(--t2)] font-medium block mb-1">
+              <label className="text-[12px] text-[var(--t2)] font-medium block mb-1">
                 {tr("Welcome Greeting")}
               </label>
               <textarea
@@ -766,12 +755,12 @@ export function ChannelCards({
           </DialogHeader>
 
           <div className="space-y-3 py-2 text-xs text-[var(--t2)]">
-            <div className="rounded-lg border border-[var(--line)] bg-[var(--s2)] p-2.5 font-mono text-[11px] text-[var(--t1)] flex items-center justify-between">
+            <div className="rounded-lg border border-[var(--line)] bg-[var(--s2)] p-2.5 font-mono text-[12px] text-[var(--t1)] flex items-center justify-between">
               <code dir="ltr">{scriptCode}</code>
               <CopyButton value={scriptCode} label="code snippet" />
             </div>
 
-            <div className="space-y-1.5 text-[11.5px] text-[var(--t3)]">
+            <div className="space-y-1.5 text-[12px] text-[var(--t3)]">
               <p>• <strong>{tr("Shopify:")}</strong> Online Store → Themes → Edit code → theme.liquid</p>
               <p>• <strong>{tr("Salla / Zid:")}</strong> {tr("App store custom script settings")}</p>
               <p>• <strong>{tr("WordPress:")}</strong> {tr("Install Header and Footer Scripts plugin")}</p>

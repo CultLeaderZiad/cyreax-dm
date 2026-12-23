@@ -112,7 +112,7 @@ export default function AnalyticsPage() {
     hasAnyOrders
 
   return (
-    <div className="min-h-[calc(100vh-52px)] bg-[var(--bg)] text-[var(--t1)] flex flex-col select-none">
+    <div className="min-h-[calc(100vh-var(--shell-top,52px))] bg-[var(--bg)] text-[var(--t1)] flex flex-col select-none">
       <div className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6 overflow-y-auto scrollbar-thin scrollbar-thumb-[var(--line2)]">
         {/* Header */}
         <div className="flex items-center justify-between flex-wrap gap-4 pt-1">
@@ -170,7 +170,7 @@ export default function AnalyticsPage() {
                 (data?.stages?.conversations ?? 0).toLocaleString()
               )}
             </div>
-            <div className="flex items-center gap-1.5 text-[11px] font-mono">
+            <div className="flex items-center gap-1.5 text-[12px] font-mono">
               <span
                 className={cn(
                   "font-medium",
@@ -204,7 +204,7 @@ export default function AnalyticsPage() {
                 (data?.stages?.leads ?? 0).toLocaleString()
               )}
             </div>
-            <div className="flex items-center gap-1.5 text-[11px] font-mono">
+            <div className="flex items-center gap-1.5 text-[12px] font-mono">
               <span
                 className={cn(
                   "font-medium",
@@ -238,7 +238,7 @@ export default function AnalyticsPage() {
                 (data?.stages?.orders ?? 0).toLocaleString()
               )}
             </div>
-            <div className="flex items-center gap-1.5 text-[11px] font-mono">
+            <div className="flex items-center gap-1.5 text-[12px] font-mono">
               <span
                 className={cn(
                   "font-medium",
@@ -272,7 +272,7 @@ export default function AnalyticsPage() {
                 formattedRevenue
               )}
             </div>
-            <div className="flex items-center gap-1.5 text-[11px] font-mono">
+            <div className="flex items-center gap-1.5 text-[12px] font-mono">
               <span
                 className={cn(
                   "font-medium",

@@ -129,7 +129,7 @@ export default function AdminEnterprisePage() {
                   {inq.company && <p className="text-xs text-[var(--gold)] mt-1">{inq.company}</p>}
                 </div>
                 <div>
-                  <span className={`text-[10px] uppercase tracking-wider px-2 py-1 rounded-full ${
+                  <span className={`text-[12px] uppercase tracking-wider px-2 py-1 rounded-full ${
                     inq.status === "pending" ? "bg-blue-500/10 text-blue-400" :
                     inq.status === "approved" ? "bg-green-500/10 text-green-400" :
                     "bg-red-500/10 text-red-400"

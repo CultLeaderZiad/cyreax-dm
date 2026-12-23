@@ -586,7 +586,7 @@ export function ChatWindow({
             variant={isResolved ? "secondary" : "default"}
             size="sm"
             onClick={handleToggleResolved}
-            className="hidden md:inline-flex h-[28px] px-2.5 text-[11.5px] font-medium gap-1"
+            className="hidden md:inline-flex h-[28px] px-2.5 text-[12px] font-medium gap-1"
           >
             <Check className="w-3.5 h-3.5" />
             <span>{isResolved ? "Reopen" : "Resolve"}</span>
@@ -657,7 +657,7 @@ export function ChatWindow({
               <span>·</span>
               <span>{platformTheme.subtitle}</span>
             </p>
-            <div className="mt-4 px-3.5 py-2 rounded-full bg-[var(--s2)] border border-[var(--line)] text-[11.5px] text-[var(--t3)] max-w-sm">
+            <div className="mt-4 px-3.5 py-2 rounded-full bg-[var(--s2)] border border-[var(--line)] text-[12px] text-[var(--t3)] max-w-sm">
               {tr("No messages exchanged yet in this conversation. Type a message below to start chatting.")}
             </div>
           </div>
@@ -685,7 +685,7 @@ export function ChatWindow({
               return (
                 <Fragment key={msg.id}>
                   {newDay && (
-                    <div className="flex items-center gap-3 py-3 text-[11px] text-[var(--t4)]">
+                    <div className="flex items-center gap-3 py-3 text-[12px] text-[var(--t4)]">
                       <span className="h-px flex-1 bg-[var(--line)]" />
                       {new Date(msg.created_at).toLocaleDateString(isAr ? "ar-EG" : "en-GB", { day: "numeric", month: "long" })}
                       <span className="h-px flex-1 bg-[var(--line)]" />
@@ -700,7 +700,7 @@ export function ChatWindow({
                   ) : (
                     <div className={cn("flex flex-col max-w-[78%]", isMe ? "items-end self-end" : "items-start self-start", grouped ? "mt-1" : "mt-3")}>
                       {!grouped && (
-                        <span className="text-[11px] text-[var(--t4)] mb-1 px-1">
+                        <span className="text-[12px] text-[var(--t4)] mb-1 px-1">
                           {isAi ? "AI Agent" : isMe ? (msg as any).sender_username || "You" : resolvedDisplayName}
                           {timeStr ? ` · ${timeStr}` : ""}
                         </span>
@@ -794,7 +794,7 @@ export function ChatWindow({
       {/* Quick Automations Popup */}
       {isAutomationOpen && (
         <div className="absolute bottom-24 start-4 end-4 md:left-auto md:right-4 md:w-80 bg-[var(--s2)] border border-[var(--line)] rounded-xl shadow-2xl p-2 z-50 animate-in fade-in zoom-in-95 duration-150">
-          <div className="px-2.5 py-1.5 text-[11px] font-mono text-[var(--t3)] uppercase tracking-wider flex items-center justify-between border-b border-[var(--line)] mb-1">
+          <div className="px-2.5 py-1.5 text-[12px] font-mono text-[var(--t3)] uppercase tracking-wider flex items-center justify-between border-b border-[var(--line)] mb-1">
             <span className="flex items-center gap-1.5 text-[var(--gold)]">
               <Zap className="w-3 h-3" /> {tr("Quick Automations")}
             </span>
@@ -833,7 +833,7 @@ export function ChatWindow({
       {/* 4. Composer pinned to bottom with env(safe-area-inset-bottom) ≥ 26px */}
       <div className="border-t border-[var(--line)] bg-[var(--bg)] shrink-0 z-20 px-3 pt-2.5 pb-[max(26px,calc(env(safe-area-inset-bottom)+8px))]">
         {sendError && (
-          <div className="flex items-center justify-between text-[11.5px] text-[var(--red)] px-2 pb-2">
+          <div className="flex items-center justify-between text-[12px] text-[var(--red)] px-2 pb-2">
             <span>{sendError}</span>
             <button
               type="button"
@@ -928,7 +928,7 @@ export function ChatWindow({
               type="button"
               onClick={handleRewriteInEgyptian}
               disabled={rewriting}
-              className="h-[24px] disabled:opacity-60 px-2 rounded-[5px] border border-[var(--line)] bg-[var(--s1)] hover:bg-[var(--s3)] text-[11px] font-medium text-[var(--t2)] hover:text-[var(--gold2)] flex items-center gap-1.5 transition-colors cursor-pointer ms-1"
+              className="h-[24px] disabled:opacity-60 px-2 rounded-[5px] border border-[var(--line)] bg-[var(--s1)] hover:bg-[var(--s3)] text-[12px] font-medium text-[var(--t2)] hover:text-[var(--gold2)] flex items-center gap-1.5 transition-colors cursor-pointer ms-1"
               title={tr("Rewrite message in friendly Egyptian dialect")}
             >
               {rewriting ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3 text-[var(--gold)]" />}
@@ -936,7 +936,7 @@ export function ChatWindow({
             </button>
           </div>
 
-          <div className="flex items-center gap-2 text-[11px] text-[var(--t3)] font-mono">
+          <div className="flex items-center gap-2 text-[12px] text-[var(--t3)] font-mono">
             <span>⌘ + Enter to send</span>
           </div>
         </div>

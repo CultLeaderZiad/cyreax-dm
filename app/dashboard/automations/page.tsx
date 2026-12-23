@@ -212,7 +212,7 @@ function AutomationsPageContent() {
 
   if (isSessionLoading) {
     return (
-      <div className="flex items-center justify-center h-[calc(100vh-52px)] bg-[var(--bg)]">
+      <div className="flex items-center justify-center h-[calc(100vh-var(--shell-top,52px))] bg-[var(--bg)]">
         <Loader2 className="w-7 h-7 text-[var(--t3)] animate-spin" />
       </div>
     )
@@ -220,14 +220,14 @@ function AutomationsPageContent() {
 
   if (!userId) {
     return (
-      <div className="h-[calc(100vh-52px)] bg-[var(--bg)] p-6 flex items-center justify-center">
+      <div className="h-[calc(100vh-var(--shell-top,52px))] bg-[var(--bg)] p-6 flex items-center justify-center">
         <ConnectPlatformEmptyState description={tr("Connect a channel to create and manage automations.")} />
       </div>
     )
   }
 
   return (
-    <div className="min-h-[calc(100vh-52px)] bg-[var(--bg)] text-[var(--t1)] flex flex-col select-none">
+    <div className="min-h-[calc(100vh-var(--shell-top,52px))] bg-[var(--bg)] text-[var(--t1)] flex flex-col select-none">
       {/* Top Actions Bar */}
       <div className="h-[52px] border-b border-[var(--line)] px-6 flex items-center justify-end bg-[var(--s1)] shrink-0 z-10">
         <div className="flex items-center gap-2.5 ms-auto">
@@ -323,14 +323,14 @@ function AutomationsPageContent() {
                 type="button"
                 onClick={() => handleChannelFilter("all")}
                 className={cn(
-                  "h-[28px] px-2.5 rounded-full text-[11.5px] font-medium transition-colors cursor-pointer flex items-center gap-1.5",
+                  "h-[28px] px-2.5 rounded-full text-[12px] font-medium transition-colors cursor-pointer flex items-center gap-1.5",
                   selectedChannel === "all"
                     ? "bg-[var(--s3)] text-[var(--t1)] border border-[var(--line2)]"
                     : "bg-[var(--s2)] text-[var(--t3)] hover:text-[var(--t2)] border border-[var(--line)]"
                 )}
               >
                 <span>{tr("All")}</span>
-                <span className="font-mono text-[10.5px] opacity-80">{channelCounts.all}</span>
+                <span className="font-mono text-[12px] opacity-80">{channelCounts.all}</span>
               </button>
 
               {/* Instagram */}
@@ -338,7 +338,7 @@ function AutomationsPageContent() {
                 type="button"
                 onClick={() => handleChannelFilter("instagram")}
                 className={cn(
-                  "h-[28px] px-2.5 rounded-full text-[11.5px] font-medium transition-colors cursor-pointer flex items-center gap-1.5",
+                  "h-[28px] px-2.5 rounded-full text-[12px] font-medium transition-colors cursor-pointer flex items-center gap-1.5",
                   selectedChannel === "instagram"
                     ? "bg-[var(--s3)] text-[var(--t1)] border border-[var(--line2)]"
                     : "bg-[var(--s2)] text-[var(--t3)] hover:text-[var(--t2)] border border-[var(--line)]"
@@ -346,7 +346,7 @@ function AutomationsPageContent() {
               >
                 <ChannelBadge channel="instagram" size="sm" className="w-3.5 h-3.5 rounded-full" />
                 <span>{tr("Instagram")}</span>
-                <span className="font-mono text-[10.5px] opacity-80">{channelCounts.instagram}</span>
+                <span className="font-mono text-[12px] opacity-80">{channelCounts.instagram}</span>
               </button>
 
               {/* Facebook */}
@@ -354,7 +354,7 @@ function AutomationsPageContent() {
                 type="button"
                 onClick={() => handleChannelFilter("facebook")}
                 className={cn(
-                  "h-[28px] px-2.5 rounded-full text-[11.5px] font-medium transition-colors cursor-pointer flex items-center gap-1.5",
+                  "h-[28px] px-2.5 rounded-full text-[12px] font-medium transition-colors cursor-pointer flex items-center gap-1.5",
                   selectedChannel === "facebook"
                     ? "bg-[var(--s3)] text-[var(--t1)] border border-[var(--line2)]"
                     : "bg-[var(--s2)] text-[var(--t3)] hover:text-[var(--t2)] border border-[var(--line)]"
@@ -362,7 +362,7 @@ function AutomationsPageContent() {
               >
                 <ChannelBadge channel="facebook" size="sm" className="w-3.5 h-3.5 rounded-full" />
                 <span>{tr("Facebook")}</span>
-                <span className="font-mono text-[10.5px] opacity-80">{channelCounts.facebook}</span>
+                <span className="font-mono text-[12px] opacity-80">{channelCounts.facebook}</span>
               </button>
 
               {/* Telegram */}
@@ -370,7 +370,7 @@ function AutomationsPageContent() {
                 type="button"
                 onClick={() => handleChannelFilter("telegram")}
                 className={cn(
-                  "h-[28px] px-2.5 rounded-full text-[11.5px] font-medium transition-colors cursor-pointer flex items-center gap-1.5",
+                  "h-[28px] px-2.5 rounded-full text-[12px] font-medium transition-colors cursor-pointer flex items-center gap-1.5",
                   selectedChannel === "telegram"
                     ? "bg-[var(--s3)] text-[var(--t1)] border border-[var(--line2)]"
                     : "bg-[var(--s2)] text-[var(--t3)] hover:text-[var(--t2)] border border-[var(--line)]"
@@ -378,7 +378,7 @@ function AutomationsPageContent() {
               >
                 <ChannelBadge channel="telegram" size="sm" className="w-3.5 h-3.5 rounded-full" />
                 <span>{tr("Telegram")}</span>
-                <span className="font-mono text-[10.5px] opacity-80">{channelCounts.telegram}</span>
+                <span className="font-mono text-[12px] opacity-80">{channelCounts.telegram}</span>
               </button>
             </div>
 
@@ -387,7 +387,7 @@ function AutomationsPageContent() {
               <button
                 type="button"
                 onClick={() => setTypeMenuOpen(!typeMenuOpen)}
-                className="h-[28px] px-2.5 rounded-[6px] border border-[var(--line)] bg-[var(--s2)] hover:bg-[var(--s3)] text-[11.5px] font-medium text-[var(--t2)] hover:text-[var(--t1)] flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="h-[28px] px-2.5 rounded-[6px] border border-[var(--line)] bg-[var(--s2)] hover:bg-[var(--s3)] text-[12px] font-medium text-[var(--t2)] hover:text-[var(--t1)] flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <span>
                   Type:{" "}
@@ -485,7 +485,7 @@ function AutomationsPageContent() {
               <h3 className="text-[13px] font-semibold text-[var(--t1)]">
                 {tr("Start from a template")}
               </h3>
-              <p className="text-[11.5px] text-[var(--t3)]">
+              <p className="text-[12px] text-[var(--t3)]">
                 {tr("Built for Egypt & GCC sellers")}
               </p>
             </div>
@@ -507,7 +507,7 @@ function AutomationsPageContent() {
                       {tmpl.title}
                     </h4>
                   </div>
-                  <p className="text-[11.5px] text-[var(--t3)] line-clamp-2 leading-relaxed">
+                  <p className="text-[12px] text-[var(--t3)] line-clamp-2 leading-relaxed">
                     {tmpl.description}
                   </p>
                 </div>
@@ -525,7 +525,7 @@ function AutomationsPageContent() {
                 <h4 className="text-[12.5px] font-semibold text-[var(--t1)] truncate">
                   {tr("Tracked posts & ice breakers live here now")}
                 </h4>
-                <p className="text-[11.5px] text-[var(--t3)] truncate">
+                <p className="text-[12px] text-[var(--t3)] truncate">
                   {tr("Paste a post link as a trigger. Comment sentiment shows on each rule, not on a separate empty tab.")}
                 </p>
               </div>
@@ -539,7 +539,7 @@ function AutomationsPageContent() {
                   handleTypeFilter("ice_breaker")
                   toast.info(tr("Viewing ice breaker automations"))
                 }}
-                className="h-[28px] px-3 text-[11.5px] font-medium"
+                className="h-[28px] px-3 text-[12px] font-medium"
               >
                 {tr("Ice breakers")}
               </Button>
@@ -551,7 +551,7 @@ function AutomationsPageContent() {
                   setShowCreateForm(true)
                   toast.info(tr("Create a rule targeting a specific post link"))
                 }}
-                className="h-[28px] px-3 text-[11.5px] font-medium"
+                className="h-[28px] px-3 text-[12px] font-medium"
               >
                 {tr("Track a post")}
               </Button>
@@ -581,7 +581,7 @@ export default function AutomationsPage() {
   return (
     <Suspense
       fallback={
-        <div className="h-[calc(100vh-52px)] flex items-center justify-center bg-[var(--bg)]">
+        <div className="h-[calc(100vh-var(--shell-top,52px))] flex items-center justify-center bg-[var(--bg)]">
           <Loader2 className="w-7 h-7 text-[var(--t3)] animate-spin" />
         </div>
       }

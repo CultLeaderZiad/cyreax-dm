@@ -203,9 +203,9 @@ export default function FlowCanvas({
         <div className="flex items-center gap-3 min-w-0">
           <Link href="/dashboard/flows" className="text-xs text-slate-400 hover:text-slate-700">{tr("Flows")}</Link>
           <input value={title} onChange={(event) => setTitle(event.target.value)} className="text-sm font-semibold bg-transparent outline-none min-w-0" />
-          <span className="text-[11px] uppercase tracking-wide text-slate-400">{channel}</span>
-          <span className={`text-[11px] px-2 py-0.5 rounded-full ${live ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{live ? "Live" : status}</span>
-          <span className="text-[11px] text-slate-400">v{version}</span>
+          <span className="text-[12px] uppercase tracking-wide text-slate-400">{channel}</span>
+          <span className={`text-[12px] px-2 py-0.5 rounded-full ${live ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{live ? "Live" : status}</span>
+          <span className="text-[12px] text-slate-400">v{version}</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="text-xs text-slate-400">{message}</span>
@@ -238,7 +238,7 @@ export default function FlowCanvas({
             <Controls />
           </ReactFlow>
           <div className="absolute start-4 top-4 z-10 bg-white rounded-2xl shadow border border-slate-200 px-4 py-3 text-xs">
-            <div className="text-[10px] uppercase tracking-wider text-slate-400 mb-2">{tr("Flow performance")}</div>
+            <div className="text-[12px] uppercase tracking-wider text-slate-400 mb-2">{tr("Flow performance")}</div>
             <div className="flex gap-4">
               <Metric label={tr("Runs")} value={performance.runs} />
               <Metric label={tr("Waiting")} value={performance.waiting} />
@@ -253,7 +253,7 @@ export default function FlowCanvas({
                 draggable
                 onDragStart={(event) => event.dataTransfer.setData("application/cyreax-node", item.type)}
                 onClick={() => addNode(item.type)}
-                className="px-2.5 py-1.5 rounded-xl text-[11px] text-slate-600 hover:bg-slate-50"
+                className="px-2.5 py-1.5 rounded-xl text-[12px] text-slate-600 hover:bg-slate-50"
               >
                 {item.label}
               </button>
@@ -276,7 +276,7 @@ function Metric({ label, value }: { label: string; value: number }) {
   return (
     <div>
       <div className="text-lg font-semibold tabular-nums">{value}</div>
-      <div className="text-[10px] uppercase tracking-wide text-slate-400">{label}</div>
+      <div className="text-[12px] uppercase tracking-wide text-slate-400">{label}</div>
     </div>
   )
 }
@@ -314,9 +314,9 @@ function Inspector({
   return (
     <div className="space-y-3 text-sm">
       <div>
-        <div className="text-[10px] uppercase tracking-wider text-slate-400">{tr("Step")}</div>
+        <div className="text-[12px] uppercase tracking-wider text-slate-400">{tr("Step")}</div>
         <div className="font-medium capitalize">{type.replace(/_/g, " ")}</div>
-        <div className="text-[11px] text-slate-400 mt-1">{nodeId}</div>
+        <div className="text-[12px] text-slate-400 mt-1">{nodeId}</div>
       </div>
       {type === "trigger" && (
         <>
@@ -357,7 +357,7 @@ function Inspector({
           <Field label={tr("Media URL")}>
             <input className={input} value={String((data.media as { url?: string } | undefined)?.url || "")} onChange={(event) => onChange({ media: event.target.value ? { type: "image", url: event.target.value } : null })} />
           </Field>
-          <p className="text-[11px] text-slate-400">{tr("Buttons and quick replies are hidden on channels that cannot send them.")}</p>
+          <p className="text-[12px] text-slate-400">{tr("Buttons and quick replies are hidden on channels that cannot send them.")}</p>
         </>
       )}
       {type === "public_reply" && (
@@ -413,7 +413,7 @@ function Inspector({
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block space-y-1">
-      <span className="text-[11px] text-slate-500">{label}</span>
+      <span className="text-[12px] text-slate-500">{label}</span>
       {children}
     </label>
   )

@@ -92,7 +92,7 @@ export function SecuritySettingsSection() {
             <h3 className="text-[13px] font-semibold text-[var(--t1)]">
               {tr("Password")}
             </h3>
-            <p className="text-[11.5px] text-[var(--t3)] leading-relaxed">
+            <p className="text-[12px] text-[var(--t3)] leading-relaxed">
               {tr("Ensure your account is protected with a unique, long passphrase.")}
             </p>
           </div>
@@ -101,7 +101,7 @@ export function SecuritySettingsSection() {
             <div className="space-y-1.5">
               <label
                 htmlFor="new-password"
-                className="text-[11.5px] text-[var(--t2)] font-medium block"
+                className="text-[12px] text-[var(--t2)] font-medium block"
               >
                 {tr("New password")}
               </label>
@@ -120,7 +120,7 @@ export function SecuritySettingsSection() {
             <div className="space-y-1.5">
               <label
                 htmlFor="confirm-password"
-                className="text-[11.5px] text-[var(--t2)] font-medium block"
+                className="text-[12px] text-[var(--t2)] font-medium block"
               >
                 {tr("Confirm password")}
               </label>
@@ -135,7 +135,7 @@ export function SecuritySettingsSection() {
                 className="w-full h-[34px] rounded-[6px] bg-[var(--s2)] border border-[var(--line2)] px-3 text-[12.5px] text-[var(--t1)]"
               />
               {passwordError && (
-                <p className="text-[11px] text-[var(--red)] pt-1">
+                <p className="text-[12px] text-[var(--red)] pt-1">
                   {passwordError}
                 </p>
               )}
@@ -161,7 +161,7 @@ export function SecuritySettingsSection() {
             <h3 className="text-[13px] font-semibold text-[var(--t1)]">
               {tr("Sessions")}
             </h3>
-            <p className="text-[11.5px] text-[var(--t3)] leading-relaxed">
+            <p className="text-[12px] text-[var(--t3)] leading-relaxed">
               {tr("If you suspect unapproved access, sign out from all browser devices.")}
             </p>
           </div>
@@ -172,7 +172,7 @@ export function SecuritySettingsSection() {
                 <span className="text-[12px] font-medium text-[var(--t1)] block">
                   {tr("Current session")}
                 </span>
-                <span className="text-[11px] text-[var(--t3)] font-mono block">
+                <span className="text-[12px] text-[var(--t3)] font-mono block">
                   {browserLabel || "This browser"}
                 </span>
               </div>

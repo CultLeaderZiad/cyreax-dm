@@ -38,7 +38,7 @@ export function SegmentedTabs<T extends string = string>({
             type="button"
             onClick={() => onChange(tab.key)}
             className={`relative flex items-center gap-2 rounded-xl font-mono-ui font-semibold uppercase tracking-wider transition-all duration-200 cursor-pointer whitespace-nowrap ${
-              size === "sm" ? "px-3 py-1.5 text-[10px]" : "px-4 py-2 text-xs"
+              size === "sm" ? "px-3 py-1.5 text-[12px]" : "px-4 py-2 text-xs"
             } ${
               isActive
                 ? "bg-[#e5a93c]/15 text-[#e5a93c] border border-[#e5a93c]/30"
@@ -56,7 +56,7 @@ export function SegmentedTabs<T extends string = string>({
 
             {tab.count !== undefined && tab.count !== null && (
               <span
-                className={`rounded-full px-1.5 py-0.2 font-mono text-[9px] font-bold ${
+                className={`rounded-full px-1.5 py-0.2 font-mono text-[12px] font-bold ${
                   isActive
                     ? "bg-[#e5a93c]/25 text-[#e5a93c]"
                     : "bg-white/10 text-zinc-400"
@@ -68,7 +68,7 @@ export function SegmentedTabs<T extends string = string>({
 
             {tab.badge && (
               <span
-                className={`rounded-full px-1.5 py-0.2 font-mono text-[9px] font-bold ${
+                className={`rounded-full px-1.5 py-0.2 font-mono text-[12px] font-bold ${
                   isActive
                     ? "bg-[#e5a93c]/25 text-[#e5a93c]"
                     : "bg-white/10 text-zinc-400"

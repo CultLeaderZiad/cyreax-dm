@@ -189,7 +189,7 @@ export default function BroadcastsPage() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-52px)] bg-[var(--bg)] text-[var(--t1)] flex flex-col select-none">
+    <div className="min-h-[calc(100vh-var(--shell-top,52px))] bg-[var(--bg)] text-[var(--t1)] flex flex-col select-none">
       <div className="flex-1 p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6 overflow-y-auto scrollbar-thin scrollbar-thumb-[var(--line2)]">
         {/* Top Header */}
         <div className="flex items-center justify-between flex-wrap gap-4 pt-1">
@@ -226,7 +226,7 @@ export default function BroadcastsPage() {
               >
                 <span>{tab.label}</span>
                 {tab.count !== null && (
-                  <bdi className="font-mono text-[10.5px] opacity-75 tabular-nums">
+                  <bdi className="font-mono text-[12px] opacity-75 tabular-nums">
                     {tab.count}
                   </bdi>
                 )}
@@ -258,7 +258,7 @@ export default function BroadcastsPage() {
                 { label: tr("Opted out"), value: formatNumber(totals.optedOut) },
               ].map((s, idx) => (
                 <div key={idx} className="p-3.5 rounded-xl border border-[var(--line)] bg-[var(--s1)] space-y-1">
-                  <span className="text-[11.5px] text-[var(--t3)] font-medium">{s.label}</span>
+                  <span className="text-[12px] text-[var(--t3)] font-medium">{s.label}</span>
                   <div className="text-[18px] font-bold text-[var(--t1)] tabular-nums">{s.value}</div>
                 </div>
               ))}
@@ -319,7 +319,7 @@ export default function BroadcastsPage() {
                           <ChannelBadge channel={(b.channel as ChannelType) || "instagram"} size="sm" />
                         </div>
                         <p className="text-xs text-[var(--t3)] line-clamp-1">{b.content?.message}</p>
-                        <span className="text-[10.5px] text-[var(--t4)] font-mono block">
+                        <span className="text-[12px] text-[var(--t4)] font-mono block">
                           {[when, parts.join(" · ")].filter(Boolean).join(" · ")}
                         </span>
                       </div>
@@ -450,7 +450,7 @@ export default function BroadcastsPage() {
                   {/* Phone preview card */}
                   <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-4 space-y-3 min-h-[200px] flex flex-col justify-end">
                     <div className="flex items-end gap-2">
-                      <div className="w-6 h-6 rounded-full bg-[var(--gold)] text-black flex items-center justify-center text-[10px] font-bold shrink-0">
+                      <div className="w-6 h-6 rounded-full bg-[var(--gold)] text-black flex items-center justify-center text-[12px] font-bold shrink-0">
                         {BRAND.name.charAt(0).toUpperCase()}
                       </div>
                       <div className="max-w-[85%] rounded-2xl rounded-bl-none p-3 bg-[var(--s2)] border border-[var(--line)] text-xs text-[var(--t1)] leading-relaxed">
@@ -459,12 +459,12 @@ export default function BroadcastsPage() {
                         ) : (
                           <p className="text-[var(--t4)] italic">{tr("Your message text will appear here...")}</p>
                         )}
-                        <span className="text-[10px] text-[var(--t4)] block text-end mt-1">{tr("Just now")}</span>
+                        <span className="text-[12px] text-[var(--t4)] block text-end mt-1">{tr("Just now")}</span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="rounded-lg border border-[var(--line)] bg-[var(--s2)]/40 p-3 text-[11px] text-[var(--t3)] space-y-1">
+                  <div className="rounded-lg border border-[var(--line)] bg-[var(--s2)]/40 p-3 text-[12px] text-[var(--t3)] space-y-1">
                     <div>✓ Unsubscribe opt-out supported (reply STOP)</div>
                     <div>✓ Batched queuing to protect account health</div>
                     <div>✓ Delivery tracked per recipient contact</div>
@@ -587,7 +587,7 @@ export default function BroadcastsPage() {
                           <span className="text-sm font-semibold text-[var(--t1)] truncate">{row.name}</span>
                           <ChannelBadge channel={(row.channel as ChannelType) || "instagram"} size="sm" />
                         </div>
-                        <span className="text-[10.5px] text-[var(--t4)] font-mono block">{count} {count === 1 ? "step" : "steps"}</span>
+                        <span className="text-[12px] text-[var(--t4)] font-mono block">{count} {count === 1 ? "step" : "steps"}</span>
                       </div>
                       <Pill variant={pill.variant} dot={row.status === "live"}>{pill.label}</Pill>
                     </div>

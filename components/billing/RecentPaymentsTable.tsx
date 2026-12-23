@@ -113,7 +113,7 @@ export function RecentPaymentsTable({ payments }: RecentPaymentsTableProps) {
         <div className="overflow-x-auto">
           <table className="w-full text-start text-[12px] border-collapse" aria-label={tr("Recent payments table")}>
             <thead>
-              <tr className="border-b border-[var(--line)] bg-[var(--s2)]/40 font-mono text-[10.5px] uppercase tracking-wider text-[var(--t3)]">
+              <tr className="border-b border-[var(--line)] bg-[var(--s2)]/40 font-mono text-[12px] uppercase tracking-wider text-[var(--t3)]">
                 <th scope="col" className="py-2.5 px-4 font-medium">
                   Date &amp; Plan
                 </th>
@@ -138,7 +138,7 @@ export function RecentPaymentsTable({ payments }: RecentPaymentsTableProps) {
                     {p.datePlan}
                   </td>
                   <td className="py-3 px-3 text-[var(--t2)]">{p.method}</td>
-                  <td className="py-3 px-3 font-mono text-[11px] text-[var(--t3)]">
+                  <td className="py-3 px-3 font-mono text-[12px] text-[var(--t3)]">
                     <bdi>{p.reference}</bdi>
                   </td>
                   <td className="py-3 px-3">{renderStatusPill(p)}</td>

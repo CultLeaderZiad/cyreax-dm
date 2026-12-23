@@ -41,7 +41,7 @@ export function SegmentedControl<T extends string = string>({
             onClick={() => onChange(opt.value)}
             className={cn(
               "relative px-2.5 rounded-[4px] font-medium transition-colors cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-[var(--t1)]",
-              size === "sm" ? "h-[22px] text-[11px]" : "h-[26px] text-[12px]",
+              size === "sm" ? "h-[22px] text-[12px]" : "h-[26px] text-[12px]",
               selected
                 ? "bg-[var(--s4)] text-[var(--t1)] font-medium shadow-2xs"
                 : "text-[var(--t2)] hover:text-[var(--t1)] hover:bg-[var(--s3)]/50"

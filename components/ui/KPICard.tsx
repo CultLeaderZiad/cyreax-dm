@@ -93,7 +93,7 @@ export function KPICard({
           {value}
         </span>
         {delta && (
-          <span className={cn("text-[11.5px] font-mono tabular-nums font-medium", deltaColorClass)}>
+          <span className={cn("text-[12px] font-mono tabular-nums font-medium", deltaColorClass)}>
             {delta}
           </span>
         )}

@@ -41,7 +41,7 @@ function CopyValue({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-2 rounded-md border border-[var(--line)] bg-[var(--s2)] px-3 py-2">
       <div className="min-w-0">
-        <p className="text-[10px] uppercase tracking-wider text-[var(--t3)]">{label}</p>
+        <p className="text-[12px] uppercase tracking-wider text-[var(--t3)]">{label}</p>
         <p className="truncate font-mono text-[13px] text-[var(--t1)]" dir="ltr">{value}</p>
       </div>
       <button
@@ -96,7 +96,7 @@ function Row({ item, onChanged }: { item: Item; onChanged: () => void }) {
           <p className="text-[15px] font-semibold text-[var(--t1)]">{item.fullName || item.email || "New customer"}{item.company ? <span className="font-normal text-[var(--t2)]"> · {item.company}</span> : null}</p>
           <p className="text-xs text-[var(--t3)]">{item.email}{item.accountCreatedAt ? ` · signed up ${new Date(item.accountCreatedAt).toLocaleString()}` : ""}</p>
         </div>
-        <span className={`rounded-full px-3 py-1 text-[11px] font-semibold ${label.cls}`}>{label.text}</span>
+        <span className={`rounded-full px-3 py-1 text-[12px] font-semibold ${label.cls}`}>{label.text}</span>
       </div>
 
       {item.state === "awaiting_form" ? (
@@ -123,7 +123,7 @@ function Row({ item, onChanged }: { item: Item; onChanged: () => void }) {
               <div className="space-y-2 sm:col-span-2">
                 {token ? <CopyValue label="Telegram bot token" value={token} /> : (
                   <div className="flex items-center justify-between gap-2 rounded-md border border-[var(--line)] bg-[var(--s2)] px-3 py-2">
-                    <div><p className="text-[10px] uppercase tracking-wider text-[var(--t3)]">Telegram bot token</p><p className="font-mono text-[13px] text-[var(--t1)]" dir="ltr">{item.telegramToken}</p></div>
+                    <div><p className="text-[12px] uppercase tracking-wider text-[var(--t3)]">Telegram bot token</p><p className="font-mono text-[13px] text-[var(--t1)]" dir="ltr">{item.telegramToken}</p></div>
                     <Button type="button" size="sm" variant="secondary" onClick={reveal}><Eye className="me-1.5 size-3.5" /> Show</Button>
                   </div>
                 )}

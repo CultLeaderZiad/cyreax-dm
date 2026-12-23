@@ -38,12 +38,12 @@ export function ReelOrderFunnel({ onFullInsights }: { onFullInsights?: () => voi
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-[13.5px] font-semibold text-[var(--t1)] tracking-tight">{tr("Reel → order funnel")}</h3>
-          <p className="text-[11px] text-[var(--t3)] mt-0.5">{tr("All time · all automations")}</p>
+          <p className="text-[12px] text-[var(--t3)] mt-0.5">{tr("All time · all automations")}</p>
         </div>
         <button
           type="button"
           onClick={onFullInsights}
-          className="text-[11.5px] font-medium text-[var(--t3)] hover:text-[var(--t1)] flex items-center gap-1 transition-colors cursor-pointer"
+          className="text-[12px] font-medium text-[var(--t3)] hover:text-[var(--t1)] flex items-center gap-1 transition-colors cursor-pointer"
         >
           <span>{tr("Full insights")}</span>
           <ArrowRight className="w-3 h-3 text-[var(--t3)] rtl:rotate-180" />
@@ -53,7 +53,7 @@ export function ReelOrderFunnel({ onFullInsights }: { onFullInsights?: () => voi
       <div className="space-y-3 pt-1">
         {steps.map((step, i) => (
           <div key={step.key} className="space-y-1">
-            <div className="flex items-center justify-between text-[11.5px]">
+            <div className="flex items-center justify-between text-[12px]">
               <span className="text-[var(--t2)] font-medium">{tr(step.label)}</span>
               <div className="flex items-center gap-3 font-mono tabular-nums">
                 <span className="text-[var(--t1)] font-semibold">{step.count.toLocaleString()}</span>

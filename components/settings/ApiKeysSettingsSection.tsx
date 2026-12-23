@@ -86,7 +86,7 @@ export function ApiKeysSettingsSection() {
             <h3 className="text-[13px] font-semibold text-[var(--t1)]">
               {tr("Secret keys")}
             </h3>
-            <p className="text-[11.5px] text-[var(--t3)] leading-relaxed">
+            <p className="text-[12px] text-[var(--t3)] leading-relaxed">
               {tr("Keys provide full API access to all workspaces under your agency. Do not share publicly.")}
             </p>
             <Button
@@ -97,7 +97,7 @@ export function ApiKeysSettingsSection() {
                 setNewKeyName("")
                 setCreateOpen(true)
               }}
-              className="h-[28px] text-[11.5px] gap-1"
+              className="h-[28px] text-[12px] gap-1"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>{tr("Generate key")}</span>
@@ -113,7 +113,7 @@ export function ApiKeysSettingsSection() {
               <div className="overflow-x-auto">
                 <table className="w-full text-start text-[12px] border-collapse" aria-label={tr("API keys table")}>
                   <thead>
-                    <tr className="border-b border-[var(--line)] bg-[var(--s2)]/40 font-mono text-[10.5px] uppercase tracking-wider text-[var(--t3)]">
+                    <tr className="border-b border-[var(--line)] bg-[var(--s2)]/40 font-mono text-[12px] uppercase tracking-wider text-[var(--t3)]">
                       <th scope="col" className="py-2.5 px-4 font-medium">{tr("Name")}</th>
                       <th scope="col" className="py-2.5 px-3 font-medium">{tr("Key Prefix")}</th>
                       <th scope="col" className="py-2.5 px-3 font-medium">{tr("Created")}</th>
@@ -127,7 +127,7 @@ export function ApiKeysSettingsSection() {
                         <td className="py-3 px-4 font-medium text-[var(--t1)]">
                           {k.name}
                         </td>
-                        <td className="py-3 px-3 font-mono text-[11px] text-[var(--t2)]">
+                        <td className="py-3 px-3 font-mono text-[12px] text-[var(--t2)]">
                           <bdi>{k.prefix}</bdi>
                         </td>
                         <td className="py-3 px-3 text-[var(--t3)]">
@@ -141,7 +141,7 @@ export function ApiKeysSettingsSection() {
                             label={tr("Hold to revoke")}
                             confirmingLabel="Revoking..."
                             onConfirm={() => handleRevokeKey(k.id, k.name)}
-                            className="h-[26px] text-[11px] px-2.5"
+                            className="h-[26px] text-[12px] px-2.5"
                           />
                         </td>
                       </tr>
@@ -189,7 +189,7 @@ export function ApiKeysSettingsSection() {
           ) : (
             <form onSubmit={handleGenerateKey} className="space-y-4 py-2">
               <div className="space-y-1.5">
-                <label htmlFor="key-name-input" className="text-[11.5px] text-[var(--t2)] font-medium">
+                <label htmlFor="key-name-input" className="text-[12px] text-[var(--t2)] font-medium">
                   {tr("Key name")}
                 </label>
                 <input

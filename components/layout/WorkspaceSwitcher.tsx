@@ -165,7 +165,7 @@ export function WorkspaceSwitcher() {
             <p className="text-[12.5px] font-semibold text-[var(--t1)] truncate leading-none">
               {tr(active.name)}
             </p>
-            <p className="text-[10.5px] text-[var(--t3)] truncate leading-none mt-1">
+            <p className="text-[12px] text-[var(--t3)] truncate leading-none mt-1">
               {tr(roleLabel(active.role))}
             </p>
           </div>
@@ -193,7 +193,7 @@ export function WorkspaceSwitcher() {
                 >
                   <div className="min-w-0">
                     <p className="truncate leading-tight">{ws.name}</p>
-                    <p className="text-[10px] text-[var(--t3)] truncate leading-tight">{tr(roleLabel(ws.role))}</p>
+                    <p className="text-[12px] text-[var(--t3)] truncate leading-tight">{tr(roleLabel(ws.role))}</p>
                   </div>
                   {selected && <Check className="size-3 text-[var(--gold)] shrink-0" />}
                 </button>
@@ -216,7 +216,7 @@ export function WorkspaceSwitcher() {
                   <button
                     type="submit"
                     disabled={busy || !name.trim()}
-                    className="h-[24px] px-2 text-[11px] font-medium rounded-[4px] bg-[var(--t1)] text-[#0B0B0D] hover:bg-white transition-colors disabled:opacity-40 cursor-pointer"
+                    className="h-[24px] px-2 text-[12px] font-medium rounded-[4px] bg-[var(--t1)] text-[#0B0B0D] hover:bg-white transition-colors disabled:opacity-40 cursor-pointer"
                   >
                     {busy ? <Loader2 className="size-3 animate-spin" /> : (t.createWorkspace || "Create")}
                   </button>
@@ -226,7 +226,7 @@ export function WorkspaceSwitcher() {
                       setIsCreating(false)
                       setName("")
                     }}
-                    className="h-[24px] px-2 text-[11px] rounded-[4px] text-[var(--t3)] hover:text-[var(--t1)] transition-colors cursor-pointer"
+                    className="h-[24px] px-2 text-[12px] rounded-[4px] text-[var(--t3)] hover:text-[var(--t1)] transition-colors cursor-pointer"
                   >
                     {tr("Cancel")}
                   </button>
@@ -236,7 +236,7 @@ export function WorkspaceSwitcher() {
               <button
                 type="button"
                 onClick={() => setIsCreating(true)}
-                className="w-full flex items-center gap-2 px-2 py-1.5 rounded-[4px] text-[11.5px] text-[var(--t3)] hover:text-[var(--t1)] hover:bg-[var(--s2)] transition-colors cursor-pointer"
+                className="w-full flex items-center gap-2 px-2 py-1.5 rounded-[4px] text-[12px] text-[var(--t3)] hover:text-[var(--t1)] hover:bg-[var(--s2)] transition-colors cursor-pointer"
               >
                 <Plus className="size-3" />
                 <span>{t.newWorkspace || "New workspace"}</span>
@@ -245,7 +245,7 @@ export function WorkspaceSwitcher() {
           </div>
 
           {error && (
-            <p className="px-2 py-1 text-[10.5px] text-[var(--red)]">{error}</p>
+            <p className="px-2 py-1 text-[12px] text-[var(--red)]">{error}</p>
           )}
         </div>
       )}

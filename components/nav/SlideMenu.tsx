@@ -328,7 +328,7 @@ export function SlideMenu({
                 {item.badge && (
                   <span
                     className={cn(
-                      "px-2 py-0.5 rounded-full text-[11px] font-semibold tabular-nums",
+                      "px-2 py-0.5 rounded-full text-[12px] font-semibold tabular-nums",
                       item.badgeColor === "green" &&
                         "bg-[var(--greenbg)] text-[var(--green)] border border-[rgba(61,214,140,0.25)]",
                       item.badgeColor === "neutral" && "text-[var(--t3)]",

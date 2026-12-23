@@ -36,17 +36,14 @@ export function UsageNotice() {
   const hard = warnings.some((warning) => warning.level === "hard" || warning.remaining === 0)
 
   return (
-    <div className={`mx-4 mt-4 md:mx-6 rounded-xl border px-4 py-3 ${hard ? "border-red-500/30 bg-red-500/10" : "border-amber-500/30 bg-amber-500/10"}`}>
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-        <ul className="space-y-1 text-sm text-neutral-100">
-          {warnings.map((warning) => (
-            <li key={warning.metric}>{warning.message || `${warning.metric} is at the plan limit.`}</li>
-          ))}
-        </ul>
-        <Link href="/dashboard/usage" className="shrink-0 text-xs font-semibold text-white underline">
-          {tr("View usage")}
-        </Link>
-      </div>
+    <div className="mx-4 mt-4 md:mx-6 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[10px] border border-[var(--line2)] bg-[var(--s1)] px-3.5 py-2.5 text-[13px] text-[var(--t2)]">
+      <span className={`size-2 shrink-0 rounded-full ${hard ? "bg-[var(--red)]" : "bg-[var(--amber)]"}`} aria-hidden="true" />
+      {warnings.map((warning) => (
+        <span key={warning.metric}>{warning.message || `${warning.metric} is at the plan limit.`}</span>
+      ))}
+      <Link href="/dashboard/usage" className="ms-auto shrink-0 font-semibold text-[var(--gold)] hover:underline">
+        {tr("View usage")}
+      </Link>
     </div>
   )
 }

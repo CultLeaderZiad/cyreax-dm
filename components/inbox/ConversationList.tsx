@@ -274,7 +274,7 @@ export function ConversationList({ userId, selectedId, onSelect }: ConversationL
                 >
                   {tab.value !== "all" && <ChannelBadge channel={tab.value as ChannelType} size="sm" className="w-3.5 h-3.5" />}
                   <span>{tab.label}</span>
-                  <span className="font-mono text-[10.5px] tabular-nums text-[var(--t3)]">{tab.total}</span>
+                  <span className="font-mono text-[12px] tabular-nums text-[var(--t3)]">{tab.total}</span>
                   {tab.unread > 0 && <span className="size-1.5 rounded-full bg-[var(--blue)]" aria-label={`${tab.unread} unread`} />}
                 </button>
               )
@@ -329,7 +329,7 @@ export function ConversationList({ userId, selectedId, onSelect }: ConversationL
               >
                 <span>{tab.label}</span>
                 <span className={cn(
-                  "font-mono text-[10.5px] px-1 rounded-full",
+                  "font-mono text-[12px] px-1 rounded-full",
                   isActive ? "bg-[var(--line2)] text-[var(--t1)]" : "text-[var(--t4)]"
                 )}>
                   {tab.count}
@@ -442,7 +442,7 @@ export function ConversationList({ userId, selectedId, onSelect }: ConversationL
                 >
                   {/* 36px Avatar with 14px ChannelBadge */}
                   <div className="relative shrink-0">
-                    <ContactAvatar name={contactName} src={avatarSrc(conv.recipient_avatar_url, conv.id)} className="size-9" textClassName="text-[11px] group-hover:text-[var(--t1)] transition-colors" />
+                    <ContactAvatar name={contactName} src={avatarSrc(conv.recipient_avatar_url, conv.id)} className="size-9" textClassName="text-[12px] group-hover:text-[var(--t1)] transition-colors" />
                     <div className="absolute -bottom-0.5 -end-0.5">
                       <ChannelBadge channel={platform} size="sm" className="size-3.5 rounded-full border border-[var(--bg)]" />
                     </div>
@@ -465,7 +465,7 @@ export function ConversationList({ userId, selectedId, onSelect }: ConversationL
                           <span className="size-2 rounded-full bg-[var(--blue)] shrink-0 inline-block" />
                         )}
                       </span>
-                      <span className="font-mono text-[10.5px] text-[var(--t3)] shrink-0">
+                      <span className="font-mono text-[12px] text-[var(--t3)] shrink-0">
                         {timeStr}
                       </span>
                     </div>
@@ -491,7 +491,7 @@ export function ConversationList({ userId, selectedId, onSelect }: ConversationL
                         </Pill>
                       )}
                       {assignedTo && (
-                        <span className="text-[10.5px] px-1.5 py-0.5 rounded-[4px] bg-[var(--s3)] border border-[var(--line2)] text-[var(--t2)] font-mono">
+                        <span className="text-[12px] px-1.5 py-0.5 rounded-[4px] bg-[var(--s3)] border border-[var(--line2)] text-[var(--t2)] font-mono">
                           {assignedTo}
                         </span>
                       )}
