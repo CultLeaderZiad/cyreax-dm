@@ -305,7 +305,7 @@ export function ConversationList({ userId, selectedId, onSelect }: ConversationL
         </div>
 
         {/* Horizontally scrollable segmented control tabs / filter chips */}
-        <div className="grid grid-cols-3 gap-1 p-1 bg-[var(--s2)] border border-[var(--line)] rounded-[8px] text-[12px]">
+        <div className="flex flex-wrap gap-1 text-[12px]">
           {[
             { id: "open", label: isAr ? "مفتوح" : "Open", count: counts.open },
             { id: "needs_human", label: isAr ? "تدخل بشري" : "Needs human", count: counts.needsHuman },
@@ -321,7 +321,7 @@ export function ConversationList({ userId, selectedId, onSelect }: ConversationL
                 type="button"
                 onClick={() => setActiveTab(tab.id as TabFilter)}
                 className={cn(
-                  "px-2.5 py-1.5 md:py-1 rounded-[6px] font-medium transition-colors cursor-pointer flex items-center justify-center gap-1 min-w-0 whitespace-nowrap min-h-[32px]",
+                  "px-2.5 rounded-full font-medium transition-colors cursor-pointer flex items-center gap-1 shrink-0 whitespace-nowrap h-8",
                   isActive
                     ? "bg-[var(--s3)] text-[var(--t1)] shadow-xs"
                     : "text-[var(--t3)] hover:text-[var(--t2)] hover:bg-[var(--s3)]/50"

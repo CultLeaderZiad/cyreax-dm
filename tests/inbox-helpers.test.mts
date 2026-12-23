@@ -113,3 +113,11 @@ test('24-hour Meta messaging window countdown', async (t) => {
     assert.equal(result.formatted, 'Window closed')
   })
 })
+
+test('button codes never read as typed text', () => {
+  assert.equal(formatMessagePreview('SYS_CARD_0c150fe3-eb10_default'), 'Tapped a button')
+  assert.equal(formatMessagePreview('UNLOCK_CONTENT_0c150fe3'), 'Tapped the followed button')
+  assert.equal(formatMessagePreview('[Card] Hey There'), 'Hey There')
+  assert.equal(formatMessagePreview('QR_GET_PRICE'), 'Tapped button "GET PRICE"')
+  assert.equal(formatMessagePreview('send me the SYS_CARD_ thing'), 'send me the SYS_CARD_ thing')
+})

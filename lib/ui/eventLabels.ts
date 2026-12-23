@@ -143,6 +143,24 @@ export function describeEvent(event: any, lang: "en" | "ar" = "en"): string {
 }
 
 /**
+ * Stored message text that is really a button code or a placeholder, not
+ * something a person typed. Returns null for ordinary text.
+ */
+export function describeMessage(content?: string | null, lang: "en" | "ar" = "en"): { kind: "event" | "card"; label: string } | null {
+  const text = (content || "").trim()
+  const isAr = lang === "ar"
+  const event = (label: string) => ({ kind: "event" as const, label })
+  if (text.startsWith("[Card] ")) return { kind: "card", label: text.slice(7).trim() }
+  if (text === "[Locked Content Gate]") return event(isAr ? "اتبعت رسالة: تابعنا لفتح المحتوى" : "Sent the follow-to-unlock message")
+  if (/^UNLOCK_CONTENT_/.test(text)) return event(isAr ? 'ضغط على زر "تابعت"' : "Tapped the followed button")
+  if (/^ICE_BREAKER_/.test(text)) return event(isAr ? "اختار سؤال من أسئلة البداية" : "Picked a starter question")
+  const reply = text.match(/^QR_([\p{L}\p{N}_]+)$/u)
+  if (reply) return event(isAr ? `ضغط على زر "${reply[1].replace(/_/g, " ")}"` : `Tapped button "${reply[1].replace(/_/g, " ")}"`)
+  if (/^(SYS_CARD_|CLICK_LINK_|bs1:)\S+$/.test(text)) return event(isAr ? "ضغط على زر" : "Tapped a button")
+  return null
+}
+
+/**
  * Sanitizes message previews for conversation lists.
  * Removes internal ACT:: codes and JSON objects.
  */
@@ -150,6 +168,8 @@ export function formatMessagePreview(preview?: string | null, lang: "en" | "ar" 
   if (!preview) return lang === "ar" ? "لا توجد رسائل بعد" : "No messages yet"
 
   const trimmed = preview.trim()
+  const system = describeMessage(trimmed, lang)
+  if (system) return system.label
 
   // Match ACT:: button tap payloads
   if (/^ACT::/i.test(trimmed)) {
