@@ -1,6 +1,7 @@
 "use client"
 
-import { useEffect, useState, useRef, useMemo } from "react"
+import { describeMessage } from "@/lib/ui/eventLabels"
+import { Fragment, useEffect, useState, useRef, useMemo } from "react"
 import {
   Send,
   Loader2,
@@ -17,7 +18,7 @@ import {
   User,
   X,
   Package,
-  Info,
+  Info, LayoutTemplate, MousePointerClick
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Pill } from "@/components/ui/Pill"
@@ -75,7 +76,7 @@ const PLATFORM_THEMES: Record<
     placeholder: "Reply on Instagram DM…",
     focusBorder: "focus-within:border-pink-500/40",
     sendBg: "bg-[var(--t1)] text-[#09090B]",
-    outBubble: "bg-gradient-to-br from-[#6D28D9] to-[#B8327A] text-white border-transparent",
+    outBubble: "bg-[#6D28D9] text-white border-transparent",
     sendText: "text-[#09090B]",
   },
   telegram: {
@@ -609,7 +610,7 @@ export function ChatWindow({
       <div
         ref={scrollContainerRef}
         onScroll={handleScroll}
-        className="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-4 scrollbar-thin scrollbar-thumb-[var(--line2)] scrollbar-track-transparent"
+        className="flex-1 overflow-y-auto p-3.5 sm:p-5 scrollbar-thin scrollbar-thumb-[var(--line2)] scrollbar-track-transparent"
       >
         {loading ? (
           /* Skeleton bubbles on loading */
@@ -662,48 +663,76 @@ export function ChatWindow({
           </div>
         ) : (
           /* Render loaded real database messages */
-          messages.map((msg) => {
-            const isMe = msg.direction ? msg.direction === "out" : !msg.is_from_instagram
-            const isAi =
-              (msg as any).is_ai_agent ||
-              (msg.sender_username && msg.sender_username.toLowerCase().includes("ai"))
-            const timeStr = formatMsgTime(msg.created_at)
-            const isArabic = isArabicText(msg.content)
+          <div className="mx-auto w-full max-w-[760px] flex flex-col">
+            {messages.map((msg, index) => {
+              const isMe = msg.direction ? msg.direction === "out" : !msg.is_from_instagram
+              const isAi =
+                (msg as any).is_ai_agent ||
+                (msg.sender_username && msg.sender_username.toLowerCase().includes("ai"))
+              const timeStr = formatMsgTime(msg.created_at)
+              const system = describeMessage(msg.content, isAr ? "ar" : "en")
+              const isArabic = isArabicText(system?.label ?? msg.content)
+              const previous = messages[index - 1]
+              const day = new Date(msg.created_at).toDateString()
+              const newDay = !previous || new Date(previous.created_at).toDateString() !== day
+              // Consecutive messages from one side share a single name and time line.
+              const grouped =
+                !newDay &&
+                previous.direction === msg.direction &&
+                previous.sender_username === msg.sender_username &&
+                new Date(msg.created_at).getTime() - new Date(previous.created_at).getTime() < 5 * 60_000
 
-            return (
-              <div
-                key={msg.id}
-                className={cn(
-                  "flex flex-col",
-                  isMe ? "items-end ms-auto" : "items-start",
-                  "max-w-[82%]"
-                )}
-              >
-                <span className="font-mono text-[11px] text-[var(--t3)] mb-1 px-1">
-                  {isAi
-                    ? `AI Agent ${timeStr ? `· ${timeStr}` : ""}`
-                    : isMe
-                    ? `${(msg as any).sender_username || "You"} ${timeStr ? `· ${timeStr}` : ""}`
-                    : `${resolvedDisplayName} ${timeStr ? `· ${timeStr}` : ""}`}
-                </span>
-                <div
-                  dir={isArabic ? "rtl" : "auto"}
-                  data-keep-dark={isMe && !isAi && platformTheme.outBubble.includes("text-white") ? true : undefined}
-                  className={cn(
-                    "rounded-2xl px-4 py-2.5 text-[15px] leading-[1.6] border break-words",
-                    isArabic && "font-arabic",
-                    isAi
-                      ? "rounded-ee-md bg-[var(--goldbg)] text-[var(--t1)] border-[var(--goldline)]"
-                      : isMe
-                      ? cn("rounded-ee-md", platformTheme.outBubble)
-                      : "rounded-es-md bg-[var(--s3)] text-[var(--t1)] border-[var(--line)]"
+              return (
+                <Fragment key={msg.id}>
+                  {newDay && (
+                    <div className="flex items-center gap-3 py-3 text-[11px] text-[var(--t4)]">
+                      <span className="h-px flex-1 bg-[var(--line)]" />
+                      {new Date(msg.created_at).toLocaleDateString(isAr ? "ar-EG" : "en-GB", { day: "numeric", month: "long" })}
+                      <span className="h-px flex-1 bg-[var(--line)]" />
+                    </div>
                   )}
-                >
-                  {msg.content}
-                </div>
-              </div>
-            )
-          })
+                  {system?.kind === "event" ? (
+                    <div className="self-center my-2 flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--s2)] px-3 py-1 text-[12px] text-[var(--t3)]">
+                      <MousePointerClick className="size-3.5" />
+                      <span dir="auto">{system.label}</span>
+                      <span className="text-[var(--t4)]">{timeStr}</span>
+                    </div>
+                  ) : (
+                    <div className={cn("flex flex-col max-w-[78%]", isMe ? "items-end self-end" : "items-start self-start", grouped ? "mt-1" : "mt-3")}>
+                      {!grouped && (
+                        <span className="text-[11px] text-[var(--t4)] mb-1 px-1">
+                          {isAi ? "AI Agent" : isMe ? (msg as any).sender_username || "You" : resolvedDisplayName}
+                          {timeStr ? ` · ${timeStr}` : ""}
+                        </span>
+                      )}
+                      <div
+                        dir={isArabic ? "rtl" : "auto"}
+                        data-keep-dark={isMe && !isAi && platformTheme.outBubble.includes("text-white") ? true : undefined}
+                        className={cn(
+                          "rounded-[18px] px-3.5 py-2 text-[14.5px] leading-[1.6] border whitespace-pre-wrap break-words",
+                          isArabic && "font-arabic",
+                          isAi
+                            ? "rounded-ee-md bg-[var(--goldbg)] text-[var(--t1)] border-[var(--goldline)]"
+                            : isMe
+                            ? cn("rounded-ee-md", platformTheme.outBubble)
+                            : "rounded-es-md bg-[var(--s3)] text-[var(--t1)] border-transparent"
+                        )}
+                      >
+                        {system ? (
+                          <span className="flex items-center gap-2">
+                            <LayoutTemplate className="size-4 shrink-0 opacity-70" />
+                            <span>{system.label}</span>
+                          </span>
+                        ) : (
+                          msg.content
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </Fragment>
+              )
+            })}
+          </div>
         )}
         <div ref={bottomRef} />
       </div>
