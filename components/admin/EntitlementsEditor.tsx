@@ -50,12 +50,12 @@ export function EntitlementsEditor({
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="text-sm font-semibold text-[var(--t1)]">Limits &amp; features</p>
-          <p className="text-[11px] text-[var(--t3)]">
+          <p className="text-[12px] text-[var(--t3)]">
             {value ? "Custom for this plan." : "Using the defaults for the selected tier."} Use -1 for unlimited. Changes apply immediately.
           </p>
         </div>
         {value && (
-          <button type="button" onClick={() => onChange(null)} className="text-[11px] text-[var(--t2)] hover:text-white underline">
+          <button type="button" onClick={() => onChange(null)} className="text-[12px] text-[var(--t2)] hover:text-white underline">
             Reset to defaults
           </button>
         )}
@@ -97,7 +97,7 @@ export function EntitlementsEditor({
             }}
             title="0 = no free trial for this plan"
           />
-          <p className="text-[10px] text-[var(--t3)]">0 = no trial</p>
+          <p className="text-[12px] text-[var(--t3)]">0 = no trial</p>
         </div>
         <div className="space-y-1">
           <Label className="text-[var(--t2)] text-xs">Trial quota (% of plan)</Label>
@@ -114,7 +114,7 @@ export function EntitlementsEditor({
             }}
             title="During the trial, AI replies, AI requests and broadcasts are this percent of the plan's monthly limits"
           />
-          <p className="text-[10px] text-[var(--t3)]">Caps AI replies, AI requests and broadcasts during the trial</p>
+          <p className="text-[12px] text-[var(--t3)]">Caps AI replies, AI requests and broadcasts during the trial</p>
         </div>
       </div>
 
@@ -142,14 +142,14 @@ export function EntitlementsEditor({
             />
             <span>
               {toggle.label}
-              <span className="block text-[11px] text-[var(--t3)]">{toggle.hint}</span>
+              <span className="block text-[12px] text-[var(--t3)]">{toggle.hint}</span>
             </span>
           </label>
         ))}
       </div>
 
       <div className="border-t border-[var(--line)] pt-2">
-        <p className="text-[11px] text-[var(--t3)] mb-1">Customers will see:</p>
+        <p className="text-[12px] text-[var(--t3)] mb-1">Customers will see:</p>
         <ul className="text-xs text-[var(--t2)] space-y-0.5">
           {describeEntitlements(current).map((line) => (
             <li key={line}>• {line}</li>

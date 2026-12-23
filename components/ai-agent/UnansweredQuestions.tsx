@@ -71,7 +71,7 @@ export function UnansweredQuestions() {
             </Pill>
           )}
         </div>
-        <p className="text-[11px] text-[var(--t3)]">{tr("Answer once, the agent learns it for this workspace")}</p>
+        <p className="text-[12px] text-[var(--t3)]">{tr("Answer once, the agent learns it for this workspace")}</p>
       </div>
 
       <div className="divide-y divide-[var(--line)]">
@@ -90,7 +90,7 @@ export function UnansweredQuestions() {
                 {q.question}
               </span>
               <div className="flex items-center gap-3 shrink-0">
-                <bdi className="font-mono text-[11px] text-[var(--t3)] tabular-nums">{q.count}×</bdi>
+                <bdi className="font-mono text-[12px] text-[var(--t3)] tabular-nums">{q.count}×</bdi>
                 <Button
                   variant="secondary"
                   size="sm"
@@ -98,7 +98,7 @@ export function UnansweredQuestions() {
                     setSelected(q)
                     setAnswer("")
                   }}
-                  className="h-[26px] px-2.5 text-[11px] font-medium"
+                  className="h-[26px] px-2.5 text-[12px] font-medium"
                 >
                   {tr("Add answer")}
                 </Button>

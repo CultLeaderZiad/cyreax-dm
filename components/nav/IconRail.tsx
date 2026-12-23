@@ -114,7 +114,7 @@ export function IconRail({
                         align="start"
                         className="z-50 w-[200px] bg-[#0C0C0E] border border-[var(--line)] rounded-[20px] p-2 shadow-[0_20px_40px_rgba(0,0,0,0.6)] text-[var(--t1)] select-none focus:outline-none animate-in fade-in-50 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 duration-120"
                       >
-                        <div className="px-3 py-1.5 text-[11px] font-semibold text-[var(--t3)] uppercase tracking-wider">
+                        <div className="px-3 py-1.5 text-[12px] font-semibold text-[var(--t3)] uppercase tracking-wider">
                           {tr(item.label)}
                         </div>
                         <div className="space-y-0.5">

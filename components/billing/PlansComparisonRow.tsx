@@ -65,7 +65,7 @@ export function PlansComparisonRow({ currentPlanId = null, onSelectPlan, manualO
           {tr("Plans")}
         </h2>
         {hasYearly && (
-          <div className="flex items-center p-0.5 rounded-[6px] bg-[var(--s2)] border border-[var(--line)] text-[11.5px]">
+          <div className="flex items-center p-0.5 rounded-[6px] bg-[var(--s2)] border border-[var(--line)] text-[12px]">
             {[false, true].map((annual) => (
               <button
                 key={String(annual)}

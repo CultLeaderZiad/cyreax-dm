@@ -66,7 +66,7 @@ export function OnboardingForm({ initial }: { initial?: Partial<Fields> }) {
         {opts.help && <Help anchor={opts.help} />}
       </div>
       <Input id={key} type={opts.type || "text"} value={values[key]} onChange={set(key)} placeholder={opts.placeholder} autoComplete="off" aria-invalid={Boolean(errors[key])} />
-      {opts.hint && !errors[key] && <p className="text-[11.5px] text-[var(--t3)]">{opts.hint}</p>}
+      {opts.hint && !errors[key] && <p className="text-[12px] text-[var(--t3)]">{opts.hint}</p>}
       {errors[key] && <p className="text-[12px] text-[var(--red)]">{errors[key]}</p>}
     </div>
   )
@@ -93,7 +93,7 @@ export function OnboardingForm({ initial }: { initial?: Partial<Fields> }) {
         <Button type="submit" disabled={busy} className="w-full">
           {busy ? <Loader2 className="size-4 animate-spin" /> : "Send my details"}
         </Button>
-        <p className="text-center text-[11.5px] text-[var(--t3)]">{tr("Add at least one channel. You can send the others later.")}</p>
+        <p className="text-center text-[12px] text-[var(--t3)]">{tr("Add at least one channel. You can send the others later.")}</p>
       </form>
     </div>
   )

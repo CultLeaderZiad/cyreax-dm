@@ -125,8 +125,8 @@ export default function ContactsPage() {
               {contacts.map((contact) => (
                 <tr key={contact.id} className="border-t border-white/5 text-neutral-200">
                   <td className="px-4 py-3">
-                    <div className="font-medium text-white">{contact.display_name || contact.username || contact.external_id}</div>
-                    <div className="text-xs text-neutral-500">{contact.email || contact.phone || contact.username || contact.external_id}</div>
+                    <div className="font-medium text-white">{contact.display_name || contact.username || `${tr("Unnamed contact")} · ${contact.external_id.slice(-4)}`}</div>
+                    <div className="text-xs text-neutral-500">{contact.email || contact.phone || (contact.display_name ? contact.username : "")}</div>
                   </td>
                   <td className="px-4 py-3 capitalize">{contact.channel}</td>
                   <td className="px-4 py-3">{contact.tags?.length ? contact.tags.join(", ") : "—"}</td>

@@ -24,7 +24,7 @@ interface ReelPostPickerProps {
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="font-mono-ui text-[9px] font-bold uppercase tracking-[0.18em] text-neutral-500 mb-2">
+    <p className="font-mono-ui text-[12px] font-bold uppercase tracking-[0.18em] text-neutral-500 mb-2">
       {children}
     </p>
   )
@@ -80,7 +80,7 @@ export function ReelPostPicker({
         <Globe className="w-5 h-5 opacity-80" />
         <div className="text-start">
           <span className="text-xs font-bold block">All {platformInfo.label} Posts</span>
-          <span className="text-[9px] text-neutral-500">Global Trigger — matches any content</span>
+          <span className="text-[12px] text-neutral-500">Global Trigger — matches any content</span>
         </div>
       </button>
 
@@ -107,7 +107,7 @@ export function ReelPostPicker({
             </div>
           )}
           {notice && !loadingReels && (
-            <p role="alert" className="text-[11px] text-amber-400 border border-amber-400/20 bg-amber-400/5 rounded-xl p-3">{notice}</p>
+            <p role="alert" className="text-[12px] text-amber-400 border border-amber-400/20 bg-amber-400/5 rounded-xl p-3">{notice}</p>
           )}
           {loadingReels ? (
             <div className="p-8 flex flex-col items-center justify-center gap-3 border border-white/5 rounded-2xl bg-white/[0.01]">
@@ -168,7 +168,7 @@ export function ReelPostPicker({
 
                     {/* Caption snippet at bottom */}
                     <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/80 to-transparent p-2 pt-6">
-                      <p className="text-[10px] text-white line-clamp-1 font-sans">
+                      <p className="text-[12px] text-white line-clamp-1 font-sans">
                         {reel.caption || "Untitled"}
                       </p>
                     </div>
@@ -179,7 +179,7 @@ export function ReelPostPicker({
           ) : !loadingReels && (
             <div className="p-4 rounded-xl border border-dashed border-white/10 bg-white/[0.01] text-center">
               <p className="text-xs text-neutral-400">No recent {platformInfo.label} posts found.</p>
-              <p className="text-[10px] text-neutral-500 mt-0.5">{tr("You can target all posts above or paste a specific post URL below.")}</p>
+              <p className="text-[12px] text-neutral-500 mt-0.5">{tr("You can target all posts above or paste a specific post URL below.")}</p>
             </div>
           )}
         </>
@@ -192,7 +192,7 @@ export function ReelPostPicker({
             <Link2 className="w-4 h-4" />
             <span className="text-xs font-semibold">Paste a {platformInfo.label} content link (optional)</span>
           </div>
-          <p className="text-[10px] text-neutral-500">
+          <p className="text-[12px] text-neutral-500">
             Paste the URL of the specific {platformInfo.label} link or select &quot;All {platformInfo.label} Posts&quot; above.
           </p>
         </div>
@@ -229,11 +229,11 @@ export function ReelPostPicker({
                   <p className="text-xs font-bold text-white">
                     {selectedReel.author_name || selectedReel.author || `${platformInfo.label} Post`}
                   </p>
-                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#10b981]/15 text-[#10b981] text-[9px] font-mono-ui font-semibold border border-[#10b981]/30">
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#10b981]/15 text-[#10b981] text-[12px] font-mono-ui font-semibold border border-[#10b981]/30">
                     <Check className="w-2.5 h-2.5 stroke-[3]" /> {tr("Target Confirmed")}
                   </span>
                 </div>
-                <p className="text-[10px] font-mono-ui text-neutral-400 mt-0.5">
+                <p className="text-[12px] font-mono-ui text-neutral-400 mt-0.5">
                   ID: <span className="text-white">{selectedReel.id}</span>
                 </p>
               </div>
@@ -246,7 +246,7 @@ export function ReelPostPicker({
                 setHasSelectedReelOption(false)
                 setSpecificMediaUrl("")
               }}
-              className="text-[10px] text-neutral-500 hover:text-red-400 transition-colors px-2 py-1 rounded-md hover:bg-white/5"
+              className="text-[12px] text-neutral-500 hover:text-red-400 transition-colors px-2 py-1 rounded-md hover:bg-white/5"
             >
               {tr("Clear")}
             </button>
@@ -277,7 +277,7 @@ export function ReelPostPicker({
                   href={selectedReel.permalink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[10px] text-[#e5a93c] hover:underline mt-1 font-mono-ui"
+                  className="inline-flex items-center gap-1 text-[12px] text-[#e5a93c] hover:underline mt-1 font-mono-ui"
                 >
                   View live post &rarr;
                 </a>

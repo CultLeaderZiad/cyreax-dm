@@ -157,7 +157,7 @@ function AiAgentContent() {
               >
                 <span>{tab.label}</span>
                 {tab.count && (
-                  <bdi className="font-mono text-[10.5px] opacity-75 tabular-nums">
+                  <bdi className="font-mono text-[12px] opacity-75 tabular-nums">
                     {tab.count}
                   </bdi>
                 )}

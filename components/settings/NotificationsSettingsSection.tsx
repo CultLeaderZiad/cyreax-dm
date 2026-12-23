@@ -74,7 +74,7 @@ export function NotificationsSettingsSection() {
             <h3 className="text-[13px] font-semibold text-[var(--t1)]">
               {tr("Email alerts")}
             </h3>
-            <p className="text-[11.5px] text-[var(--t3)] leading-relaxed">
+            <p className="text-[12px] text-[var(--t3)] leading-relaxed">
               {tr("Real-time notices delivered directly to your agency email inbox.")}
             </p>
           </div>
@@ -86,7 +86,7 @@ export function NotificationsSettingsSection() {
                 <span className="text-[12.5px] font-medium text-[var(--t1)] block">
                   {tr("New lead captured")}
                 </span>
-                <span className="text-[11px] text-[var(--t3)] block">
+                <span className="text-[12px] text-[var(--t3)] block">
                   {tr("Receive an instant notice when an Instagram lead enters your CRM.")}
                 </span>
               </div>
@@ -115,7 +115,7 @@ export function NotificationsSettingsSection() {
                 <span className="text-[12.5px] font-medium text-[var(--t1)] block">
                   {tr("AI handoff alert")}
                 </span>
-                <span className="text-[11px] text-[var(--t3)] block">
+                <span className="text-[12px] text-[var(--t3)] block">
                   {tr("Alert your team when the AI agent pauses automated replies and requests human assistance.")}
                 </span>
               </div>
@@ -144,7 +144,7 @@ export function NotificationsSettingsSection() {
                 <span className="text-[12.5px] font-medium text-[var(--t1)] block">
                   {tr("AI reply balance alert")}
                 </span>
-                <span className="text-[11px] text-[var(--t3)] block">
+                <span className="text-[12px] text-[var(--t3)] block">
                   {tr("Alert your team when monthly AI replies reach 80% of current plan limit.")}
                 </span>
               </div>
@@ -173,7 +173,7 @@ export function NotificationsSettingsSection() {
                 <span className="text-[12.5px] font-medium text-[var(--t1)] block">
                   {tr("Weekly performance summary")}
                 </span>
-                <span className="text-[11px] text-[var(--t3)] block">
+                <span className="text-[12px] text-[var(--t3)] block">
                   {tr("A Monday digest summarizing all client conversations, conversions, and revenue.")}
                 </span>
               </div>

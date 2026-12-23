@@ -42,7 +42,7 @@ export function ClientPortalSettingsSection() {
             <h3 className="text-[13px] font-semibold text-[var(--t1)]">
               {tr("Portal access")}
             </h3>
-            <p className="text-[11.5px] text-[var(--t3)] leading-relaxed">
+            <p className="text-[12px] text-[var(--t3)] leading-relaxed">
               {tr("Live link your clients use to monitor conversations and approve broadcasts.")}
             </p>
           </div>
@@ -53,7 +53,7 @@ export function ClientPortalSettingsSection() {
                 <span className="text-[12px] font-mono text-[var(--t1)] font-medium">
                   {portalUrl}
                 </span>
-                <span className="text-[11px] text-[var(--t3)] block">
+                <span className="text-[12px] text-[var(--t3)] block">
                   {tr("Protected with client magic-link and OTP verification.")}
                 </span>
               </div>
@@ -73,7 +73,7 @@ export function ClientPortalSettingsSection() {
                   <span className="text-[12px] font-medium text-[var(--t1)] block">
                     {tr("Broadcast approval workflow")}
                   </span>
-                  <span className="text-[11px] text-[var(--t3)] block">
+                  <span className="text-[12px] text-[var(--t3)] block">
                     {tr("Require client sign-off before sending promotional blasts.")}
                   </span>
                 </div>
@@ -101,7 +101,7 @@ export function ClientPortalSettingsSection() {
                   <span className="text-[12px] font-medium text-[var(--t1)] block">
                     {tr("Live analytics dashboard")}
                   </span>
-                  <span className="text-[11px] text-[var(--t3)] block">
+                  <span className="text-[12px] text-[var(--t3)] block">
                     {tr("Show real-time ROI, conversation volume, and sales metrics.")}
                   </span>
                 </div>

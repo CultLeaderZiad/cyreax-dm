@@ -131,7 +131,7 @@ export function Sidebar({
       <div className={cn("pt-4 pb-3 flex items-center", collapsed ? "justify-center px-2" : "justify-between px-4")}>
         <BrandLogo variant={collapsed ? "mark" : "wordmark"} size="sm" href="/dashboard" />
         {!collapsed && plan && (
-          <span className="text-[10.5px] font-medium px-1.5 py-0.5 rounded-[4px] bg-[var(--s2)] border border-[var(--line2)] text-[var(--t2)] capitalize">
+          <span className="text-[12px] font-medium px-1.5 py-0.5 rounded-[4px] bg-[var(--s2)] border border-[var(--line2)] text-[var(--t2)] capitalize">
             {plan.toLowerCase()}
           </span>
         )}
@@ -142,7 +142,7 @@ export function Sidebar({
         <WorkspaceSwitcher />
       ) : (
         <div className="py-1 flex justify-center">
-          <div className="size-8 rounded-[8px] bg-[var(--s2)] border border-[var(--line2)] flex items-center justify-center font-mono text-[11px] font-bold text-[var(--t1)]" title={username}>
+          <div className="size-8 rounded-[8px] bg-[var(--s2)] border border-[var(--line2)] flex items-center justify-center font-mono text-[12px] font-bold text-[var(--t1)]" title={username}>
             {userInitial}
           </div>
         </div>
@@ -163,7 +163,7 @@ export function Sidebar({
               <Search className="size-3.5 shrink-0" />
               <span>{tr("Search or jump to...")}</span>
             </span>
-            <kbd className="px-1.5 py-0.5 text-[10px] font-mono rounded-[4px] bg-[var(--s3)] border border-[var(--line2)] text-[var(--t3)]">
+            <kbd className="px-1.5 py-0.5 text-[12px] font-mono rounded-[4px] bg-[var(--s3)] border border-[var(--line2)] text-[var(--t3)]">
               ⌘K
             </kbd>
           </button>
@@ -231,7 +231,7 @@ export function Sidebar({
               </span>
 
               {!collapsed && badge !== undefined && (
-                <span className="px-1.5 py-0.5 text-[11px] font-mono rounded-full bg-[var(--s3)] border border-[var(--line2)] text-[var(--t2)]">
+                <span className="px-1.5 py-0.5 text-[12px] font-mono rounded-full bg-[var(--s3)] border border-[var(--line2)] text-[var(--t2)]">
                   {badge}
                 </span>
               )}
@@ -245,7 +245,7 @@ export function Sidebar({
         {/* WORKSPACE group label */}
         {!collapsed ? (
           <div className="pt-4 pb-1 px-2.5">
-            <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--t4)]">
+            <p className="text-[12px] font-medium uppercase tracking-[0.06em] text-[var(--t4)]">
               {tr("WORKSPACE")}
             </p>
           </div>
@@ -286,7 +286,7 @@ export function Sidebar({
           <>
             {!collapsed ? (
               <div className="pt-4 pb-1 px-2.5">
-                <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--t4)]">
+                <p className="text-[12px] font-medium uppercase tracking-[0.06em] text-[var(--t4)]">
                   {tr("ADMIN")}
                 </p>
               </div>
@@ -332,7 +332,7 @@ export function Sidebar({
 
             {/* Plan Usage Meter */}
             <div className="p-2.5 rounded-[8px] bg-[var(--s2)] border border-[var(--line)] space-y-1.5">
-              <div className="flex items-center justify-between text-[11px]">
+              <div className="flex items-center justify-between text-[12px]">
                 <span className="text-[var(--t2)]">{tr("AI replies")}</span>
                 <span className="font-mono text-[var(--t1)] tabular-nums">
                   {usedReplies.toLocaleString()} / {maxReplies >= 1000 ? `${maxReplies / 1000}k` : maxReplies}
@@ -345,7 +345,7 @@ export function Sidebar({
                   style={{ width: `${Math.max(usagePercent, 2)}%` }}
                 />
               </div>
-              <p className="text-[10.5px] text-[var(--t3)] truncate">
+              <p className="text-[12px] text-[var(--t3)] truncate">
                 {planName} plan
               </p>
             </div>
@@ -369,7 +369,7 @@ export function Sidebar({
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={profilePic} alt={username} className="size-full object-cover" />
                 ) : (
-                  <span className="text-[11px] font-bold text-[var(--t1)]">{userInitial}</span>
+                  <span className="text-[12px] font-bold text-[var(--t1)]">{userInitial}</span>
                 )}
               </div>
             ) : (
@@ -380,14 +380,14 @@ export function Sidebar({
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={profilePic} alt={username} className="size-full object-cover" />
                     ) : (
-                      <span className="text-[11px] font-bold text-[var(--t1)]">{userInitial}</span>
+                      <span className="text-[12px] font-bold text-[var(--t1)]">{userInitial}</span>
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-[12px] font-semibold text-[var(--t1)] truncate leading-tight">
                       {username}
                     </p>
-                    <p className="text-[10px] text-[var(--t3)] truncate leading-tight mt-0.5">
+                    <p className="text-[12px] text-[var(--t3)] truncate leading-tight mt-0.5">
                       {email || "Workspace admin"}
                     </p>
                   </div>
@@ -426,7 +426,7 @@ export function Sidebar({
                   <Globe className="size-3.5 text-[var(--t3)]" />
                   <span>{tr("Language")}</span>
                 </span>
-                <span className="text-[11px] font-medium text-[var(--gold)]">
+                <span className="text-[12px] font-medium text-[var(--gold)]">
                   {language === "ar" ? "English" : "عربي"}
                 </span>
               </button>

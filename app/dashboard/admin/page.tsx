@@ -430,7 +430,7 @@ export default function AdminPage() {
           <p className="text-xs sm:text-sm text-[var(--t2)] mt-0.5">Users, payments, plans, and platform health at a glance.</p>
         </div>
         <div className="flex items-center gap-2.5 self-start sm:self-center">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#e5a93c]/10 border border-[#e5a93c]/25 text-[var(--gold)] text-[10px] font-mono font-bold uppercase tracking-wider">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#e5a93c]/10 border border-[#e5a93c]/25 text-[var(--gold)] text-[12px] font-mono font-bold uppercase tracking-wider">
             <Shield className="w-3 h-3" /> Admin Access
           </span>
           <button
@@ -502,7 +502,7 @@ export default function AdminPage() {
                 </div>
                 <div className="min-w-0">
                   <p className="text-2xl font-extrabold text-[var(--t1)] tracking-tight tabular-nums leading-none">{value}</p>
-                  <p className="font-mono text-[9px] text-[var(--t3)] uppercase tracking-[0.2em] mt-1.5 truncate">{label}</p>
+                  <p className="font-mono text-[12px] text-[var(--t3)] uppercase tracking-[0.2em] mt-1.5 truncate">{label}</p>
                 </div>
               </div>
               <div
@@ -520,7 +520,7 @@ export default function AdminPage() {
           <button
             key={tab}
             onClick={() => setActiveTab(tab as any)}
-            className={`relative px-4 py-2 rounded-xl font-mono text-[11px] uppercase tracking-wider transition-all whitespace-nowrap ${
+            className={`relative px-4 py-2 rounded-xl font-mono text-[12px] uppercase tracking-wider transition-all whitespace-nowrap ${
               activeTab === tab
                 ? "bg-[#e5a93c]/15 text-[var(--gold)] border border-[#e5a93c]/25"
                 : "text-[var(--t3)] hover:text-white border border-transparent hover:bg-[var(--s3)]"
@@ -582,7 +582,7 @@ export default function AdminPage() {
                 <thead>
                   <tr className="border-b border-[var(--line)] bg-[var(--s2)]">
                     {["Email", "Plan", "Role", "Trial Left", "Flagged", "Joined"].map(h => (
-                      <th key={h} className="px-4 py-3 text-start text-[var(--t3)] uppercase tracking-wider text-[10px]">{h}</th>
+                      <th key={h} className="px-4 py-3 text-start text-[var(--t3)] uppercase tracking-wider text-[12px]">{h}</th>
                     ))}
                   </tr>
                 </thead>
@@ -603,12 +603,12 @@ export default function AdminPage() {
                       >
                         <td className="px-4 py-3 text-[var(--t1)]">{user.email}</td>
                         <td className="px-4 py-3">
-                          <span className={`px-2 py-0.5 rounded-full text-[10px] border ${PLAN_COLORS[user.plan] || "text-[var(--t2)]"}`}>
+                          <span className={`px-2 py-0.5 rounded-full text-[12px] border ${PLAN_COLORS[user.plan] || "text-[var(--t2)]"}`}>
                             {user.plan}
                           </span>
                         </td>
                         <td className="px-4 py-3">
-                          <span className={`px-2 py-0.5 rounded-full text-[10px] border ${ROLE_COLORS[user.role] || "text-[var(--t2)]"}`}>
+                          <span className={`px-2 py-0.5 rounded-full text-[12px] border ${ROLE_COLORS[user.role] || "text-[var(--t2)]"}`}>
                             {user.role}
                           </span>
                         </td>
@@ -677,7 +677,7 @@ export default function AdminPage() {
                 </button>
               </div>
 
-              <div className="space-y-1 text-[11px] font-mono text-[var(--t3)]">
+              <div className="space-y-1 text-[12px] font-mono text-[var(--t3)]">
                 <p>ID: {selectedUser.id}</p>
                 <p>IP: {selectedUser.signup_ip || "unknown"}</p>
                 <p>Joined: {new Date(selectedUser.created_at).toLocaleDateString()}</p>
@@ -686,7 +686,7 @@ export default function AdminPage() {
               {/* IP / Fraud Risk Info */}
               <div className="p-3 border border-[var(--line)] rounded-lg bg-[var(--s2)] space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10px] text-[var(--t3)] uppercase tracking-wider">IP Risk</span>
+                  <span className="font-mono text-[12px] text-[var(--t3)] uppercase tracking-wider">IP Risk</span>
                   <span className={`font-mono text-xs font-bold ${
                     (selectedUser.ip_risk_score ?? 0) > 85 ? 'text-red-400' :
                     (selectedUser.ip_risk_score ?? 0) > 50 ? 'text-orange-400' : 'text-green-400'
@@ -695,7 +695,7 @@ export default function AdminPage() {
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10px] text-[var(--t3)] uppercase tracking-wider">VPN/Proxy</span>
+                  <span className="font-mono text-[12px] text-[var(--t3)] uppercase tracking-wider">VPN/Proxy</span>
                   <span className={`font-mono text-xs font-bold ${selectedUser.vpn_suspected ? 'text-red-400' : 'text-[var(--t2)]'}`}>
                     {selectedUser.vpn_suspected ? "Yes" : "No"}
                   </span>
@@ -704,7 +704,7 @@ export default function AdminPage() {
 
               <div className="space-y-3">
                 <div>
-                  <label className="font-mono text-[10px] text-[var(--t3)] uppercase tracking-wider">Plan</label>
+                  <label className="font-mono text-[12px] text-[var(--t3)] uppercase tracking-wider">Plan</label>
                   <select
                     className="mt-1 w-full border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-xs text-[var(--t1)] outline-none"
                     value={editPlan}
@@ -722,7 +722,7 @@ export default function AdminPage() {
 
                 {PLAN_CATALOG.some((plan) => !plan.hidden && plan.id === editPlan) && selectedUser && editPlan !== selectedUser.plan && (
                   <div>
-                    <label className="font-mono text-[10px] text-[var(--t3)] uppercase tracking-wider block mb-1">Paid period to grant (days)</label>
+                    <label className="font-mono text-[12px] text-[var(--t3)] uppercase tracking-wider block mb-1">Paid period to grant (days)</label>
                     <input
                       type="number"
                       min={1}
@@ -731,13 +731,13 @@ export default function AdminPage() {
                       onChange={(e) => setEditGrantDays(Math.max(1, Math.min(3650, Math.trunc(Number(e.target.value)) || 30)))}
                       className="w-28 border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-xs text-[var(--t1)] outline-none"
                     />
-                    <p className="text-[10px] text-[var(--t3)] mt-1">The plan is active for this long, then the account is paused unless the customer pays.</p>
+                    <p className="text-[12px] text-[var(--t3)] mt-1">The plan is active for this long, then the account is paused unless the customer pays.</p>
                   </div>
                 )}
 
                 {editPlan === "trial" && (
                   <div>
-                    <label className="font-mono text-[10px] text-[var(--t3)] uppercase tracking-wider block mb-1">Trial Access</label>
+                    <label className="font-mono text-[12px] text-[var(--t3)] uppercase tracking-wider block mb-1">Trial Access</label>
                     <div className="flex items-center gap-3">
                       <span className="font-mono text-xs text-[var(--t1)]">
                         {editTrialEndsAt ? new Date(editTrialEndsAt).toLocaleString() : "No trial date"}
@@ -761,7 +761,7 @@ export default function AdminPage() {
                 )}
 
                 <div>
-                  <label className="font-mono text-[10px] text-[var(--t3)] uppercase tracking-wider">Role</label>
+                  <label className="font-mono text-[12px] text-[var(--t3)] uppercase tracking-wider">Role</label>
                   <select
                     className="mt-1 w-full border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-xs text-[var(--t1)] outline-none"
                     value={editRole}
@@ -773,7 +773,7 @@ export default function AdminPage() {
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <label className="font-mono text-[10px] text-[var(--t3)] uppercase tracking-wider">Flagged</label>
+                  <label className="font-mono text-[12px] text-[var(--t3)] uppercase tracking-wider">Flagged</label>
                   <button
                     onClick={() => setEditFlagged(f => !f)}
                     className={`relative w-10 h-5 rounded-full transition-colors ${editFlagged ? "bg-orange-500" : "bg-white/10"}`}
@@ -784,7 +784,7 @@ export default function AdminPage() {
 
                 {editFlagged && (
                   <div>
-                    <label className="font-mono text-[10px] text-[var(--t3)] uppercase tracking-wider">Reason</label>
+                    <label className="font-mono text-[12px] text-[var(--t3)] uppercase tracking-wider">Reason</label>
                     <input
                       className="mt-1 w-full border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-xs text-[var(--t1)] outline-none placeholder:text-[var(--t3)]"
                       placeholder="Flag reason..."
@@ -795,7 +795,7 @@ export default function AdminPage() {
                 )}
 
                 <div className="flex items-center gap-3 mt-4">
-                  <label className="font-mono text-[10px] text-red-500 uppercase tracking-wider font-bold">Ban User</label>
+                  <label className="font-mono text-[12px] text-red-500 uppercase tracking-wider font-bold">Ban User</label>
                   <button
                     onClick={() => setEditBanned(b => !b)}
                     className={`relative w-10 h-5 rounded-full transition-colors ${editBanned ? "bg-red-500" : "bg-white/10"}`}
@@ -806,7 +806,7 @@ export default function AdminPage() {
 
                 {editBanned && (
                   <div>
-                    <label className="font-mono text-[10px] text-[var(--t3)] uppercase tracking-wider">Ban Reason</label>
+                    <label className="font-mono text-[12px] text-[var(--t3)] uppercase tracking-wider">Ban Reason</label>
                     <input
                       className="mt-1 w-full border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-xs text-[var(--t1)] outline-none placeholder:text-[var(--t3)]"
                       placeholder="Ban reason..."
@@ -835,7 +835,7 @@ export default function AdminPage() {
             <thead>
               <tr className="border-b border-[var(--line)] bg-[var(--s2)]">
                 {["Time", "Admin", "Action", "Target", "Details"].map(h => (
-                  <th key={h} className="px-4 py-3 text-start text-[var(--t3)] uppercase tracking-wider text-[10px]">{h}</th>
+                  <th key={h} className="px-4 py-3 text-start text-[var(--t3)] uppercase tracking-wider text-[12px]">{h}</th>
                 ))}
               </tr>
             </thead>
@@ -864,7 +864,7 @@ export default function AdminPage() {
             <thead>
               <tr className="border-b border-[var(--line)] bg-[var(--s2)]">
                 {["Time", "Email", "Transaction Ref", "Amount", "Ordered Plan", "Note (Client Name)", "Actions"].map(h => (
-                  <th key={h} className="px-4 py-3 text-start text-[var(--t3)] uppercase tracking-wider text-[10px]">{h}</th>
+                  <th key={h} className="px-4 py-3 text-start text-[var(--t3)] uppercase tracking-wider text-[12px]">{h}</th>
                 ))}
               </tr>
             </thead>
@@ -1021,7 +1021,7 @@ export default function AdminPage() {
                           <p className="text-xs text-[var(--t3)] max-w-xs truncate">{agent.description}</p>
                         </div>
                         {!agent.is_active && (
-                          <span className="text-[10px] bg-red-500/10 text-red-400 border border-red-500/20 px-2 py-0.5 rounded uppercase tracking-wider ms-2">
+                          <span className="text-[12px] bg-red-500/10 text-red-400 border border-red-500/20 px-2 py-0.5 rounded uppercase tracking-wider ms-2">
                             Inactive
                           </span>
                         )}
@@ -1203,7 +1203,7 @@ export default function AdminPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-start border-collapse">
                 <thead>
-                  <tr className="border-b border-[var(--line)] font-mono text-[10px] text-[var(--t3)] uppercase tracking-wider">
+                  <tr className="border-b border-[var(--line)] font-mono text-[12px] text-[var(--t3)] uppercase tracking-wider">
                     <th className="pb-3 ps-4">Name</th>
                     <th className="pb-3">Email</th>
                     <th className="pb-3">Subscribed At</th>

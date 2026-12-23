@@ -76,7 +76,7 @@ export function TrialBanner({ plan, trialEndsAt, graceEndsAt }: { plan: string; 
         </span>
         <Link
           href="/dashboard/billing"
-          className="ms-2 rounded-[4px] border border-[var(--line2)] bg-[var(--s3)] px-2.5 py-0.5 text-[11.5px] font-medium text-[var(--t1)] transition-colors hover:bg-[var(--s4)]"
+          className="ms-2 rounded-[4px] border border-[var(--line2)] bg-[var(--s3)] px-2.5 py-0.5 text-[12px] font-medium text-[var(--t1)] transition-colors hover:bg-[var(--s4)]"
         >
           {tr("Choose a plan")}
         </Link>

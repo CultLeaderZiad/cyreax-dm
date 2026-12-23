@@ -83,7 +83,7 @@ export function AccountMenu({
           {/* Header Card */}
           <div className="flex items-center gap-3 px-2 py-2 mb-1 rounded-[12px] bg-[var(--s2)]">
             <div className="size-8 rounded-full bg-[var(--s3)] border border-[var(--line2)] flex items-center justify-center shrink-0">
-              <span className="text-[11.5px] font-semibold text-[var(--t1)] uppercase">
+              <span className="text-[12px] font-semibold text-[var(--t1)] uppercase">
                 {initials}
               </span>
             </div>
@@ -91,7 +91,7 @@ export function AccountMenu({
               <span className="text-[13px] font-semibold text-[var(--t1)] truncate leading-tight">
                 {username}
               </span>
-              <span className="text-[11px] text-[var(--t3)] truncate leading-tight">
+              <span className="text-[12px] text-[var(--t3)] truncate leading-tight">
                 {plan ? trf("{plan} plan", { plan }) : tr("No plan")} · {workspaceName}
               </span>
             </div>
@@ -106,7 +106,7 @@ export function AccountMenu({
               <User className="size-[17px] text-[var(--t2)]" />
               <span>{tr("Profile")}</span>
             </div>
-            <span className="text-[11px] font-mono text-[var(--t3)]">⇧⌘P</span>
+            <span className="text-[12px] font-mono text-[var(--t3)]">⇧⌘P</span>
           </DropdownMenu.Item>
 
           {/* Switch Workspace */}
@@ -131,7 +131,7 @@ export function AccountMenu({
               <span>{tr("Notifications")}</span>
             </div>
             {unreadCount > 0 ? (
-              <span className="min-w-[16px] h-4 px-1 rounded-full bg-[var(--gold)] text-black text-[10px] font-mono font-bold flex items-center justify-center tabular-nums leading-none">
+              <span className="min-w-[16px] h-4 px-1 rounded-full bg-[var(--gold)] text-black text-[12px] font-mono font-bold flex items-center justify-center tabular-nums leading-none">
                 {unreadCount}
               </span>
             ) : null}
@@ -141,7 +141,7 @@ export function AccountMenu({
           <div className="px-2 py-1.5 rounded-[12px] my-0.5">
             <div className="flex items-center justify-between px-1 mb-1.5 text-xs text-[var(--t2)] font-medium">
               <span>{tr("Theme")}</span>
-              <span className="text-[11px] font-mono text-[var(--t3)] capitalize">
+              <span className="text-[12px] font-mono text-[var(--t3)] capitalize">
                 {mounted ? theme : "system"}
               </span>
             </div>
@@ -159,7 +159,7 @@ export function AccountMenu({
                 aria-label={tr("Light mode")}
               >
                 <Sun className="size-3.5" />
-                <span className="text-[11px]">{tr("Light")}</span>
+                <span className="text-[12px]">{tr("Light")}</span>
               </button>
               <button
                 type="button"
@@ -174,7 +174,7 @@ export function AccountMenu({
                 aria-label={tr("Dark mode")}
               >
                 <Moon className="size-3.5" />
-                <span className="text-[11px]">{tr("Dark")}</span>
+                <span className="text-[12px]">{tr("Dark")}</span>
               </button>
               <button
                 type="button"
@@ -189,7 +189,7 @@ export function AccountMenu({
                 aria-label={tr("Gold premium theme")}
               >
                 <Crown className="size-3.5" />
-                <span className="text-[11px]">{tr("Gold")}</span>
+                <span className="text-[12px]">{tr("Gold")}</span>
               </button>
               <button
                 type="button"
@@ -204,7 +204,7 @@ export function AccountMenu({
                 aria-label={tr("System theme")}
               >
                 <Monitor className="size-3.5" />
-                <span className="text-[11px]">{tr("System")}</span>
+                <span className="text-[12px]">{tr("System")}</span>
               </button>
             </div>
           </div>
@@ -218,7 +218,7 @@ export function AccountMenu({
               <Sliders className="size-[17px] text-[var(--t2)]" />
               <span>{tr("Settings")}</span>
             </div>
-            <span className="text-[11px] font-mono text-[var(--t3)]">⌘,</span>
+            <span className="text-[12px] font-mono text-[var(--t3)]">⌘,</span>
           </DropdownMenu.Item>
 
           {/* Help & docs */}
@@ -230,7 +230,7 @@ export function AccountMenu({
               <HelpCircle className="size-[17px] text-[var(--t2)]" />
               <span>{tr("Help & docs")}</span>
             </div>
-            <span className="text-[11px] font-mono text-[var(--t3)]">?</span>
+            <span className="text-[12px] font-mono text-[var(--t3)]">?</span>
           </DropdownMenu.Item>
 
           {/* 1px Separator */}

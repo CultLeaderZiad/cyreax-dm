@@ -69,7 +69,7 @@ export function SettingsSubNav() {
     >
       {navGroups.filter((group) => !group.adminOnly || role === "admin").map((group) => (
         <div key={tr(group.title)} className="space-y-1">
-          <span className="block px-2.5 text-[10.5px] font-mono uppercase tracking-wider text-[var(--t3)] font-medium">
+          <span className="block px-2.5 text-[12px] font-mono uppercase tracking-wider text-[var(--t3)] font-medium">
             {tr(group.title)}
           </span>
           <div className="space-y-0.5 pt-0.5">

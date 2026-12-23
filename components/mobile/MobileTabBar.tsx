@@ -109,13 +109,13 @@ export function MobileTabBar({
                   strokeWidth={isActive ? 2.2 : 1.8}
                 />
                 {tab.badge && (
-                  <span className="absolute -top-1.5 -end-2.5 px-1 py-0.2 min-w-[14px] h-[14px] rounded-full bg-[var(--blue)] text-[9px] font-mono font-bold text-black flex items-center justify-center leading-none">
+                  <span className="absolute -top-1.5 -end-2.5 px-1 py-0.2 min-w-[14px] h-[14px] rounded-full bg-[var(--blue)] text-[12px] font-mono font-bold text-black flex items-center justify-center leading-none">
                     {tab.badge}
                   </span>
                 )}
               </div>
 
-              <span className="text-[10px] font-medium leading-none">
+              <span className="text-[12px] font-medium leading-none">
                 {tab.label}
               </span>
             </Link>
@@ -130,7 +130,7 @@ export function MobileTabBar({
           className="relative flex-1 min-w-[44px] min-h-[44px] flex flex-col items-center justify-center gap-1 text-[var(--t3)] hover:text-[var(--t2)] transition-colors group cursor-pointer"
         >
           <MoreHorizontal className="w-4 h-4 text-[var(--t3)] group-hover:text-[var(--t2)]" />
-          <span className="text-[10px] font-medium leading-none">{tr("More")}</span>
+          <span className="text-[12px] font-medium leading-none">{tr("More")}</span>
         </button>
       </div>
     </nav>

@@ -7,6 +7,7 @@ import * as React from "react"
 import { useState, useMemo } from "react"
 import Link from "next/link"
 import useSWR from "swr"
+import { fetcher } from "@/lib/fetcher"
 import {
   Sparkles,
   Zap,
@@ -52,13 +53,7 @@ interface DashboardStats {
     aiResolutionRate?: number
     medianResponseSeconds?: number
   }
-  channelsHealth?: {
-    allHealthy: boolean
-    healthyCount: number
-    totalCount: number
-    lastSyncedAgo?: string
-    unhealthyWarning?: string
-  }
+  waitingForHuman?: number
   recentActivity?: Array<{
     id: string
     content: string
@@ -87,7 +82,7 @@ interface DashboardStats {
 }
 
 export default function DashboardOverviewPage() {
-  const { tr } = useTr()
+  const { tr, trf } = useTr()
   const { username, userId, isLoading: isSessionLoading } = useInstagramSession()
   const { t, language } = useLanguage()
   const isAr = language === "ar"
@@ -97,6 +92,9 @@ export default function DashboardOverviewPage() {
   const [dismissCoach, setDismissCoach] = useState(false)
 
   // Load real dashboard stats
+  const { data: health } = useSWR<{ channels: Array<{ channel: string; problem: string | null }> }>(userId ? "/api/channels/health" : null, fetcher)
+  const connected = (health?.channels ?? []).filter((item) => item.problem !== "not_connected")
+  const broken = connected.filter((item) => item.problem)
   const {
     data: stats,
     error: statsError,
@@ -191,14 +189,6 @@ export default function DashboardOverviewPage() {
     (stats.metrics?.activeTriggers === 0 || stats.metrics?.totalAutomations === 0) &&
     (!stats.recentActivity || stats.recentActivity.length === 0)
 
-  // Channel health pill
-  const channelHealth = stats?.channelsHealth || {
-    allHealthy: true,
-    healthyCount: 0,
-    totalCount: 0,
-    lastSyncedAgo: "—",
-  }
-
   // Activity events
   const rawEvents = stats?.recentActivity || []
   const activityEvents: ActivityEvent[] =
@@ -227,7 +217,16 @@ export default function DashboardOverviewPage() {
   const maxChannelCount = Math.max(...channelBreakdown.map((c) => c.count), 1)
 
   // Needs attention items
-  const attentionItems = stats?.needsAttention ?? []
+  const waiting = stats?.waitingForHuman ?? 0
+  const attentionItems = waiting
+    ? [{
+        id: "waiting",
+        channel: "instagram" as const,
+        text: trf("{count} conversations are waiting for a person", { count: waiting }),
+        actionHref: "/dashboard/inbox",
+        actionLabel: tr("Open inbox"),
+      }]
+    : []
 
   const workspaceDays = stats?.workspaceAgeDays ?? 0
 
@@ -255,20 +254,16 @@ export default function DashboardOverviewPage() {
           </p>
         </div>
 
-        {/* Channel Health Pill on Inline-End */}
-        <div className="shrink-0 self-start sm:self-center">
-          {channelHealth.allHealthy ? (
-            <Pill variant="green" className="text-[11.5px] py-1 px-3">
-              {isAr
-                ? `جميع القنوات الـ ${channelHealth.healthyCount} متصلة وسليمة · تم المزامنة ${channelHealth.lastSyncedAgo}`
-                : `All ${channelHealth.healthyCount} channels healthy · synced ${channelHealth.lastSyncedAgo}`}
+        {/* Live channel check, shown only once it has real answers */}
+        {connected.length > 0 && (
+          <Link href="/dashboard/connected-platforms" className="shrink-0 self-start sm:self-center">
+            <Pill variant={broken.length ? "amber" : "green"} className="text-[12px] py-1 px-3">
+              {broken.length
+                ? trf("{count} channels need attention", { count: broken.length })
+                : trf("{count} channels working", { count: connected.length })}
             </Pill>
-          ) : (
-            <Pill variant="amber" className="text-[11.5px] py-1 px-3">
-              {channelHealth.unhealthyWarning || "Instagram token expires in 6 days"}
-            </Pill>
-          )}
-        </div>
+          </Link>
+        )}
       </div>
 
       <AiRecommendations />
@@ -411,7 +406,7 @@ export default function DashboardOverviewPage() {
                 <CardHeader className="py-2.5 px-4 bg-[var(--s2)]/30 border-b border-[var(--line)] flex flex-row items-center justify-between">
                   <div className="flex items-center gap-2.5">
                     <CardTitle className="text-[13px]">{t.activity || "Activity"}</CardTitle>
-                    <Pill variant="green" className="text-[10px] h-[18px]">
+                    <Pill variant="green" className="text-[12px] h-[18px]">
                       {tr("Live")}
                     </Pill>
                   </div>
@@ -478,7 +473,7 @@ export default function DashboardOverviewPage() {
                                 </p>
                                 <div className="flex items-center gap-1.5 shrink-0">
                                   <ChannelBadge channel={event.channel} size="sm" />
-                                  <span className="text-[11px] font-mono text-[var(--t3)]">
+                                  <span className="text-[12px] font-mono text-[var(--t3)]">
                                     {timeAgo}
                                   </span>
                                 </div>
@@ -529,7 +524,7 @@ export default function DashboardOverviewPage() {
                     <CardTitle className="text-[13px]">
                       {t.needsAttention || "Needs attention"}
                     </CardTitle>
-                    <span className="size-4 rounded-full bg-[var(--s4)] border border-[var(--line2)] text-[10px] font-mono text-[var(--t2)] flex items-center justify-center">
+                    <span className="size-4 rounded-full bg-[var(--s4)] border border-[var(--line2)] text-[12px] font-mono text-[var(--t2)] flex items-center justify-center">
                       {attentionItems.length}
                     </span>
                   </div>
@@ -551,7 +546,7 @@ export default function DashboardOverviewPage() {
                           asChild
                           size="sm"
                           variant="default"
-                          className="shrink-0 h-[26px] text-[11.5px] px-2.5"
+                          className="shrink-0 h-[26px] text-[12px] px-2.5"
                         >
                           <Link href={item.actionHref}>{item.actionLabel}</Link>
                         </Button>
@@ -571,7 +566,7 @@ export default function DashboardOverviewPage() {
                   <CardTitle className="text-[13px]">
                     {t.conversationsByChannel || "Conversations by channel"}
                   </CardTitle>
-                  <span className="text-[11px] font-mono text-[var(--t3)]">7d</span>
+                  <span className="text-[12px] font-mono text-[var(--t3)]">7d</span>
                 </CardHeader>
                 <CardContent className="p-4 space-y-3">
                   {channelBreakdown.length === 0 && (

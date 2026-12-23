@@ -28,7 +28,7 @@ export function BrandLogo({
   }[size]
 
   const textSize = {
-    sm: "text-[11px]",
+    sm: "text-[12px]",
     md: "text-[13px]",
     lg: "text-[15px]",
   }[size]

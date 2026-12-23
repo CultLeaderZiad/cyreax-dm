@@ -94,7 +94,7 @@ export function PaymentMethodList({
               {/* Badge */}
               <div
                 className={cn(
-                  "w-7 h-7 rounded-[6px] font-mono text-[10px] font-bold flex items-center justify-center shrink-0 overflow-hidden",
+                  "w-7 h-7 rounded-[6px] font-mono text-[12px] font-bold flex items-center justify-center shrink-0 overflow-hidden",
                   item.badgeColor || "bg-[var(--s3)] text-[var(--t1)]"
                 )}
               >
@@ -116,7 +116,7 @@ export function PaymentMethodList({
                 <p className="text-[13.5px] font-semibold text-[var(--t1)] leading-snug">
                   {item.name}
                 </p>
-                <p className="text-[11.5px] text-[var(--t3)] leading-tight mt-0.5">
+                <p className="text-[12px] text-[var(--t3)] leading-tight mt-0.5">
                   {item.subline}
                 </p>
               </div>

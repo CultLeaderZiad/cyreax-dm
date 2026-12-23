@@ -18,20 +18,20 @@ Purpose: A single canonical reference for humans and coding agents (Cursor, Free
 
 | Token | Hex / Value | Usage |
 |---|---|---|
-| `--bg` | `#09090B` | Main application canvas |
-| `--s1` | `#101013` | Sidebar, primary cards, modals |
-| `--s2` | `#151519` | Inputs, nested rows, selected list item |
-| `--s3` | `#1B1B20` | Hover states, active nav item, incoming customer bubble |
-| `--s4` | `#232329` | Bar tracks, segmented control active pill |
-| `--line` | `#222228` | Structural dividing borders |
-| `--line2` | `#2C2C33` | Control and input borders |
-| `--line3` | `#3A3A42` | Emphasis borders and popover edges |
-| `--t1` | `#EDEDEF` | High-contrast primary text, headings, values |
-| `--t2` | `#A3A3AD` | Secondary descriptive text, standard labels |
-| `--t3` | `#7A7A85` | Metadata, timestamps, non-essential captions (WCAG AA compliant ≥ 4.5:1) |
-| `--t4` | `#4A4A53` | Section uppercase labels, disabled text |
-| `--gold` | `#D6AE5C` | Brand accent, AI indicator, active rail |
-| `--gold2` | `#E9C77E` | Accent text on dark backgrounds |
+| `--bg` | `#0F1117` | Main application canvas |
+| `--s1` | `#171A22` | Sidebar, primary cards, modals |
+| `--s2` | `#1E222C` | Inputs, nested rows, selected list item |
+| `--s3` | `#272C38` | Hover states, active nav item, incoming customer bubble |
+| `--s4` | `#313746` | Bar tracks, segmented control active pill |
+| `--line` | `#272C38` | Structural dividing borders |
+| `--line2` | `#363D4C` | Control and input borders |
+| `--line3` | `#4B5366` | Emphasis borders and popover edges |
+| `--t1` | `#F3F4F7` | High-contrast primary text, headings, values |
+| `--t2` | `#C5CAD5` | Secondary descriptive text, standard labels |
+| `--t3` | `#99A1B1` | Metadata, timestamps, non-essential captions (WCAG AA compliant ≥ 4.5:1) |
+| `--t4` | `#737B8C` | Section uppercase labels, disabled text |
+| `--gold` | `#E3B65B` | Brand accent, AI indicator, active rail |
+| `--gold2` | `#F0CD85` | Accent text on dark backgrounds |
 | `--goldbg` | `rgba(214, 174, 92, 0.10)` | AI bubble background, suggestion chip tint |
 | `--goldline` | `rgba(214, 174, 92, 0.28)` | AI borders, selected option borders |
 | `--green` | `#3DD68C` | Live status, success badges, positive deltas |
@@ -67,15 +67,19 @@ The Cyreax logo renders in flat placement in app chrome: no extra glow, drop-sha
 
 ---
 
+Minimum text size in the dashboard is `12px`.
+
+---
+
 ## 4. Spacing, Radii, and Elevation
 
 - **Base 4px Grid:** Common steps: 4, 6, 8, 10, 12, 16, 20, 24, 32px.
 - **Page Padding:** Desktop `20px` to `28px`. Card padding: `14px` to `16px`.
 - **Border Radii:**
-  - Controls & buttons: `6px` (`rounded-md`)
-  - Rows & inputs: `8px` (`rounded-lg`)
-  - Cards: `12px` (`rounded-xl`)
-  - Modals & sheets: `16px` (`rounded-2xl`)
+  - Controls & buttons: `8px` (`rounded-md`)
+  - Rows & inputs: `10px` (`rounded-lg`)
+  - Cards: `16px` (`rounded-xl`)
+  - Modals & sheets: `20px` (`rounded-2xl`)
   - Pills & badges: `10px` / full pill
 - **Elevation:** Surface hierarchy is communicated through borders (`--line`, `--line2`) and subtle background steps (`--bg` → `--s1` → `--s2`), not heavy drop shadows. Modals and dropdowns use clean, crisp dark elevation (`shadow-2xl shadow-black/80`).
 

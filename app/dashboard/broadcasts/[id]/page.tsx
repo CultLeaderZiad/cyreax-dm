@@ -22,7 +22,7 @@ export default function BroadcastDetailPage({ params }: { params: Promise<{ id: 
         {["sent", "opened", "clicked", "skipped", "failed", "queued"].map((key) => (
           <div key={key} className="rounded-xl border border-white/10 p-3">
             <div className="text-xl text-white tabular-nums">{stats[key] || 0}</div>
-            <div className="text-[11px] uppercase tracking-wide text-neutral-500">{key}</div>
+            <div className="text-[12px] uppercase tracking-wide text-neutral-500">{key}</div>
           </div>
         ))}
       </div>

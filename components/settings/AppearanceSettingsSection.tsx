@@ -55,7 +55,7 @@ export function AppearanceSettingsSection() {
                 </div>
                 <div>
                   <div className="text-[13px] font-medium text-[var(--t1)]">{theme.label}</div>
-                  <div className="text-[11px] text-[var(--t3)]">{theme.desc}</div>
+                  <div className="text-[12px] text-[var(--t3)]">{theme.desc}</div>
                 </div>
               </button>
             )

@@ -176,7 +176,7 @@ function Stat({ label, value }: { label: string; value: number }) {
   return (
     <div className="border border-white/10 rounded-2xl p-4">
       <div className="text-xl text-white tabular-nums">{value}</div>
-      <div className="text-[11px] uppercase tracking-wide text-neutral-500">{label}</div>
+      <div className="text-[12px] uppercase tracking-wide text-neutral-500">{label}</div>
     </div>
   )
 }

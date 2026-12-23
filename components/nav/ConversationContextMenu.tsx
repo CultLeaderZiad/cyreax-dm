@@ -166,7 +166,7 @@ export function ConversationContextMenu({
                 <CornerUpLeft className="size-[17px] text-[var(--t2)]" />
                 <span>{tr("Reply")}</span>
               </div>
-              <span className="text-[11px] font-mono text-[var(--t3)]">R</span>
+              <span className="text-[12px] font-mono text-[var(--t3)]">R</span>
             </ContextMenu.Item>
 
             {/* Assign to... */}
@@ -178,7 +178,7 @@ export function ConversationContextMenu({
                 <UserPlus className="size-[17px] text-[var(--t2)]" />
                 <span>{assignedToMe ? "Unassign" : "Assign to me"}</span>
               </div>
-              <span className="text-[11px] font-mono text-[var(--t3)]">A</span>
+              <span className="text-[12px] font-mono text-[var(--t3)]">A</span>
             </ContextMenu.Item>
 
             {/* Mark as done */}
@@ -190,7 +190,7 @@ export function ConversationContextMenu({
                 <Check className="size-[17px] text-[var(--t2)]" />
                 <span>{resolved ? "Reopen" : "Mark as done"}</span>
               </div>
-              <span className="text-[11px] font-mono text-[var(--t3)]">E</span>
+              <span className="text-[12px] font-mono text-[var(--t3)]">E</span>
             </ContextMenu.Item>
 
             {/* Snooze */}
@@ -211,7 +211,7 @@ export function ConversationContextMenu({
                 <Clock className="size-[17px] text-[var(--t2)]" />
                 <span>{tr("Snooze until tomorrow")}</span>
               </div>
-              <span className="text-[11px] font-mono text-[var(--t3)]">H</span>
+              <span className="text-[12px] font-mono text-[var(--t3)]">H</span>
             </ContextMenu.Item>
 
             {/* Pause AI for chat */}
@@ -223,7 +223,7 @@ export function ConversationContextMenu({
                 <Pause className="size-[17px] text-[var(--t2)]" />
                 <span>{botPaused ? "Resume AI for chat" : "Pause AI for chat"}</span>
               </div>
-              <span className="text-[11px] font-mono text-[var(--t3)]">P</span>
+              <span className="text-[12px] font-mono text-[var(--t3)]">P</span>
             </ContextMenu.Item>
 
             {/* 1px Separator */}
@@ -238,7 +238,7 @@ export function ConversationContextMenu({
                 <Trash2 className="size-[17px] text-[var(--red)]" />
                 <span className="font-medium">{tr("Delete conversation")}</span>
               </div>
-              <span className="text-[11px] font-mono text-[var(--red)]">⌫</span>
+              <span className="text-[12px] font-mono text-[var(--red)]">⌫</span>
             </ContextMenu.Item>
           </ContextMenu.Content>
         </ContextMenu.Portal>

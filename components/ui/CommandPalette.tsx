@@ -393,7 +393,7 @@ export function CommandPalette() {
               autoComplete="off"
               spellCheck={false}
             />
-            <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono rounded-[4px] bg-[var(--s3)] border border-[var(--line2)] text-[var(--t3)]">
+            <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[12px] font-mono rounded-[4px] bg-[var(--s3)] border border-[var(--line2)] text-[var(--t3)]">
               {tr("ESC")}
             </kbd>
           </div>
@@ -415,7 +415,7 @@ export function CommandPalette() {
                 <div key={group.key} className="mb-1">
                   {/* Group Label */}
                   <div className="px-4 pt-2 pb-1">
-                    <span className="text-[10.5px] font-medium uppercase tracking-[0.06em] text-[var(--t4)]">
+                    <span className="text-[12px] font-medium uppercase tracking-[0.06em] text-[var(--t4)]">
                       {tr(group.label)}
                     </span>
                   </div>
@@ -468,13 +468,13 @@ export function CommandPalette() {
                               {tr(item.label)}
                             </span>
                             {isCurrent && (
-                              <span className="text-[10px] font-mono text-[var(--t4)] shrink-0">
+                              <span className="text-[12px] font-mono text-[var(--t4)] shrink-0">
                                 current
                               </span>
                             )}
                           </div>
                           {item.description && (
-                            <p className="text-[11px] text-[var(--t3)] truncate mt-0.5">
+                            <p className="text-[12px] text-[var(--t3)] truncate mt-0.5">
                               {tr(item.description)}
                             </p>
                           )}
@@ -485,7 +485,7 @@ export function CommandPalette() {
                             {item.shortcut.split(" ").map((k, i) => (
                               <kbd
                                 key={i}
-                                className="px-1 py-0.5 text-[10px] font-mono rounded-[3px] bg-[var(--s3)] border border-[var(--line2)] text-[var(--t3)] min-w-[18px] text-center"
+                                className="px-1 py-0.5 text-[12px] font-mono rounded-[3px] bg-[var(--s3)] border border-[var(--line2)] text-[var(--t3)] min-w-[18px] text-center"
                               >
                                 {k}
                               </kbd>
@@ -505,19 +505,19 @@ export function CommandPalette() {
           </div>
 
           {/* Footer Hints */}
-          <div className="h-[34px] px-4 border-t border-[var(--line)] flex items-center justify-between text-[10.5px] text-[var(--t3)] font-mono shrink-0 select-none">
+          <div className="h-[34px] px-4 border-t border-[var(--line)] flex items-center justify-between text-[12px] text-[var(--t3)] font-mono shrink-0 select-none">
             <div className="flex items-center gap-3">
               <span className="flex items-center gap-1">
-                <kbd className="px-1 py-px rounded-[3px] bg-[var(--s3)] border border-[var(--line2)] text-[9px]">↑</kbd>
-                <kbd className="px-1 py-px rounded-[3px] bg-[var(--s3)] border border-[var(--line2)] text-[9px]">↓</kbd>
+                <kbd className="px-1 py-px rounded-[3px] bg-[var(--s3)] border border-[var(--line2)] text-[12px]">↑</kbd>
+                <kbd className="px-1 py-px rounded-[3px] bg-[var(--s3)] border border-[var(--line2)] text-[12px]">↓</kbd>
                 <span className="ms-0.5">navigate</span>
               </span>
               <span className="flex items-center gap-1">
-                <kbd className="px-1 py-px rounded-[3px] bg-[var(--s3)] border border-[var(--line2)] text-[9px]">↵</kbd>
+                <kbd className="px-1 py-px rounded-[3px] bg-[var(--s3)] border border-[var(--line2)] text-[12px]">↵</kbd>
                 <span className="ms-0.5">select</span>
               </span>
               <span className="flex items-center gap-1">
-                <kbd className="px-1.5 py-px rounded-[3px] bg-[var(--s3)] border border-[var(--line2)] text-[9px]">esc</kbd>
+                <kbd className="px-1.5 py-px rounded-[3px] bg-[var(--s3)] border border-[var(--line2)] text-[12px]">esc</kbd>
                 <span className="ms-0.5">close</span>
               </span>
             </div>

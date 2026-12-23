@@ -11,7 +11,7 @@ import { useTr } from "@/lib/i18n/useTr"
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block min-w-[160px] flex-1 space-y-1.5">
-      <span className="text-[11.5px] font-medium text-[var(--t3)]">{label}</span>
+      <span className="text-[12px] font-medium text-[var(--t3)]">{label}</span>
       {children}
     </label>
   )
@@ -175,7 +175,7 @@ export default function GrowthPage() {
             <input className={input} placeholder={tr("KEYWORD")} value={giveaway.keyword} onChange={(event) => setGiveaway({ ...giveaway, keyword: event.target.value })} />
           </Field>
           <label className="block w-24 space-y-1.5">
-            <span className="text-[11.5px] font-medium text-[var(--t3)]">{tr("Winners")}</span>
+            <span className="text-[12px] font-medium text-[var(--t3)]">{tr("Winners")}</span>
             <input className={input} inputMode="numeric" value={giveaway.winnerCount} onChange={(event) => setGiveaway({ ...giveaway, winnerCount: event.target.value })} />
           </label>
           <button onClick={saveGiveaway} disabled={!giveaway.name.trim() || !giveaway.keyword.trim()} className={primary}>{tr("Open")}</button>

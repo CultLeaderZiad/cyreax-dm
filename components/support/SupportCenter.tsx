@@ -149,8 +149,8 @@ export function SupportCenter({ admin = false }: { admin?: boolean }) {
                     <p className="text-sm font-medium truncate">{t.subject}</p>
                     {admin && t.email && <p className="text-xs text-[var(--t3)] truncate">{t.email}</p>}
                     <div className="flex items-center gap-2 mt-1.5">
-                      <span className={`text-[10.5px] border rounded-full px-2 py-0.5 ${STATUS_CLS[t.status] || ""}`}>{labels[t.status] || t.status}</span>
-                      <span className="text-[10.5px] text-[var(--t3)]">{when(t.last_message_at)}</span>
+                      <span className={`text-[12px] border rounded-full px-2 py-0.5 ${STATUS_CLS[t.status] || ""}`}>{labels[t.status] || t.status}</span>
+                      <span className="text-[12px] text-[var(--t3)]">{when(t.last_message_at)}</span>
                     </div>
                   </button>
                 </li>
@@ -192,7 +192,7 @@ export function SupportCenter({ admin = false }: { admin?: boolean }) {
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className={`text-[11px] border rounded-full px-2 py-0.5 ${STATUS_CLS[thread.ticket.status] || ""}`}>{labels[thread.ticket.status]}</span>
+                  <span className={`text-[12px] border rounded-full px-2 py-0.5 ${STATUS_CLS[thread.ticket.status] || ""}`}>{labels[thread.ticket.status]}</span>
                   {admin ? (
                     <select className="bg-[var(--s2)] border border-[var(--line)] rounded-lg text-xs px-2 py-1" value={thread.ticket.status} onChange={(e) => setStatus(e.target.value)}>
                       {Object.keys(STATUS_LABEL).map((s) => <option key={s} value={s}>{STATUS_LABEL_ADMIN[s]}</option>)}
@@ -208,7 +208,7 @@ export function SupportCenter({ admin = false }: { admin?: boolean }) {
                   return (
                     <li key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
                       <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap break-words ${mine ? "bg-[#e5a93c]/15 border border-[#e5a93c]/25" : "bg-white/[0.05] border border-[var(--line)]"}`}>
-                        <p className="text-[10.5px] text-[var(--t3)] mb-1">{m.author_role === "admin" ? "Support" : admin ? "Customer" : "You"} · {when(m.created_at)}</p>
+                        <p className="text-[12px] text-[var(--t3)] mb-1">{m.author_role === "admin" ? "Support" : admin ? "Customer" : "You"} · {when(m.created_at)}</p>
                         {m.body}
                       </div>
                     </li>

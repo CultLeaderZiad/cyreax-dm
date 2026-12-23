@@ -101,9 +101,10 @@ export function VoxelArc({ className = "", intensity = 0.4 }: { className?: stri
 export function VoxelArcBackdrop() {
   // Calmer inside the dashboard, where people work; full strength on public pages.
   const inDashboard = usePathname()?.startsWith("/dashboard")
+  if (inDashboard) return null
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-      <VoxelArc intensity={inDashboard ? 0.16 : 0.4} />
+      <VoxelArc intensity={0.4} />
       <div className="absolute inset-0 bg-gradient-to-b from-[var(--bg)] via-transparent to-transparent opacity-80" />
     </div>
   )

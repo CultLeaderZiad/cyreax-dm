@@ -287,7 +287,7 @@ export default function PlatformDashboardPage() {
                   <p className="text-sm text-white font-medium">
                     {conn.metadata?.username || conn.metadata?.name || conn.page_id}
                   </p>
-                  <p className="text-[10px] text-neutral-500 uppercase tracking-wider">
+                  <p className="text-[12px] text-neutral-500 uppercase tracking-wider">
                     {conn.metadata?.is_user_profile
                       ? "Facebook User Profile"
                       : conn.platforms?.length > 1
@@ -382,13 +382,13 @@ export default function PlatformDashboardPage() {
                   </div>
                   <div>
                     <p className="text-sm text-white font-medium">{auto.name || auto.trigger_value || "Untitled Rule"}</p>
-                    <p className="text-[10px] text-neutral-500 uppercase tracking-wider">
+                    <p className="text-[12px] text-neutral-500 uppercase tracking-wider">
                       {auto.trigger_source} · {auto.trigger_type}
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className={`text-[10px] px-2 py-1 rounded-full ${auto.is_active ? "bg-green-500/10 text-green-400" : "bg-white/5 text-neutral-500"}`}>
+                  <span className={`text-[12px] px-2 py-1 rounded-full ${auto.is_active ? "bg-green-500/10 text-green-400" : "bg-white/5 text-neutral-500"}`}>
                     {auto.is_active ? "Active" : "Paused"}
                   </span>
                 </div>
@@ -432,7 +432,7 @@ export default function PlatformDashboardPage() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm text-white truncate">{event.content}</p>
-                  <p className="text-[10px] text-neutral-500">
+                  <p className="text-[12px] text-neutral-500">
                     {new Date(event.created_at).toLocaleString()}
                   </p>
                 </div>

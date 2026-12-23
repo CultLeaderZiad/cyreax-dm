@@ -137,7 +137,7 @@ export function AiPlaygroundDialog({
             <div>
               <DialogTitle className="text-sm font-semibold text-[var(--t1)] flex items-center gap-2">
                 <span>{tr("AI Agent Playground")}</span>
-                <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-[var(--goldbg)] text-[var(--gold)] border border-[var(--goldline)] font-medium">
+                <span className="text-[12px] px-1.5 py-0.2 rounded-full bg-[var(--goldbg)] text-[var(--gold)] border border-[var(--goldline)] font-medium">
                   {tr("Live Test")}
                 </span>
               </DialogTitle>
@@ -163,14 +163,14 @@ export function AiPlaygroundDialog({
         {/* Quick Suggestion Chips */}
         {suggestionChips.length > 0 && (
           <div className="px-4 py-2 border-b border-[var(--line)] bg-[var(--s1)] flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
-            <span className="text-[11px] text-[var(--t4)] shrink-0 font-medium">{tr("Quick test:")}</span>
+            <span className="text-[12px] text-[var(--t4)] shrink-0 font-medium">{tr("Quick test:")}</span>
             {suggestionChips.map((q, idx) => (
               <button
                 key={idx}
                 type="button"
                 onClick={() => handleSend(q)}
                 disabled={isLoading}
-                className="text-[11px] px-2.5 py-1 rounded-full bg-[var(--s2)] hover:bg-[var(--s3)] border border-[var(--line)] text-[var(--t2)] hover:text-[var(--t1)] transition-colors shrink-0 cursor-pointer disabled:opacity-50"
+                className="text-[12px] px-2.5 py-1 rounded-full bg-[var(--s2)] hover:bg-[var(--s3)] border border-[var(--line)] text-[var(--t2)] hover:text-[var(--t1)] transition-colors shrink-0 cursor-pointer disabled:opacity-50"
               >
                 {q}
               </button>
@@ -212,7 +212,7 @@ export function AiPlaygroundDialog({
                   <p className="whitespace-pre-wrap">{idx === 0 ? tr("Hi! I am your AI assistant. Ask me anything to test my answers.") : m.content}</p>
 
                   {!isUser && (m.dialect || m.confidence !== undefined || (m.sources && m.sources.length > 0)) && (
-                    <div className="pt-1.5 mt-1 border-t border-[var(--line)] flex items-center flex-wrap gap-1.5 text-[10px] text-[var(--t3)]">
+                    <div className="pt-1.5 mt-1 border-t border-[var(--line)] flex items-center flex-wrap gap-1.5 text-[12px] text-[var(--t3)]">
                       {m.dialect && (
                         <span className="font-mono capitalize px-1.5 py-0.5 rounded bg-[var(--s1)] border border-[var(--line)]">
                           {m.dialect}
@@ -244,7 +244,7 @@ export function AiPlaygroundDialog({
                 <span className="w-1.5 h-1.5 rounded-full bg-[var(--gold)] animate-pulse" />
                 <span className="w-1.5 h-1.5 rounded-full bg-[var(--gold)] animate-pulse delay-100" />
                 <span className="w-1.5 h-1.5 rounded-full bg-[var(--gold)] animate-pulse delay-200" />
-                <span className="text-[11px] ms-1">{tr("Searching knowledge & thinking...")}</span>
+                <span className="text-[12px] ms-1">{tr("Searching knowledge & thinking...")}</span>
               </div>
             </div>
           )}

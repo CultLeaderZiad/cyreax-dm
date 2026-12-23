@@ -12,7 +12,7 @@ import { useTr } from "@/lib/i18n/useTr"
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="font-mono text-[10.5px] font-medium text-[var(--t3)] mb-1.5">
+    <p className="font-mono text-[12px] font-medium text-[var(--t3)] mb-1.5">
       {children}
     </p>
   )
@@ -148,7 +148,7 @@ export function ResponsePayloadConfig({
       {triggerSource === "comment" && replyMode !== "dm_only" && (
         <div className="space-y-2 bg-[var(--s1)] p-4 rounded-xl border border-[var(--line)]">
           <FieldLabel>{tr("Public comments rotation")}</FieldLabel>
-          <p className="text-[11.5px] text-[var(--t3)] mb-2">
+          <p className="text-[12px] text-[var(--t3)] mb-2">
             {tr("Add multiple phrases. We rotate them dynamically to look natural.")}
           </p>
           <TagInput
@@ -213,7 +213,7 @@ export function ResponsePayloadConfig({
                   )}
                   <span>{tr("Generate AI alternatives")}</span>
                 </button>
-                <p className="font-mono text-[10.5px] text-[var(--t4)] text-end">
+                <p className="font-mono text-[12px] text-[var(--t4)] text-end">
                   {messageText.length}/1000
                 </p>
               </div>
@@ -240,7 +240,7 @@ export function ResponsePayloadConfig({
                         <button
                           type="button"
                           onClick={() => handleAcceptCopy(s)}
-                          className="text-[11px] font-semibold text-black bg-[var(--gold)] px-3 py-1 rounded-[5px] hover:brightness-105 cursor-pointer"
+                          className="text-[12px] font-semibold text-black bg-[var(--gold)] px-3 py-1 rounded-[5px] hover:brightness-105 cursor-pointer"
                         >
                           {tr("Apply")}
                         </button>
@@ -264,7 +264,7 @@ export function ResponsePayloadConfig({
                       type="button"
                       onClick={() => setCardStyle(style)}
                       className={cn(
-                        "px-2.5 py-1 rounded-[5px] text-[11px] font-medium transition-colors cursor-pointer",
+                        "px-2.5 py-1 rounded-[5px] text-[12px] font-medium transition-colors cursor-pointer",
                         cardStyle === style
                           ? "bg-[var(--s3)] text-[var(--t1)]"
                           : "text-[var(--t3)] hover:text-[var(--t1)]"
@@ -288,7 +288,7 @@ export function ResponsePayloadConfig({
                     type="button"
                     onClick={addButton}
                     disabled={buttons.length >= 3}
-                    className="font-mono text-[11px] text-[var(--t3)] hover:text-[var(--t1)] disabled:opacity-40 flex items-center gap-1 transition-colors cursor-pointer"
+                    className="font-mono text-[12px] text-[var(--t3)] hover:text-[var(--t1)] disabled:opacity-40 flex items-center gap-1 transition-colors cursor-pointer"
                   >
                     <Plus className="w-3 h-3" /> {tr("Add button")}
                   </button>
@@ -307,7 +307,7 @@ export function ResponsePayloadConfig({
                     <select
                       value={btn.type}
                       onChange={(e) => updateButton(btn.id, "type", e.target.value)}
-                      className="h-8 text-[11px] w-full sm:w-auto bg-[var(--s2)] border border-[var(--line)] rounded-md px-2 text-[var(--t2)] focus:outline-none"
+                      className="h-8 text-[12px] w-full sm:w-auto bg-[var(--s2)] border border-[var(--line)] rounded-md px-2 text-[var(--t2)] focus:outline-none"
                     >
                       <option value="web_url">{tr("Open link")}</option>
                       <option value="postback">{tr("Trigger flow")}</option>
@@ -380,7 +380,7 @@ export function ResponsePayloadConfig({
                   type="button"
                   onClick={addQuickReply}
                   disabled={quickReplies.length >= 4}
-                  className="font-mono text-[11px] text-[var(--t3)] hover:text-[var(--t1)] disabled:opacity-40 flex items-center gap-1 transition-colors cursor-pointer"
+                  className="font-mono text-[12px] text-[var(--t3)] hover:text-[var(--t1)] disabled:opacity-40 flex items-center gap-1 transition-colors cursor-pointer"
                 >
                   <Plus className="w-3 h-3" /> {tr("Add chip")}
                 </button>
@@ -419,14 +419,14 @@ export function ResponsePayloadConfig({
                 onClick={() =>
                   setVariants([...variants, { id: "new_" + Date.now(), text: "", weight: 20 }])
                 }
-                className="font-mono text-[11px] text-[var(--gold)] hover:text-white flex items-center gap-1 transition-colors cursor-pointer"
+                className="font-mono text-[12px] text-[var(--gold)] hover:text-white flex items-center gap-1 transition-colors cursor-pointer"
               >
                 <Plus className="w-3 h-3" /> {tr("Add variant")}
               </button>
             </div>
             {variants.length > 0 && (
               <div className="space-y-3">
-                <p className="text-[11.5px] text-[var(--t3)]">
+                <p className="text-[12px] text-[var(--t3)]">
                   Default response receives{" "}
                   {100 - variants.reduce((sum, v) => sum + (v.weight || 0), 0)}% of traffic.
                 </p>
@@ -450,7 +450,7 @@ export function ResponsePayloadConfig({
                         placeholder={tr("Alternative message text...")}
                       />
                       <div className="flex items-center gap-2">
-                        <span className="text-[10.5px] text-[var(--t3)] font-mono">
+                        <span className="text-[12px] text-[var(--t3)] font-mono">
                           {tr("Traffic weight (%)")}
                         </span>
                         <input

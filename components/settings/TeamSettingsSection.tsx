@@ -215,7 +215,7 @@ export function TeamSettingsSection() {
           {/* Label Column (190px) */}
           <div className="space-y-2">
             <h3 className="text-[13px] font-semibold text-[var(--t1)]">{tr("Team")}</h3>
-            <p className="text-[11.5px] text-[var(--t3)] leading-relaxed">
+            <p className="text-[12px] text-[var(--t3)] leading-relaxed">
               {seatLimit === null
                 ? trf("{used} seats used. Client-viewers are free and don't use a seat.", { used: seatsUsed })
                 : trf("{used} of {limit} seats used. Client-viewers are free and don't use a seat.", { used: seatsUsed, limit: seatLimit })}
@@ -225,7 +225,7 @@ export function TeamSettingsSection() {
                 variant="primary"
                 size="sm"
                 onClick={() => setInviteOpen(true)}
-                className="h-[28px] px-2.5 text-[11.5px] font-medium gap-1"
+                className="h-[28px] px-2.5 text-[12px] font-medium gap-1"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{tr("Invite")}</span>
@@ -238,7 +238,7 @@ export function TeamSettingsSection() {
             <div className="overflow-x-auto">
               <table className="w-full text-start text-[12px] border-collapse" aria-label={tr("Agency team members")}>
                 <thead>
-                  <tr className="border-b border-[var(--line)] bg-[var(--s2)]/40 font-mono text-[10.5px] uppercase tracking-wider text-[var(--t3)]">
+                  <tr className="border-b border-[var(--line)] bg-[var(--s2)]/40 font-mono text-[12px] uppercase tracking-wider text-[var(--t3)]">
                     <th scope="col" className="py-2.5 px-4 font-medium">{tr("Member")}</th>
                     <th scope="col" className="py-2.5 px-3 font-medium">{tr("Role")}</th>
                     <th scope="col" className="py-2.5 px-3 font-medium">{tr("Clients")}</th>
@@ -261,7 +261,7 @@ export function TeamSettingsSection() {
                         <div className="flex items-center gap-2.5">
                           <div
                             className={cn(
-                              "w-7 h-7 rounded-full flex items-center justify-center font-semibold text-[11px] shrink-0",
+                              "w-7 h-7 rounded-full flex items-center justify-center font-semibold text-[12px] shrink-0",
                               m.avatarBg,
                               m.avatarTextColor || "text-black"
                             )}
@@ -274,16 +274,16 @@ export function TeamSettingsSection() {
                                 {m.name}
                               </span>
                               {m.isClient && (
-                                <span className="text-[10px] text-[var(--t3)] bg-[var(--s2)] border border-[var(--line)] px-1 py-0.2 rounded font-medium">
+                                <span className="text-[12px] text-[var(--t3)] bg-[var(--s2)] border border-[var(--line)] px-1 py-0.2 rounded font-medium">
                                   {tr("Client")}
                                 </span>
                               )}
                             </div>
-                            <span className="text-[11px] text-[var(--t3)] block truncate font-mono">
+                            <span className="text-[12px] text-[var(--t3)] block truncate font-mono">
                               <bdi dir="ltr">{m.email}</bdi>
                             </span>
                             {m.inviteSentAgo && (
-                              <span className="text-[10px] text-[var(--t3)] block font-mono">
+                              <span className="text-[12px] text-[var(--t3)] block font-mono">
                                 {m.inviteSentAgo}
                               </span>
                             )}
@@ -294,7 +294,7 @@ export function TeamSettingsSection() {
                       {/* Role column */}
                       <td className="py-3 px-3">
                         {m.role === "owner" ? (
-                          <span className="px-2 py-0.5 rounded-[4px] bg-[var(--s2)] border border-[var(--line2)] text-[11px] font-medium text-[var(--t2)] font-mono">
+                          <span className="px-2 py-0.5 rounded-[4px] bg-[var(--s2)] border border-[var(--line2)] text-[12px] font-medium text-[var(--t2)] font-mono">
                             {tr("Owner")}
                           </span>
                         ) : (
@@ -303,7 +303,7 @@ export function TeamSettingsSection() {
                             onChange={(e) =>
                               handleRoleChange(m.id, e.target.value as TeamMember["role"])
                             }
-                            className="bg-[var(--s2)] border border-[var(--line2)] text-[11.5px] text-[var(--t1)] rounded-[4px] px-2 py-1 focus:outline-none focus:border-[var(--line3)] cursor-pointer"
+                            className="bg-[var(--s2)] border border-[var(--line2)] text-[12px] text-[var(--t1)] rounded-[4px] px-2 py-1 focus:outline-none focus:border-[var(--line3)] cursor-pointer"
                           >
                             <option value="admin">{tr("Admin")}</option>
                             <option value="agent">{tr("Agent")}</option>
@@ -320,7 +320,7 @@ export function TeamSettingsSection() {
                               <span
                                 key={idx}
                                 className={cn(
-                                  "font-mono text-[11px] px-1.5 py-0.5 rounded border",
+                                  "font-mono text-[12px] px-1.5 py-0.5 rounded border",
                                   idx === 0
                                     ? "bg-[var(--s2)] border-[var(--line2)] text-[var(--t2)]"
                                     : "bg-[var(--s2)] border-[var(--line)] text-[var(--t3)]"
@@ -331,7 +331,7 @@ export function TeamSettingsSection() {
                             ))}
                           </div>
                         ) : (
-                          <span className="font-mono text-[11px] text-[var(--t2)] tabular-nums">
+                          <span className="font-mono text-[12px] text-[var(--t2)] tabular-nums">
                             {m.clientsText}
                           </span>
                         )}
@@ -341,19 +341,19 @@ export function TeamSettingsSection() {
                       <td className="py-3 px-3">
                         {m.isPending ? (
                           <div className="flex items-center gap-2">
-                            <Pill variant="amber" dot={false} className="text-[10px] h-4">
+                            <Pill variant="amber" dot={false} className="text-[12px] h-4">
                               {tr("Pending")}
                             </Pill>
                             <button
                               type="button"
                               onClick={() => toast.success(`Invite resent to ${m.email}`)}
-                              className="text-[11px] text-[var(--t3)] hover:text-[var(--t1)] underline cursor-pointer"
+                              className="text-[12px] text-[var(--t3)] hover:text-[var(--t1)] underline cursor-pointer"
                             >
                               {tr("Resend")}
                             </button>
                           </div>
                         ) : (
-                          <span className="text-[11.5px] text-[var(--t3)]">
+                          <span className="text-[12px] text-[var(--t3)]">
                             {m.lastActive}
                           </span>
                         )}
@@ -382,7 +382,7 @@ export function TeamSettingsSection() {
                                     setOpenMenuId(null)
                                     setMemberToRemove(m)
                                   }}
-                                  className="w-full text-start px-3 py-1.5 text-[11.5px] text-[var(--red)] hover:bg-[var(--s3)] transition-colors cursor-pointer"
+                                  className="w-full text-start px-3 py-1.5 text-[12px] text-[var(--red)] hover:bg-[var(--s3)] transition-colors cursor-pointer"
                                 >
                                   {tr("Remove member")}
                                 </button>
@@ -406,7 +406,7 @@ export function TeamSettingsSection() {
             <h3 className="text-[13px] font-semibold text-[var(--t1)]">
               {tr("White-label")}
             </h3>
-            <p className="text-[11.5px] text-[var(--t3)] leading-relaxed">
+            <p className="text-[12px] text-[var(--t3)] leading-relaxed">
               {tr("Your clients see your brand on the portal, reports and emails. The platform stays invisible.")}
             </p>
           </div>
@@ -419,7 +419,7 @@ export function TeamSettingsSection() {
               <div className="space-y-1.5">
                 <label
                   htmlFor="custom-domain"
-                  className="text-[11.5px] text-[var(--t2)] font-medium block"
+                  className="text-[12px] text-[var(--t2)] font-medium block"
                 >
                   {tr("Custom domain")}
                 </label>
@@ -439,7 +439,7 @@ export function TeamSettingsSection() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* Logo */}
                 <div className="space-y-1.5">
-                  <span className="text-[11.5px] text-[var(--t2)] font-medium block">
+                  <span className="text-[12px] text-[var(--t2)] font-medium block">
                     {tr("Logo")}
                   </span>
                   <input
@@ -454,17 +454,17 @@ export function TeamSettingsSection() {
                       }
                     }}
                   />
-                  <div className="h-[34px] rounded-[6px] bg-[var(--s2)] border border-[var(--line2)] flex items-center justify-between px-2.5 text-[11.5px]">
+                  <div className="h-[34px] rounded-[6px] bg-[var(--s2)] border border-[var(--line2)] flex items-center justify-between px-2.5 text-[12px]">
                     <div className="flex items-center gap-1.5 truncate">
                       <Upload className="w-3.5 h-3.5 text-[var(--t3)] shrink-0" />
-                      <span className="text-[var(--t1)] font-mono text-[11px] truncate">
+                      <span className="text-[var(--t1)] font-mono text-[12px] truncate">
                         {logoName}
                       </span>
                     </div>
                     <button
                       type="button"
                       onClick={() => logoInputRef.current?.click()}
-                      className="text-[11px] text-[var(--t3)] hover:text-[var(--t1)] shrink-0 transition-colors cursor-pointer"
+                      className="text-[12px] text-[var(--t3)] hover:text-[var(--t1)] shrink-0 transition-colors cursor-pointer"
                     >
                       {tr("Replace")}
                     </button>
@@ -473,7 +473,7 @@ export function TeamSettingsSection() {
 
                 {/* Brand color */}
                 <div className="space-y-1.5">
-                  <span className="text-[11.5px] text-[var(--t2)] font-medium block">
+                  <span className="text-[12px] text-[var(--t2)] font-medium block">
                     {tr("Brand color")}
                   </span>
                   <div
@@ -507,7 +507,7 @@ export function TeamSettingsSection() {
               <div className="space-y-1.5">
                 <label
                   htmlFor="sender-email"
-                  className="text-[11.5px] text-[var(--t2)] font-medium block"
+                  className="text-[12px] text-[var(--t2)] font-medium block"
                 >
                   {tr("Sender email for reports")}
                 </label>
@@ -591,14 +591,14 @@ export function TeamSettingsSection() {
 
             {/* Right side: Client portal preview (light-theme card) */}
             <div className="space-y-1.5">
-              <span className="text-[11.5px] text-[var(--t3)] block">
+              <span className="text-[12px] text-[var(--t3)] block">
                 {tr("Client portal preview")}
               </span>
               <div className="rounded-[8px] bg-white text-neutral-900 border border-neutral-200 overflow-hidden shadow-xs p-3 space-y-2.5">
                 {/* Banner */}
                 <div
                   data-keep-dark
-                  className="text-white text-[10px] font-semibold py-1 px-2 rounded-[3px] flex items-center justify-between"
+                  className="text-white text-[12px] font-semibold py-1 px-2 rounded-[3px] flex items-center justify-between"
                   style={{ backgroundColor: selectedColor === "#0B0B0D" ? "#0B2E24" : selectedColor }}
                 >
                   <span>{BRAND.name} · Client Portal</span>
@@ -641,7 +641,7 @@ export function TeamSettingsSection() {
                 </div>
 
                 {/* Approval line */}
-                <div className="pt-1 border-t border-neutral-100 flex items-center justify-between text-[9.5px]">
+                <div className="pt-1 border-t border-neutral-100 flex items-center justify-between text-[12px]">
                   <span className="text-neutral-600 truncate max-w-[130px]">
                     {tr("Approve a broadcast before it is sent")}
                   </span>
@@ -671,7 +671,7 @@ export function TeamSettingsSection() {
             <div className="space-y-1.5">
               <label
                 htmlFor="invite-email-input"
-                className="text-[11.5px] text-[var(--t2)] font-medium"
+                className="text-[12px] text-[var(--t2)] font-medium"
               >
                 {tr("Email address")}
               </label>
@@ -689,7 +689,7 @@ export function TeamSettingsSection() {
                 className="w-full h-[32px] rounded-[6px] bg-[var(--s2)] border border-[var(--line2)] px-2.5 text-[12px] text-[var(--t1)] outline-none focus:border-[var(--line3)]"
               />
               {inviteError && (
-                <p id="invite-error" className="text-[11px] text-[var(--red)]">
+                <p id="invite-error" className="text-[12px] text-[var(--red)]">
                   {inviteError}
                 </p>
               )}
@@ -698,7 +698,7 @@ export function TeamSettingsSection() {
             <div className="space-y-1.5">
               <label
                 htmlFor="invite-role-select"
-                className="text-[11.5px] text-[var(--t2)] font-medium"
+                className="text-[12px] text-[var(--t2)] font-medium"
               >
                 {tr("Role")}
               </label>
@@ -719,7 +719,7 @@ export function TeamSettingsSection() {
             <div className="space-y-1.5">
               <label
                 htmlFor="invite-clients-select"
-                className="text-[11.5px] text-[var(--t2)] font-medium"
+                className="text-[12px] text-[var(--t2)] font-medium"
               >
                 {tr("Client access")}
               </label>

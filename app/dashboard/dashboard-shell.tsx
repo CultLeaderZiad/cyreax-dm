@@ -162,7 +162,7 @@ export default function DashboardShell({
 
                     {bannedReason && (
                         <div className="bg-[var(--s2)] border border-[var(--line2)] rounded-[8px] p-3 text-start">
-                            <span className="text-[11px] font-mono text-[var(--red)] block mb-1">{tr("Reason:")}</span>
+                            <span className="text-[12px] font-mono text-[var(--red)] block mb-1">{tr("Reason:")}</span>
                             <p className="text-[12px] text-[var(--t2)] font-mono">{bannedReason}</p>
                         </div>
                     )}
@@ -255,7 +255,7 @@ export default function DashboardShell({
                             </p>
                             <a
                                 href="/api/instagram/auth"
-                                className="shrink-0 rounded-[6px] bg-[var(--amber)] px-3 py-1.5 text-[11.5px] font-semibold text-black hover:opacity-90 transition-opacity"
+                                className="shrink-0 rounded-[6px] bg-[var(--amber)] px-3 py-1.5 text-[12px] font-semibold text-black hover:opacity-90 transition-opacity"
                             >
                                 {tr("Reconnect Instagram")}
                             </a>

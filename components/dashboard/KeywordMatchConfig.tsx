@@ -23,7 +23,7 @@ interface KeywordMatchConfigProps {
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="font-mono text-[10.5px] font-medium text-[var(--t3)] mb-1.5">
+    <p className="font-mono text-[12px] font-medium text-[var(--t3)] mb-1.5">
       {children}
     </p>
   )
@@ -56,7 +56,7 @@ function ToggleRow({
       <span className={on ? "text-[var(--gold)]" : "text-[var(--t3)]"}>{icon}</span>
       <span className="flex-1 min-w-0">
         <span className="block text-[13px] font-medium text-[var(--t1)]">{title}</span>
-        <span className="block text-[11px] text-[var(--t3)] mt-0.5 leading-relaxed">{sub}</span>
+        <span className="block text-[12px] text-[var(--t3)] mt-0.5 leading-relaxed">{sub}</span>
       </span>
       <span
         className={cn(
@@ -95,7 +95,7 @@ export function KeywordMatchConfig({
       {triggerSource === "comment" ? (
         <div className="space-y-2">
           <FieldLabel>{tr("Keywords to match")}</FieldLabel>
-          <p className="text-[11.5px] text-[var(--t3)]">
+          <p className="text-[12px] text-[var(--t3)]">
             What keyword triggers this DM?{" "}
             <span className="text-[var(--gold)] font-medium">{tr("Keep empty to reply to every comment.")}</span>
           </p>
@@ -132,14 +132,14 @@ export function KeywordMatchConfig({
                         <button
                           type="button"
                           onClick={() => handleAcceptKeywords(s)}
-                          className="text-[11px] font-semibold text-black bg-[var(--gold)] px-3 py-1 rounded-[5px] hover:brightness-105 cursor-pointer"
+                          className="text-[12px] font-semibold text-black bg-[var(--gold)] px-3 py-1 rounded-[5px] hover:brightness-105 cursor-pointer"
                         >
                           {tr("Apply")}
                         </button>
                         <button
                           type="button"
                           onClick={() => setKeywordSuggestions([])}
-                          className="text-[11px] font-medium text-[var(--t3)] bg-[var(--s3)] px-3 py-1 rounded-[5px] hover:text-[var(--t1)] cursor-pointer"
+                          className="text-[12px] font-medium text-[var(--t3)] bg-[var(--s3)] px-3 py-1 rounded-[5px] hover:text-[var(--t1)] cursor-pointer"
                         >
                           {tr("Dismiss")}
                         </button>
@@ -158,7 +158,7 @@ export function KeywordMatchConfig({
               ? "Only react on these emojis"
               : "Trigger keywords"}
           </FieldLabel>
-          <p className="text-[11.5px] text-[var(--t3)] mb-2">
+          <p className="text-[12px] text-[var(--t3)] mb-2">
             {triggerSource === "story" && storyTriggerType === "reaction"
               ? "Leave empty to trigger on any emoji reaction."
               : "Matches exact phrases or words (case-insensitive)."}
@@ -200,14 +200,14 @@ export function KeywordMatchConfig({
                         <button
                           type="button"
                           onClick={() => handleAcceptKeywords(s)}
-                          className="text-[11px] font-semibold text-black bg-[var(--gold)] px-3 py-1 rounded-[5px] hover:brightness-105 cursor-pointer"
+                          className="text-[12px] font-semibold text-black bg-[var(--gold)] px-3 py-1 rounded-[5px] hover:brightness-105 cursor-pointer"
                         >
                           {tr("Apply")}
                         </button>
                         <button
                           type="button"
                           onClick={() => setKeywordSuggestions([])}
-                          className="text-[11px] font-medium text-[var(--t3)] bg-[var(--s3)] px-3 py-1 rounded-[5px] hover:text-[var(--t1)] cursor-pointer"
+                          className="text-[12px] font-medium text-[var(--t3)] bg-[var(--s3)] px-3 py-1 rounded-[5px] hover:text-[var(--t1)] cursor-pointer"
                         >
                           {tr("Dismiss")}
                         </button>

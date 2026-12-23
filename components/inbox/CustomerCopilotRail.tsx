@@ -246,7 +246,7 @@ export function CustomerCopilotRail({
       {/* Mini Customer Header Bar */}
       <div className="p-3.5 border-b border-[var(--line)] flex items-center justify-between gap-3 bg-[var(--s1)] shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
-          <ContactAvatar name={displayName} src={avatarSrc(recipientAvatar, conversationId)} className="w-9 h-9 shadow-xs" textClassName="text-[11.5px] text-[var(--t1)]" />
+          <ContactAvatar name={displayName} src={avatarSrc(recipientAvatar, conversationId)} className="w-9 h-9 shadow-xs" textClassName="text-[12px] text-[var(--t1)]" />
           <div className="min-w-0">
             <h3 className="text-[13px] font-semibold text-[var(--t1)] truncate leading-tight">
               {displayName}
@@ -257,7 +257,7 @@ export function CustomerCopilotRail({
                 size="sm"
                 className="w-3.5 h-3.5 rounded-full"
               />
-              <span className="text-[10.5px] text-[var(--t3)] truncate font-mono">
+              <span className="text-[12px] text-[var(--t3)] truncate font-mono">
                 {recipientId ? `@${recipientId.slice(0, 16)}` : platform}
               </span>
             </div>
@@ -269,7 +269,7 @@ export function CustomerCopilotRail({
           type="button"
           onClick={onToggleBot}
           className={cn(
-            "h-6 px-2 rounded-full text-[10px] font-mono font-medium flex items-center gap-1 transition-colors cursor-pointer shrink-0 border",
+            "h-6 px-2 rounded-full text-[12px] font-mono font-medium flex items-center gap-1 transition-colors cursor-pointer shrink-0 border",
             botPaused
               ? "bg-[var(--red)]/10 text-[var(--red)] border-[var(--red)]/30 hover:bg-[var(--red)]/20"
               : "bg-[var(--green)]/10 text-[var(--green)] border-[var(--green)]/30 hover:bg-[var(--green)]/20"
@@ -287,7 +287,7 @@ export function CustomerCopilotRail({
           type="button"
           onClick={() => setActiveTab("copilot")}
           className={cn(
-            "flex-1 py-1.5 px-1.5 rounded-[5px] text-[11px] font-medium flex items-center justify-center gap-1 transition-colors cursor-pointer",
+            "flex-1 py-1.5 px-1.5 rounded-[5px] text-[12px] font-medium flex items-center justify-center gap-1 transition-colors cursor-pointer",
             activeTab === "copilot"
               ? "bg-[var(--s1)] text-[var(--gold)] shadow-xs border border-[var(--line)] font-semibold"
               : "text-[var(--t3)] hover:text-[var(--t1)] hover:bg-[var(--s3)]"
@@ -301,7 +301,7 @@ export function CustomerCopilotRail({
           type="button"
           onClick={() => setActiveTab("details")}
           className={cn(
-            "flex-1 py-1.5 px-1.5 rounded-[5px] text-[11px] font-medium flex items-center justify-center gap-1 transition-colors cursor-pointer",
+            "flex-1 py-1.5 px-1.5 rounded-[5px] text-[12px] font-medium flex items-center justify-center gap-1 transition-colors cursor-pointer",
             activeTab === "details"
               ? "bg-[var(--s1)] text-[var(--t1)] shadow-xs border border-[var(--line)] font-semibold"
               : "text-[var(--t3)] hover:text-[var(--t1)] hover:bg-[var(--s3)]"
@@ -315,7 +315,7 @@ export function CustomerCopilotRail({
           type="button"
           onClick={() => setActiveTab("orders")}
           className={cn(
-            "flex-1 py-1.5 px-1.5 rounded-[5px] text-[11px] font-medium flex items-center justify-center gap-1 transition-colors cursor-pointer",
+            "flex-1 py-1.5 px-1.5 rounded-[5px] text-[12px] font-medium flex items-center justify-center gap-1 transition-colors cursor-pointer",
             activeTab === "orders"
               ? "bg-[var(--s1)] text-[var(--t1)] shadow-xs border border-[var(--line)] font-semibold"
               : "text-[var(--t3)] hover:text-[var(--t1)] hover:bg-[var(--s3)]"
@@ -329,7 +329,7 @@ export function CustomerCopilotRail({
           type="button"
           onClick={() => setActiveTab("notes")}
           className={cn(
-            "flex-1 py-1.5 px-1.5 rounded-[5px] text-[11px] font-medium flex items-center justify-center gap-1 transition-colors cursor-pointer",
+            "flex-1 py-1.5 px-1.5 rounded-[5px] text-[12px] font-medium flex items-center justify-center gap-1 transition-colors cursor-pointer",
             activeTab === "notes"
               ? "bg-[var(--s1)] text-[var(--t1)] shadow-xs border border-[var(--line)] font-semibold"
               : "text-[var(--t3)] hover:text-[var(--t1)] hover:bg-[var(--s3)]"
@@ -338,7 +338,7 @@ export function CustomerCopilotRail({
           <FileText className="w-3 h-3 text-[var(--t2)] shrink-0" />
           <span>{tr("Notes")}</span>
           {notes.length > 0 && (
-            <span className="w-4 h-4 rounded-full bg-[var(--s3)] border border-[var(--line)] text-[9px] font-mono flex items-center justify-center text-[var(--t2)]">
+            <span className="w-4 h-4 rounded-full bg-[var(--s3)] border border-[var(--line)] text-[12px] font-mono flex items-center justify-center text-[var(--t2)]">
               {notes.length}
             </span>
           )}
@@ -362,12 +362,12 @@ export function CustomerCopilotRail({
                 <button
                   type="button"
                   onClick={onToggleBot}
-                  className="text-[11px] font-medium text-[var(--gold)] hover:underline cursor-pointer"
+                  className="text-[12px] font-medium text-[var(--gold)] hover:underline cursor-pointer"
                 >
                   {botPaused ? "Resume AI" : tr("Pause AI")}
                 </button>
               </div>
-              <p className="text-[11px] text-[var(--t3)] leading-relaxed">
+              <p className="text-[12px] text-[var(--t3)] leading-relaxed">
                 {botPaused
                   ? "AI will not auto-respond. You have full manual control over this thread."
                   : "AI analyzes inbound customer messages and replies according to your automation rules."}
@@ -376,11 +376,11 @@ export function CustomerCopilotRail({
 
             {/* Conversation Insights */}
             <div className="space-y-2">
-              <div className="flex items-center gap-1.5 text-[var(--gold)] font-semibold text-[11px] uppercase tracking-wider font-mono">
+              <div className="flex items-center gap-1.5 text-[var(--gold)] font-semibold text-[12px] uppercase tracking-wider font-mono">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{tr("Conversation Insights")}</span>
               </div>
-              <div className="p-3 rounded-[8px] bg-[var(--s2)] border border-[var(--line)] text-[11.5px] text-[var(--t2)] space-y-2">
+              <div className="p-3 rounded-[8px] bg-[var(--s2)] border border-[var(--line)] text-[12px] text-[var(--t2)] space-y-2">
                 <div className="flex items-start gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-[var(--gold)] mt-1.5 shrink-0" />
                   <span>
@@ -406,7 +406,7 @@ export function CustomerCopilotRail({
 
             {/* Quick Composer Actions */}
             <div className="space-y-2">
-              <span className="font-mono uppercase tracking-wider text-[var(--t3)] font-semibold text-[10.5px]">
+              <span className="font-mono uppercase tracking-wider text-[var(--t3)] font-semibold text-[12px]">
                 {tr("Quick Actions")}
               </span>
               <div className="space-y-1.5">
@@ -418,7 +418,7 @@ export function CustomerCopilotRail({
                     }
                     toast.info(tr("Address request inserted"))
                   }}
-                  className="w-full h-[32px] rounded-[6px] border border-[var(--line)] bg-[var(--s2)] hover:bg-[var(--s3)] text-[11.5px] font-medium text-[var(--t1)] flex items-center gap-2 px-2.5 transition-colors cursor-pointer text-start"
+                  className="w-full h-[32px] rounded-[6px] border border-[var(--line)] bg-[var(--s2)] hover:bg-[var(--s3)] text-[12px] font-medium text-[var(--t1)] flex items-center gap-2 px-2.5 transition-colors cursor-pointer text-start"
                 >
                   <MessageSquare className="w-3.5 h-3.5 text-[var(--t3)] shrink-0" />
                   <span className="truncate">{tr("Request Shipping Details")}</span>
@@ -433,11 +433,11 @@ export function CustomerCopilotRail({
           <div className="p-4 space-y-4">
             {/* Lead Stage Selector */}
             <div className="space-y-2">
-              <div className="flex items-center justify-between text-[11px]">
-                <span className="font-mono uppercase tracking-wider text-[var(--t3)] font-semibold text-[10.5px]">
+              <div className="flex items-center justify-between text-[12px]">
+                <span className="font-mono uppercase tracking-wider text-[var(--t3)] font-semibold text-[12px]">
                   {tr("Lead Stage")}
                 </span>
-                <span className="font-mono text-[11px] text-[var(--gold)]">
+                <span className="font-mono text-[12px] text-[var(--gold)]">
                   {stage} / 4 · {tr(LEAD_STAGES.find((s) => s.id === stage)?.label || "")}
                 </span>
               </div>
@@ -459,8 +459,8 @@ export function CustomerCopilotRail({
 
             {/* Tags Manager */}
             <div className="space-y-2 pt-2 border-t border-[var(--line)]">
-              <div className="flex items-center justify-between text-[11px]">
-                <span className="font-mono uppercase tracking-wider text-[var(--t3)] font-semibold text-[10.5px]">
+              <div className="flex items-center justify-between text-[12px]">
+                <span className="font-mono uppercase tracking-wider text-[var(--t3)] font-semibold text-[12px]">
                   {tr("Contact Tags")}
                 </span>
               </div>
@@ -468,7 +468,7 @@ export function CustomerCopilotRail({
                 {tags.map((t) => (
                   <span
                     key={t}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-[var(--s2)] border border-[var(--line)] font-mono text-[11px] text-[var(--t2)] group"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-[var(--s2)] border border-[var(--line)] font-mono text-[12px] text-[var(--t2)] group"
                   >
                     <span>{t}</span>
                     <button
@@ -494,7 +494,7 @@ export function CustomerCopilotRail({
                       }}
                       autoFocus
                       placeholder="tag name..."
-                      className="h-6 w-24 px-2 text-[11px] font-mono bg-[var(--s3)] border border-[var(--line2)] rounded-[4px] text-[var(--t1)] focus:outline-none"
+                      className="h-6 w-24 px-2 text-[12px] font-mono bg-[var(--s3)] border border-[var(--line2)] rounded-[4px] text-[var(--t1)] focus:outline-none"
                     />
                     <button
                       type="button"
@@ -508,7 +508,7 @@ export function CustomerCopilotRail({
                   <button
                     type="button"
                     onClick={() => setIsAddingTag(true)}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] border border-dashed border-[var(--line2)] hover:border-[var(--line3)] text-[11px] font-mono text-[var(--t3)] hover:text-[var(--t2)] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] border border-dashed border-[var(--line2)] hover:border-[var(--line3)] text-[12px] font-mono text-[var(--t3)] hover:text-[var(--t2)] transition-colors cursor-pointer"
                   >
                     <Plus className="w-3 h-3" />
                     <span>tag</span>
@@ -519,7 +519,7 @@ export function CustomerCopilotRail({
 
             {/* Contact Attributes Table */}
             <div className="space-y-2 pt-2 border-t border-[var(--line)]">
-              <span className="font-mono uppercase tracking-wider text-[var(--t3)] font-semibold text-[10.5px]">
+              <span className="font-mono uppercase tracking-wider text-[var(--t3)] font-semibold text-[12px]">
                 {tr("Attributes")}
               </span>
               <div className="space-y-2 text-[12px]">
@@ -545,7 +545,7 @@ export function CustomerCopilotRail({
                 {emailText && (
                   <div className="flex items-center justify-between">
                     <span className="text-[var(--t3)]">{tr("Email")}</span>
-                    <span className="text-[var(--t1)] font-mono text-[11px] text-end truncate max-w-[170px]">
+                    <span className="text-[var(--t1)] font-mono text-[12px] text-end truncate max-w-[170px]">
                       {emailText}
                     </span>
                   </div>
@@ -554,7 +554,7 @@ export function CustomerCopilotRail({
                 {phoneText && (
                   <div className="flex items-center justify-between">
                     <span className="text-[var(--t3)]">{tr("Phone")}</span>
-                    <span className="text-[var(--t1)] font-mono text-[11px] text-end truncate max-w-[170px]">
+                    <span className="text-[var(--t1)] font-mono text-[12px] text-end truncate max-w-[170px]">
                       {phoneText}
                     </span>
                   </div>
@@ -562,7 +562,7 @@ export function CustomerCopilotRail({
 
                 <div className="flex items-center justify-between">
                   <span className="text-[var(--t3)]">{tr("External ID")}</span>
-                  <span className="font-mono text-[10.5px] text-[var(--t3)] text-end truncate max-w-[170px]">
+                  <span className="font-mono text-[12px] text-[var(--t3)] text-end truncate max-w-[170px]">
                     {recipientId || "—"}
                   </span>
                 </div>
@@ -570,7 +570,7 @@ export function CustomerCopilotRail({
                 {contact?.first_seen_at && (
                   <div className="flex items-center justify-between">
                     <span className="text-[var(--t3)]">{tr("First seen")}</span>
-                    <span className="font-mono text-[10.5px] text-[var(--t3)]">
+                    <span className="font-mono text-[12px] text-[var(--t3)]">
                       {new Date(contact.first_seen_at).toLocaleDateString()}
                     </span>
                   </div>
@@ -587,13 +587,13 @@ export function CustomerCopilotRail({
               <ShoppingCart className="w-5 h-5 text-[var(--t3)]" />
             </div>
             <h4 className="text-[13px] font-semibold text-[var(--t1)]">{tr("No orders yet")}</h4>
-            <p className="text-[11.5px] text-[var(--t3)] mt-1.5 max-w-[220px] leading-relaxed">
+            <p className="text-[12px] text-[var(--t3)] mt-1.5 max-w-[220px] leading-relaxed">
               {tr("Create a real checkout link from the catalog, then paste it into the conversation.")}
             </p>
 
             <a
               href="/dashboard/catalog"
-              className="mt-4 h-8 px-3 rounded-[6px] bg-[var(--gold)] text-black text-[11.5px] font-semibold hover:bg-[var(--gold2)] transition-colors cursor-pointer flex items-center gap-1.5 shadow-sm"
+              className="mt-4 h-8 px-3 rounded-[6px] bg-[var(--gold)] text-black text-[12px] font-semibold hover:bg-[var(--gold2)] transition-colors cursor-pointer flex items-center gap-1.5 shadow-sm"
             >
               <ShoppingCart className="w-3.5 h-3.5" />
               <span>{tr("Open catalog")}</span>
@@ -606,7 +606,7 @@ export function CustomerCopilotRail({
           <div className="p-4 space-y-4">
             {/* Note Input Composer */}
             <div className="space-y-2">
-              <span className="font-mono uppercase tracking-wider text-[var(--t3)] font-semibold text-[10.5px]">
+              <span className="font-mono uppercase tracking-wider text-[var(--t3)] font-semibold text-[12px]">
                 {tr("Internal Team Note")}
               </span>
               <textarea
@@ -621,7 +621,7 @@ export function CustomerCopilotRail({
                   type="button"
                   onClick={handleSaveNote}
                   disabled={!newNoteInput.trim()}
-                  className="h-7 px-2.5 rounded-[5px] bg-[var(--gold)] text-black text-[11px] font-medium hover:bg-[var(--gold2)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer flex items-center gap-1"
+                  className="h-7 px-2.5 rounded-[5px] bg-[var(--gold)] text-black text-[12px] font-medium hover:bg-[var(--gold2)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer flex items-center gap-1"
                 >
                   <Plus className="w-3 h-3" />
                   <span>{tr("Save Note")}</span>
@@ -631,12 +631,12 @@ export function CustomerCopilotRail({
 
             {/* Notes List */}
             <div className="space-y-2 pt-2 border-t border-[var(--line)]">
-              <span className="font-mono uppercase tracking-wider text-[var(--t3)] font-semibold text-[10.5px]">
+              <span className="font-mono uppercase tracking-wider text-[var(--t3)] font-semibold text-[12px]">
                 Activity & Notes ({notes.length})
               </span>
 
               {notes.length === 0 ? (
-                <div className="p-4 rounded-[6px] bg-[var(--s2)] border border-[var(--line)] text-center text-[11.5px] text-[var(--t3)]">
+                <div className="p-4 rounded-[6px] bg-[var(--s2)] border border-[var(--line)] text-center text-[12px] text-[var(--t3)]">
                   {tr("No notes recorded yet. Add one above to keep your team synced.")}
                 </div>
               ) : (
@@ -644,9 +644,9 @@ export function CustomerCopilotRail({
                   {notes.map((note) => (
                     <div
                       key={note.id}
-                      className="p-2.5 rounded-[6px] bg-[var(--s2)] border border-[var(--line)] space-y-1 text-[11.5px]"
+                      className="p-2.5 rounded-[6px] bg-[var(--s2)] border border-[var(--line)] space-y-1 text-[12px]"
                     >
-                      <div className="flex items-center justify-between text-[10px] text-[var(--t3)] font-mono">
+                      <div className="flex items-center justify-between text-[12px] text-[var(--t3)] font-mono">
                         <span className="font-semibold text-[var(--t2)]">{note.author}</span>
                         <span>{new Date(note.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
                       </div>

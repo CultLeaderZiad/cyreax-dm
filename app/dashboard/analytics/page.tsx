@@ -170,7 +170,7 @@ export default function AnalyticsPage() {
                 (data?.stages?.conversations ?? 0).toLocaleString()
               )}
             </div>
-            <div className="flex items-center gap-1.5 text-[11px] font-mono">
+            <div className="flex items-center gap-1.5 text-[12px] font-mono">
               <span
                 className={cn(
                   "font-medium",
@@ -204,7 +204,7 @@ export default function AnalyticsPage() {
                 (data?.stages?.leads ?? 0).toLocaleString()
               )}
             </div>
-            <div className="flex items-center gap-1.5 text-[11px] font-mono">
+            <div className="flex items-center gap-1.5 text-[12px] font-mono">
               <span
                 className={cn(
                   "font-medium",
@@ -238,7 +238,7 @@ export default function AnalyticsPage() {
                 (data?.stages?.orders ?? 0).toLocaleString()
               )}
             </div>
-            <div className="flex items-center gap-1.5 text-[11px] font-mono">
+            <div className="flex items-center gap-1.5 text-[12px] font-mono">
               <span
                 className={cn(
                   "font-medium",
@@ -272,7 +272,7 @@ export default function AnalyticsPage() {
                 formattedRevenue
               )}
             </div>
-            <div className="flex items-center gap-1.5 text-[11px] font-mono">
+            <div className="flex items-center gap-1.5 text-[12px] font-mono">
               <span
                 className={cn(
                   "font-medium",

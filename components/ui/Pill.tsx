@@ -49,7 +49,7 @@ export function Pill({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 h-5 px-2 rounded-[10px] text-[11px] font-medium border leading-none shrink-0 select-none",
+        "inline-flex items-center gap-1.5 h-5 px-2 rounded-[10px] text-[12px] font-medium border leading-none shrink-0 select-none",
         styles.badge,
         className
       )}

@@ -216,7 +216,7 @@ function BillingPageContent() {
 
           {/* CURRENT PLAN */}
           <div className="space-y-2">
-            <h2 className="text-[11px] font-mono uppercase tracking-[0.06em] text-[var(--t3)] font-semibold">
+            <h2 className="text-[12px] font-mono uppercase tracking-[0.06em] text-[var(--t3)] font-semibold">
               {tr("CURRENT PLAN")}
             </h2>
             <PlanCard />
@@ -224,7 +224,7 @@ function BillingPageContent() {
 
           {/* PAYMENT: real options only (card everywhere, wallet/InstaPay in Egypt) */}
           <div className="space-y-2">
-            <h2 className="text-[11px] font-mono uppercase tracking-[0.06em] text-[var(--t3)] font-semibold">
+            <h2 className="text-[12px] font-mono uppercase tracking-[0.06em] text-[var(--t3)] font-semibold">
               {tr("PAYMENT")}
             </h2>
             <div className="rounded-[12px] border border-[var(--line)] bg-[var(--s1)] p-4 space-y-2 text-[13px] text-[var(--t2)]">

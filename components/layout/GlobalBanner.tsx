@@ -60,7 +60,7 @@ export function GlobalBanner() {
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
         <div className="flex-1 flex items-center justify-center gap-2 text-xs sm:text-sm font-medium text-center">
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#e5a93c]/10 border border-[#e5a93c]/25 text-[#e5a93c] text-[11px] font-semibold uppercase tracking-wider">
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#e5a93c]/10 border border-[#e5a93c]/25 text-[#e5a93c] text-[12px] font-semibold uppercase tracking-wider">
             <Sparkles className="w-3 h-3 text-[#e5a93c]" />
             v2.0
           </span>

@@ -45,7 +45,7 @@ export function AiRecommendations() {
       <div className="flex items-center gap-2">
         <Sparkles className="size-4 text-[var(--gold)]" />
         <h2 className="text-[14px] font-semibold text-[var(--t1)]">{ar ? "توصيات الذكاء الاصطناعي" : "AI recommendations"}</h2>
-        <span className="text-[11px] text-[var(--t3)]">
+        <span className="text-[12px] text-[var(--t3)]">
           {data.level === "daily" ? (ar ? "تتحدث يوميًا" : "Updated daily") : ar ? "تتحدث أسبوعيًا" : "Updated weekly"}
         </span>
       </div>
