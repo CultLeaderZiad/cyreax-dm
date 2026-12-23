@@ -46,6 +46,17 @@ export interface GroqCompletionRequest {
 // In-memory short-lived budget cache to avoid DB exhaustion under high concurrency
 const aiUsageCache = new Map<string, { count: number; expiresAt: number }>()
 
+/**
+ * ai_usage_log.user_id is a profile id (number). Some callers only have the
+ * account id (a uuid), so look up that account's profile.
+ */
+async function profileId(userId: number | string): Promise<number | string> {
+  if (!String(userId).includes("-")) return userId
+  const supabase = await getSupabaseBypassClient()
+  const { data } = await supabase.from("users").select("id").eq("account_id", userId).order("created_at", { ascending: true }).limit(1)
+  return data?.[0]?.id ?? userId
+}
+
 export async function checkAILimit(userId: number | string): Promise<boolean> {
   const cacheKey = String(userId)
   const now = Date.now()
@@ -63,7 +74,7 @@ export async function checkAILimit(userId: number | string): Promise<boolean> {
   const { count, error } = await supabase
     .from("ai_usage_log")
     .select("id", { count: "exact", head: true })
-    .eq("user_id", userId)
+    .eq("user_id", await profileId(userId))
     .gte("created_at", today.toISOString())
 
   if (error) {
@@ -91,7 +102,7 @@ export async function logAIUsage(
   try {
     const supabase = await getSupabaseBypassClient()
     const { error } = await supabase.from("ai_usage_log").insert({
-      user_id: userId,
+      user_id: await profileId(userId),
       feature,
       model,
       tokens_used: tokensUsed,

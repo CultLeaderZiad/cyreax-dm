@@ -57,7 +57,7 @@ Return ONLY a JSON array of 3 strings. Do not include markdown formatting or exp
     if (automationId && suggestions.length > 0) {
       const supabase = await getSupabaseBypassClient()
       const rows = suggestions.map((s) => ({
-        user_id: account.id,
+        user_id: igUser?.id || account.id,
         automation_id: automationId,
         prompt_context: text,
         suggested_text: s,
@@ -103,7 +103,7 @@ export async function PATCH(request: NextRequest) {
       .from("ai_copy_suggestions")
       .update({ accepted })
       .eq("id", suggestionId)
-      .eq("user_id", account.id)
+      .eq("user_id", igUser?.id || account.id)
 
     if (error) {
       console.error("[copy-suggestion] Patch error:", error)

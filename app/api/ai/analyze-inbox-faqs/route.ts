@@ -131,7 +131,7 @@ Return ONLY a valid JSON object with a "faqs" array.`
       await supabase.from("ai_faq_suggestions").delete().eq("user_id", igUser?.id || account.id)
 
       const rows = parsed.map(f => ({
-        user_id: account.id,
+        user_id: igUser?.id || account.id,
         question: f.question || "Unknown Question",
         suggested_answer: f.suggested_answer || "",
         count: f.count || 1,
