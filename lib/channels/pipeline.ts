@@ -1,4 +1,5 @@
 import { aiReplyEvent } from "@/lib/channel-ids"
+import { isMetaAuthError, markInstagramReconnect } from "@/lib/instagram-token"
 import { claimSend, releaseSend, sendKey } from "@/lib/channels/send-once"
 import { telegramMessageId } from "@/lib/channel-ids"
 import { checkTrialStatus, parseContent, pickRandom, pickVariant } from "@/lib/webhook-utils"
@@ -198,7 +199,7 @@ async function sendTracked(
   const outcome = await sendTrackedOnce(supabase, adapter, tenant, policy, ctx, content, event, options)
   if (!outcome.ok) {
     await releaseSend(supabase, key)
-    await logSendFailure(supabase, tenant, policy, event, outcome.error, options.automationId)
+    await logSendFailure(supabase, tenant, policy, event, outcome, options.automationId)
   }
   return outcome
 }
@@ -212,10 +213,13 @@ async function logSendFailure(
   tenant: TenantContext,
   policy: ChannelPolicy,
   event: NormalizedInbound,
-  error: string | undefined,
+  outcome: { error?: string; code?: number } | undefined,
   automationId?: string | null,
 ) {
+  const error = outcome?.error
   console.warn("[pipeline] reply was not sent:", error)
+  // A dead Instagram token stops every reply, so ask for a reconnect on screen.
+  if (event.channel === "instagram" && isMetaAuthError(outcome)) await markInstagramReconnect(supabase, tenant.userId)
   await logAutomationEvent(supabase, {
     user_id: tenant.userId,
     event_type: "failed",
@@ -481,7 +485,7 @@ async function runAction(
         const replied = await adapter.publicReply(sendContext(tenant, event, true), event.commentId, pickRandom(pool.length ? pool : publicReplies(tenantLocale(tenant))))
         if (!replied?.ok) {
           await releaseSend(supabase, publicKey)
-          await logSendFailure(supabase, tenant, policy, event, replied?.error, action.rule.id)
+          await logSendFailure(supabase, tenant, policy, event, replied, action.rule.id)
         }
       }
     }
