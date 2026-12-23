@@ -196,8 +196,33 @@ async function sendTracked(
     return { ok: false, error: "duplicate_send" }
   }
   const outcome = await sendTrackedOnce(supabase, adapter, tenant, policy, ctx, content, event, options)
-  if (!outcome.ok) await releaseSend(supabase, key)
+  if (!outcome.ok) {
+    await releaseSend(supabase, key)
+    await logSendFailure(supabase, tenant, policy, event, outcome.error, options.automationId)
+  }
   return outcome
+}
+
+/**
+ * A rejected reply used to leave no trace. No automation_id, variant_id or
+ * comment_id on the row: those would count it as a run or block the retry.
+ */
+async function logSendFailure(
+  supabase: Db,
+  tenant: TenantContext,
+  policy: ChannelPolicy,
+  event: NormalizedInbound,
+  error: string | undefined,
+  automationId?: string | null,
+) {
+  console.warn("[pipeline] reply was not sent:", error)
+  await logAutomationEvent(supabase, {
+    user_id: tenant.userId,
+    event_type: "failed",
+    recipient_id: event.contactExternalId,
+    platform: policy.eventPlatform,
+    metadata: { reason: String(error || "unknown").slice(0, 300), automation: automationId || null },
+  })
 }
 
 async function sendTrackedOnce(
@@ -454,7 +479,10 @@ async function runAction(
       const publicKey = sendKey(event, `public:${action.rule.id}`)
       if ((await claimSend(supabase, publicKey)) !== "duplicate") {
         const replied = await adapter.publicReply(sendContext(tenant, event, true), event.commentId, pickRandom(pool.length ? pool : publicReplies(tenantLocale(tenant))))
-        if (!replied?.ok) await releaseSend(supabase, publicKey)
+        if (!replied?.ok) {
+          await releaseSend(supabase, publicKey)
+          await logSendFailure(supabase, tenant, policy, event, replied?.error, action.rule.id)
+        }
       }
     }
     if (mode !== "public_only") {
