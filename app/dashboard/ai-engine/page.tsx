@@ -97,7 +97,7 @@ function AiAgentContent() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-52px)] bg-[var(--bg)] text-[var(--t1)] flex flex-col select-none">
+    <div className="min-h-[calc(100vh-var(--shell-top,52px))] bg-[var(--bg)] text-[var(--t1)] flex flex-col select-none">
       {/* Main Container */}
       <div className="flex-1 p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6 overflow-y-auto scrollbar-thin scrollbar-thumb-[var(--line2)]">
         {/* Header with Title and Actions */}
@@ -318,7 +318,7 @@ export default function AiEnginePage() {
   return (
     <Suspense
       fallback={
-        <div className="h-[calc(100vh-52px)] flex items-center justify-center bg-[var(--bg)]">
+        <div className="h-[calc(100vh-var(--shell-top,52px))] flex items-center justify-center bg-[var(--bg)]">
           <Loader2 className="w-7 h-7 text-[var(--t3)] animate-spin" />
         </div>
       }

@@ -40,7 +40,7 @@ function formatRelativeTime(dateStr?: string, isAr?: boolean): string {
   return date.toLocaleDateString([], { month: "short", day: "numeric" })
 }
 
-export function NotificationDropdown() {
+export function NotificationDropdown({ placement = "up" }: { placement?: "up" | "down" }) {
   const router = useRouter()
   const { language } = useLanguage()
   const isAr = language === "ar"
@@ -138,7 +138,7 @@ export function NotificationDropdown() {
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="absolute end-0 bottom-full mb-2 w-[320px] max-w-[calc(100vw-2rem)] rounded-[16px] border border-[var(--line)] bg-[var(--s1)] shadow-[0_20px_40px_rgba(0,0,0,0.6)] text-[var(--t1)] p-2 z-50 select-none animate-in fade-in-50 zoom-in-95 duration-120">
+        <div className={`absolute end-0 ${placement === "up" ? "bottom-full mb-2" : "top-full mt-2"} w-[320px] max-w-[calc(100vw-2rem)] rounded-[16px] border border-[var(--line)] bg-[var(--s1)] shadow-[0_20px_40px_rgba(0,0,0,0.6)] text-[var(--t1)] p-2 z-50 select-none animate-in fade-in-50 zoom-in-95 duration-120`}>
           {/* Header */}
           <div className="flex items-center justify-between px-2.5 py-2 mb-1 border-b border-[var(--line)]">
             <div className="flex items-center gap-2">

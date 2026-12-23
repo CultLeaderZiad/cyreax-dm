@@ -22,6 +22,7 @@
 :root:not(.dark):not(.gold) .bg-\[\#0e1017\]\/50:not([data-keep-dark] *) { background-color: var(--s1); }
 :root:not(.dark):not(.gold) .bg-\[\#111110\]:not([data-keep-dark] *) { background-color: var(--s1); }
 :root:not(.dark):not(.gold) .bg-\[\#121218\]:not([data-keep-dark] *) { background-color: var(--s1); }
+:root:not(.dark):not(.gold) .bg-\[\#17130A\]:not([data-keep-dark] *) { background-color: var(--s1); }
 :root:not(.dark):not(.gold) .bg-black:not([data-keep-dark] *) { background-color: var(--s1); }
 :root:not(.dark):not(.gold) .bg-black\/20:not([data-keep-dark] *) { background-color: var(--s2); }
 :root:not(.dark):not(.gold) .bg-black\/30:not([data-keep-dark] *) { background-color: var(--s2); }
@@ -131,6 +132,7 @@
 .gold .bg-\[\#0e1017\]\/50:not([data-keep-dark] *) { background-color: var(--s1); }
 .gold .bg-\[\#111110\]:not([data-keep-dark] *) { background-color: var(--s1); }
 .gold .bg-\[\#121218\]:not([data-keep-dark] *) { background-color: var(--s1); }
+.gold .bg-\[\#17130A\]:not([data-keep-dark] *) { background-color: var(--s1); }
 .gold .bg-black:not([data-keep-dark] *) { background-color: var(--s1); }
 .gold .bg-black\/20:not([data-keep-dark] *) { background-color: var(--s2); }
 .gold .bg-black\/30:not([data-keep-dark] *) { background-color: var(--s2); }

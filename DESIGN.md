@@ -161,3 +161,7 @@ Perforated voucher card with:
 5. **Calm Copy:** No unprovable marketing claims ("100% automated", "instant", "unlimited").
 6. **No Indefinite Spinners:** Every async query must provide clear loading skeletons, populated states, informative empty states, and explicit error recovery.
 7. **Strict Contrast:** Secondary text must maintain at least 4.5:1 contrast against its background surface.
+
+## Dashboard layout
+
+Desktop (≥1024px) uses a top navigation (`components/nav/TopNav.tsx`), not a sidebar. Tablets keep the icon rail, phones the tab bar. The overview is a bento grid of 24px-radius cards; gold marks what is waiting for a person, violet (`--violet`) marks the newest data and AI.

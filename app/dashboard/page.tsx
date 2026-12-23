@@ -1,32 +1,17 @@
 "use client"
 
 import { useDateRange } from "@/hooks/use-date-range"
-import { formatSeconds, percentDelta, secondsDelta } from "@/lib/analytics/period"
+import { formatSeconds, parseRange } from "@/lib/analytics/period"
 import { aiResolutionRate, type OverviewKpis } from "@/lib/analytics/overview"
 import * as React from "react"
 import { useState, useMemo } from "react"
 import Link from "next/link"
 import useSWR from "swr"
 import { fetcher } from "@/lib/fetcher"
-import {
-  Sparkles,
-  Zap,
-  RefreshCcw,
-  Clock,
-  AlertCircle,
-  ShoppingBag,
-  Users,
-  Megaphone,
-  CheckCircle2,
-  Circle,
-  ArrowRight,
-  MessageSquare,
-  Plus,
-} from "lucide-react"
+import { Sparkles, AlertCircle, Circle, ArrowRight } from "lucide-react"
 
 import { useInstagramSession } from "@/hooks/use-instagram-session"
 import { AiRecommendations } from "@/components/dashboard/AiRecommendations"
-import { KPICard } from "@/components/ui/KPICard"
 import { Pill } from "@/components/ui/Pill"
 import { ChannelBadge } from "@/components/ui/ChannelBadge"
 import { Button } from "@/components/ui/button"
@@ -34,10 +19,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { SegmentedControl } from "@/components/ui/SegmentedControl"
 import { OverviewSkeleton } from "@/components/ui/DashboardSkeleton"
 import { useLanguage } from "@/lib/i18n/LanguageContext"
-import {
-  formatEventLabel,
-  type ActivityEvent,
-} from "@/lib/ui/eventLabels"
+import { formatMessagePreview } from "@/lib/ui/eventLabels"
 import { cn } from "@/lib/utils"
 import { useTr } from "@/lib/i18n/useTr"
 
@@ -54,6 +36,7 @@ interface DashboardStats {
     medianResponseSeconds?: number
   }
   waitingForHuman?: number
+  conversationStarts?: string[]
   recentActivity?: Array<{
     id: string
     content: string
@@ -87,11 +70,10 @@ export default function DashboardOverviewPage() {
   const { t, language } = useLanguage()
   const isAr = language === "ar"
 
-  const [dateRange] = useDateRange()
-  const [activityFilter, setActivityFilter] = useState("all")
-  const [dismissCoach, setDismissCoach] = useState(false)
+  const [dateRange, setDateRange] = useDateRange()
 
   // Load real dashboard stats
+  const { data: conversations } = useSWR<Array<{ id: string; platform?: string; recipient_username?: string; last_message_preview?: string | null; last_message_at?: string }>>(userId ? "/api/inbox/conversations" : null, fetcher)
   const { data: health } = useSWR<{ channels: Array<{ channel: string; problem: string | null }> }>(userId ? "/api/channels/health" : null, fetcher)
   const connected = (health?.channels ?? []).filter((item) => item.problem !== "not_connected")
   const broken = connected.filter((item) => item.problem)
@@ -175,12 +157,8 @@ export default function DashboardOverviewPage() {
   const kpis = stats?.kpis
   const convs = kpis?.conversations.current ?? 0
   const leads = kpis?.leads.current ?? 0
-  const replies = kpis?.replies.current ?? 0
   const aiNow = kpis ? aiResolutionRate(kpis.aiHandling.current) : null
-  const aiBefore = kpis ? aiResolutionRate(kpis.aiHandling.previous) : null
   const medianNow = kpis?.medianResponseSeconds.current ?? null
-  const asDelta = (d: ReturnType<typeof percentDelta>, invert = false) =>
-    d ? { delta: d.label, deltaType: d.direction, invertDeltaColor: invert } : {}
 
   // Fresh workspace detection: zero conversations and zero automations
   const isTrulyNew =
@@ -189,113 +167,58 @@ export default function DashboardOverviewPage() {
     (stats.metrics?.activeTriggers === 0 || stats.metrics?.totalAutomations === 0) &&
     (!stats.recentActivity || stats.recentActivity.length === 0)
 
-  // Activity events
-  const rawEvents = stats?.recentActivity || []
-  const activityEvents: ActivityEvent[] =
-    rawEvents.length > 0
-      ? rawEvents.map((e) => ({
-          id: e.id,
-          type: (e.type as any) || "ai_lead",
-          channel: (e.platform as any) || "instagram",
-          recipient: e.recipient?.recipient_username || e.sender_username,
-          content: e.content,
-          createdAt: e.created_at,
-        }))
-      : []
-
-  // Filter activity events
-  const filteredEvents = activityEvents.filter((event) => {
-    if (activityFilter === "all") return true
-    if (activityFilter === "ai") return event.type === "ai_lead"
-    if (activityFilter === "team") return event.type === "takeover"
-    if (activityFilter === "orders") return event.type === "order"
-    return true
-  })
-
   // Channel distribution
   const channelBreakdown = stats?.conversationsByChannel ?? []
   const maxChannelCount = Math.max(...channelBreakdown.map((c) => c.count), 1)
 
-  // Needs attention items
   const waiting = stats?.waitingForHuman ?? 0
-  const attentionItems = waiting
-    ? [{
-        id: "waiting",
-        channel: "instagram" as const,
-        text: trf("{count} conversations are waiting for a person", { count: waiting }),
-        actionHref: "/dashboard/inbox",
-        actionLabel: tr("Open inbox"),
-      }]
-    : []
-
-  const workspaceDays = stats?.workspaceAgeDays ?? 0
+  const [range, setRange] = [dateRange, setDateRange]
+  const dayCount = range === "30d" ? 30 : 7
+  const dayName = new Intl.DateTimeFormat(isAr ? "ar-EG" : "en-US", dayCount === 7 ? { weekday: "short" } : { day: "numeric" })
+  const starts = (stats?.conversationStarts ?? []).map((value) => new Date(value).toDateString())
+  const bars = Array.from({ length: dayCount }, (_, index) => {
+    const day = new Date()
+    day.setDate(day.getDate() - (dayCount - 1 - index))
+    const key = day.toDateString()
+    return { key, label: dayName.format(day), count: starts.filter((value) => value === key).length }
+  })
+  const tallest = Math.max(...bars.map((bar) => bar.count), 1)
+  const latest = (conversations ?? []).slice(0, 5)
+  const card = "rounded-[24px] bg-[var(--s1)] p-6"
+  const muted = "text-[14px] text-[var(--t3)]"
 
   return (
-    <div className="p-4 sm:p-6 lg:p-7 space-y-6 max-w-[1400px] mx-auto motion-fade-in select-none">
-      {/* ─── Header Row ─── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="p-4 sm:p-6 space-y-4 max-w-[1500px] mx-auto motion-fade-in">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-[-0.02em] text-[var(--t1)] leading-tight">
+          <h1 className="text-[28px] font-semibold tracking-[-0.02em] text-[var(--t1)] leading-tight">
             {greetingText}{username ? `, ${username}` : ""}
           </h1>
-          <p className="text-[13px] text-[var(--t2)] leading-relaxed mt-1">
-            {dateRangeLabel} ·{" "}
-            {isAr ? (
-              <>
-                <strong className="font-semibold text-[var(--t1)] font-mono"><bdi>{convs.toLocaleString()}</bdi></strong> محادثة جديدة و{" "}
-                <strong className="font-semibold text-[var(--t1)] font-mono"><bdi>{replies.toLocaleString()}</bdi></strong> رد مُرسل.
-              </>
-            ) : (
-              <>
-                <strong className="font-semibold text-[var(--t1)] font-mono">{convs.toLocaleString()}</strong> new conversations and{" "}
-                <strong className="font-semibold text-[var(--t1)] font-mono">{replies.toLocaleString()}</strong> replies sent.
-              </>
-            )}
-          </p>
+          <p className={cn(muted, "mt-1")}>{dateRangeLabel}</p>
         </div>
-
-        {/* Live channel check, shown only once it has real answers */}
-        {connected.length > 0 && (
-          <Link href="/dashboard/connected-platforms" className="shrink-0 self-start sm:self-center">
-            <Pill variant={broken.length ? "amber" : "green"} className="text-[12px] py-1 px-3">
-              {broken.length
-                ? trf("{count} channels need attention", { count: broken.length })
-                : trf("{count} channels working", { count: connected.length })}
-            </Pill>
-          </Link>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {connected.length > 0 && (
+            <Link href="/dashboard/connected-platforms">
+              <Pill variant={broken.length ? "amber" : "green"} className="text-[12px] py-1 px-3">
+                {broken.length
+                  ? trf("{count} channels need attention", { count: broken.length })
+                  : trf("{count} channels working", { count: connected.length })}
+              </Pill>
+            </Link>
+          )}
+          <SegmentedControl
+            size="sm"
+            value={range}
+            onChange={(value) => setRange(parseRange(value))}
+            options={[
+              { value: "today", label: tr("Today") },
+              { value: "7d", label: tr("7 days") },
+              { value: "30d", label: tr("30 days") },
+            ]}
+          />
+        </div>
       </div>
 
-      <AiRecommendations />
-
-      {/* ─── KPI Row (4 Equal Cards) ─── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <KPICard
-          label={t.conversations || tr("Conversations")}
-          value={convs.toLocaleString()}
-          {...asDelta(percentDelta(convs, kpis?.conversations.previous ?? 0))}
-        />
-        <KPICard
-          label={t.leadsCaptured || "Leads captured"}
-          value={leads.toLocaleString()}
-          {...asDelta(percentDelta(leads, kpis?.leads.previous ?? 0))}
-        />
-        <KPICard
-          label={isAr ? "حل الذكاء الاصطناعي" : "AI resolution"}
-          value={aiNow == null ? "—" : `${aiNow}%`}
-          isAiMetric={true}
-          {...(aiNow != null && aiBefore != null && aiNow !== aiBefore
-            ? { delta: `${aiNow > aiBefore ? "+" : ""}${aiNow - aiBefore} pts`, deltaType: aiNow > aiBefore ? ("increase" as const) : ("decrease" as const) }
-            : {})}
-        />
-        <KPICard
-          label={t.medianFirstResponse || "Median first response"}
-          value={medianNow == null ? "—" : formatSeconds(medianNow)}
-          {...asDelta(secondsDelta(medianNow, kpis?.medianResponseSeconds.previous ?? null), true)}
-        />
-      </div>
-
-      {/* ─── Truly New Workspace: 4-Step Setup Checklist ─── */}
       {isTrulyNew ? (
         <Card className="border-[var(--line)]">
           <CardHeader className="py-3 px-5 bg-[var(--s2)]/50 border-b border-[var(--line)]">
@@ -397,226 +320,97 @@ export default function DashboardOverviewPage() {
           </CardContent>
         </Card>
       ) : (
-        <>
-          {/* ─── Bottom Grid (Activity ~2fr, Attention & Channels ~1fr) ─── */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            {/* Left Column: Activity Feed (7 cols) */}
-            <div className="lg:col-span-7 space-y-4">
-              <Card className="border-[var(--line)]">
-                <CardHeader className="py-2.5 px-4 bg-[var(--s2)]/30 border-b border-[var(--line)] flex flex-row items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <CardTitle className="text-[13px]">{t.activity || "Activity"}</CardTitle>
-                    <Pill variant="green" className="text-[12px] h-[18px]">
-                      {tr("Live")}
-                    </Pill>
-                  </div>
-                  <SegmentedControl
-                    size="sm"
-                    value={activityFilter}
-                    onChange={setActivityFilter}
-                    options={[
-                      { value: "all", label: isAr ? "الكل" : tr("All") },
-                      { value: "ai", label: "AI" },
-                      { value: "team", label: isAr ? "الفريق" : "Team" },
-                      { value: "orders", label: isAr ? "الطلبات" : tr("Orders") },
-                    ]}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <section className="lg:col-span-5 flex flex-col rounded-[24px] bg-[#E8C268] p-7 text-[#17130A]" data-keep-dark>
+            <h2 className="text-[16px] font-semibold">{tr("Waiting for a person")}</h2>
+            <p className="mt-auto pt-6 text-[96px] font-bold leading-none tracking-[-0.05em] tabular-nums">{waiting}</p>
+            <p className="mt-2 text-[16px]">
+              {waiting ? tr("conversations the AI handed to you") : tr("Nothing needs you right now.")}
+            </p>
+            <Link href="/dashboard/inbox" className="mt-5 self-start rounded-full bg-[#17130A] px-6 py-3 text-[14px] font-semibold text-white outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17130A]">
+              {tr("Open inbox")}
+            </Link>
+          </section>
+
+          <section className={cn(card, "lg:col-span-7 flex flex-col")}>
+            <div className="flex items-end justify-between gap-4">
+              <div>
+                <h2 className={muted}>{tr("New conversations")}</h2>
+                <p className="text-[48px] font-semibold leading-tight tracking-[-0.03em] tabular-nums text-[var(--t1)]">{convs.toLocaleString()}</p>
+              </div>
+              <div className="text-end">
+                <p className={muted}>{tr("Leads captured")}</p>
+                <p className="text-[48px] font-semibold leading-tight tracking-[-0.03em] tabular-nums text-[var(--violet)]">{leads.toLocaleString()}</p>
+              </div>
+            </div>
+            <div className="mt-4 flex h-[150px] items-end gap-1 sm:gap-2" dir="ltr">
+              {bars.map((bar, index) => (
+                <div key={bar.key} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2" title={`${bar.label}: ${bar.count}`}>
+                  <span className="sr-only">{`${bar.label}: ${bar.count}`}</span>
+                  <div
+                    className={cn("w-full rounded-[8px]", index === bars.length - 1 ? "bg-[var(--violet)]" : "bg-[var(--s3)]")}
+                    style={{ height: `${Math.max((bar.count / tallest) * 100, 3)}%` }}
                   />
-                </CardHeader>
-
-                <CardContent className="p-0 divide-y divide-[var(--line)] relative">
-                  <div className="fade-b">
-                    {filteredEvents.length > 0 ? (
-                      filteredEvents.slice(0, 6).map((event) => {
-                        const { title, actorHighlight, subtitle, isRtlSubtitle } =
-                          formatEventLabel(event, isAr ? "ar" : "en")
-                        const timeAgo = formatTimeAgo(event.createdAt)
-
-                        return (
-                          <div
-                            key={event.id}
-                            className="p-3.5 hover:bg-[var(--s2)]/40 transition-colors flex items-start gap-3 text-[12.5px]"
-                          >
-                            {/* Icon tile per event type */}
-                            <div className="mt-0.5 shrink-0">
-                              {event.type === "ai_lead" ? (
-                                <div className="size-6 rounded-[4px] bg-[var(--goldbg)] border border-[var(--goldline)] flex items-center justify-center">
-                                  <Sparkles className="size-3 text-[var(--gold)]" />
-                                </div>
-                              ) : event.type === "order" ? (
-                                <div className="size-6 rounded-[4px] bg-[var(--greenbg)] border border-[rgba(61,214,140,0.22)] flex items-center justify-center">
-                                  <ShoppingBag className="size-3 text-[var(--green)]" />
-                                </div>
-                              ) : event.type === "takeover" ? (
-                                <div className="size-6 rounded-[4px] bg-[var(--bluebg)] border border-[rgba(110,168,254,0.22)] flex items-center justify-center">
-                                  <Users className="size-3 text-[var(--blue)]" />
-                                </div>
-                              ) : event.type === "broadcast" ? (
-                                <div className="size-6 rounded-[4px] bg-[var(--s3)] border border-[var(--line2)] flex items-center justify-center">
-                                  <Megaphone className="size-3 text-[var(--t2)]" />
-                                </div>
-                              ) : (
-                                <div className="size-6 rounded-[4px] bg-[var(--amberbg)] border border-[rgba(245,165,36,0.25)] flex items-center justify-center">
-                                  <AlertCircle className="size-3 text-[var(--amber)]" />
-                                </div>
-                              )}
-                            </div>
-
-                            <div className="flex-1 min-w-0 space-y-0.5">
-                              <div className="flex items-center justify-between gap-2">
-                                <p className="text-[var(--t1)] font-medium truncate">
-                                  {title}
-                                  {actorHighlight && (
-                                    <span className="font-mono text-[var(--gold2)] ms-1">
-                                      {actorHighlight}
-                                    </span>
-                                  )}
-                                </p>
-                                <div className="flex items-center gap-1.5 shrink-0">
-                                  <ChannelBadge channel={event.channel} size="sm" />
-                                  <span className="text-[12px] font-mono text-[var(--t3)]">
-                                    {timeAgo}
-                                  </span>
-                                </div>
-                              </div>
-                              {subtitle && (
-                                <p
-                                  className={cn(
-                                    "text-[12px] truncate",
-                                    isRtlSubtitle
-                                      ? "text-[var(--t2)] font-arabic"
-                                      : "text-[var(--t3)]"
-                                  )}
-                                  dir={isRtlSubtitle ? "rtl" : "auto"}
-                                >
-                                  {subtitle}
-                                </p>
-                              )}
-                            </div>
-                          </div>
-                        )
-                      })
-                    ) : (
-                      <div className="p-8 text-center space-y-3">
-                        <p className="text-[13px] text-[var(--t3)]">
-                          {isAr
-                            ? `لا يوجد نشاط بعد في ${dateRangeLabel}.`
-                            : `No activity yet in ${dateRangeLabel}.`}
-                        </p>
-                        <Button asChild variant="default" size="sm">
-                          <Link href="/dashboard/inbox">
-                            <MessageSquare className="size-3.5" />
-                            <span>{isAr ? "فتح صندوق الوارد" : "Open inbox"}</span>
-                          </Link>
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
+                  <span className="text-[12px] text-[var(--t3)]" aria-hidden="true">{dayCount === 7 || index % 5 === 4 ? bar.label : "\u00a0"}</span>
+                </div>
+              ))}
             </div>
+          </section>
 
-            {/* Right Column: Needs Attention & Channel Distribution (5 cols) */}
-            <div className="lg:col-span-5 space-y-4">
-              {/* Needs Attention Card */}
-              <Card className="border-[var(--line)]">
-                <CardHeader className="py-2.5 px-4 bg-[var(--s2)]/30 border-b border-[var(--line)] flex flex-row items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <CardTitle className="text-[13px]">
-                      {t.needsAttention || "Needs attention"}
-                    </CardTitle>
-                    <span className="size-4 rounded-full bg-[var(--s4)] border border-[var(--line2)] text-[12px] font-mono text-[var(--t2)] flex items-center justify-center">
-                      {attentionItems.length}
-                    </span>
-                  </div>
-                </CardHeader>
-                <CardContent className="p-0 divide-y divide-[var(--line)]">
-                  {attentionItems.length > 0 ? (
-                    attentionItems.map((item) => (
-                      <div
-                        key={item.id}
-                        className="p-3 flex items-center justify-between gap-2.5 hover:bg-[var(--s2)]/30 transition-colors"
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <ChannelBadge channel={item.channel} size="sm" />
-                          <span className="text-[12.5px] text-[var(--t1)] truncate">
-                            {item.text}
-                          </span>
-                        </div>
-                        <Button
-                          asChild
-                          size="sm"
-                          variant="default"
-                          className="shrink-0 h-[26px] text-[12px] px-2.5"
-                        >
-                          <Link href={item.actionHref}>{item.actionLabel}</Link>
-                        </Button>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="p-6 text-center text-[12.5px] text-[var(--t3)]">
-                      {isAr ? "لا يوجد ما يحتاج انتباهك الآن." : "Nothing needs you right now."}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
+          <section className={cn(card, "lg:col-span-6")}>
+            <h2 className="mb-3 text-[16px] font-semibold text-[var(--t1)]">{tr("Latest messages")}</h2>
+            {latest.length === 0 && <p className={cn(muted, "py-6")}>{tr("No conversations yet.")}</p>}
+            {latest.map((item) => (
+              <Link key={item.id} href="/dashboard/inbox" className="flex items-center gap-3 border-t border-[var(--line)] py-3 outline-none focus-visible:outline-2 focus-visible:outline-[var(--gold2)]">
+                <ChannelBadge channel={(item.platform === "facebook" ? "messenger" : item.platform || "instagram") as "instagram"} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[14px] font-semibold text-[var(--t1)]"><bdi>{item.recipient_username || tr("Unnamed contact")}</bdi></span>
+                  <span className="block truncate text-[14px] text-[var(--t2)]">
+                    <bdi>{formatMessagePreview(item.last_message_preview || "", isAr ? "ar" : "en")}</bdi>
+                  </span>
+                </span>
+                <span className="shrink-0 text-[12px] tabular-nums text-[var(--t3)]">{formatTimeAgo(item.last_message_at, isAr)}</span>
+              </Link>
+            ))}
+          </section>
 
-              {/* Conversations by Channel Card */}
-              <Card className="border-[var(--line)]">
-                <CardHeader className="py-2.5 px-4 bg-[var(--s2)]/30 border-b border-[var(--line)] flex flex-row items-center justify-between">
-                  <CardTitle className="text-[13px]">
-                    {t.conversationsByChannel || "Conversations by channel"}
-                  </CardTitle>
-                  <span className="text-[12px] font-mono text-[var(--t3)]">7d</span>
-                </CardHeader>
-                <CardContent className="p-4 space-y-3">
-                  {channelBreakdown.length === 0 && (
-                    <p className="text-[12px] text-[var(--t3)]">
-                      {isAr ? "لا توجد محادثات بعد. اربط قناة لتبدأ." : "No conversations yet. Connect a channel to start."}
-                    </p>
-                  )}
-                  {channelBreakdown.map((item) => {
-                    const widthPercent = Math.min(
-                      Math.round((item.count / maxChannelCount) * 100),
-                      100
-                    )
-                    return (
-                      <div key={item.channel} className="flex items-center gap-3 text-[12px]">
-                        <div className="flex items-center gap-2 w-28 shrink-0">
-                          <ChannelBadge channel={item.channel} size="sm" />
-                          <span className="text-[var(--t2)] truncate">{item.name}</span>
-                        </div>
+          <section className="lg:col-span-3 flex flex-col rounded-[24px] bg-[var(--violetbg)] p-6">
+            <h2 className={muted}>{tr("AI resolution")}</h2>
+            <p className="mt-6 text-[64px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--t1)]">{aiNow == null ? "—" : `${aiNow}%`}</p>
+            <p className={cn(muted, "mt-3")}>{aiNow == null ? tr("No AI replies in this period.") : tr("without your team")}</p>
+          </section>
 
-                        <div className="flex-1 h-1 rounded-full bg-[var(--s4)] overflow-hidden">
-                          <div
-                            className="h-full bg-[var(--t2)]/60 rounded-full transition-all duration-300"
-                            style={{ width: `${widthPercent}%` }}
-                          />
-                        </div>
-
-                        <span className="w-10 text-end font-mono text-[12px] text-[var(--t1)] tabular-nums shrink-0">
-                          {item.count}
-                        </span>
-                      </div>
-                    )
-                  })}
-                </CardContent>
-              </Card>
+          <section className={cn(card, "lg:col-span-3")}>
+            <h2 className={muted}>{tr("Median first response")}</h2>
+            <p className="mt-1 text-[36px] font-semibold tracking-[-0.03em] tabular-nums text-[var(--t1)]">{medianNow == null ? "—" : formatSeconds(medianNow)}</p>
+            <div className="mt-5 border-t border-[var(--line)] pt-4">
+              <p className={cn(muted, "mb-2")}>{tr("Conversations by channel")}</p>
+              {channelBreakdown.length === 0 && <p className={muted}>{tr("No conversations yet.")}</p>}
+              {channelBreakdown.map((item) => (
+                <div key={item.channel} className="flex items-center gap-2 py-1.5 text-[14px] text-[var(--t1)]">
+                  <ChannelBadge channel={item.channel} size="sm" />
+                  <span>{item.name}</span>
+                  <span className="ms-auto tabular-nums">{item.count}</span>
+                </div>
+              ))}
             </div>
-          </div>
-        </>
+          </section>
+        </div>
       )}
+
+      <AiRecommendations />
     </div>
   )
 }
 
-function formatTimeAgo(isoString?: string): string {
-  if (!isoString) return "now"
+function formatTimeAgo(isoString?: string, ar = false): string {
+  if (!isoString) return ar ? "الآن" : "now"
   const diff = Date.now() - new Date(isoString).getTime()
   const mins = Math.floor(diff / 60000)
-  if (mins < 1) return "now"
-  if (mins < 60) return `${mins}m`
+  if (mins < 1) return ar ? "الآن" : "now"
+  if (mins < 60) return `${mins}${ar ? " د" : "m"}`
   const hours = Math.floor(mins / 60)
-  if (hours < 24) return `${hours}h`
+  if (hours < 24) return `${hours}${ar ? " س" : "h"}`
   const days = Math.floor(hours / 24)
-  return `${days}d`
+  return `${days}${ar ? " ي" : "d"}`
 }

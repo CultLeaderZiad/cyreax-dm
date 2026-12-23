@@ -330,7 +330,7 @@ export default function BillingPage() {
   return (
     <Suspense
       fallback={
-        <div className="h-[calc(100vh-52px)] flex items-center justify-center bg-[var(--bg)]">
+        <div className="h-[calc(100vh-var(--shell-top,52px))] flex items-center justify-center bg-[var(--bg)]">
           <Loader2 className="w-7 h-7 text-[var(--t3)] animate-spin" />
         </div>
       }

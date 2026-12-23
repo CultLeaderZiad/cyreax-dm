@@ -142,7 +142,7 @@ function InboxContent() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-[100dvh] md:h-[calc(100vh-52px)] bg-[var(--bg)]">
+      <div className="flex items-center justify-center h-[100dvh] md:h-[calc(100vh-var(--shell-top,52px))] bg-[var(--bg)]">
         <Loader2 className="w-7 h-7 text-[var(--t3)] animate-spin" />
       </div>
     )
@@ -150,14 +150,14 @@ function InboxContent() {
 
   if (!userId) {
     return (
-      <div className="h-[100dvh] md:h-[calc(100vh-52px)] bg-[var(--bg)] p-6 flex items-center justify-center">
+      <div className="h-[100dvh] md:h-[calc(100vh-var(--shell-top,52px))] bg-[var(--bg)] p-6 flex items-center justify-center">
         <ConnectPlatformEmptyState description={tr("Connect your Instagram, Messenger, or Telegram channel to use the unified inbox.")} />
       </div>
     )
   }
 
   return (
-    <div className="h-[100dvh] md:h-[calc(100vh-52px)] flex bg-[var(--bg)] overflow-hidden w-full relative">
+    <div className="h-[100dvh] md:h-auto md:flex-1 md:min-h-0 md:gap-3 md:px-3 md:pb-3 md:pt-1 flex bg-[var(--bg)] overflow-hidden w-full relative">
       {/* Column 1: Conversations List */}
       {/* Mobile (<768px): MobileInboxView matching 03-inbox-tabbar.png when no conversation is selected */}
       <div
@@ -178,7 +178,7 @@ function InboxContent() {
 
       {/* Desktop (>=768px): Standard 300px ConversationList */}
       <div
-        className="hidden md:flex w-[300px] shrink-0 h-full flex-col border-e border-[var(--line)]"
+        className="hidden md:flex w-[300px] shrink-0 h-full flex-col overflow-hidden rounded-[20px] border border-[var(--line)]"
       >
         <ConversationList
           userId={userId}
@@ -190,7 +190,7 @@ function InboxContent() {
       {/* Column 2: Chat Window / Thread (<768: visible only if c selected; >=768: flex-1 fluid) */}
       <div
         className={cn(
-          "flex-1 w-full h-full flex flex-col min-w-0",
+          "flex-1 w-full h-full flex flex-col min-w-0 md:overflow-hidden md:rounded-[20px] md:border md:border-[var(--line)]",
           selectedConversationId ? "flex" : "hidden md:flex"
         )}
       >
@@ -212,7 +212,7 @@ function InboxContent() {
 
       {/* Column 3: Customer Copilot Rail (desktop >=1024px fixed 300px column) */}
       {/* Only with a conversation open: an empty rail would show placeholder contact details. */}
-      <div className={cn("w-[300px] h-full shrink-0 border-s border-[var(--line)]", selectedConversationId ? "hidden lg:flex" : "hidden")}>
+      <div className={cn("w-[300px] h-full shrink-0 overflow-hidden rounded-[20px] border border-[var(--line)]", selectedConversationId ? "hidden lg:flex" : "hidden")}>
         <CustomerCopilotRail
           recipientName={selectedRecipientName}
           recipientId={selectedRecipientId || undefined}
@@ -281,7 +281,7 @@ export default function InboxPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex items-center justify-center h-[100dvh] md:h-[calc(100vh-52px)] bg-[var(--bg)]">
+        <div className="flex items-center justify-center h-[100dvh] md:h-[calc(100vh-var(--shell-top,52px))] bg-[var(--bg)]">
           <Loader2 className="w-7 h-7 text-[var(--t3)] animate-spin" />
         </div>
       }

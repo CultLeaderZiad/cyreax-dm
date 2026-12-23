@@ -212,7 +212,7 @@ function AutomationsPageContent() {
 
   if (isSessionLoading) {
     return (
-      <div className="flex items-center justify-center h-[calc(100vh-52px)] bg-[var(--bg)]">
+      <div className="flex items-center justify-center h-[calc(100vh-var(--shell-top,52px))] bg-[var(--bg)]">
         <Loader2 className="w-7 h-7 text-[var(--t3)] animate-spin" />
       </div>
     )
@@ -220,14 +220,14 @@ function AutomationsPageContent() {
 
   if (!userId) {
     return (
-      <div className="h-[calc(100vh-52px)] bg-[var(--bg)] p-6 flex items-center justify-center">
+      <div className="h-[calc(100vh-var(--shell-top,52px))] bg-[var(--bg)] p-6 flex items-center justify-center">
         <ConnectPlatformEmptyState description={tr("Connect a channel to create and manage automations.")} />
       </div>
     )
   }
 
   return (
-    <div className="min-h-[calc(100vh-52px)] bg-[var(--bg)] text-[var(--t1)] flex flex-col select-none">
+    <div className="min-h-[calc(100vh-var(--shell-top,52px))] bg-[var(--bg)] text-[var(--t1)] flex flex-col select-none">
       {/* Top Actions Bar */}
       <div className="h-[52px] border-b border-[var(--line)] px-6 flex items-center justify-end bg-[var(--s1)] shrink-0 z-10">
         <div className="flex items-center gap-2.5 ms-auto">
@@ -581,7 +581,7 @@ export default function AutomationsPage() {
   return (
     <Suspense
       fallback={
-        <div className="h-[calc(100vh-52px)] flex items-center justify-center bg-[var(--bg)]">
+        <div className="h-[calc(100vh-var(--shell-top,52px))] flex items-center justify-center bg-[var(--bg)]">
           <Loader2 className="w-7 h-7 text-[var(--t3)] animate-spin" />
         </div>
       }
