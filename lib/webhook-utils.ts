@@ -73,11 +73,11 @@ export function keywordMatches(triggerValue: string, text: string): boolean {
     .map((k: string) => k.trim())
     .filter(Boolean)
     .some((k: string) => {
-      try {
-        return new RegExp(`\\b${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(text)
-      } catch {
-        return text.toLowerCase().includes(k.toLowerCase())
-      }
+      // Not \b: it only knows ASCII, so Arabic keywords and "/start" never matched.
+      // Closing punctuation is optional, so "بكام؟" also matches "بكام".
+      const word = k.replace(/[?!.,؟،]+$/u, "") || k
+      const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+      return new RegExp(`(?<![\\p{L}\\p{M}\\p{N}_])${escaped}(?![\\p{L}\\p{M}\\p{N}_])`, "iu").test(text)
     })
 }
 
