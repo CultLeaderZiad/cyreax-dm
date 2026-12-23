@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useEffect, useState, useRef, useMemo, useCallback } from "react"
 import { Search, SlidersHorizontal, ChevronDown, Check, Clock, Sparkles, MessageSquare, X } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -91,9 +92,11 @@ export function ConversationList({ userId, selectedId, onSelect }: ConversationL
 
   const isOpen = (c: Conversation) => (c.status || "open") === "open"
 
-  // Channels that actually have conversations, each with its own count, so every inbox is one click away.
+  // One inbox per channel, always listed, so an empty one says so instead of disappearing.
   const channelTabs = useMemo(() => {
-    const counts = new Map<string, { total: number; unread: number }>()
+    const counts = new Map<string, { total: number; unread: number }>(
+      ["instagram", "messenger", "telegram", "webchat"].map((key) => [key, { total: 0, unread: 0 }]),
+    )
     for (const c of rawConversations) {
       const key = normalizePlatform(c.platform)
       const entry = counts.get(key) || { total: 0, unread: 0 }
@@ -253,7 +256,7 @@ export function ConversationList({ userId, selectedId, onSelect }: ConversationL
       {/* Search and Tabs sub-header */}
       <div className="p-3 border-b border-[var(--line)] flex flex-col gap-2.5 shrink-0 bg-[var(--bg)]">
         {/* One inbox per channel: pick Instagram, Messenger, Telegram... or see them all */}
-        {channelTabs.length > 0 && (
+        {(
           <div className="flex flex-wrap items-center gap-1.5 text-[12px]" role="tablist" aria-label={tr("Channels")}>
             {[{ value: "all", label: isAr ? "الكل" : tr("All"), total: rawConversations.length, unread: rawConversations.filter((c: any) => c.unread && isOpen(c)).length }, ...channelTabs].map((tab) => {
               const active = selectedChannel === tab.value
@@ -346,7 +349,7 @@ export function ConversationList({ userId, selectedId, onSelect }: ConversationL
           <div className="p-4">
             <EmptyState
               icon={MessageSquare}
-              title={searchQuery ? "No matching conversations" : "No conversations yet"}
+              title={searchQuery ? "No matching conversations" : selectedChannel === "all" ? "No conversations yet" : `${tr("No conversations yet")}: ${CHANNEL_LABELS[selectedChannel] || selectedChannel}`}
               description={
                 searchQuery
                   ? `No chats found for "${searchQuery}".`
@@ -354,6 +357,11 @@ export function ConversationList({ userId, selectedId, onSelect }: ConversationL
               }
               compact
             />
+            {!searchQuery && (
+              <Link href="/dashboard/connected-platforms" className="mt-3 block text-center text-[12px] text-[var(--blue)] underline">
+                {tr("Check the channel connection")}
+              </Link>
+            )}
           </div>
         ) : (
           displayItems.map((conv, idx) => {

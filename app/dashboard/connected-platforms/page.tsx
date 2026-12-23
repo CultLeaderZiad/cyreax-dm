@@ -1,11 +1,11 @@
 "use client"
 
+import { ChannelHealthPanel } from "@/components/channels/ChannelHealthPanel"
 import { useState, useEffect, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import { useLanguage } from "@/lib/i18n/LanguageContext"
 import { BRAND } from "@/lib/brand"
 import {
-  RefreshCw,
   ShieldCheck,
   Link as LinkIcon,
   ArrowRight,
@@ -30,7 +30,6 @@ function ChannelsPageContent() {
     fetcher
   )
   const connections = connectionsData?.connections || []
-  const [checkingHealth, setCheckingHealth] = useState(false)
   const [copiedLink, setCopiedLink] = useState(false)
 
   useEffect(() => {
@@ -73,16 +72,6 @@ function ChannelsPageContent() {
     }
   }, [searchParams, mutateConnections])
 
-  const handleCheckHealth = async () => {
-    setCheckingHealth(true)
-    await mutateConnections()
-    setTimeout(() => {
-      setCheckingHealth(false)
-      toast.success(
-        `All ${connections.length} connected channel${connections.length === 1 ? "" : "s"} checked: tokens valid, webhooks active`
-      )
-    }, 800)
-  }
 
   const handleCopyClientLink = () => {
     const origin = typeof window !== "undefined" ? window.location.origin : BRAND.appUrl
@@ -112,24 +101,11 @@ function ChannelsPageContent() {
               {connections.length} connected · 0 errors
             </Pill>
 
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={handleCheckHealth}
-              disabled={checkingHealth}
-              className="h-[30px] px-3 text-[12px] font-medium gap-1.5 cursor-pointer"
-            >
-              <RefreshCw
-                className={`w-3.5 h-3.5 text-[var(--t3)] ${
-                  checkingHealth ? "animate-spin" : ""
-                }`}
-              />
-              <span>{tr("Check health")}</span>
-            </Button>
           </div>
         </div>
 
         {/* 6 Channel Cards Grid */}
+        <ChannelHealthPanel />
         <ChannelCards
           connections={connections}
           onRefresh={mutateConnections}
