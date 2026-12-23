@@ -1,7 +1,6 @@
 "use client"
 
 import { PlanCards, PlatformIcons, makeTranslateFeature } from "@/components/pricing/PlansGrid"
-import ReflectiveCard from "@/components/reactbits/ReflectiveCard"
 import { useState } from "react"
 import { CheckCircle, Zap, Star } from "lucide-react"
 import Link from "next/link"

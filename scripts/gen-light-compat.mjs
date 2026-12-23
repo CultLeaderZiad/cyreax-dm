@@ -53,7 +53,7 @@ const luminance = (hex) => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
-const ink = (a) => `rgba(17, 24, 39, ${Math.min(0.14, Math.max(0.025, a * 0.6)).toFixed(3)})`
+const ink = (a) => `rgba(var(--compat-ink, 17, 24, 39), ${Math.min(0.14, Math.max(0.025, a * 0.6)).toFixed(3)})`
 
 /** Returns [property, value] for the light-mode equivalent, or null to leave as is. */
 function mapping(base) {
@@ -99,6 +99,9 @@ const KEEP_WHITE = [
   ])
 const notSolid = KEEP_WHITE.map((s) => `:not(${s})`).join("")
 
+// Light mode, or a public page: those bring their own light and dark values for the tokens (app/shop.css).
+const LIGHT = ":is(:root:not(.dark):not(.gold), :root:has(.shop-ground))"
+
 const rules = []
 const gold = []
 for (const cls of [...found].sort()) {
@@ -121,9 +124,9 @@ for (const cls of [...found].sort()) {
   const guard = base.startsWith("text-white") ? notSolid : ""
   const island = ":not([data-keep-dark] *)"
   if (/^divide-/.test(base)) {
-    rules.push(`:root:not(.dark):not(.gold) ${selector}${island} > :not(:last-child) { ${prop}: ${value}; }`)
+    rules.push(`${LIGHT} ${selector}${island} > :not(:last-child) { ${prop}: ${value}; }`)
   } else {
-    rules.push(`:root:not(.dark):not(.gold) ${selector}${guard}${island} { ${prop}: ${value}; }`)
+    rules.push(`${LIGHT} ${selector}${guard}${island} { ${prop}: ${value}; }`)
   }
   // Gold is a dark theme: translucent white overlays already work there, but
   // hardcoded near-black surfaces, greys and gold accents should pick up the

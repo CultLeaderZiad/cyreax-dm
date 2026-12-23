@@ -102,6 +102,7 @@ export default function UpdatePasswordPage() {
     return (
       <div className="flex min-h-screen items-center justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
         <BackToHome />
+        <FrontBackground tone="wall" />
         <div className="w-full max-w-md space-y-6 bg-[#03010A]/80 backdrop-blur-md p-8 rounded-2xl border border-white/10 relative z-10 text-center shadow-2xl">
           <div className="flex justify-center mb-1">
             <BrandLogo variant="wordmark" size="md" />
@@ -122,8 +123,7 @@ export default function UpdatePasswordPage() {
   return (
     <div className="flex min-h-screen items-center justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
       <BackToHome />
-      <FrontBackground />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#03010A] via-[#03010A]/80 to-[#03010A]/30 pointer-events-none" />
+      <FrontBackground tone="wall" />
 
       <div className="w-full max-w-md space-y-6 bg-[#03010A]/80 backdrop-blur-md p-8 rounded-2xl border border-white/10 relative z-10 shadow-2xl">
         <div className="text-center">

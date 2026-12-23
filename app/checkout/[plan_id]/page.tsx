@@ -35,7 +35,13 @@ export default async function CheckoutPage(props: {
     : { data: null }
 
   if (!plan || plan.is_contact_sales) {
-    return <div className="p-12 text-center text-white">Plan not found.</div>
+    return (
+      <div className="min-h-screen flex items-center justify-center p-6 relative">
+        <FrontBackground tone="wall" />
+        <BackToHome />
+        <h1 className="relative z-10 text-4xl text-center">Plan not found.</h1>
+      </div>
+    )
   }
 
   // Amount, plan and reference are decided here and signed, so the browser

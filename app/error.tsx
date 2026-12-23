@@ -1,12 +1,13 @@
 "use client"
 import { useEffect } from "react"
 import Link from "next/link"
+import { reloadIfStaleBuild } from "@/lib/stale-build"
 import { useTr } from "@/lib/i18n/useTr"
 
 export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }, reset: () => void }) {
   const { tr } = useTr()
   useEffect(() => {
-    console.error(error)
+    if (!reloadIfStaleBuild(error)) console.error(error)
   }, [error])
 
   return (

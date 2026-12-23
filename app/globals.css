@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "./light-compat.css";
+@import "./shop.css";
 
 /* Gold is a dark theme: every dark: style also applies under .gold. */
 @custom-variant dark (&:is(.dark, .dark *, .gold, .gold *));

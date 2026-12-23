@@ -84,7 +84,7 @@ export function PlanCards({ plans, featuredId, isAnnual, isAr, t, mode = "public
                       {t.bestValue || "BEST VALUE"}
                     </div>
                   )}
-                  {isFeatured ? (
+                  {isFeatured && mode === "dashboard" ? (
                     // Gold-tinted brushed metal card (React Bits ReflectiveCard). data-keep-dark:
                     // the metal is dark in every theme, so the light-mode remap must not darken its text.
                     <ReflectiveCard
@@ -105,7 +105,7 @@ export function PlanCards({ plans, featuredId, isAnnual, isAr, t, mode = "public
                       </div>
                     </ReflectiveCard>
                   ) : (
-                    <div className="p-8 flex flex-col h-full bg-[#0d0e13] border border-white/[0.12] hover:border-white/[0.25] hover:-translate-y-1 rounded-2xl relative shadow-xl transition-all duration-300">
+                    <div className={`p-8 flex flex-col h-full bg-[#0d0e13] ${isFeatured ? "border-2 border-[var(--gold)]" : "border border-white/[0.12] hover:border-white/[0.25]"} hover:-translate-y-1 rounded-2xl relative shadow-xl transition-all duration-300`}>
                       {body}
                     </div>
                   )}
