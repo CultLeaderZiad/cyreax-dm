@@ -1,3 +1,4 @@
+import { TELEGRAM_TITLE_BUTTON } from "@/lib/channel-ids"
 import { FACEBOOK_GRAPH_BASE, INSTAGRAM_GRAPH_BASE } from "@/lib/graph"
 import type {
   ChannelAdapter,
@@ -101,6 +102,12 @@ function createMetaAdapter(input: {
       return send(ctx, { attachment: { type: media.type || "image", payload: { url: media.url } } })
     },
     async privateReply(ctx, text, replies) {
+      const packed = quickReplies(replies, 13)
+      // Meta documents a button template for a private reply on Messenger: 3 buttons and 640 characters at most.
+      if (input.channel !== "instagram" && packed.length && packed.length <= 3 && text.length <= 640) {
+        const buttons = packed.map(({ title, payload }) => ({ type: "postback", title, payload }))
+        return send({ ...ctx, recipientId: undefined }, { attachment: { type: "template", payload: { template_type: "button", text, buttons } } })
+      }
       return this.sendText({ ...ctx, recipientId: undefined }, text, replies)
     },
     async publicReply(ctx, commentId, message) {
@@ -139,15 +146,24 @@ function escapeTgHtml(str: string): string {
   return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
 }
 
+/** Telegram refuses the whole message when one button carries more than 64 bytes. */
+const TELEGRAM_BUTTON_BYTES = 64
+
+function telegramButtonData(payload: string, index: number): string {
+  return new TextEncoder().encode(payload).length <= TELEGRAM_BUTTON_BYTES ? payload : `${TELEGRAM_TITLE_BUTTON}${index}`
+}
+
+const TELEGRAM_MEDIA = { image: "photo", video: "video", audio: "audio", document: "document" } as const
+
 function telegramKeyboard(buttons: Array<OutboundButton | QuickReply> | undefined) {
   if (!buttons?.length) return undefined
-  const rows = buttons.map((button) => {
+  const rows = buttons.map((button, index) => {
     const title = button.title
     if ("type" in button && button.type === "web_url" && button.url && button.url.startsWith("http")) {
       return [{ text: title, url: button.url }]
     }
     const payload = ("payload" in button && button.payload) || ("url" in button && button.url) || title
-    return [{ text: title, callback_data: payload }]
+    return [{ text: title, callback_data: telegramButtonData(String(payload), index) }]
   })
   return { inline_keyboard: rows }
 }
@@ -194,9 +210,10 @@ export function createTelegramAdapter(fetchImpl: FetchLike = defaultFetch()): Ch
     },
     async sendMedia(ctx, media, caption) {
       if (!ctx.recipientId) return { ok: false, error: "missing_chat" }
-      return call(ctx.accessToken, "sendPhoto", {
+      const kind = TELEGRAM_MEDIA[media.type] || "photo"
+      return call(ctx.accessToken, `send${kind[0].toUpperCase()}${kind.slice(1)}`, {
         chat_id: ctx.recipientId,
-        photo: media.url,
+        [kind]: media.url,
         caption,
       })
     },

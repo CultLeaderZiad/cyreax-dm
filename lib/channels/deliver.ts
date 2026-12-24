@@ -14,13 +14,21 @@ export function quickRepliesFrom(content: OutboundContent) {
 }
 
 export function privateReplyText(content: OutboundContent): string {
-  let text = content.message || content.reply_text || content.card?.title || "[Automated Reply]"
-  const links = (content.card?.buttons || [])
+  const cards = content.card ? [content.card] : content.cards || []
+  const links = cards
+    .flatMap((card) => card.buttons || [])
     .filter((button) => button.type === "web_url" && button.url)
     .map((button) => `${button.title}:\n${button.url}`)
-    .join("\n\n")
-  if (links) text += `\n\n${links}`
-  return text
+  const text = content.message || content.reply_text || cards.map((card) => card.title).filter(Boolean).join("\n")
+  return [text, content.media?.url, ...links].filter(Boolean).join("\n\n") || "[Automated Reply]"
+}
+
+/** The buttons a private reply can carry: quick answers, or the card's own reply buttons. */
+function privateReplyButtons(content: OutboundContent) {
+  const quick = quickRepliesFrom(content)
+  if (quick) return quick
+  const buttons = (content.card?.buttons || []).filter((button) => button.type === "postback" && button.title && button.payload)
+  return buttons.length ? buttons.map((button) => ({ title: button.title, payload: button.payload! })) : undefined
 }
 
 /**
@@ -59,7 +67,7 @@ export async function deliverContent(
       )
     }
     const text = privateReplyText(content)
-    if (adapter.privateReply) return finish(await adapter.privateReply(ctx, text))
+    if (adapter.privateReply) return finish(await adapter.privateReply(ctx, text, privateReplyButtons(content)))
     return finish(await adapter.sendText({ ...ctx, commentId: undefined }, text))
   }
 
@@ -72,7 +80,7 @@ export async function deliverContent(
   if (content.list && adapter.sendList) {
     result = await adapter.sendList(ctx, content.list)
   } else if (content.media?.url) {
-    result = await adapter.sendMedia(ctx, content.media, content.message)
+    result = await adapter.sendMedia(ctx, content.media)
     if (result.ok && content.message) {
       result = await adapter.sendText(ctx, content.message, replies)
     }

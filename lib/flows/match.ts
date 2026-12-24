@@ -1,4 +1,4 @@
-import { matchesSpecificPost } from "@/lib/channels/match"
+import { matchesSpecificPost, spokenText } from "@/lib/channels/match"
 import type { NormalizedInbound } from "@/lib/channels/types"
 import { keywordMatches } from "@/lib/webhook-utils"
 import type { FlowTrigger } from "@/lib/flows/types"
@@ -37,7 +37,7 @@ export function triggerMatches(trigger: FlowTrigger, event: NormalizedInbound, c
     case "keyword_dm": {
       if (event.kind !== "dm" && event.kind !== "postback") return false
       if (!sameChannel(trigger, event)) return false
-      return keywordOk(trigger, event.text || "")
+      return keywordOk(trigger, spokenText(event.text || ""))
     }
     case "comment": {
       if (event.kind !== "comment") return false

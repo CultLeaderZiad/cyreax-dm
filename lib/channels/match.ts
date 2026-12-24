@@ -89,6 +89,11 @@ export function interpretPostback(rules: AutomationRule[], payload: string): DmM
   return null
 }
 
+/** A quick reply without its own code carries its words as QR_WORD_WORD: read them back as words. */
+export function spokenText(text: string): string {
+  return text.startsWith("QR_") ? text.slice(3).replace(/_/g, " ") : text
+}
+
 export function matchDmRule(
   rules: AutomationRule[],
   input: { triggerType: "keyword" | "postback"; text: string; replyAll: boolean; includeUntyped?: boolean; channel?: string },
@@ -97,7 +102,8 @@ export function matchDmRule(
   if (input.triggerType === "postback") {
     const exact = pool.find((rule) => rule.trigger_type === "postback" && rule.trigger_value === input.text)
     if (exact) return exact
-    const keyword = pool.find((rule) => rule.trigger_type === "keyword" && keywordMatches(rule.trigger_value || "", input.text))
+    const spoken = spokenText(input.text)
+    const keyword = pool.find((rule) => rule.trigger_type === "keyword" && keywordMatches(rule.trigger_value || "", spoken))
     if (keyword) return keyword
     return null
   }

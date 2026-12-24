@@ -1,5 +1,5 @@
 import { randomUUID } from "crypto"
-import { deliverContent, previewOf } from "@/lib/channels/deliver"
+import { deliverContent, previewOf, privateReplyText } from "@/lib/channels/deliver"
 import { getAdapter } from "@/lib/channels/adapters"
 import { ensureConversation, insertMessage, loadContact } from "@/lib/channels/store"
 import type { Db, NormalizedInbound, OutboundContent, SendContext } from "@/lib/channels/types"
@@ -13,6 +13,7 @@ import {
   resumeIdempotencyKey,
   startIdempotencyKey,
 } from "@/lib/flows/engine"
+import { matchTypedAnswer } from "@/lib/flows/answers"
 import { isSafeWebhookUrl } from "@/lib/flows/graph"
 import { triggerMatches } from "@/lib/flows/match"
 import { isOptOutText } from "@/lib/flows/opt-out"
@@ -134,15 +135,9 @@ export async function dispatchFlowTriggers(
     }
     const resumed = await enqueueResumes(supabase, tenant, event, contact?.id)
     if (resumed) continue
-    const firstSeen = contact
-      ? Math.abs(Date.parse(contact.last_seen_at) - Date.parse(contact.first_seen_at)) < 15_000
-      : true
+    const firstSeen = isFirstMessage(contact)
     for (const flow of flows) {
-      if (flow.channel && flow.channel !== event.channel && !(flow.channel === "messenger" && event.channel === "facebook")) {
-        continue
-      }
-      const trigger = asTrigger(flow.trigger)
-      if (!triggerMatches(trigger, event, { firstSeen, referral: event.referral })) continue
+      if (!flowListens(flow, event, firstSeen)) continue
       const eventId = event.messageId || event.commentId || `${event.kind}:${event.text}`
       await insertJob(supabase, {
         user_id: tenant.userId,
@@ -170,6 +165,46 @@ export async function dispatchFlowTriggers(
   }
 }
 
+/** What this message means to a run that is waiting, or null when it is not what the run waits for. */
+async function waitingSignal(supabase: Db, row: any, event: NormalizedInbound): Promise<{ signalKind: "button" | "reply"; picked: string | null } | null> {
+  if (row.wait_kind === "ai") return null
+  if (event.kind === "postback") return row.wait_kind === "delay" ? null : { signalKind: "button", picked: event.text }
+  if (row.wait_kind !== "button") return { signalKind: "reply", picked: null }
+  // Typed words can mean one of the step's answers. Anything else leaves the run waiting.
+  const version = await supabase.from("flow_versions").select("graph").eq("id", row.version_id).maybeSingle()
+  const waitingAt = version.data ? asGraph(version.data.graph).nodes.find((item) => item.id === row.current_node_id) : null
+  const picked = matchTypedAnswer(waitingAt?.data, event.text || "")
+  return picked ? { signalKind: "button", picked } : null
+}
+
+function flowListens(flow: any, event: NormalizedInbound, firstSeen: boolean): boolean {
+  if (flow.channel && flow.channel !== event.channel && !(flow.channel === "messenger" && event.channel === "facebook")) return false
+  return triggerMatches(asTrigger(flow.trigger), event, { firstSeen, referral: event.referral })
+}
+
+function isFirstMessage(contact: { last_seen_at: string; first_seen_at: string } | null): boolean {
+  return contact ? Math.abs(Date.parse(contact.last_seen_at) - Date.parse(contact.first_seen_at)) < 15_000 : true
+}
+
+/** True when a live flow will answer this message, so the AI agent must not answer it as well. */
+export async function flowWillAnswer(supabase: Db, userId: string | number, event: NormalizedInbound): Promise<boolean> {
+  const waiting = await supabase
+    .from("flow_runs")
+    .select("*")
+    .eq("user_id", userId)
+    .eq("contact_external_id", event.contactExternalId)
+    .eq("channel", event.channel)
+    .eq("status", "waiting")
+    .limit(10)
+  for (const row of waiting.error ? [] : waiting.data || []) {
+    if (await waitingSignal(supabase, row, event)) return true
+  }
+  const live = await supabase.from("flows").select("id, channel, trigger").eq("user_id", userId).eq("status", "live").limit(100)
+  if (live.error || !live.data?.length) return false
+  const firstSeen = isFirstMessage(await loadContact(supabase, userId, event.channel, event.contactExternalId))
+  return live.data.some((flow: any) => flowListens(flow, event, firstSeen))
+}
+
 async function enqueueResumes(
   supabase: Db,
   tenant: { userId: string | number; workspaceId?: string | null },
@@ -190,10 +225,9 @@ async function enqueueResumes(
   }
   let queued = false
   for (const row of data || []) {
-    const signalKind = event.kind === "postback" ? "button" : "reply"
-    if (row.wait_kind === "button" && signalKind !== "button") continue
-    if (row.wait_kind === "delay" && signalKind !== "reply") continue
-    if (row.wait_kind === "ai") continue
+    const signal = await waitingSignal(supabase, row, event)
+    if (!signal) continue
+    const { signalKind, picked } = signal
     const eventId = event.messageId || event.commentId || event.text
     const inserted = await insertJob(supabase, {
       user_id: tenant.userId,
@@ -210,7 +244,7 @@ async function enqueueResumes(
         signalKind: row.wait_kind === "delay" ? "reply" : signalKind,
         eventId,
         text: event.text,
-        payload: event.kind === "postback" ? event.text : null,
+        payload: picked,
         commentId: event.commentId || null,
         accountRef: event.accountRef || null,
         contactId: contactId || null,
@@ -526,6 +560,9 @@ async function commitResult(
   const sendNodes = result.effects.filter((effect) => effect.type === "send" || effect.type === "public_reply").map((effect) => effect.nodeId)
   const delivered = new Set([...deliveredOf(result.run), ...sendNodes])
   result.run.context.delivered = [...delivered].join(",")
+  const sends = result.effects.filter((effect) => effect.type === "send")
+  const privateReply = Boolean(sends.length && result.run.context.privateReply && result.run.context.commentId)
+  if (privateReply) delete result.run.context.privateReply
   await saveRun(supabase, job, flow, result.run, result.contact)
   await applyContact(supabase, job, flow, result.contact)
   for (const effect of result.effects) {
@@ -547,7 +584,7 @@ async function commitResult(
       })
     }
   }
-  await performEffects(supabase, job, flow, result, accountRef)
+  await performEffects(supabase, job, flow, privateReply ? { ...result, effects: asOneMessage(result.effects) } : result, accountRef, privateReply)
   await bumpStats(supabase, result.run.flowId, result.effects)
   const ai = result.effects.find((effect) => effect.type === "ai")
   if (ai && result.run.waitKind === "ai") {
@@ -664,12 +701,25 @@ async function applyContact(supabase: Db, job: any, flow: any, contact: FlowCont
   if (!inserted.error && inserted.data?.id) contact.id = inserted.data.id
 }
 
+/** Meta allows one private message per comment until the person answers, so messages in a row travel together. */
+function asOneMessage(effects: FlowEffect[]): FlowEffect[] {
+  const sends = effects.filter((effect) => effect.type === "send")
+  if (sends.length < 2) return effects
+  const contents = sends.map((effect) => effect.content)
+  const content: OutboundContent = {
+    message: contents.map((item) => privateReplyText(item)).join("\n\n"),
+    quick_replies: contents.flatMap((item) => item.quick_replies || []),
+  }
+  return effects.flatMap((effect): FlowEffect[] => (effect.type !== "send" ? [effect] : effect === sends[0] ? [{ ...effect, content }] : []))
+}
+
 async function performEffects(
   supabase: Db,
   job: any,
   flow: any,
   result: { run: FlowRunState; contact: FlowContact; effects: FlowEffect[] },
   accountRef: string | null,
+  privateReply = false,
 ): Promise<void> {
   const sender = await loadSender(supabase, job.user_id, result.run.channel, accountRef)
   for (const effect of result.effects) {
@@ -683,7 +733,7 @@ async function performEffects(
       await captureOrderLink(supabase, job, flow, result.run, effect.productIds, sender)
     }
     if (effect.type === "send") {
-      await sendFlowMessage(supabase, job, flow, result.run, effect.content, sender, effect)
+      await sendFlowMessage(supabase, job, flow, result.run, effect.content, sender, effect, privateReply)
     }
     if (effect.type === "webhook" && isSafeWebhookUrl(effect.url) && (await (await import("@/lib/net/public-host")).resolvesToPublicHost(effect.url))) {
       const controller = new AbortController()
@@ -739,6 +789,7 @@ async function sendFlowMessage(
   content: OutboundContent,
   sender: { token: string; senderRef?: string } | null,
   effect: Extract<FlowEffect, { type: "send" }>,
+  privateReply = false,
 ): Promise<void> {
   const channel = run.channel === "facebook" ? "messenger" : run.channel
   if (channel === "webchat" || channel === "bio" || !sender) {
@@ -754,7 +805,9 @@ async function sendFlowMessage(
     messagingType: effect.messagingType === "MESSAGE_TAG" ? "MESSAGE_TAG" : "RESPONSE",
     tag: effect.tag,
   }
-  await deliverContent(adapter, ctx, content)
+  // Before the person has ever written to us, Meta only accepts a message addressed to their comment.
+  if (privateReply) await deliverContent(adapter, { ...ctx, recipientId: undefined, commentId: run.context.commentId }, content, { privateComment: true, privateReplyStyle: "append_links" })
+  else await deliverContent(adapter, ctx, content)
   await recordOutbound(supabase, job, run, previewOf(content))
 }
 

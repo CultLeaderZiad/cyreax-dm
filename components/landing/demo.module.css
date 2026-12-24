@@ -1,0 +1,132 @@
+/* The phone demo in the shop window. Colours come from .page in landing.module.css. */
+.demo { display: contents; }
+.phone { --phone-width: 308px; --phone-height: 660px; }
+
+.side { grid-area: side; padding-top: 34px; }
+.tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.tabs button {
+  min-height: 44px;
+  padding: 6px 18px;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--ink);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tabs button[aria-pressed="true"] { background: var(--solid); box-shadow: none; color: var(--on-solid); }
+.tabs .play { display: grid; place-items: center; width: 44px; padding: 0; }
+.play svg { width: 18px; height: 18px; fill: currentColor; }
+
+.steps { display: grid; gap: 2px; margin: 18px 0 0; padding: 0; list-style: none; }
+
+.steps button {
+  display: flex;
+  gap: 14px;
+  width: 100%;
+  min-height: 46px;
+  padding: 9px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: start;
+  cursor: pointer;
+}
+
+.steps b { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--ink); font-size: 15px; font-weight: 600; line-height: 1; }
+.steps [data-on] b { background: var(--solid); box-shadow: none; color: var(--on-solid); }
+.steps strong { display: block; font-size: 18px; font-weight: 500; line-height: 30px; }
+.steps [data-on] strong { font-weight: 700; }
+.steps small { display: block; height: 0; overflow: hidden; font-size: 16px; line-height: 1.5; opacity: 0; transition: opacity 0.25s ease-out; }
+.steps [data-on] small { height: auto; opacity: 1; }
+.example { margin: 10px 0 0; font-size: 15px; }
+
+.tabs button:focus-visible, .steps button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+/* ── Two apps on one phone: the video, and the chat that slides over it ── */
+.app { position: absolute; z-index: 0; inset: 0; display: flex; flex-direction: column; background: #000; }
+.app[data-side] { z-index: 1; visibility: hidden; transform: translateX(100%); transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 0.42s; }
+:global([dir="rtl"]) .app[data-side] { transform: translateX(-100%); }
+.app[data-side][data-open], :global([dir="rtl"]) .app[data-side][data-open] { visibility: visible; transform: none; transition-delay: 0s; }
+
+/* ── The video ── */
+.reel { position: relative; height: 100%; overflow: hidden; color: #fff; }
+.film { position: absolute; inset: 0; overflow: hidden; transform-origin: 50% 0; transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.5s; }
+.film video { width: 100%; height: 100%; object-fit: cover; }
+.film::after { content: ""; position: absolute; inset: 0 0 auto; height: 210px; background: linear-gradient(rgb(20 8 4 / 0.62), transparent); }
+/* Opening the comments lifts the video to the top, like the real app. */
+.reel[data-comments] .film { transform: translateY(34px) scale(0.52); border-radius: 26px; }
+.reel[data-comments] :is(.rail, .meta, .time) { opacity: 0; }
+.rail, .meta, .time { transition: opacity 0.25s ease-out; }
+
+.cover { position: absolute; z-index: 1; inset: 66px 12px auto; margin: 0; text-align: center; text-shadow: 0 2px 10px rgb(0 0 0 / 0.45); }
+.reel .film .cover span { display: block; font-family: var(--font-shop-display), system-ui, sans-serif !important; font-size: 40px; line-height: 1.1; }
+.reel .film .cover span + span { font-size: 28px; color: #fbdca0; }
+
+.rail { position: absolute; bottom: 128px; inset-inline-end: 12px; display: grid; justify-items: center; gap: 20px; }
+.rail svg { display: block; width: 27px; height: 27px; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.6)); }
+.rail .like { animation: like 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 1.5s both; }
+.tap { position: relative; }
+.tap::after { content: ""; position: absolute; inset: -13px; border-radius: 50%; background: rgb(255 255 255 / 0.55); opacity: 0; animation: tap 0.6s ease-out 3s; }
+.disc { width: 26px; height: 26px; border: 2px solid #fff; border-radius: 7px; background: linear-gradient(135deg, #e39a3b, #7d3f2c); }
+
+.meta { position: absolute; inset: auto 0 0; padding: 52px 16px 36px; background: linear-gradient(transparent, rgb(20 8 4 / 0.86) 55%); font-size: 14px; }
+.meta p { margin: 8px 0 0; font-size: 15px; font-weight: 600; line-height: 1.5; }
+.meta bdi { font-weight: 600; }
+.face { display: inline-grid; place-items: center; width: 30px; height: 30px; margin-inline-end: 8px; border-radius: 50%; background: #f3cd7c; color: #28130d; font-weight: 700; }
+
+.time { position: absolute; inset: auto 16px 25px; height: 2.5px; overflow: hidden; border-radius: 9px; background: rgb(255 255 255 / 0.35); }
+.time i { display: block; height: 100%; background: #fff; transform: scaleX(0); transform-origin: left; }
+:global([dir="rtl"]) .time i { transform-origin: right; }
+
+/* ── The notification ── */
+.banner { position: absolute; z-index: 7; inset: 48px 8px auto; display: flex; align-items: center; gap: 10px; padding: 11px 13px; border-radius: 22px; background: rgb(38 36 42 / 0.94); animation: drop 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+.banner p { min-width: 0; margin: 0; font-size: 13.5px; line-height: 1.4; }
+.banner bdi, .banner p span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.banner bdi { font-weight: 700; }
+
+.sheet {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 53%;
+  padding: 16px 14px 26px;
+  border-radius: 24px 24px 0 0;
+  background: #1c1c20;
+  visibility: hidden;
+  transform: translateY(100%);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 0.45s;
+}
+
+.sheet[data-open] { visibility: visible; transform: none; transition-delay: 0s; }
+.sheet > strong { text-align: center; font-size: 14px; }
+
+.comment { display: flex; gap: 10px; animation: rise 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.comment i { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: #4c5f8c; font-size: 13px; font-style: normal; font-weight: 700; }
+.comment i[data-owner] { background: #f3cd7c; color: #28130d; }
+.comment p { margin: 0; font-size: 14.5px; line-height: 1.5; }
+.comment bdi { font-size: 13px; font-weight: 600; }
+.comment small { color: #a3a3ab; font-size: 12px; }
+.reply { padding-inline-start: 36px; animation-delay: 0.9s; }
+
+.field { display: flex; align-items: center; justify-content: space-between; height: 42px; margin-top: auto; padding: 0 16px; border-radius: 99px; background: #303036; color: #b5b5bd; font-size: 14px; }
+.field svg { width: 19px; height: 19px; color: #7fb0ff; }
+.typed { color: #fff; font-size: 15px; }
+.typed span { animation: appear 0.01s linear backwards; }
+
+@keyframes like { from { fill: transparent; stroke: #fff; } 45% { transform: scale(1.35); } to { fill: #ff3b5c; stroke: #ff3b5c; } }
+@keyframes tap { from { opacity: 0.95; transform: scale(0.4); } to { opacity: 0; transform: scale(1.25); } }
+@keyframes drop { from { transform: translateY(-140%); } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes appear { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .comment, .typed span, .banner, .tap::after, .rail .like { animation: none; }
+  .sheet, .film, .app[data-side], .steps small { transition: none; }
+}

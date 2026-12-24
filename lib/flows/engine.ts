@@ -1,3 +1,4 @@
+import { readAnswers } from "@/lib/flows/answers"
 import type { OutboundButton, OutboundContent, QuickReply } from "@/lib/channels/types"
 import { productsToContent, type CatalogProduct } from "@/lib/commerce/catalog"
 import { channelCapabilities, fillTemplate, findNode, isSafeWebhookUrl, outgoing } from "@/lib/flows/graph"
@@ -121,19 +122,6 @@ function nextToken(run: FlowRunState, nodeId: string): string {
   return `${run.id}:${nodeId}:${run.steps}`
 }
 
-function asButtons(value: unknown): Array<{ title: string; payload: string; url?: string }> {
-  if (!Array.isArray(value)) return []
-  const buttons: Array<{ title: string; payload: string; url?: string }> = []
-  for (const item of value) {
-    if (!item || typeof item !== "object") continue
-    const row = item as { title?: string; payload?: string; url?: string }
-    const title = String(row.title || "").trim()
-    if (!title) continue
-    buttons.push({ title, payload: String(row.payload || title), url: row.url ? String(row.url) : undefined })
-  }
-  return buttons
-}
-
 function shapeContent(channel: string, data: Record<string, unknown>, contact: FlowContact, context: Record<string, string>): OutboundContent {
   const caps = channelCapabilities(channel)
   const text = fillTemplate(String(data.text || data.message || ""), contact, context)
@@ -146,8 +134,8 @@ function shapeContent(channel: string, data: Record<string, unknown>, contact: F
       content.media = { type, url: media.url }
     }
   }
-  const buttons = caps.buttons ? asButtons(data.buttons).slice(0, Math.max(caps.maxButtons, 0)) : []
-  const quick = caps.quickReplies ? asButtons(data.quickReplies) : []
+  const buttons = caps.buttons ? readAnswers(data.buttons).filter((button) => !button.typedOnly).slice(0, Math.max(caps.maxButtons, 0)) : []
+  const quick = caps.quickReplies ? readAnswers(data.quickReplies).filter((button) => !button.typedOnly) : []
   const urlButtons = buttons.filter((button) => button.url)
   const postbacks = buttons.filter((button) => !button.url)
   if (urlButtons.length) {
@@ -215,7 +203,10 @@ export function applyIncoming(input: EngineInput): EngineResult {
     run.expectedPayloads = []
     run.steps = 0
     run.stepToken = initialStepToken(run.id)
-    if (input.signal.commentId) run.context.commentId = input.signal.commentId
+    if (input.signal.commentId) {
+      run.context.commentId = input.signal.commentId
+      run.context.privateReply = "open"
+    }
     if (input.signal.text) run.context.lastText = input.signal.text.slice(0, 500)
   } else if (run.status === "paused" && contact.botPaused) {
     return hold(run, contact, input.now + 60_000)
@@ -223,6 +214,8 @@ export function applyIncoming(input: EngineInput): EngineResult {
     return emptyResult(run, contact, true)
   } else {
     const opened = openWait(input.graph, run, input.signal, contact)
+    // Once they write or press a button there is a real chat, so the comment is no longer the way in.
+    if (!opened.stale && (input.signal.kind === "reply" || input.signal.kind === "button")) delete run.context.privateReply
     if (opened.hold) return hold(run, contact, opened.retryAt || input.now + 60_000)
     if (opened.stale) return emptyResult(run, contact, true)
     if (opened.effects.length) {
@@ -619,7 +612,7 @@ function execNode(input: {
       effects.push(sendEffect(node.id, content, decision))
     }
     effects.push({ type: "stat", nodeId: node.id, stat: "run" })
-    const buttons = [...asButtons(data.buttons), ...asButtons(data.quickReplies)]
+    const buttons = [...readAnswers(data.buttons), ...readAnswers(data.quickReplies)]
     const waitFor = String(data.waitFor || (buttons.length ? "button" : "none"))
     if (waitFor === "button" || waitFor === "reply") {
       run.status = "waiting"

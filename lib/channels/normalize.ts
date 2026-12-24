@@ -1,3 +1,4 @@
+import { TELEGRAM_TITLE_BUTTON } from "@/lib/channel-ids"
 import type { Channel, NormalizedInbound } from "@/lib/channels/types"
 
 function record(value: unknown): Record<string, unknown> | null {
@@ -149,6 +150,14 @@ export function normalizeInstagramBody(body: unknown): NormalizedInbound[] {
   return events
 }
 
+/** Facebook names the post itself as the parent of an ordinary comment. Only a reply has another comment as its parent. */
+function facebookParent(value: Record<string, unknown>): string | null {
+  const parent = text(value.parent_id)
+  const post = text(value.post_id)
+  if (!parent || (post && (parent === post || post.endsWith(`_${parent}`) || parent.endsWith(`_${post}`)))) return null
+  return parent
+}
+
 export function normalizeFacebookBody(body: unknown): NormalizedInbound[] {
   const root = record(body)
   if (!root) return []
@@ -178,7 +187,7 @@ export function normalizeFacebookBody(body: unknown): NormalizedInbound[] {
         text: commentText.toLowerCase().trim(),
         commentId: text(value.comment_id) || text(value.id) || undefined,
         mediaId: text(value.post_id) || text(media?.id) || null,
-        parentId: text(value.parent_id) || null,
+        parentId: facebookParent(value),
         displayName: text(from?.name) || undefined,
         occurredAtMs,
         accountRef,
@@ -189,6 +198,13 @@ export function normalizeFacebookBody(body: unknown): NormalizedInbound[] {
     )
   }
   return events
+}
+
+/** Telegram sends the whole keyboard back, but only the pressed button's data: find the words it showed. */
+function pressedTitle(callback: Record<string, unknown>): string {
+  const rows = list(record(record(callback.message)?.reply_markup)?.inline_keyboard)
+  const buttons = rows.flatMap((row) => list(row)).map(record).filter((button) => text(button?.callback_data).startsWith(TELEGRAM_TITLE_BUTTON))
+  return text(buttons.find((button) => button?.callback_data === callback.data)?.text)
 }
 
 export function normalizeTelegramUpdate(update: unknown): NormalizedInbound[] {
@@ -202,16 +218,18 @@ export function normalizeTelegramUpdate(update: unknown): NormalizedInbound[] {
     const contactExternalId = text(from?.id)
     const payload = text(callback.data)
     if (!contactExternalId || !payload) return []
+    const title = payload.startsWith(TELEGRAM_TITLE_BUTTON) ? pressedTitle(callback) : ""
     return [
       {
         channel: "telegram",
-        kind: "postback",
+        kind: title ? "dm" : "postback",
         contactExternalId,
-        text: payload,
+        text: title || payload,
         username: text(from?.username) || text(from?.first_name) || undefined,
         displayName: text(from?.first_name) || undefined,
         chatId: text(chat?.id) || contactExternalId,
-        messageId: text(message?.message_id) || undefined,
+        // Every press on the same message has the same message_id, so a second press looked like a repeat.
+        messageId: callback.id ? `cb_${text(callback.id)}` : text(message?.message_id) || undefined,
       },
     ]
   }

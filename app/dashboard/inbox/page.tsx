@@ -177,7 +177,7 @@ function InboxContent() {
 
       {/* Desktop (>=768px): Standard 300px ConversationList */}
       <div
-        className="hidden md:flex w-[300px] 2xl:w-[348px] shrink-0 h-full flex-col overflow-hidden border-e border-[var(--line)]"
+        className="hidden md:flex w-[310px] xl:w-[396px] 2xl:w-[440px] shrink-0 h-full flex-col overflow-hidden border-e border-[var(--line)]"
       >
         <ConversationList
           userId={userId}

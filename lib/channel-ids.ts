@@ -1,3 +1,6 @@
+/** On a Telegram button whose own code is too long: the press counts as writing the button's words. */
+export const TELEGRAM_TITLE_BUTTON = "TITLE::"
+
 /** Global messages.id for a Telegram update. message_id is only unique per chat. */
 export function telegramMessageId(
   chatId: string | number,

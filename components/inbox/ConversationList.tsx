@@ -3,17 +3,18 @@
 import Link from "next/link"
 import { useEffect, useState, useRef, useMemo, useCallback } from "react"
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu"
-import { Bot, Check, ChevronDown, Clock, MessageSquare, Search, SlidersHorizontal, UserRound, X } from "lucide-react"
+import { Bot, Clock, MessageSquare, Search, SlidersHorizontal, UserRound, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { Conversation } from "@/types/db"
 import { mutate as globalMutate } from "swr"
 import { useConversations } from "@/hooks/use-conversations"
 import { useNow } from "@/hooks/use-now"
 import { byDeadline, replyWindow } from "@/lib/inbox/reply-window"
+import { ChannelTabs, inboxChannel } from "@/components/inbox/ChannelTabs"
 import { ReplyWindowMeter } from "@/components/inbox/ReplyWindowMeter"
 import { ConversationListSkeleton } from "@/components/ui/DashboardSkeleton"
 import { EmptyState } from "@/components/ui/EmptyState"
-import { ChannelBadge, type ChannelType } from "@/components/ui/ChannelBadge"
+import { ChannelBadge } from "@/components/ui/ChannelBadge"
 import { ContactAvatar, avatarSrc } from "@/components/ui/ContactAvatar"
 import { Tag } from "@/components/ui/Tag"
 import { displayName } from "@/lib/ui/contactName"
@@ -21,7 +22,7 @@ import { formatMessagePreview } from "@/lib/ui/eventLabels"
 import { useLanguage } from "@/lib/i18n/LanguageContext"
 import { useInstagramSession } from "@/hooks/use-instagram-session"
 import { ConversationContextMenu } from "@/components/nav"
-import { fillSlots, useTr } from "@/lib/i18n/useTr"
+import { useTr } from "@/lib/i18n/useTr"
 
 interface ConversationListProps {
   /** The view a link asked for, such as "closing" from the overview. */
@@ -38,18 +39,6 @@ export function parseInboxView(value: string | null): InboxView {
   return VIEWS.includes(value as InboxView) ? (value as InboxView) : "open"
 }
 
-const normalizePlatform = (p?: string | null) => {
-  const v = (p || "instagram").toLowerCase()
-  return v === "facebook" ? "messenger" : v
-}
-
-const CHANNEL_LABELS: Record<string, string> = {
-  instagram: "Instagram",
-  messenger: "Messenger",
-  telegram: "Telegram",
-  webchat: "Website chat",
-}
-
 function formatRelativeTime(dateStr: string | undefined, ar: boolean): string {
   if (!dateStr) return ""
   const date = new Date(dateStr)
@@ -64,7 +53,7 @@ function formatRelativeTime(dateStr: string | undefined, ar: boolean): string {
   if (diffHours < 24) return `${diffHours}${ar ? " س" : "h"}`
   const diffDays = Math.floor(diffHours / 24)
   if (diffDays < 7) return `${diffDays}${ar ? " ي" : "d"}`
-  return date.toLocaleDateString(ar ? "ar-EG" : "en-GB", { month: "short", day: "numeric" })
+  return date.toLocaleDateString(ar ? "ar-EG-u-nu-latn" : "en-GB", { month: "short", day: "numeric" })
 }
 
 export function ConversationList({ userId, selectedId, onSelect, initialView = "open" }: ConversationListProps) {
@@ -88,25 +77,10 @@ export function ConversationList({ userId, selectedId, onSelect, initialView = "
 
   const isOpen = (c: Conversation) => (c.status || "open") === "open"
 
-  // One inbox per channel, always listed, so an empty one says so instead of disappearing.
-  const channelTabs = useMemo(() => {
-    const counts = new Map<string, { total: number; unread: number }>(
-      ["instagram", "messenger", "telegram", "webchat"].map((key) => [key, { total: 0, unread: 0 }]),
-    )
-    for (const c of rawConversations) {
-      const key = normalizePlatform(c.platform)
-      const entry = counts.get(key) || { total: 0, unread: 0 }
-      entry.total += 1
-      if (c.unread && isOpen(c)) entry.unread += 1
-      counts.set(key, entry)
-    }
-    return Array.from(counts.entries()).map(([value, v]) => ({ value, label: CHANNEL_LABELS[value] || value, ...v }))
-  }, [rawConversations])
-
   // Filter conversations
   const filteredConversations = useMemo(() => {
     const list = rawConversations.filter((c) => {
-      if (selectedChannel !== "all" && normalizePlatform(c.platform) !== selectedChannel) return false
+      if (selectedChannel !== "all" && inboxChannel(c.platform) !== selectedChannel) return false
       if (activeTab === "done" ? c.status !== "resolved" : activeTab === "snoozed" ? c.status !== "snoozed" : !isOpen(c)) return false
       if (activeTab === "closing" && !replyWindow(c, now)) return false
       if (activeTab === "needs_human" && !c.bot_paused) return false
@@ -127,7 +101,7 @@ export function ConversationList({ userId, selectedId, onSelect, initialView = "
 
   // Tab counts follow the channel that is selected, so the numbers match what the list shows.
   const counts = useMemo(() => {
-    const inChannel = rawConversations.filter((c) => selectedChannel === "all" || normalizePlatform(c.platform) === selectedChannel)
+    const inChannel = rawConversations.filter((c) => selectedChannel === "all" || inboxChannel(c.platform) === selectedChannel)
     const open = inChannel.filter(isOpen)
     return {
       open: open.length,
@@ -242,40 +216,18 @@ export function ConversationList({ userId, selectedId, onSelect, initialView = "
   // Three everyday views stay visible. Picking one from the menu shows it in the third place.
   const pinned: InboxView[] = ["open", "needs_human", ["open", "needs_human"].includes(activeTab) ? "mine" : activeTab]
   const menuViews = VIEWS.filter((view) => !pinned.includes(view))
-  const channelLabel = selectedChannel === "all" ? tr("All channels") : tr(CHANNEL_LABELS[selectedChannel] || selectedChannel)
   const focusRing = "outline-none focus-visible:outline-2 focus-visible:outline-[var(--gold2)] focus-visible:-outline-offset-1"
   const menuItem = "flex h-9 cursor-pointer items-center gap-2.5 rounded-[8px] px-2.5 text-[13px] text-[var(--t1)] outline-none data-[highlighted]:bg-[var(--s2)]"
   const menuPanel = "motion-fade-in z-50 min-w-[210px] rounded-[12px] border border-[var(--line)] bg-[var(--s1)] p-1.5 shadow-[var(--shadow-pop)]"
 
   return (
-    <div className="flex h-full w-full shrink-0 select-none flex-col overflow-hidden bg-[var(--s1)]">
+    <div className="flex h-full w-full shrink-0 select-none overflow-hidden bg-[var(--s1)]">
+      <div className="hidden xl:flex"><ChannelTabs side conversations={rawConversations} value={selectedChannel} onChange={setSelectedChannel} /></div>
+      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="border-b border-[var(--line)] xl:hidden"><ChannelTabs conversations={rawConversations} value={selectedChannel} onChange={setSelectedChannel} /></div>
       <div className="shrink-0 space-y-2.5 border-b border-[var(--line)] p-3">
         <div className="flex h-9 items-center justify-between gap-2">
           <h1 className="ps-1 text-[20px] font-medium text-[var(--t1)]">{tr("Inbox")}</h1>
-          <DropdownMenu.Root>
-            <DropdownMenu.Trigger asChild>
-              <button type="button" aria-label={fillSlots(tr("Channel: {name}"), { name: channelLabel })} className={cn("flex h-8 min-w-0 items-center gap-1.5 rounded-[8px] px-2 text-[13px] text-[var(--t2)] transition-colors hover:bg-[var(--s2)] hover:text-[var(--t1)] cursor-pointer", focusRing)}>
-                {selectedChannel !== "all" && <ChannelBadge channel={selectedChannel as ChannelType} size="sm" className="size-4" />}
-                <span className="truncate">{channelLabel}</span>
-                <ChevronDown className="size-3.5 shrink-0 text-[var(--t3)]" />
-              </button>
-            </DropdownMenu.Trigger>
-            <DropdownMenu.Portal>
-              <DropdownMenu.Content align="end" sideOffset={4} className={menuPanel}>
-                <DropdownMenu.RadioGroup value={selectedChannel} onValueChange={setSelectedChannel}>
-                  {[{ value: "all", label: "All channels", total: rawConversations.length, unread: 0 }, ...channelTabs].map((tab) => (
-                    <DropdownMenu.RadioItem key={tab.value} value={tab.value} className={menuItem}>
-                      {tab.value === "all" ? <span className="size-4" /> : <ChannelBadge channel={tab.value as ChannelType} size="sm" className="size-4" />}
-                      <span className="flex-1">{tr(tab.label)}</span>
-                      {tab.unread > 0 && <span className="text-[12px] text-[var(--gold)]">{trf("{count} unread", { count: tab.unread })}</span>}
-                      <span className="tabular-nums text-[12px] text-[var(--t3)]">{tab.total}</span>
-                      <DropdownMenu.ItemIndicator><Check className="size-3.5 text-[var(--gold)]" /></DropdownMenu.ItemIndicator>
-                    </DropdownMenu.RadioItem>
-                  ))}
-                </DropdownMenu.RadioGroup>
-              </DropdownMenu.Content>
-            </DropdownMenu.Portal>
-          </DropdownMenu.Root>
         </div>
 
         <div className="relative">
@@ -451,9 +403,9 @@ export function ConversationList({ userId, selectedId, onSelect, initialView = "
                 >
                   {/* 36px Avatar with 14px ChannelBadge */}
                   <div className="relative shrink-0">
-                    <ContactAvatar name={contactName} src={avatarSrc(conv.recipient_avatar_url, conv.id)} className="size-9" textClassName="text-[12px] group-hover:text-[var(--t1)] transition-colors" />
+                    <ContactAvatar name={contactName} src={avatarSrc(conv.recipient_avatar_url, conv.id)} className="size-11" textClassName="text-[14px] group-hover:text-[var(--t1)] transition-colors" />
                     <div className="absolute -bottom-0.5 -end-0.5">
-                      <ChannelBadge channel={platform} size="sm" className="size-3.5 rounded-full border border-[var(--bg)]" />
+                      <ChannelBadge channel={platform} size="sm" className="size-[18px] rounded-full border-2 border-[var(--s1)]" />
                     </div>
                   </div>
 
@@ -463,7 +415,7 @@ export function ConversationList({ userId, selectedId, onSelect, initialView = "
                     <div className="flex items-center justify-between gap-1 mb-0.5">
                       <span className="flex items-center gap-1.5 truncate">
                         <span
-                          className={cn("truncate text-[14px] text-[var(--t1)]", hasUnread ? "font-semibold" : "font-medium")}
+                          className={cn("truncate text-[15px] text-[var(--t1)]", hasUnread ? "font-semibold" : "font-medium")}
                         >
                           {contactName}
                         </span>
@@ -478,7 +430,7 @@ export function ConversationList({ userId, selectedId, onSelect, initialView = "
 
                     {/* Middle Line: Message Preview */}
                     <p
-                      className={cn("mb-1.5 line-clamp-1 text-[13px] leading-snug", hasUnread ? "text-[var(--t2)]" : "text-[var(--t3)]")}
+                      className={cn("mb-1.5 line-clamp-1 text-[14px] leading-snug", hasUnread ? "text-[var(--t2)]" : "text-[var(--t3)]")}
                     >
                       <bdi>{previewText}</bdi>
                     </p>
@@ -508,6 +460,7 @@ export function ConversationList({ userId, selectedId, onSelect, initialView = "
 
           })
         )}
+      </div>
       </div>
     </div>
   )

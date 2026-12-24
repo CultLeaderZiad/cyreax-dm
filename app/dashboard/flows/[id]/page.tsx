@@ -19,7 +19,7 @@ export default function FlowEditorPage({ params }: { params: Promise<{ id: strin
     return (
       <div role="alert" className="mx-auto max-w-md py-24 text-center space-y-3">
         <p className="text-sm font-semibold">{tr("This flow could not be loaded.")}</p>
-        <p className="text-xs text-neutral-500">{String((error as Error | undefined)?.message || "It may have been deleted.")}</p>
+        <p className="text-xs text-neutral-500">{tr("It may have been deleted.")}</p>
         <Link href="/dashboard/flows" className="inline-block text-xs underline">{tr("Back to flows")}</Link>
       </div>
     )
@@ -32,11 +32,11 @@ export default function FlowEditorPage({ params }: { params: Promise<{ id: strin
   const graph = (latest?.graph || { nodes: [], edges: [] }) as FlowGraph
   return (
     <Canvas
+      key={id}
       flowId={id}
       name={data.flow.name}
       channel={data.flow.channel || "instagram"}
       status={data.flow.status}
-      version={latest?.version || 1}
       graph={graph}
       stats={data.stats || []}
       performance={data.performance || { runs: 0, waiting: 0, completed: 0, clicks: 0 }}

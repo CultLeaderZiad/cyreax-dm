@@ -23,7 +23,7 @@ export function friendlyTelegramError(raw: string | undefined): string {
   return `Telegram said: ${text || "unknown error"}`
 }
 
-function resolveAppUrl(forwardedOrigin: string): { url: string; local: boolean } {
+export function resolveAppUrl(forwardedOrigin: string): { url: string; local: boolean } {
   const raw = process.env.NEXT_PUBLIC_APP_URL || forwardedOrigin || BRAND.appUrl
   let url = raw.trim().replace(/^['"]+|['"]+$/g, "").replace(/\/+$/, "")
   if (!url.startsWith("http://") && !url.startsWith("https://")) url = `https://${url}`

@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState, useMemo } from "react"
-import { Search, Plus } from "lucide-react"
+import { Clock, Search, Plus } from "lucide-react"
 import { mutate as globalMutate } from "swr"
 import { useInstagramSession } from "@/hooks/use-instagram-session"
 import { cn } from "@/lib/utils"
@@ -13,6 +13,7 @@ import { useTr } from "@/lib/i18n/useTr"
 import { useLanguage } from "@/lib/i18n/LanguageContext"
 import { useNow } from "@/hooks/use-now"
 import { byDeadline, replyWindow } from "@/lib/inbox/reply-window"
+import { ChannelTabs, inboxChannel } from "@/components/inbox/ChannelTabs"
 import { ReplyWindowMeter } from "@/components/inbox/ReplyWindowMeter"
 import { formatMessagePreview } from "@/lib/ui/eventLabels"
 import type { InboxView } from "@/components/inbox/ConversationList"
@@ -78,19 +79,20 @@ export function MobileInboxView({
   initialView,
   className,
 }: MobileInboxViewProps) {
-  const { tr } = useTr()
+  const { tr, trf } = useTr()
   const { language } = useLanguage()
   const isAr = language === "ar"
   const now = useNow()
   const { accountId } = useInstagramSession()
   const [activeChip, setActiveChip] = useState<string>(initialView === "closing" ? "closing" : initialView === "needs_human" ? "needs_human" : "all")
+  const [channel, setChannel] = useState("all")
   const [searchQuery, setSearchQuery] = useState("")
   const [searchOpen, setSearchOpen] = useState(false)
 
   // Filter conversations
   const filteredList = useMemo(() => {
     // Resolved and snoozed conversations leave the inbox until the customer writes again.
-    let list = conversations.filter((c) => (c.status || "open") === "open")
+    let list = conversations.filter((c) => (c.status || "open") === "open" && (channel === "all" || inboxChannel(c.platform) === channel))
 
     if (activeChip === "unread") {
       list = list.filter((c) => c.unread)
@@ -102,9 +104,6 @@ export function MobileInboxView({
       list = list.filter((c) => !c.bot_paused)
     } else if (activeChip === "mine") {
       list = list.filter((c) => accountId && c.assigned_to === accountId)
-    } else if (activeChip.startsWith("channel:")) {
-      const wanted = activeChip.slice(8)
-      list = list.filter((c) => (c.platform === "facebook" ? "messenger" : c.platform || "instagram") === wanted)
     }
 
     if (searchQuery.trim()) {
@@ -117,12 +116,11 @@ export function MobileInboxView({
     }
 
     return list
-  }, [conversations, activeChip, searchQuery, accountId, now])
+  }, [conversations, channel, activeChip, searchQuery, accountId, now])
 
-  const openList = conversations.filter((c) => (c.status || "open") === "open")
+  const openList = conversations.filter((c) => (c.status || "open") === "open" && (channel === "all" || inboxChannel(c.platform) === channel))
   const totalCount = openList.length
-  const channelLabels: Record<string, string> = { instagram: "Instagram", messenger: "Messenger", telegram: "Telegram", webchat: tr("Website chat") }
-  const presentChannels = Array.from(new Set(openList.map((c) => (c.platform === "facebook" ? "messenger" : c.platform || "instagram"))))
+  const closingSoon = openList.filter((c) => replyWindow(c, now)?.state === "closing").length
 
   const CHIPS: { id: string; label: string }[] = [
     { id: "all", label: `${tr("All")} ${totalCount}` },
@@ -131,7 +129,6 @@ export function MobileInboxView({
     { id: "unread", label: `${tr("Unread")} ${openList.filter((c) => c.unread).length}` },
     { id: "mine", label: tr("Mine") },
     { id: "ai", label: tr("AI handling") },
-    ...presentChannels.map((ch) => ({ id: `channel:${ch}`, label: `${channelLabels[ch] || ch} ${openList.filter((c) => (c.platform === "facebook" ? "messenger" : c.platform || "instagram") === ch).length}` })),
   ]
 
   return (
@@ -147,7 +144,7 @@ export function MobileInboxView({
             type="button"
             onClick={() => setSearchOpen(!searchOpen)}
             aria-label={tr("Search conversations")}
-            className="w-9 h-9 rounded-[8px] text-[var(--t2)] hover:text-[var(--t1)] hover:bg-[var(--s2)] flex items-center justify-center transition-colors cursor-pointer"
+            className="w-11 h-11 rounded-[12px] text-[var(--t2)] hover:text-[var(--t1)] hover:bg-[var(--s2)] flex items-center justify-center transition-colors cursor-pointer"
           >
             <Search className="w-4 h-4" />
           </button>
@@ -156,7 +153,7 @@ export function MobileInboxView({
               type="button"
               onClick={onNewConversation}
               aria-label={tr("New conversation")}
-              className="w-9 h-9 rounded-[8px] text-[var(--t2)] hover:text-[var(--t1)] hover:bg-[var(--s2)] flex items-center justify-center transition-colors cursor-pointer"
+              className="w-11 h-11 rounded-[12px] text-[var(--t2)] hover:text-[var(--t1)] hover:bg-[var(--s2)] flex items-center justify-center transition-colors cursor-pointer"
             >
               <Plus className="w-4 h-4" />
             </button>
@@ -178,7 +175,16 @@ export function MobileInboxView({
         </div>
       )}
 
-      {/* 32px Filter Chips Row */}
+      <ChannelTabs conversations={conversations} value={channel} onChange={setChannel} />
+
+      {closingSoon > 0 && activeChip !== "closing" && (
+        <button type="button" onClick={() => setActiveChip("closing")} className="mx-3 mb-1 flex min-h-11 shrink-0 items-center gap-2 rounded-[12px] border border-[var(--goldline)] bg-[var(--goldbg)] px-3 text-start text-[14px] text-[var(--t1)]">
+          <Clock className="size-4 shrink-0 text-[var(--gold)]" />
+          <span className="flex-1">{trf("{count} close within 4 hours", { count: closingSoon })}</span>
+          <span className="font-medium text-[var(--gold)]">{tr("Show")}</span>
+        </button>
+      )}
+
       <div className="px-4 py-2.5 flex items-center gap-2 overflow-x-auto scrollbar-none border-b border-[var(--line)] shrink-0">
         {CHIPS.map((chip) => {
           const isActive = activeChip === chip.id
@@ -188,7 +194,7 @@ export function MobileInboxView({
               type="button"
               onClick={() => setActiveChip(chip.id)}
               className={cn(
-                "h-8 px-3 rounded-[8px] text-[12px] font-medium transition-colors shrink-0 flex items-center justify-center cursor-pointer",
+                "h-10 px-3.5 rounded-[10px] text-[13.5px] font-medium transition-colors shrink-0 flex items-center justify-center cursor-pointer",
                 isActive
                   ? "bg-[var(--s3)] text-[var(--t1)] font-semibold border border-[var(--line2)] shadow-xs"
                   : "bg-[var(--s1)] text-[var(--t3)] hover:text-[var(--t2)] hover:bg-[var(--s2)] border border-[var(--line)]"
@@ -239,7 +245,7 @@ export function MobileInboxView({
             const window = replyWindow(conv, now)
             const isSelected = activeConversationId === conv.id
             const timeAgo = formatRelativeTime(conv.last_message_at, isAr)
-            const channel = (conv.platform || conv.contact?.channel || "instagram") as ChannelType
+            const badge = (conv.platform || conv.contact?.channel || "instagram") as ChannelType
 
             return (
               <ConversationContextMenu
@@ -282,20 +288,20 @@ export function MobileInboxView({
                   {/* Avatar + Channel Badge + Names */}
                   <div className="flex items-center gap-3 min-w-0 flex-1">
                     <div className="relative shrink-0">
-                      <ContactAvatar name={name} src={avatarSrc(conv.recipient_avatar_url, conv.id)} className="size-10" textClassName="text-[12px] text-[var(--t1)]" />
+                      <ContactAvatar name={name} src={avatarSrc(conv.recipient_avatar_url, conv.id)} className="size-12" textClassName="text-[15px] text-[var(--t1)]" />
                       {/* 18px Channel Badge */}
                       <div className="absolute -bottom-0.5 -end-0.5">
-                        <ChannelBadge channel={channel} size="sm" className="w-[18px] h-[18px] border border-[var(--bg)]" />
+                        <ChannelBadge channel={badge} size="sm" className="w-[18px] h-[18px] border border-[var(--bg)]" />
                       </div>
                     </div>
 
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
-                        <h3 className="text-[14px] font-semibold text-[var(--t1)] truncate leading-tight">
+                        <h3 className="text-[15.5px] font-semibold text-[var(--t1)] truncate leading-tight">
                           {name}
                         </h3>
                       </div>
-                      <p className="text-[13px] text-[var(--t3)] truncate leading-normal mt-0.5" dir="auto">
+                      <p className="text-[14px] text-[var(--t3)] truncate leading-normal mt-0.5" dir="auto">
                         {formatMessagePreview(conv.last_message_text || conv.last_message_preview || "", isAr ? "ar" : "en") || tr("No message yet")}
                       </p>
                       {window && <ReplyWindowMeter window={window} className="mt-1" />}

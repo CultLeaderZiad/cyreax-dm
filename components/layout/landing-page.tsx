@@ -7,7 +7,10 @@ import useSWR from "swr"
 import { Footer } from "@/components/layout/Footer"
 import { Header } from "@/components/layout/Header"
 import { display, text } from "@/components/layout/shop-fonts"
+import { PhoneDemo } from "@/components/landing/PhoneDemo"
 import { normalizeApiPlans } from "@/components/pricing/PlansGrid"
+import { PriceTags } from "@/components/pricing/PriceTags"
+import { ChannelBadge } from "@/components/ui/ChannelBadge"
 import { TRIAL_DAYS } from "@/lib/billing/plans"
 import { BRAND } from "@/lib/brand"
 import { fetcher } from "@/lib/fetcher"
@@ -20,10 +23,16 @@ const COPY = {
     answer: "Your shop answers.",
     lead: `${BRAND.name} replies to comments and messages on Instagram, Messenger and Telegram while you sleep or serve someone else.`,
     cta: `Try ${TRIAL_DAYS} days free`,
-    shop: "Nour’s shop",
+    shop: "Laila’s kitchen",
     open: "Open 24 hours",
-    chat: ["How much is the linen dress?", "Hi Nour! It’s 850 EGP, in sizes S to L.", "Nice, do you deliver to Maadi?", "Yes, within two days. Shall I send the order link?"],
-    note: "Example conversation",
+    platformsTitle: "Where are your customers? We are there.",
+    platforms: [
+      ["instagram", "Instagram", "Comments, messages and stories"],
+      ["messenger", "Messenger", "Your page’s messages"],
+      ["facebook", "Facebook", "Comments on your page"],
+      ["telegram", "Telegram", "Your bot’s messages"],
+      ["webchat", "Website chat", "Visitors on your website"],
+    ],
     questions: [
       ["How much?", "The price arrives in a private message as soon as someone comments your keyword under the post."],
       ["In stock?", "The AI agent answers from your own products, in your own tone."],
@@ -37,10 +46,6 @@ const COPY = {
       ["Step in when needed", "Any question the agent isn’t sure about waits for you, the most urgent first."],
     ],
     pricesTitle: "Price list",
-    month: "a month",
-    once: "one payment",
-    trial: "Start free trial",
-    choose: "Choose this plan",
     compare: "Compare every detail",
     news: "What’s new",
     allNews: "All updates",
@@ -52,10 +57,16 @@ const COPY = {
     answer: "المحل بيرد.",
     lead: `${BRAND.name} بيرد على كومنتات ورسايل إنستجرام وماسنجر وتيليجرام، وإنت نايم أو مشغول.`,
     cta: `جرّب ${TRIAL_DAYS} أيام مجانًا`,
-    shop: "محل نور",
+    shop: "مطبخ ليلى",
     open: "مفتوح 24 ساعة",
-    chat: ["الفستان الكتان ده بكام؟", "أهلًا يا نور! بـ 850 جنيه، ومتاح من S لحد L.", "حلو، بتوصلوا المعادي؟", "أيوه، خلال يومين. أبعتلك لينك الطلب؟"],
-    note: "محادثة للتوضيح",
+    platformsTitle: "زباينك فين؟ إحنا هناك.",
+    platforms: [
+      ["instagram", "إنستجرام", "كومنتات ورسايل وستوري"],
+      ["messenger", "ماسنجر", "رسايل الصفحة"],
+      ["facebook", "فيسبوك", "كومنتات الصفحة"],
+      ["telegram", "تليجرام", "رسايل البوت بتاعك"],
+      ["webchat", "شات الموقع", "زوار موقعك"],
+    ],
     questions: [
       ["بكام؟", "السعر بيوصل في رسالة خاصة، أول ما الزبون يكتب الكلمة تحت البوست."],
       ["متاح؟", "مساعد الذكاء الاصطناعي بيرد من منتجاتك إنت، وبنفس أسلوبك."],
@@ -69,10 +80,6 @@ const COPY = {
       ["ادخل وقت اللزوم", "أي سؤال المساعد مش متأكد منه بيستناك، والأقرب معاده الأول."],
     ],
     pricesTitle: "قايمة الأسعار",
-    month: "في الشهر",
-    once: "دفعة واحدة",
-    trial: "ابدأ التجربة المجانية",
-    choose: "اختار الخطة",
     compare: "قارن كل التفاصيل",
     news: "الجديد عندنا",
     allNews: "كل التحديثات",
@@ -83,8 +90,6 @@ const COPY = {
 
 type Copy = (typeof COPY)["en"]
 
-const price = (value: unknown) => new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(Number(value))
-
 /** The plans exactly as the admin set them; hidden when they can't be loaded. */
 function PriceList({ copy }: { copy: Copy }) {
   const { data } = useSWR("/api/plans", fetcher, { revalidateOnFocus: false })
@@ -93,23 +98,7 @@ function PriceList({ copy }: { copy: Copy }) {
   return (
     <section id="plans" className={`${s.wrap} ${s.block}`}>
       <h2 className={`${s.display} ${s.heading}`}>{copy.pricesTitle}</h2>
-      <ul className={s.prices}>
-        {plans.map((plan) => {
-          const hasTrial = Number(plan.effective_limits?.trialDays || 0) > 0
-          return (
-            <li key={plan.id}>
-              <h3 className={s.display}>{plan.name}</h3>
-              <p className={s.amount}>
-                <bdi>${price(plan.price_usd)}</bdi> {plan.billing_cycle === "lifetime" ? copy.once : copy.month}
-                {plan.price_egp ? <small><bdi>EGP {price(plan.price_egp)}</bdi></small> : null}
-              </p>
-              <Link className={s.choose} href={hasTrial ? `/start-trial/${plan.id}` : `/checkout/${plan.id}`} aria-label={`${hasTrial ? copy.trial : copy.choose}: ${plan.name}`}>
-                {hasTrial ? copy.trial : copy.choose}
-              </Link>
-            </li>
-          )
-        })}
-      </ul>
+      <PriceTags plans={plans} lines={5} />
       <Link className={s.more} href="/pricing">{copy.compare}</Link>
     </section>
   )
@@ -140,29 +129,36 @@ export function LandingPage() {
 
       <main id="main-content">
         <section className={`${s.wrap} ${s.hero}`}>
-          <h1 className={`${s.display} ${s.title}`}>
-            <span>{copy.ask}</span> <span className={s.answer}>{copy.answer}</span>
-          </h1>
-          <div className={s.lead}>
+          <div className={s.pitch}>
+            <h1 className={`${s.display} ${s.title}`}>
+              <span>{copy.ask}</span> <span className={s.answer}>{copy.answer}</span>
+            </h1>
             <p>{copy.lead}</p>
             <Link href="/signup" className={s.button}>{copy.cta}</Link>
           </div>
+          <PhoneDemo language={language === "ar" ? "ar" : "en"}>
+            {(screen) => (
+              <div className={s.shop}>
+                <div className={s.sign}>
+                  <span className={s.display}>{copy.shop}</span>
+                  <span className={s.open}>{copy.open}</span>
+                </div>
+                <div className={s.awning} aria-hidden="true">
+                  {Array.from({ length: 8 }, (_, i) => <i key={i} />)}
+                </div>
+                <div className={s.window}>{screen}</div>
+              </div>
+            )}
+          </PhoneDemo>
+        </section>
 
-          <div className={s.shop}>
-            <div className={s.sign}>
-              <span className={s.display}>{copy.shop}</span>
-              <span className={s.open}>{copy.open}</span>
-            </div>
-            <div className={s.awning} aria-hidden="true">
-              {Array.from({ length: 10 }, (_, i) => <i key={i} />)}
-            </div>
-            <ul className={s.window} aria-label={copy.note}>
-              {copy.chat.map((line, i) => (
-                <li key={line} className={`${s.bubble} ${i % 2 ? s.reply : ""}`}>{line}</li>
-              ))}
-              <li className={s.note} aria-hidden="true">{copy.note}</li>
-            </ul>
-          </div>
+        <section className={s.places}>
+          <h2 className={s.display}>{copy.platformsTitle}</h2>
+          <ul>
+            {copy.platforms.map(([id, name, what]) => (
+              <li key={id}><ChannelBadge channel={id} className={s.logo} /><div><strong>{name}</strong><span>{what}</span></div></li>
+            ))}
+          </ul>
         </section>
 
         <section id="features" className={s.questions}>

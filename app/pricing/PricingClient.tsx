@@ -1,8 +1,7 @@
 "use client"
 
-import { PlanCards, PlatformIcons, makeTranslateFeature } from "@/components/pricing/PlansGrid"
+import { PriceTags } from "@/components/pricing/PriceTags"
 import { useState } from "react"
-import { CheckCircle, Zap, Star } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -18,8 +17,7 @@ import {
 } from "@/components/ui/dialog"
 import { useLanguage } from "@/lib/i18n/LanguageContext"
 import { toast } from "sonner"
-import { ChannelBadge } from "@/components/ui/ChannelBadge"
-import { TRIAL_DAYS, TRIAL_PLAN_ID } from "@/lib/billing/plans"
+import { TRIAL_DAYS } from "@/lib/billing/plans"
 
 export default function PricingClient({ plans }: { plans: any[] }) {
   const { t, language } = useLanguage()
@@ -39,11 +37,6 @@ export default function PricingClient({ plans }: { plans: any[] }) {
   // Every sellable plan the admin has set up, in the order they created them.
   const sellable = plans.filter(p => !p.is_contact_sales)
   const enterprisePlan = plans.find(p => p.is_contact_sales)
-  // The featured card is the tier a running trial uses (Pro); otherwise the middle plan.
-  const featured = sellable.find(p => p.catalog_plan_id === TRIAL_PLAN_ID) || sellable[Math.floor(sellable.length / 2)]
-  const mainPlan = featured
-  const money = (n: unknown) => new Intl.NumberFormat("en-US").format(Math.round(Number(n)))
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsSubmitting(true)
@@ -63,9 +56,6 @@ export default function PricingClient({ plans }: { plans: any[] }) {
       setIsSubmitting(false)
     }
   }
-
-  const translateFeature = makeTranslateFeature(t, isAr)
-  const renderPlatformIcons = (plan: any) => <PlatformIcons plan={plan} />
 
   return (
     <div className="space-y-12 relative w-full">
@@ -125,44 +115,7 @@ export default function PricingClient({ plans }: { plans: any[] }) {
             {isAr ? "الخطط غير متاحة مؤقتاً. حاول بعد قليل." : "Plans are temporarily unavailable. Please try again shortly."}
           </p>
         ) : (
-          <div
-            className={`grid grid-cols-1 gap-8 pt-4 items-stretch ${
-              sellable.length + (enterprisePlan ? 1 : 0) >= 4 ? "md:grid-cols-2 xl:grid-cols-4" : "md:grid-cols-3"
-            }`}
-          >
-            <PlanCards plans={sellable} featuredId={featured?.id} isAnnual={isAnnual} isAr={isAr} t={t} />
-
-            {/* Enterprise / contact sales: only when the admin created such a plan. */}
-            {enterprisePlan && (
-              <div className="relative pt-4 flex flex-col h-full">
-                <div className="p-8 flex flex-col h-full bg-[#0d0e13] border border-white/[0.12] hover:border-white/[0.25] hover:-translate-y-1 rounded-2xl relative shadow-xl transition-all duration-300">
-                  <div className="mb-8">
-                    <div className="flex items-center gap-2 mb-2">
-                      <Zap className="w-5 h-5 text-white" />
-                      <h3 className="text-xl font-bold text-white">{enterprisePlan.name}</h3>
-                    </div>
-                    {enterprisePlan.description && <p className="text-neutral-400 text-sm">{enterprisePlan.description}</p>}
-                    <div className="mt-4 text-3xl font-bold text-white font-mono-ui">{t.customPricing || "Custom pricing"}</div>
-                  </div>
-                  <ul className="space-y-3 mb-8 flex-1">
-                    {(enterprisePlan.features || []).map((f: string) => (
-                      <li key={f} className="flex items-start gap-3 text-sm text-neutral-300">
-                        <CheckCircle className="w-5 h-5 text-neutral-500 shrink-0" />
-                        <span>{translateFeature(f)}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  {renderPlatformIcons(enterprisePlan)}
-                  <button
-                    onClick={() => setDialogOpen(true)}
-                    className="mt-6 w-full block text-center bg-white/10 hover:bg-white/20 text-white font-semibold py-3 rounded-xl transition-colors font-mono-ui text-xs uppercase tracking-wider cursor-pointer"
-                  >
-                    {t.contactSales || "Contact Sales"}
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
+          <PriceTags plans={sellable} annual={isAnnual} contact={enterprisePlan} onContact={() => setDialogOpen(true)} />
         )}
 
         {/* Contact Sales Modal */}

@@ -39,7 +39,7 @@ export function KnowledgePanel({
   mode?: "summary" | "full"
   onAddSource?: () => void
 }) {
-  const { tr } = useTr()
+  const { tr, trf } = useTr()
   const [isDragging, setIsDragging] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -118,7 +118,7 @@ export function KnowledgePanel({
           method: "POST",
           body: formData,
         })
-        toast.success(`Uploaded ${file.name} to knowledge base`)
+        toast.success(trf("Added {name}", { name: file.name }))
         loadKnowledge()
       } catch (err) {
         toast.error(tr("Upload error"))
@@ -137,7 +137,7 @@ export function KnowledgePanel({
           method: "POST",
           body: formData,
         })
-        toast.success(`Uploaded ${file.name} to knowledge base`)
+        toast.success(trf("Added {name}", { name: file.name }))
         loadKnowledge()
       } catch (err) {
         toast.error(tr("Upload error"))
@@ -226,7 +226,7 @@ export function KnowledgePanel({
               {tr("Knowledge")}
             </h3>
             <span className="font-mono text-[12px] px-1.5 py-0.5 rounded-[4px] bg-[var(--s2)] text-[var(--t2)] border border-[var(--line)] leading-none">
-              {sources.length} sources
+              {sources.length}
             </span>
           </div>
 
@@ -331,7 +331,7 @@ export function KnowledgePanel({
               className="h-[28px] text-xs font-medium gap-1"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>+ New Q&A</span>
+              <span>+ {tr("New question and answer")}</span>
             </Button>
           </div>
 
@@ -367,7 +367,7 @@ export function KnowledgePanel({
                     className="h-[28px] text-xs font-medium gap-1 mx-auto"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    <span>+ Add your first Q&A</span>
+                    <span>+ {tr("New question and answer")}</span>
                   </Button>
                 </div>
               )
@@ -534,7 +534,7 @@ export function KnowledgePanel({
                 dir="auto"
                 value={newQuestion}
                 onChange={(e) => setNewQuestion(e.target.value)}
-                placeholder="السؤال باللغة العربية أو الإنجليزية..."
+                placeholder={tr("Title or question")}
                 className="w-full h-8 bg-[var(--s2)] border border-[var(--line)] rounded-[6px] px-2.5 text-xs text-[var(--t1)] focus:outline-none"
               />
             </div>
@@ -548,7 +548,7 @@ export function KnowledgePanel({
                 rows={3}
                 value={newAnswer}
                 onChange={(e) => setNewAnswer(e.target.value)}
-                placeholder="الإجابة المعتمدة التي يرسلها البوت تلقائياً..."
+                placeholder={tr("Answer, price, or policy")}
                 className="w-full bg-[var(--s2)] border border-[var(--line)] rounded-[6px] p-2.5 text-xs text-[var(--t1)] focus:outline-none resize-none leading-relaxed"
               />
             </div>
