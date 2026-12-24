@@ -7,7 +7,7 @@ import { BRAND } from "@/lib/brand"
 import { useTr } from "@/lib/i18n/useTr"
 
 export default function AgencyPage() {
-  const { tr } = useTr()
+  const { tr, trf } = useTr()
   const agency = useSWR("/api/agency", fetcher)
   const overview = useSWR("/api/agency/overview", fetcher)
   const reports = useSWR("/api/agency/reports", fetcher)
@@ -124,7 +124,7 @@ export default function AgencyPage() {
           <input className={field} value={accent} onChange={(event) => setAccent(event.target.value)} />
         </div>
         <input className={field} placeholder="clients.example.com" value={domain} onChange={(event) => setDomain(event.target.value)} />
-        <p className="text-xs text-neutral-500">Add the domain in Vercel, then point DNS at it. {BRAND.name} matches the Host header to this agency. Steps are in docs/phase6-differentiators.md.</p>
+        <p className="text-xs text-neutral-500">{trf("Add the domain in Vercel, then point DNS at it. {name} matches the Host header to this agency. Steps are in {file}.", { name: BRAND.name, file: <bdi>docs/phase6-differentiators.md</bdi> })}</p>
         <button type="button" className={button} onClick={save}>{tr("Save branding")}</button>
         <a href="/portal" className="block text-sm text-neutral-300 underline">{tr("Open the client portal")}</a>
       </section>

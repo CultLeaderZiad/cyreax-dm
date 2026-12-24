@@ -185,10 +185,10 @@ function SignupForm() {
                 className="mt-0.5 w-4 h-4 accent-[#e5a93c] cursor-pointer"
               />
               <span className="text-xs text-zinc-400 leading-relaxed">
-                I agree to the{" "}
-                <Link href="/terms" target="_blank" className="text-[#e5a93c] hover:underline">{tr("Terms of Service")}</Link>{" "}
-                and{" "}
-                <Link href="/privacy" target="_blank" className="text-[#e5a93c] hover:underline">{tr("Privacy Policy")}</Link>
+                {trf("I agree to the {terms} and {privacy}", {
+                  terms: <Link href="/terms" target="_blank" className="text-[#e5a93c] hover:underline">{tr("Terms of Service")}</Link>,
+                  privacy: <Link href="/privacy" target="_blank" className="text-[#e5a93c] hover:underline">{tr("Privacy Policy")}</Link>,
+                })}
               </span>
             </label>
             {agreeError && (
@@ -204,7 +204,7 @@ function SignupForm() {
               disabled={loading}
               className="group relative flex w-full justify-center rounded-xl bg-[#e5a93c] hover:bg-[#d4952b] py-2.5 px-4 text-xs font-bold uppercase tracking-wider font-mono-ui text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e5a93c] disabled:opacity-50 transition-all shadow-lg shadow-[#e5a93c]/20 cursor-pointer"
             >
-              {loading ? "Creating account..." : "Create free account"}
+              {loading ? tr("Creating account...") : tr("Create free account")}
             </button>
           </div>
         </form>
@@ -223,7 +223,7 @@ function SignupForm() {
             <button
               onClick={handleGoogleSignup}
               disabled={loading || !agreeTerms}
-              title={agreeTerms ? "Sign up with Google" : "Agree to the Terms and Privacy Policy first"}
+              title={agreeTerms ? tr("Sign up with Google") : tr("Agree to the Terms and Privacy Policy first")}
               className="flex w-full items-center justify-center gap-3 rounded-xl bg-white/[0.04] border border-white/10 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider font-mono-ui text-white hover:bg-white/[0.08] hover:border-white/20 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <svg className="h-4 w-4" aria-hidden="true" viewBox="0 0 24 24">
@@ -250,7 +250,7 @@ function SignupForm() {
         </div>
 
         <p className="mt-8 text-center text-xs text-zinc-400">
-          Already have an account?{" "}
+          {tr("Already have an account?")}{" "}
           <Link href={`/login${carry}`} className="font-semibold text-[#e5a93c] hover:text-[#d4952b] transition-colors">
             {tr("Log in")}
           </Link>

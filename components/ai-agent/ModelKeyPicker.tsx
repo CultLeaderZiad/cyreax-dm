@@ -107,7 +107,7 @@ export function ModelKeyPicker({
               </Pill>
             ) : (
               <Pill variant="neutral" dot={false}>
-                {BRAND.name} default
+                {trf("{name} default", { name: BRAND.name })}
               </Pill>
             )}
           </div>
@@ -262,7 +262,7 @@ export function ModelKeyPicker({
             </Pill>
           ) : (
             <Pill variant="neutral" dot={false}>
-              {BRAND.name} default
+              {trf("{name} default", { name: BRAND.name })}
             </Pill>
           )}
         </div>
@@ -311,7 +311,7 @@ export function ModelKeyPicker({
           <div className="rounded-lg border border-dashed border-[var(--line2)] p-6 text-center space-y-2">
             <ShieldCheck className="w-6 h-6 text-[var(--gold)] mx-auto" />
             <p className="text-xs font-medium text-[var(--t1)]">
-              Using {BRAND.name} managed inference infrastructure
+              {trf("Using the AI included with {name}", { name: BRAND.name })}
             </p>
             <p className="text-[12px] text-[var(--t3)] max-w-md mx-auto">
               {tr("Your agents run seamlessly on high-throughput managed clusters. Add your own provider key anytime to route requests directly.")}
@@ -322,7 +322,7 @@ export function ModelKeyPicker({
               onClick={() => setDialogOpen(true)}
               className="h-[28px] text-xs font-medium mt-1"
             >
-              + Connect your own key
+              {tr("+ Connect your own key")}
             </Button>
           </div>
         )}

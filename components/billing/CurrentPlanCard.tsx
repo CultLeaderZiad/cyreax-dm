@@ -5,7 +5,7 @@ import { Pill } from "@/components/ui/Pill"
 import { Button } from "@/components/ui/button"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
 import { toast } from "sonner"
-import { useTr } from "@/lib/i18n/useTr"
+import { fillSlots, useTr } from "@/lib/i18n/useTr"
 
 export interface PlanMetric {
   metric: string
@@ -61,7 +61,7 @@ export function CurrentPlanCard({
   cancelAtPeriodEnd = false,
   manageUrl = null,
 }: CurrentPlanCardProps) {
-  const { tr } = useTr()
+  const { tr, trf } = useTr()
   const [cancelOpen, setCancelOpen] = useState(false)
   const [cancelling, setCancelling] = useState(false)
 
@@ -76,11 +76,11 @@ export function CurrentPlanCard({
       if (res.ok) {
         toast.success(
           data.message ||
-            "Subscription canceled. It stays active until the end of the paid period."
+            tr("Subscription canceled. It stays active until the end of the paid period.")
         )
         if (onCancelSubscription) onCancelSubscription()
       } else {
-        toast.error(data.error || "Failed to cancel subscription")
+        toast.error(data.error || tr("Failed to cancel subscription"))
       }
     } catch {
       toast.error(tr("Network error while scheduling cancellation"))
@@ -106,7 +106,7 @@ export function CurrentPlanCard({
             )}
             {status === "trialing" && (
               <Pill variant="amber" dot>
-                {trialEndsAt ? `Trial · ends ${trialEndsAt}` : "Trial"}
+                {trialEndsAt ? trf("Trial · ends {date}", { date: trialEndsAt }) : tr("Trial")}
               </Pill>
             )}
             {status === "past_due" && (
@@ -128,7 +128,7 @@ export function CurrentPlanCard({
         {/* Trial copy notice if in trial */}
         {status === "trialing" && (
           <p className="text-[12px] text-[var(--amber)] bg-[var(--amberbg)] border border-[rgba(245,165,36,0.25)] rounded-[6px] p-2.5">
-            You&apos;re on the free trial until {trialEndsAt || "the end of your trial"}. Choose a plan to keep automations running.
+            {trialEndsAt ? trf("You're on the free trial until {date}. Choose a plan to keep automations running.", { date: trialEndsAt }) : tr("You're on the free trial. Choose a plan to keep automations running.")}
           </p>
         )}
 
@@ -169,13 +169,13 @@ export function CurrentPlanCard({
           <div className="flex items-center justify-between text-[12px]">
             <span className="text-[var(--t3)]">{tr("Paid with")}</span>
             <span className="text-[var(--t1)] font-medium">
-              {paymentProvider === "whop" ? "Card" : "E-wallet / InstaPay"}
+              {paymentProvider === "whop" ? tr("Card") : tr("E-wallet / InstaPay")}
             </span>
           </div>
         )}
         {paymentProvider === "whop" && cancelAtPeriodEnd && (
           <p className="text-[12px] text-[var(--amber)]">
-            Set to cancel{periodEndLabel ? ` on ${periodEndLabel}` : " at the end of the period"}. Use Manage subscription to keep it.
+            {periodEndLabel ? trf("Set to cancel on {date}. Use Manage subscription to keep it.", { date: periodEndLabel }) : tr("Set to cancel at the end of the period. Use Manage subscription to keep it.")}
           </p>
         )}
 
@@ -234,13 +234,13 @@ export function CurrentPlanCard({
       <ConfirmDialog
         open={cancelOpen}
         onOpenChange={setCancelOpen}
-        title={`Cancel ${planName}?`}
+        title={fillSlots(tr("Cancel {plan}?"), { plan: planName })}
         description={
           periodEndLabel
-            ? `Everything stays active until the end of your paid period on ${periodEndLabel}.`
-            : "Everything stays active until the end of your paid period."
+            ? fillSlots(tr("Everything stays active until the end of your paid period on {date}."), { date: periodEndLabel })
+            : tr("Everything stays active until the end of your paid period.")
         }
-        confirmLabel="Cancel Subscription"
+        confirmLabel={tr("Cancel Subscription")}
         cancelLabel="Keep Subscription"
         loading={cancelling}
         variant="destructive"

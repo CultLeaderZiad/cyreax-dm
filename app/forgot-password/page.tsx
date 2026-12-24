@@ -62,13 +62,13 @@ export default function ForgotPasswordPage() {
             {tr("Reset your password")}
           </h2>
           <p className="mt-1.5 text-xs text-zinc-400">
-            Enter your email address and we&apos;ll send you a link to reset your password.
+            {tr("Enter your email address and we'll send you a link to reset your password.")}
           </p>
         </div>
         
         {success ? (
           <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-4 text-xs text-emerald-400 leading-relaxed text-center">
-            Check your email for a link to reset your password. If it doesn&apos;t appear within a few minutes, check your spam folder.
+            {tr("Check your email for a link to reset your password. If it doesn't appear within a few minutes, check your spam folder.")}
           </div>
         ) : (
           <form className="mt-6 space-y-5" onSubmit={handleResetPassword}>
@@ -102,7 +102,7 @@ export default function ForgotPasswordPage() {
                 disabled={loading || !email}
                 className="group relative flex w-full justify-center rounded-xl bg-[#e5a93c] hover:bg-[#d4952b] py-2.5 px-4 text-xs font-bold uppercase tracking-wider font-mono-ui text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e5a93c] disabled:opacity-50 transition-all shadow-lg shadow-[#e5a93c]/20 cursor-pointer"
               >
-                {loading ? "Sending link..." : "Send reset link"}
+                {loading ? tr("Sending link...") : tr("Send reset link")}
               </button>
             </div>
           </form>

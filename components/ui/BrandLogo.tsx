@@ -1,3 +1,6 @@
+"use client"
+
+import { fillSlots, useTr } from "@/lib/i18n/useTr"
 import React from "react"
 import Link from "next/link"
 import Image from "next/image"
@@ -19,6 +22,7 @@ export function BrandLogo({
   className = "",
   priority = false,
 }: BrandLogoProps) {
+  const { tr } = useTr()
   const isWordmark = variant === "wordmark"
 
   const dimensions = {
@@ -55,7 +59,7 @@ export function BrandLogo({
 
   if (href) {
     return (
-      <Link href={href} aria-label={`${BRAND.name} Home`} className="no-underline inline-flex items-center">
+      <Link href={href} aria-label={fillSlots(tr("{name} Home"), { name: BRAND.name })} className="no-underline inline-flex items-center">
         {content}
       </Link>
     )

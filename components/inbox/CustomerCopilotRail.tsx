@@ -277,7 +277,7 @@ export function CustomerCopilotRail({
               ? "bg-[var(--amberbg)] text-[var(--amber)] border-[var(--amber)]/30"
               : "bg-[var(--green)]/10 text-[var(--green)] border-[var(--green)]/30 hover:bg-[var(--green)]/20"
           )}
-          title={botPaused ? "AI is paused. Click to resume." : "AI is active. Click to pause."}
+          title={botPaused ? tr("AI is paused. Click to resume.") : "AI is active. Click to pause."}
         >
           <span className={cn("w-1.5 h-1.5 rounded-full", botPaused ? "bg-[var(--amber)]" : "bg-[var(--green)]")} />
           <span>{botPaused ? tr("Paused") : tr("AI active")}</span>
@@ -387,7 +387,7 @@ export function CustomerCopilotRail({
                 <div className="flex items-start gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-[var(--gold)] mt-1.5 shrink-0" />
                   <span>
-                    {tr("Channel:")} <strong className="text-[var(--t1)] capitalize">{platform || "Chat"}</strong> direct messaging.
+                    {tr("Channel:")} <strong className="text-[var(--t1)] capitalize">{platform || tr("Chat")}</strong>
                   </span>
                 </div>
                 <div className="flex items-start gap-2">
@@ -496,7 +496,7 @@ export function CustomerCopilotRail({
                         if (e.key === "Escape") setIsAddingTag(false)
                       }}
                       autoFocus
-                      placeholder="tag name..."
+                      placeholder={tr("tag name...")}
                       className="h-6 w-24 px-2 text-[12px] tabular-nums bg-[var(--s3)] border border-[var(--line2)] rounded-[4px] text-[var(--t1)] focus:outline-none"
                     />
                     <button
@@ -534,7 +534,7 @@ export function CustomerCopilotRail({
                       size="sm"
                       className="w-3.5 h-3.5 rounded-full"
                     />
-                    <span className="text-[var(--t1)] font-medium capitalize">{platform || "Chat"}</span>
+                    <span className="text-[var(--t1)] font-medium capitalize">{platform || tr("Chat")}</span>
                   </div>
                 </div>
 
@@ -635,7 +635,7 @@ export function CustomerCopilotRail({
             {/* Notes List */}
             <div className="space-y-2 pt-2 border-t border-[var(--line)]">
               <span className=" text-[var(--t3)] font-semibold text-[12px]">
-                Activity & Notes ({notes.length})
+                {tr("Activity & Notes")} ({notes.length})
               </span>
 
               {notes.length === 0 ? (

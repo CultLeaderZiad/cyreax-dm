@@ -13,7 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { useTr } from "@/lib/i18n/useTr"
+import { fillSlots, useTr } from "@/lib/i18n/useTr"
 
 interface ApiKeyItem {
   id: string
@@ -66,7 +66,7 @@ export function ApiKeysSettingsSection() {
 
   const handleRevokeKey = (id: string, name: string) => {
     setKeys((prev) => prev.filter((k) => k.id !== id))
-    toast.success(`API key "${name}" revoked`)
+    toast.success(fillSlots(tr("API key “{name}” revoked"), { name }))
   }
 
   return (
@@ -158,12 +158,12 @@ export function ApiKeysSettingsSection() {
         <DialogContent className="bg-[var(--s1)] border-[var(--line)] text-[var(--t1)] sm:max-w-[420px]">
           <DialogHeader>
             <DialogTitle className="text-[15px] font-semibold">
-              {generatedKey ? "Save your API key" : "Generate API secret key"}
+              {generatedKey ? tr("Save your API key") : tr("Generate API secret key")}
             </DialogTitle>
             <DialogDescription className="text-[12px] text-[var(--t3)]">
               {generatedKey
-                ? "This key will never be displayed in full again. Copy and store it securely."
-                : "Enter a memorable description for this integration key."}
+                ? tr("This key will never be displayed in full again. Copy and store it securely.")
+                : tr("Enter a memorable description for this integration key.")}
             </DialogDescription>
           </DialogHeader>
 
@@ -198,7 +198,7 @@ export function ApiKeysSettingsSection() {
                   required
                   value={newKeyName}
                   onChange={(e) => setNewKeyName(e.target.value)}
-                  placeholder="e.g. HubSpot Sync Webhooks"
+                  placeholder={tr("e.g. HubSpot Sync Webhooks")}
                   className="w-full h-[32px] rounded-[6px] bg-[var(--s2)] border border-[var(--line2)] px-2.5 text-[12px] text-[var(--t1)] outline-none focus:border-[var(--line3)]"
                 />
               </div>

@@ -38,13 +38,13 @@ export default function WhopCardOption({
       })
       const json = await res.json().catch(() => ({}))
       if (!res.ok || typeof json.url !== "string") {
-        setError(json.error || "Card checkout is unavailable right now.")
+        setError(json.error || tr("Card checkout is unavailable right now."))
         setBusy(false)
         return
       }
       window.location.assign(json.url)
     } catch {
-      setError("Network error. Please try again.")
+      setError(tr("Network error. Please try again."))
       setBusy(false)
     }
   }
@@ -70,7 +70,7 @@ export default function WhopCardOption({
             className="w-full inline-flex items-center justify-center gap-2 bg-[#e5a93c] hover:bg-[#d4952b] text-black font-bold py-3 rounded-xl text-sm disabled:opacity-60"
           >
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-            Pay with card
+            {tr("Pay with card")}
           </button>
           <p className="text-xs text-neutral-500">
             {tr("Secure card checkout. Your plan activates as soon as the payment is confirmed.")}

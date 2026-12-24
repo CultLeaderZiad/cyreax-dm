@@ -14,7 +14,7 @@ import {
   AlertTriangle,
 } from "lucide-react"
 import { toast } from "sonner"
-import { useTr } from "@/lib/i18n/useTr"
+import { fillSlots, useTr } from "@/lib/i18n/useTr"
 
 export interface ConversationContextMenuProps {
   children: React.ReactNode
@@ -48,7 +48,7 @@ export function ConversationContextMenu({
   onChanged,
   isFocused = false,
 }: ConversationContextMenuProps) {
-  const { tr } = useTr()
+  const { tr, trf } = useTr()
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
   const assignedToMe = Boolean(myAccountId && assignedTo === myAccountId)
   const resolved = status === "resolved"
@@ -63,7 +63,7 @@ export function ConversationContextMenu({
       }).catch(() => null)
       const data = await res?.json().catch(() => ({}))
       if (!res?.ok) {
-        toast.error(data?.error || "Could not update the conversation")
+        toast.error(data?.error || tr("Could not update the conversation"))
         return
       }
       toast.success(success)
@@ -95,7 +95,7 @@ export function ConversationContextMenu({
       toast.error(tr("Could not change the AI setting for this chat"))
       return
     }
-    toast.success(botPaused ? "AI resumed for this chat" : "AI paused for this chat. A person replies now.")
+    toast.success(botPaused ? tr("AI resumed for this chat") : tr("AI paused for this chat. A person replies now."))
     onChanged?.()
   }, [recipientId, platform, botPaused, contactName, onChanged])
 
@@ -111,7 +111,7 @@ export function ConversationContextMenu({
       toast.error(tr("Could not delete the conversation"))
       return
     }
-    toast.success(`Deleted conversation with ${contactName}`)
+    toast.success(fillSlots(tr("Deleted conversation with {name}"), { name: contactName }))
     onChanged?.()
   }
 
@@ -176,7 +176,7 @@ export function ConversationContextMenu({
             >
               <div className="flex items-center gap-2.5">
                 <UserPlus className="size-[17px] text-[var(--t2)]" />
-                <span>{assignedToMe ? "Unassign" : "Assign to me"}</span>
+                <span>{assignedToMe ? tr("Unassign") : tr("Assign to me")}</span>
               </div>
               <span className="text-[12px] tabular-nums text-[var(--t3)]">A</span>
             </ContextMenu.Item>
@@ -188,7 +188,7 @@ export function ConversationContextMenu({
             >
               <div className="flex items-center gap-2.5">
                 <Check className="size-[17px] text-[var(--t2)]" />
-                <span>{resolved ? "Reopen" : "Mark as done"}</span>
+                <span>{resolved ? tr("Reopen") : tr("Mark as done")}</span>
               </div>
               <span className="text-[12px] tabular-nums text-[var(--t3)]">E</span>
             </ContextMenu.Item>
@@ -221,7 +221,7 @@ export function ConversationContextMenu({
             >
               <div className="flex items-center gap-2.5">
                 <Pause className="size-[17px] text-[var(--t2)]" />
-                <span>{botPaused ? "Resume AI for chat" : "Pause AI for chat"}</span>
+                <span>{botPaused ? tr("Resume AI for chat") : tr("Pause AI for chat")}</span>
               </div>
               <span className="text-[12px] tabular-nums text-[var(--t3)]">P</span>
             </ContextMenu.Item>
@@ -258,7 +258,7 @@ export function ConversationContextMenu({
                   {tr("Delete conversation")}
                 </Dialog.Title>
                 <Dialog.Description className="text-[12px] text-[var(--t2)] mt-0.5">
-                  Are you sure you want to delete the conversation with {contactName}? This action cannot be undone.
+                  {trf("Are you sure you want to delete the conversation with {name}? This action cannot be undone.", { name: contactName })}
                 </Dialog.Description>
               </div>
             </div>

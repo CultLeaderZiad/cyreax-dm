@@ -16,10 +16,10 @@ import { useLanguage } from "@/lib/i18n/LanguageContext"
 import useSWR from "swr"
 import { fetcher } from "@/lib/fetcher"
 import { cn } from "@/lib/utils"
-import { useTr } from "@/lib/i18n/useTr"
+import { fillSlots, useTr } from "@/lib/i18n/useTr"
 
 export function IceBreakersManager() {
-  const { tr } = useTr()
+  const { tr, trf } = useTr()
   const { userId, isLoading } = useInstagramSession()
   const [breakers, setBreakers] = useState<Partial<IceBreaker>[]>([])
   const [saving, setSaving] = useState(false)
@@ -143,13 +143,13 @@ export function IceBreakersManager() {
         clearCache(`/api/ice-breakers?userId=${userId}`)
         if (data.warning) {
           toast.error(
-            `Saved to DB, but Instagram sync failed: ${data.error?.message || "Rate limit or API error"}`
+            fillSlots(tr("Saved here, but the Instagram sync failed: {reason}"), { reason: data.error?.message || tr("Rate limit or API error") })
           )
         } else {
           toast.success(tr("Ice breakers saved and synced successfully"))
         }
       } else {
-        toast.error(data.error || "Failed to save")
+        toast.error(data.error || tr("Failed to save"))
       }
     } catch {
       toast.error(tr("Error saving ice breakers"))
@@ -181,11 +181,11 @@ export function IceBreakersManager() {
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
           <h2 className="text-[16px] font-semibold text-[var(--t1)]">
-            {t.iceBreakersTitle || "Instagram Ice Breakers"}
+            {t.iceBreakersTitle || tr("Instagram Ice Breakers")}
           </h2>
           <p className="text-[12px] text-[var(--t3)] mt-0.5">
             {t.iceBreakersDesc ||
-              "Prompt buttons displayed to visitors opening direct messages for the first time."}
+              tr("Prompt buttons displayed to visitors opening direct messages for the first time.")}
           </p>
         </div>
 
@@ -206,7 +206,7 @@ export function IceBreakersManager() {
               )}
             >
               <Sparkles className={cn("w-3 h-3", aiToggling && "animate-pulse")} />
-              <span>{aiToggling ? "Updating..." : aiEnabled ? "AI auto-reply on" : "AI auto-reply off"}</span>
+              <span>{aiToggling ? tr("Updating...") : aiEnabled ? tr("AI auto-reply on") : tr("AI auto-reply off")}</span>
             </button>
           )}
 
@@ -241,7 +241,7 @@ export function IceBreakersManager() {
         <Textarea
           value={aiContext}
           onChange={(e) => setAiContext(e.target.value)}
-          placeholder="e.g. Describe your brand, your products and prices, and how replies should sound..."
+          placeholder={tr("e.g. Describe your brand, your products and prices, and how replies should sound...")}
           rows={3}
           className="w-full bg-[var(--s2)] border border-[var(--line)] rounded-lg px-3 py-2 text-[12.5px] text-[var(--t1)] placeholder:text-[var(--t4)] resize-none focus:outline-none focus:border-[var(--line2)]"
         />
@@ -253,7 +253,7 @@ export function IceBreakersManager() {
             disabled={aiContextSaving}
             className="h-7 px-3 text-[12px] font-medium"
           >
-            {aiContextSaving ? "Saving..." : aiContextSaved ? "Saved ✓" : "Save AI context"}
+            {aiContextSaving ? tr("Saving...") : aiContextSaved ? tr("Saved ✓") : tr("Save AI context")}
           </Button>
         </div>
       </div>
@@ -269,12 +269,12 @@ export function IceBreakersManager() {
               <div className="flex-1 space-y-3">
                 <div>
                   <label className="text-[12px] tabular-nums text-[var(--t3)] block mb-1">
-                    Question {idx + 1}
+                    {trf("Question {n}", { n: idx + 1 })}
                   </label>
                   <Input
                     value={item.question || ""}
                     onChange={(e) => handleChange(idx, "question", e.target.value)}
-                    placeholder="e.g. What are your prices?"
+                    placeholder={tr("e.g. What are your prices?")}
                     className="h-8 bg-[var(--s2)] border-[var(--line)] text-[12.5px]"
                     maxLength={80}
                   />
@@ -298,7 +298,7 @@ export function IceBreakersManager() {
                 size="icon"
                 onClick={() => setDeleteIndex(idx)}
                 className="h-8 w-8 text-[var(--t3)] hover:text-[var(--red)] hover:bg-[var(--s2)] shrink-0"
-                aria-label={`Delete question ${idx + 1}`}
+                aria-label={fillSlots(tr("Delete question {n}"), { n: idx + 1 })}
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </Button>
@@ -309,11 +309,11 @@ export function IceBreakersManager() {
         {breakers.length === 0 && (
           <EmptyState
             icon={MessageSquare}
-            badge="Instagram direct"
+            badge={tr("Instagram direct")}
             title={tr("No ice breakers configured")}
             description={tr("Add interactive conversation prompts that appear when new visitors open your Instagram DM window.")}
             action={{
-              label: "Add first question",
+              label: tr("Add first question"),
               onClick: handleAdd,
             }}
           />
@@ -326,7 +326,7 @@ export function IceBreakersManager() {
             className="w-full h-9 border-dashed border-[var(--line2)] text-[12px] font-medium gap-1.5"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>Add question ({breakers.length}/4)</span>
+            <span>{tr("Add question")} <bdi>({breakers.length}/4)</bdi></span>
           </Button>
         )}
       </div>
@@ -347,7 +347,7 @@ export function IceBreakersManager() {
           }}
           title={tr("Delete ice breaker question?")}
           description={tr("This question will be removed from your Instagram profile upon the next sync.")}
-          confirmLabel="Delete question"
+          confirmLabel={tr("Delete question")}
           cancelLabel="Cancel"
           variant="destructive"
           onConfirm={handleConfirmRemove}

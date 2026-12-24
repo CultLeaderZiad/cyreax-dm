@@ -23,7 +23,7 @@ export default function BioPage() {
     })
     const body = await res.json()
     if (!res.ok) {
-      setError(body.error || "Could not save")
+      setError(body.error || tr("Could not save"))
       return
     }
     setDone("You are on the list.")

@@ -20,7 +20,7 @@ const defaultWorkspacesList: WorkspaceItem[] = [
 ]
 
 export function ClientWorkspacesSettingsSection() {
-  const { tr } = useTr()
+  const { tr, trf } = useTr()
   const [workspaces, setWorkspaces] = useState<WorkspaceItem[]>(defaultWorkspacesList)
 
   useEffect(() => {
@@ -60,7 +60,7 @@ export function ClientWorkspacesSettingsSection() {
               {tr("Workspaces")}
             </h3>
             <p className="text-[12px] text-[var(--t3)] leading-relaxed">
-              {workspaces.length} client workspace{workspaces.length !== 1 ? "s" : ""} active.
+              {trf("Active client workspaces: {n}", { n: workspaces.length })}
             </p>
             <Button asChild variant="primary" size="sm" className="h-[28px] text-[12px] gap-1">
               <Link href="/dashboard/billing">
@@ -93,7 +93,7 @@ export function ClientWorkspacesSettingsSection() {
                         </span>
                       </td>
                       <td className="py-3 px-3 text-[12px] text-[var(--t2)] tabular-nums">
-                        {ws.channels} connected
+                        {trf("{n} connected", { n: ws.channels })}
                       </td>
                       <td className="py-3 px-3">
                         <Pill variant="green" dot className="text-[12px]">

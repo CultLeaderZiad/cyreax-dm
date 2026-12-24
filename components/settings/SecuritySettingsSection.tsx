@@ -32,11 +32,11 @@ export function SecuritySettingsSection() {
   const handleUpdatePassword = async (e: React.FormEvent) => {
     e.preventDefault()
     if (newPassword.length < 6) {
-      setPasswordError("Password must be at least 6 characters.")
+      setPasswordError(tr("Password must be at least 6 characters."))
       return
     }
     if (newPassword !== confirmPassword) {
-      setPasswordError("Passwords do not match.")
+      setPasswordError(tr("Passwords do not match."))
       return
     }
 
@@ -54,7 +54,7 @@ export function SecuritySettingsSection() {
         setConfirmPassword("")
       }
     } catch {
-      setPasswordError("Failed to update password. Please try again.")
+      setPasswordError(tr("Failed to update password. Please try again."))
     } finally {
       setSavingPassword(false)
     }
@@ -149,7 +149,7 @@ export function SecuritySettingsSection() {
                 disabled={savingPassword || !newPassword}
                 className="h-[30px] px-4 text-xs font-semibold"
               >
-                {savingPassword ? "Updating..." : "Update password"}
+                {savingPassword ? tr("Updating...") : "Update password"}
               </Button>
             </div>
           </form>
@@ -173,7 +173,7 @@ export function SecuritySettingsSection() {
                   {tr("Current session")}
                 </span>
                 <span className="text-[12px] text-[var(--t3)] tabular-nums block">
-                  {browserLabel || "This browser"}
+                  {browserLabel || tr("This browser")}
                 </span>
               </div>
               <span className="w-2 h-2 rounded-full bg-[var(--green)]" />

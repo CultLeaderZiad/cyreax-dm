@@ -3,6 +3,7 @@ import { Sparkles } from "lucide-react"
 import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
 import { BRAND } from "@/lib/brand"
+import { ByLanguage } from "@/lib/i18n/ByLanguage"
 
 export const dynamic = 'force-dynamic'
 
@@ -29,9 +30,9 @@ export default async function UpdatesPage() {
     return (
       <div className="flex flex-col items-center justify-center h-[80vh] p-4 text-center">
         <Sparkles className="w-12 h-12 text-neutral-600 mb-4" />
-        <h1 className="text-2xl font-bold text-white mb-2">No updates right now</h1>
+        <h1 className="text-2xl font-bold text-white mb-2"><ByLanguage en="No updates right now" ar="مفيش تحديثات دلوقتي" /></h1>
         <p className="text-neutral-500 max-w-md">
-          Check back later for new features, bug fixes, and improvements to {BRAND.name}!
+          <ByLanguage en={`Check back later for new features, bug fixes, and improvements to ${BRAND.name}!`} ar={`ارجع بعدين عشان تشوف المميزات والتحسينات الجديدة في ${BRAND.name}.`} />
         </p>
       </div>
     )
@@ -40,8 +41,8 @@ export default async function UpdatesPage() {
   return (
     <div className="p-6 md:p-10 max-w-5xl mx-auto">
       <div className="mb-10 text-center">
-        <h1 className="text-3xl md:text-4xl font-bold text-white mb-4">What&apos;s New in {BRAND.name}</h1>
-        <p className="text-neutral-400">Latest features and platform updates</p>
+        <h1 className="text-3xl md:text-4xl font-bold text-white mb-4"><ByLanguage en={`What's New in ${BRAND.name}`} ar={`الجديد في ${BRAND.name}`} /></h1>
+        <p className="text-neutral-400"><ByLanguage en="Latest features and platform updates" ar="آخر المميزات وتحديثات المنصة" /></p>
       </div>
 
       <div className="w-full flex items-center justify-center">

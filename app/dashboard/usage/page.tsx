@@ -25,6 +25,8 @@ const LABELS: Record<string, string> = {
 
 export default function UsagePage() {
   const { tr } = useTr()
+  const statusLabel = (value: string) =>
+    ({ active: tr("Active"), trialing: tr("Trial"), past_due: tr("Past due"), expired: tr("Expired") } as Record<string, string>)[value] || value
   const usage = useSWR("/api/billing/usage", fetcher)
   const plan = usage.data?.plan
   const metrics: Metric[] = usage.data?.metrics || []
@@ -34,7 +36,7 @@ export default function UsagePage() {
       <div>
         <h1 className="text-[26px] font-medium text-[var(--t1)]">{tr("Usage")}</h1>
         <p className="text-sm text-neutral-400 mt-1">
-          {plan ? `${plan.name} · ${usage.data?.status || "active"}` : "Plan limits are enforced on the server."}
+          {plan ? `${plan.name} · ${statusLabel(usage.data?.status || "active")}` : "Plan limits are enforced on the server."}
         </p>
       </div>
       {usage.error && <p className="text-sm text-red-300">{tr("Usage could not be loaded.")}</p>}
@@ -49,7 +51,7 @@ export default function UsagePage() {
               <div className="flex items-baseline justify-between gap-3">
                 <h2 className="text-sm text-white">{tr(LABELS[metric.metric] || metric.metric)}</h2>
                 <span className="text-sm tabular-nums text-neutral-300">
-                  {metric.used} / {unlimited ? "Unlimited" : metric.limit}
+                  {metric.used} / {unlimited ? tr("Unlimited") : metric.limit}
                 </span>
               </div>
               <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">

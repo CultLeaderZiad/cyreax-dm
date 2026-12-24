@@ -97,7 +97,7 @@ export function WorkspaceSwitcher({ className = "px-3 pb-3" }: { className?: str
       })
       const data = await res.json()
       if (!res.ok) {
-        setError(data.error || "Could not switch workspace")
+        setError(data.error || tr("Could not switch workspace"))
         setBusy(false)
         return
       }
@@ -108,7 +108,7 @@ export function WorkspaceSwitcher({ className = "px-3 pb-3" }: { className?: str
       }
       window.location.assign("/dashboard")
     } catch {
-      setError("Could not switch workspace")
+      setError(tr("Could not switch workspace"))
       setBusy(false)
     }
   }
@@ -127,7 +127,7 @@ export function WorkspaceSwitcher({ className = "px-3 pb-3" }: { className?: str
       })
       const data = await res.json()
       if (!res.ok) {
-        setError(data.error || "Could not create workspace")
+        setError(data.error || tr("Could not create workspace"))
         setBusy(false)
         return
       }
@@ -138,7 +138,7 @@ export function WorkspaceSwitcher({ className = "px-3 pb-3" }: { className?: str
       }
       window.location.assign("/dashboard")
     } catch {
-      setError("Could not create workspace")
+      setError(tr("Could not create workspace"))
       setBusy(false)
     }
   }
@@ -208,7 +208,7 @@ export function WorkspaceSwitcher({ className = "px-3 pb-3" }: { className?: str
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder={t.workspaceName || "Workspace name"}
+                  placeholder={t.workspaceName || tr("Workspace name")}
                   autoFocus
                   className="w-full h-[28px] px-2 text-[12px] rounded-[4px] bg-[var(--s2)] border border-[var(--line2)] text-[var(--t1)] placeholder:text-[var(--t3)] outline-none focus:border-[var(--line3)]"
                 />
@@ -218,7 +218,7 @@ export function WorkspaceSwitcher({ className = "px-3 pb-3" }: { className?: str
                     disabled={busy || !name.trim()}
                     className="h-[24px] px-2 text-[12px] font-medium rounded-[4px] bg-[var(--t1)] text-[var(--bg)] hover:opacity-90 transition-opacity disabled:opacity-40 cursor-pointer"
                   >
-                    {busy ? <Loader2 className="size-3 animate-spin" /> : (t.createWorkspace || "Create")}
+                    {busy ? <Loader2 className="size-3 animate-spin" /> : (t.createWorkspace || tr("Create"))}
                   </button>
                   <button
                     type="button"
@@ -239,7 +239,7 @@ export function WorkspaceSwitcher({ className = "px-3 pb-3" }: { className?: str
                 className="w-full flex items-center gap-2 px-2 py-1.5 rounded-[4px] text-[12px] text-[var(--t3)] hover:text-[var(--t1)] hover:bg-[var(--s2)] transition-colors cursor-pointer"
               >
                 <Plus className="size-3" />
-                <span>{t.newWorkspace || "New workspace"}</span>
+                <span>{t.newWorkspace || tr("New workspace")}</span>
               </button>
             )}
           </div>

@@ -55,7 +55,7 @@ export function Sidebar({
   onNavigate,
   ...props
 }: SidebarProps) {
-  const { tr } = useTr()
+  const { tr, trf } = useTr()
   const pathname = usePathname()
   const { t, language, setLanguage } = useLanguage()
   const [userMenuOpen, setUserMenuOpen] = useState(false)
@@ -325,7 +325,7 @@ export function Sidebar({
             >
               <span className="flex items-center gap-2">
                 <span className="size-1.5 rounded-full bg-[var(--gold)] shrink-0" />
-                <span>What&apos;s new</span>
+                <span>{tr("What's new")}</span>
               </span>
               <ChevronRight className="size-3 text-[var(--t3)] group-hover:text-[var(--t2)] transition-transform group-hover:translate-x-0.5" />
             </Link>
@@ -346,7 +346,7 @@ export function Sidebar({
                 />
               </div>
               <p className="text-[12px] text-[var(--t3)] truncate">
-                {planName} plan
+                {trf("{plan} plan", { plan: planName })}
               </p>
             </div>
           </>
@@ -388,7 +388,7 @@ export function Sidebar({
                       {username}
                     </p>
                     <p className="text-[12px] text-[var(--t3)] truncate leading-tight mt-0.5">
-                      {email || "Workspace admin"}
+                      {email || tr("Workspace admin")}
                     </p>
                   </div>
                 </div>

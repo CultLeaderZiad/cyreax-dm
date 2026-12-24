@@ -52,7 +52,7 @@ export function CookieBanner() {
         <div className="flex items-center gap-2.5 text-xs text-[var(--t2,#A3A3AD)]">
           <Cookie className="w-4 h-4 text-[var(--t3,#7A7A85)] shrink-0" />
           <span>
-            Essential cookies only.{" "}
+            {tr("Essential cookies only.")}{" "}
             <Link href="/cookies" className="text-[var(--t1,#EDEDEF)] underline hover:text-white">
               {tr("Cookie Policy")}
             </Link>

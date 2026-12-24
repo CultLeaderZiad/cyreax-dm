@@ -3,6 +3,9 @@ import { Footer } from "@/components/layout/Footer"
 import { FrontBackground } from "@/components/layout/FrontBackground"
 import LastUpdated from "@/components/legal/LastUpdated"
 import Link from "next/link"
+import { ArabicLegal } from "@/components/legal/ArabicLegal"
+import { ArabicTitle, ByLanguage } from "@/lib/i18n/ByLanguage"
+import { cookiesAr } from "@/lib/legal/ar"
 import BackToTop from "@/components/ui/BackToTop"
 import { BRAND } from "@/lib/brand"
 
@@ -23,9 +26,11 @@ export default function CookiesPage() {
             <FrontBackground />
             <Header activeHref="/cookies" />
             <div className="max-w-3xl mx-auto px-4 py-24 sm:py-32 relative z-10">
-                <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-8 tracking-tight text-white">Cookie &amp; Data Processing Policy</h1>
+                <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-8 tracking-tight text-white"><ByLanguage en={<>Cookie &amp; Data Processing Policy</>} ar="سياسة ملفات تعريف الارتباط ومعالجة البيانات" /></h1>
                 <LastUpdated />
 
+                <ArabicTitle title={`سياسة ملفات تعريف الارتباط ومعالجة البيانات | ${BRAND.name}`} />
+                <ByLanguage ar={<ArabicLegal text={cookiesAr} />} en={
                 <div className="prose prose-invert max-w-none space-y-6 text-neutral-300 mt-10">
                     <p>
                         This policy explains the cookies {BRAND.name} uses and how they relate to the data processing
@@ -91,6 +96,7 @@ export default function CookiesPage() {
                         </p>
                     </section>
                 </div>
+                } />
             </div>
             <Footer />
             <BackToTop />

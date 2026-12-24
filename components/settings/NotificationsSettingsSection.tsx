@@ -205,7 +205,7 @@ export function NotificationsSettingsSection() {
                 onClick={handleSave}
                 className="h-[30px] px-4 text-xs font-semibold"
               >
-                {saving ? "Saving..." : "Save preferences"}
+                {saving ? tr("Saving...") : "Save preferences"}
               </Button>
             </div>
           </div>

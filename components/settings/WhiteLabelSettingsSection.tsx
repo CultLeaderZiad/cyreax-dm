@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { BRAND } from "@/lib/brand"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
-import { useTr } from "@/lib/i18n/useTr"
+import { fillSlots, useTr } from "@/lib/i18n/useTr"
 
 export function WhiteLabelSettingsSection() {
   const { tr } = useTr()
@@ -50,7 +50,7 @@ export function WhiteLabelSettingsSection() {
         toast.success(tr("White-label branding saved successfully!"))
       } else {
         const data = await res.json()
-        toast.info(data.error || "Settings saved")
+        toast.info(data.error || tr("Settings saved"))
       }
     } catch {
       toast.error(tr("Network error saving white-label settings"))
@@ -124,7 +124,7 @@ export function WhiteLabelSettingsSection() {
                     onChange={(e) => {
                       if (e.target.files?.[0]) {
                         setLogoName(e.target.files[0].name)
-                        toast.success(`Logo updated to ${e.target.files[0].name}`)
+                        toast.success(fillSlots(tr("Logo updated to {file}"), { file: e.target.files[0].name }))
                       }
                     }}
                   />
@@ -255,7 +255,7 @@ export function WhiteLabelSettingsSection() {
                   disabled={saving}
                   className="h-[30px] px-3.5 text-[12px] font-medium"
                 >
-                  {saving ? "Saving..." : "Save white-label settings"}
+                  {saving ? tr("Saving...") : tr("Save white-label settings")}
                 </Button>
               </div>
             </div>

@@ -1,5 +1,6 @@
 "use client"
 
+import { useTr } from "@/lib/i18n/useTr"
 import { forwardRef, useState } from "react"
 import type { InputHTMLAttributes } from "react"
 
@@ -17,6 +18,7 @@ const DEFAULT_INPUT_CLASS =
 
 export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
   function PasswordInput({ className, ...props }, ref) {
+  const { tr } = useTr()
     const [visible, setVisible] = useState(false)
 
     return (
@@ -29,7 +31,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
         />
         <button
           type="button"
-          aria-label={visible ? "Hide password" : "Show password"}
+          aria-label={visible ? tr("Hide password") : tr("Show password")}
           aria-pressed={visible}
           onClick={() => setVisible((v) => !v)}
           className="absolute inset-y-0 end-0 z-20 flex items-center pe-3 text-gray-400 hover:opacity-80 focus:outline-none focus-visible:text-white"

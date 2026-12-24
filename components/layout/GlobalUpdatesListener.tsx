@@ -1,5 +1,6 @@
 "use client"
 
+import { useTr } from "@/lib/i18n/useTr"
 import { useEffect } from "react"
 import { getSupabaseBrowserClient } from "@/lib/supabase-client"
 import { toast } from "sonner"
@@ -7,6 +8,7 @@ import { Bell } from "lucide-react"
 import React from "react"
 
 export function GlobalUpdatesListener() {
+  const { tr } = useTr()
     useEffect(() => {
         const supabase = getSupabaseBrowserClient()
 
@@ -18,7 +20,7 @@ export function GlobalUpdatesListener() {
                 'broadcast',
                 { event: 'admin-update' },
                 (payload) => {
-                    toast.info(payload.payload.message || "New admin update!", {
+                    toast.info(payload.payload.message || tr("New admin update!"), {
                         icon: <Bell className="w-4 h-4 text-blue-400" />,
                         duration: 8000,
                     })
@@ -29,7 +31,7 @@ export function GlobalUpdatesListener() {
         return () => {
             supabase.removeChannel(channel)
         }
-    }, [])
+    }, [tr])
 
     return null
 }

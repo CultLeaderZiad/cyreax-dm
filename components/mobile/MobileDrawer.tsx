@@ -402,10 +402,10 @@ export function MobileDrawer({
                     </div>
                     <div className="min-w-0">
                       <p className="text-[13px] font-semibold text-[var(--t1)] leading-tight truncate">
-                        {username || "Workspace owner"}
+                        {username || tr("Workspace owner")}
                       </p>
                       <p className="text-[12px] text-[var(--t3)] leading-tight mt-0.5 truncate">
-                        {email ? "Signed in" : "Active session"}
+                        {email ? tr("Signed in") : tr("Active session")}
                       </p>
                     </div>
                   </div>

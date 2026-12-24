@@ -239,7 +239,7 @@ const GROUP_LABELS: Record<string, string> = {
 /* ------------------------------------------------------------------ */
 
 export function CommandPalette() {
-  const { tr } = useTr()
+  const { tr, trf } = useTr()
   const [mounted, setMounted] = useState(false)
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
@@ -437,7 +437,7 @@ export function CommandPalette() {
             {flatItems.length === 0 ? (
               <div className="px-4 py-8 text-center">
                 <p className="text-[13px] text-[var(--t3)]">
-                  No results for &ldquo;{query}&rdquo;
+                  {trf("No results for “{query}”", { query })}
                 </p>
               </div>
             ) : (
@@ -499,7 +499,7 @@ export function CommandPalette() {
                             </span>
                             {isCurrent && (
                               <span className="text-[12px] font-mono text-[var(--t4)] shrink-0">
-                                current
+                                {tr("current")}
                               </span>
                             )}
                           </div>
@@ -540,19 +540,19 @@ export function CommandPalette() {
               <span className="flex items-center gap-1">
                 <kbd className="px-1 py-px rounded-[3px] bg-[var(--s3)] border border-[var(--line2)] text-[12px]">↑</kbd>
                 <kbd className="px-1 py-px rounded-[3px] bg-[var(--s3)] border border-[var(--line2)] text-[12px]">↓</kbd>
-                <span className="ms-0.5">navigate</span>
+                <span className="ms-0.5">{tr("navigate")}</span>
               </span>
               <span className="flex items-center gap-1">
                 <kbd className="px-1 py-px rounded-[3px] bg-[var(--s3)] border border-[var(--line2)] text-[12px]">↵</kbd>
-                <span className="ms-0.5">select</span>
+                <span className="ms-0.5">{tr("select")}</span>
               </span>
               <span className="flex items-center gap-1">
                 <kbd className="px-1.5 py-px rounded-[3px] bg-[var(--s3)] border border-[var(--line2)] text-[12px]">esc</kbd>
-                <span className="ms-0.5">close</span>
+                <span className="ms-0.5">{tr("close")}</span>
               </span>
             </div>
             <span className="text-[var(--t4)]">
-              {flatItems.length} {flatItems.length === 1 ? "result" : "results"}
+              {flatItems.length} {flatItems.length === 1 ? tr("result") : tr("results")}
             </span>
         </div>
       </div>
