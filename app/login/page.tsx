@@ -15,7 +15,7 @@ import { BRAND } from "@/lib/brand"
 import { useTr } from "@/lib/i18n/useTr"
 
 export default function LoginPage() {
-  const { tr } = useTr()
+  const { tr, trf } = useTr()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState<string | null>(null)
@@ -97,7 +97,7 @@ export default function LoginPage() {
             {tr("Log in to your account")}
           </h2>
           <p className="mt-1.5 text-xs text-zinc-400">
-            Welcome back to {BRAND.name} automation suite.
+            {trf("Welcome back to {name}.", { name: BRAND.name })}
           </p>
         </div>
         <form className="mt-6 space-y-5" onSubmit={handleEmailLogin}>
@@ -147,7 +147,7 @@ export default function LoginPage() {
               disabled={loading}
               className="group relative flex w-full justify-center rounded-xl bg-[#e5a93c] hover:bg-[#d4952b] py-2.5 px-4 text-xs font-bold uppercase tracking-wider font-mono-ui text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e5a93c] disabled:opacity-50 transition-all shadow-lg shadow-[#e5a93c]/20 cursor-pointer"
             >
-              {loading ? "Signing in..." : "Sign in"}
+              {loading ? tr("Signing in...") : tr("Sign in")}
             </button>
           </div>
         </form>
@@ -192,7 +192,7 @@ export default function LoginPage() {
         </div>
         
         <p className="mt-8 text-center text-xs text-zinc-400">
-          Don&apos;t have an account?{" "}
+          {tr("Don't have an account?")}{" "}
           <Link href={`/signup${carry}`} className="font-semibold text-[#e5a93c] hover:text-[#d4952b] transition-colors">
             {tr("Start free trial")}
           </Link>

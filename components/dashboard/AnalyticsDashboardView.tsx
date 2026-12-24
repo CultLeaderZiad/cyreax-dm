@@ -23,7 +23,7 @@ function timeAgo(isoString: string | null): string {
 }
 
 export function AnalyticsDashboardView() {
-  const { tr } = useTr()
+  const { tr, trf } = useTr()
     const router = useRouter()
     const { t } = useLanguage()
     const { userId, isLoading: isSessionLoading } = useInstagramSession()
@@ -174,7 +174,7 @@ export function AnalyticsDashboardView() {
                             className="h-[28px] text-xs font-medium gap-1.5"
                         >
                             {loading ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />}
-                            <span>{hasLoaded ? "Regenerate" : "Generate insight"}</span>
+                            <span>{hasLoaded ? tr("Regenerate") : tr("Generate insight")}</span>
                         </Button>
                     </div>
 
@@ -199,7 +199,7 @@ export function AnalyticsDashboardView() {
                         <div className="flex items-center gap-3">
                             {themesLastAnalyzed && (
                                 <span className="text-[12px] text-[var(--t3)] tabular-nums">
-                                    Updated {timeAgo(themesLastAnalyzed)}
+                                    {trf("Updated {time}", { time: timeAgo(themesLastAnalyzed) })}
                                 </span>
                             )}
                             <Button
@@ -232,7 +232,7 @@ export function AnalyticsDashboardView() {
                                         <div className="flex items-start justify-between gap-2 mb-1">
                                             <h4 className="text-[13px] font-semibold text-[var(--t1)]">{t.theme}</h4>
                                             <span className="text-[12px] tabular-nums bg-[var(--s3)] text-[var(--t3)] border border-[var(--line)] px-2 py-0.5 rounded shrink-0">
-                                                {t.count} comments
+                                                {trf("Comments: {n}", { n: t.count })}
                                             </span>
                                         </div>
                                         {t.examples && (
@@ -275,7 +275,7 @@ export function AnalyticsDashboardView() {
                         <div className="flex items-center gap-3">
                             {faqsLastAnalyzed && (
                                 <span className="text-[12px] text-[var(--t3)] tabular-nums">
-                                    Updated {timeAgo(faqsLastAnalyzed)}
+                                    {trf("Updated {time}", { time: timeAgo(faqsLastAnalyzed) })}
                                 </span>
                             )}
                             <Button
@@ -308,7 +308,7 @@ export function AnalyticsDashboardView() {
                                         <div className="flex items-center gap-2 flex-wrap">
                                             <h4 className="text-[13px] font-semibold text-[var(--t1)]">{faq.question}</h4>
                                             <span className="text-[12px] tabular-nums bg-[var(--s3)] text-[var(--t3)] border border-[var(--line)] px-2 py-0.5 rounded shrink-0">
-                                                Asked {faq.count}x
+                                                {trf("Asked: {n}x", { n: faq.count })}
                                             </span>
                                         </div>
                                         <p className="text-xs text-[var(--t3)]">
@@ -393,7 +393,7 @@ export function AnalyticsDashboardView() {
                             {funnelData.series.filter((day: { sent: number; inbound: number; linkClicks: number }) => day.sent || day.inbound || day.linkClicks).map((day: { date: string; sent: number; inbound: number; linkClicks: number }) => (
                                 <div key={day.date} className="flex items-center justify-between text-xs font-mono text-[var(--t3)]">
                                     <span>{day.date}</span>
-                                    <span>{day.sent} sent · {day.inbound} received · {day.linkClicks} clicks</span>
+                                    <span>{trf("{sent} sent · {received} received · {clicks} clicks", { sent: day.sent, received: day.inbound, clicks: day.linkClicks })}</span>
                                 </div>
                             ))}
                         </div>

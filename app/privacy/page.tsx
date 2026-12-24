@@ -2,6 +2,9 @@ import { Header } from "@/components/layout/Header"
 import { Footer } from "@/components/layout/Footer"
 import { FrontBackground } from "@/components/layout/FrontBackground"
 import LastUpdated from "@/components/legal/LastUpdated"
+import { ArabicLegal } from "@/components/legal/ArabicLegal"
+import { ArabicTitle, ByLanguage } from "@/lib/i18n/ByLanguage"
+import { privacyAr } from "@/lib/legal/ar"
 import BackToTop from "@/components/ui/BackToTop"
 import { BRAND } from "@/lib/brand"
 
@@ -16,9 +19,11 @@ export default function PrivacyPage() {
             <FrontBackground />
             <Header activeHref="/privacy" />
             <div className="max-w-3xl mx-auto px-4 py-24 sm:py-32 relative z-10">
-                <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-8 tracking-tight text-white">Privacy Policy</h1>
+                <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-8 tracking-tight text-white"><ByLanguage en={<>Privacy Policy</>} ar="سياسة الخصوصية" /></h1>
                 <LastUpdated />
 
+                <ArabicTitle title={`سياسة الخصوصية | ${BRAND.name}`} />
+                <ByLanguage ar={<ArabicLegal text={privacyAr} />} en={
                 <div className="prose prose-invert max-w-none space-y-6 text-neutral-300 mt-10">
                     <p>
                         This Privacy Policy describes how {BRAND.name} is operated and handles information when you use
@@ -155,6 +160,7 @@ export default function PrivacyPage() {
                         </p>
                     </section>
                 </div>
+                } />
             </div>
             <Footer />
             <BackToTop />

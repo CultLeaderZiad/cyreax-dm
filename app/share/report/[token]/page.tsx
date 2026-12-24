@@ -11,7 +11,7 @@ export default function ShareReportPage({ params }: { params: Promise<{ token: s
   const { token } = use(params)
   const report = useSWR(`/api/share/report/${token}`, fetcher)
   const kpis = report.data?.kpis
-  if (report.isLoading) return <main className="min-h-screen bg-white text-slate-900 p-10">Loading report…</main>
+  if (report.isLoading) return <main className="min-h-screen bg-white text-slate-900 p-10">{tr("Loading report…")}</main>
   if (!kpis) return <main className="min-h-screen bg-white text-slate-900 p-10">{tr("This report is not available.")}</main>
   return (
     <main className="min-h-screen bg-white text-slate-900 p-8 md:p-12" dir="auto">

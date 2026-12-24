@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button"
 import { AlertCircle, Loader2, ChevronLeft, ChevronDown } from "lucide-react"
 import { toast } from "sonner"
 import { fetcher } from "@/lib/fetcher"
-import { useTr } from "@/lib/i18n/useTr"
+import { fillSlots, useTr } from "@/lib/i18n/useTr"
 
 interface BillingUsageResponse {
   plan?: {
@@ -89,7 +89,7 @@ function BillingPageContent() {
     return () => {
       window.removeEventListener("cyreax:open-invoices", handleInvoicesOpen)
     }
-  }, [])
+  }, [tr])
 
   const { data, error, isLoading, mutate } = useSWR<BillingUsageResponse>(
     "/api/billing/usage",
@@ -120,7 +120,7 @@ function BillingPageContent() {
           </div>
           <div className="space-y-1">
             <h3 className="text-[15px] font-semibold text-[var(--t1)]">
-              Couldn&apos;t load billing
+              {tr("Couldn't load billing")}
             </h3>
             <p className="text-[12.5px] text-[var(--t3)]">
               {tr("We were unable to fetch your subscription status and billing information.")}
@@ -166,13 +166,13 @@ function BillingPageContent() {
       ? formatEgp(data?.displayPlan?.price_yearly_egp)
       : formatEgp(data?.displayPlan?.price_egp)
   const priceText = displayPrice
-    ? `${displayPrice}${interval === "lifetime" ? " once" : interval === "year" ? " / yr" : " / mo"}`
+    ? `${displayPrice} ${interval === "lifetime" ? tr("once") : interval === "year" ? tr("/ yr") : tr("/ mo")}`
     : null
   const renewsText =
     interval === "lifetime"
-      ? "Lifetime"
+      ? tr("Lifetime")
       : formattedRenewal
-      ? `${status === "expired" ? "Ended" : "Renews"} ${formattedRenewal}`
+      ? fillSlots(status === "expired" ? tr("Ended {date}") : tr("Renews {date}"), { date: formattedRenewal })
       : ""
 
   // Mobile CTA: renew the plan you have, otherwise the first available plan.
@@ -219,7 +219,7 @@ function BillingPageContent() {
             <h2 className="text-[12px] text-[var(--t3)] font-semibold">
               {tr("CURRENT PLAN")}
             </h2>
-            <PlanCard />
+            <PlanCard planName={planName} status={status} renewsText={renewsText} priceText={priceText || undefined} />
           </div>
 
           {/* PAYMENT: real options only (card everywhere, wallet/InstaPay in Egypt) */}
@@ -240,7 +240,7 @@ function BillingPageContent() {
               ) : (
                 <p>
                   {data?.egyptian
-                    ? "Pay by card, e-wallet or InstaPay at checkout."
+                    ? tr("Pay by card, e-wallet or InstaPay at checkout.")
                     : "Pay by card at checkout."}
                 </p>
               )}
@@ -299,7 +299,7 @@ function BillingPageContent() {
               <h3 className="text-[14px] font-semibold text-[var(--t1)]">{tr("Payment")}</h3>
               <p className="text-[12.5px] text-[var(--t2)]">
                 {data?.paymentProvider === "whop"
-                  ? "Your card subscription: update the card, see receipts or cancel with Manage subscription."
+                  ? tr("Your card subscription: update the card, see receipts or cancel with Manage subscription.")
                   : "Pay by card at checkout. Choose a plan below to continue."}
               </p>
               {data?.paymentProvider === "whop" && data?.manageUrl && (

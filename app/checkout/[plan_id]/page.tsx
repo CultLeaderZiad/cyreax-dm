@@ -3,6 +3,7 @@ import { getSupabaseBypassClient } from "@/lib/supabase-server"
 import { redirect } from "next/navigation"
 import CheckoutClient, { type CheckoutData } from "./CheckoutClient"
 import BackToHome from "@/components/ui/back-to-home"
+import { ByLanguage } from "@/lib/i18n/ByLanguage"
 import { FrontBackground } from "@/components/layout/FrontBackground"
 import { checkoutTerms, newReferenceCode, QUOTE_TTL_MS, signQuote } from "@/lib/billing/manual-payments"
 import { paymentDestinations } from "@/lib/billing/payment-methods"
@@ -39,7 +40,7 @@ export default async function CheckoutPage(props: {
       <div className="min-h-screen flex items-center justify-center p-6 relative">
         <FrontBackground tone="wall" />
         <BackToHome />
-        <h1 className="relative z-10 text-4xl text-center">Plan not found.</h1>
+        <h1 className="relative z-10 text-4xl text-center"><ByLanguage en="Plan not found." ar="الخطة دي مش موجودة." /></h1>
       </div>
     )
   }
@@ -106,14 +107,14 @@ export default async function CheckoutPage(props: {
         )}
         {wantsManual && whopAvailable && (
           <p className="text-center text-sm text-neutral-300">
-            <a className="text-[#e5a93c] underline" href={`/checkout/${plan.id}${cycle ? "?cycle=yearly" : ""}`}>Pay by card instead</a>
+            <a className="text-[#e5a93c] underline" href={`/checkout/${plan.id}${cycle ? "?cycle=yearly" : ""}`}><ByLanguage en="Pay by card instead" ar="ادفع بالكارت بدالها" /></a>
           </p>
         )}
         {egyptian && (wantsManual || quote || !whopAvailable) && (
           <>
             <div className="flex items-center gap-3 text-xs uppercase tracking-wider text-neutral-500">
               <span className="h-px flex-1 bg-white/10" />
-              Egyptian payment (wallet / InstaPay)
+              <ByLanguage en="Egyptian payment (wallet / InstaPay)" ar="دفع من مصر (محفظة / إنستاباي)" />
               <span className="h-px flex-1 bg-white/10" />
             </div>
             <CheckoutClient data={data} />

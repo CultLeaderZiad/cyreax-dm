@@ -27,7 +27,7 @@ export function AwaitingAccess({ onLogout, email }: { onLogout: () => void; emai
           </p>
         </div>
         <Button variant="secondary" onClick={onLogout} className="gap-2">
-          <LogOut className="size-3.5" /> Log out{email ? ` (${email})` : ""}
+          <LogOut className="size-3.5" /> {tr("Log out")}{email ? <bdi> ({email})</bdi> : ""}
         </Button>
         <p className="text-[12px] text-[var(--t3)]">{tr("This page updates by itself. You do not need to refresh.")}</p>
       </div>

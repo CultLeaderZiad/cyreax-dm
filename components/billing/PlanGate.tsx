@@ -37,7 +37,7 @@ export function PlanGate({
       <div className="w-full max-w-4xl space-y-6">
         <div className="text-center space-y-2">
           <h1 className="text-2xl font-semibold tracking-tight">
-            {reason === "trial" ? "Your free trial has ended" : "Your subscription has ended"}
+            {reason === "trial" ? tr("Your free trial has ended") : tr("Your subscription has ended")}
           </h1>
           <p className="text-[13.5px] text-[var(--t2)]">
             {tr("Your data is safe. Choose a plan to keep your automations and AI running, or log out.")}
@@ -59,7 +59,7 @@ export function PlanGate({
             <RefreshCw className="size-3.5" /> {tr("I already paid, refresh")}
           </Button>
           <Button variant="secondary" size="sm" onClick={onLogout} className="gap-2">
-            <LogOut className="size-3.5" /> Log out{email ? ` (${email})` : ""}
+            <LogOut className="size-3.5" /> {tr("Log out")}{email ? <bdi> ({email})</bdi> : ""}
           </Button>
         </div>
       </div>

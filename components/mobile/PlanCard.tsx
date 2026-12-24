@@ -28,12 +28,13 @@ function MeterItem({
   used: number
   limit: number
 }) {
+  const { tr } = useTr()
   const isUnlimited = limit === -1
   const ratio = isUnlimited ? 0 : limit > 0 ? used / limit : 0
   const isMaxed = ratio >= 1.0 && !isUnlimited
 
   const formattedUsed = new Intl.NumberFormat("en-US").format(used)
-  const formattedLimit = isUnlimited ? "Unlimited" : new Intl.NumberFormat("en-US").format(limit)
+  const formattedLimit = isUnlimited ? tr("Unlimited") : new Intl.NumberFormat("en-US").format(limit)
 
   return (
     <div className="space-y-1.5">
@@ -63,7 +64,7 @@ export function PlanCard({
   planName,
   renewsText,
   priceText,
-  status = "Active",
+  status,
   meters,
   className,
 }: PlanCardProps) {
@@ -72,9 +73,9 @@ export function PlanCard({
 
   // Use props if provided, otherwise real usage data from single source of truth
   const displayPlanName = planName || usage?.plan?.name || "Pro"
-  const displayRenews = renewsText || usage?.plan?.renewsFormatted || ""
-  const displayPrice = priceText || usage?.plan?.priceFormatted || ""
-  const displayStatus = status || usage?.plan?.status || "Active"
+  const currentStatus = status || usage?.plan?.status || ""
+  const displayStatus =
+    ({ active: tr("Active"), trialing: tr("Trial"), past_due: tr("Past due"), expired: tr("Expired") } as Record<string, string>)[currentStatus] || currentStatus
 
   const displayMeters = meters || {
     aiReplies: {
@@ -132,7 +133,7 @@ export function PlanCard({
             {displayPlanName}
           </h3>
           <p className="text-[12px] text-[var(--t3)] leading-tight">
-            {[displayRenews, displayPrice].filter(Boolean).join(" · ")}
+            {[renewsText, priceText].filter(Boolean).join(" · ")}
           </p>
         </div>
 

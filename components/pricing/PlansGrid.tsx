@@ -4,6 +4,7 @@ import ReflectiveCard from "@/components/reactbits/ReflectiveCard"
 import { PlanCardBody } from "@/components/billing/PlanCardBody"
 import { ChannelBadge } from "@/components/ui/ChannelBadge"
 import { useTr } from "@/lib/i18n/useTr"
+import { featureLineAr } from "@/lib/billing/feature-ar"
 
 /**
  * The plan cards, drawn exactly once. The pricing page, the landing page, the
@@ -14,6 +15,8 @@ import { useTr } from "@/lib/i18n/useTr"
 export function makeTranslateFeature(t: any, isAr: boolean) {
   return (feature: string) => {
     if (!isAr) return feature
+    const generated = featureLineAr(feature)
+    if (generated) return generated
     const lower = feature.toLowerCase()
     if (lower.includes("unlimited automations") || lower.includes("high-volume automations")) return (t as any).enterpriseAutomations || "أتمتة مخصصة وعالية السعة"
     if (lower.includes("priority support")) return t.prioritySupport || "دعم ذو أولوية"

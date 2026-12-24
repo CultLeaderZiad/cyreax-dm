@@ -10,7 +10,7 @@ import { ChannelBadge, type ChannelType } from "@/components/ui/ChannelBadge"
 import { BRAND } from "@/lib/brand"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
-import { useTr } from "@/lib/i18n/useTr"
+import { fillSlots, useTr } from "@/lib/i18n/useTr"
 
 interface BroadcastStats {
   queued?: number
@@ -56,7 +56,7 @@ function formatNumber(value: number) {
 }
 
 export default function BroadcastsPage() {
-  const { tr } = useTr()
+  const { tr, trf } = useTr()
   const { data, mutate, isLoading, error } = useSWR("/api/broadcasts", fetcher)
   const sequences = useSWR("/api/sequences", fetcher)
   const [seqForm, setSeqForm] = useState({
@@ -118,10 +118,10 @@ export default function BroadcastsPage() {
       })
       const body = await res.json().catch(() => ({}))
       if (!res.ok) {
-        toast.error(body.error || "Failed to create the sequence")
+        toast.error(body.error || tr("Failed to create the sequence"))
         return
       }
-      toast.success(seqForm.enroll ? `Sequence is live. ${body.enrolled || 0} contacts enrolled.` : "Sequence saved as a draft")
+      toast.success(seqForm.enroll ? fillSlots(tr("Sequence is live. Contacts enrolled: {count}"), { count: body.enrolled || 0 }) : tr("Sequence saved as a draft"))
       setSeqForm({ name: "", channel: "instagram", enroll: false, steps: [{ days: "1", text: "" }] })
       setSeqOpen(false)
       sequences.mutate()
@@ -166,7 +166,7 @@ export default function BroadcastsPage() {
       setIsSubmitting(false)
 
       if (res.ok) {
-        toast.success(`Broadcast queued! ${body.queued || 0} contacts queued.`)
+        toast.success(fillSlots(tr("Broadcast queued. Contacts: {count}"), { count: body.queued || 0 }))
         setForm({
           name: "",
           channel: "instagram",
@@ -180,7 +180,7 @@ export default function BroadcastsPage() {
         setActiveTab("campaigns")
         mutate()
       } else {
-        toast.error(body.error || "Failed to queue broadcast")
+        toast.error(body.error || tr("Failed to queue broadcast"))
       }
     } catch {
       setIsSubmitting(false)
@@ -268,7 +268,7 @@ export default function BroadcastsPage() {
             {migrationRequired && (
               <div className="p-3.5 rounded-[16px] border border-[var(--line)] bg-[var(--s1)] text-xs text-[var(--t2)] flex items-start gap-2.5 surface">
                 <AlertCircle className="w-4 h-4 text-[var(--amber)] shrink-0 mt-0.5" />
-                <span>Broadcasts are not enabled on this database yet. Apply the broadcasts migration, then reload.</span>
+                <span>{tr("Broadcasts are not enabled on this database yet. Apply the broadcasts migration, then reload.")}</span>
               </div>
             )}
             {isLoading ? (
@@ -349,7 +349,7 @@ export default function BroadcastsPage() {
                       type="text"
                       value={form.name}
                       onChange={(e) => setForm({ ...form, name: e.target.value })}
-                      placeholder="e.g. Ramadan Special Announcement"
+                      placeholder={tr("e.g. Ramadan Special Announcement")}
                       className="w-full h-9 px-3.5 rounded-lg bg-[var(--s2)] border border-[var(--line)] text-xs text-[var(--t1)] focus:outline-none focus:border-[var(--gold)]"
                     />
                   </div>
@@ -399,9 +399,9 @@ export default function BroadcastsPage() {
                         onChange={(e) => setForm({ ...form, perMinute: e.target.value })}
                         className="w-full h-9 px-3 rounded-lg bg-[var(--s2)] border border-[var(--line)] text-xs text-[var(--t1)] focus:outline-none focus:border-[var(--gold)]"
                       >
-                        <option value="15">15 messages / min (Safe)</option>
-                        <option value="30">30 messages / min (Recommended)</option>
-                        <option value="60">60 messages / min (Fast)</option>
+                        <option value="15">{tr("15 messages / min (Safe)")}</option>
+                        <option value="30">{tr("30 messages / min (Recommended)")}</option>
+                        <option value="60">{tr("60 messages / min (Fast)")}</option>
                       </select>
                     </div>
 
@@ -433,7 +433,7 @@ export default function BroadcastsPage() {
                       className="h-8 text-xs font-medium gap-1.5 cursor-pointer"
                     >
                       <Send className="w-3.5 h-3.5" />
-                      <span>{isSubmitting ? "Queueing..." : "Launch Broadcast"}</span>
+                      <span>{isSubmitting ? tr("Queueing...") : tr("Launch Broadcast")}</span>
                     </Button>
                   </div>
                 </div>
@@ -465,9 +465,9 @@ export default function BroadcastsPage() {
                   </div>
 
                   <div className="rounded-lg border border-[var(--line)] bg-[var(--s2)]/40 p-3 text-[12px] text-[var(--t3)] space-y-1">
-                    <div>✓ Unsubscribe opt-out supported (reply STOP)</div>
-                    <div>✓ Batched queuing to protect account health</div>
-                    <div>✓ Delivery tracked per recipient contact</div>
+                    <div>{tr("✓ Unsubscribe opt-out supported (reply STOP)")}</div>
+                    <div>{tr("✓ Batched queuing to protect account health")}</div>
+                    <div>{tr("✓ Delivery tracked per recipient contact")}</div>
                   </div>
                 </div>
               </div>
@@ -526,7 +526,7 @@ export default function BroadcastsPage() {
                       />
                     </div>
                     <div>
-                      <label className="text-xs text-[var(--t3)] block mb-1">Message {index + 1}</label>
+                      <label className="text-xs text-[var(--t3)] block mb-1">{trf("Message {n}", { n: index + 1 })}</label>
                       <textarea
                         rows={2}
                         value={step.text}
@@ -536,7 +536,7 @@ export default function BroadcastsPage() {
                     </div>
                     <button
                       type="button"
-                      aria-label={`Remove step ${index + 1}`}
+                      aria-label={fillSlots(tr("Remove step {n}"), { n: index + 1 })}
                       disabled={seqForm.steps.length === 1}
                       onClick={() => setSeqForm({ ...seqForm, steps: seqForm.steps.filter((_, i) => i !== index) })}
                       className="mt-6 h-9 w-9 flex items-center justify-center rounded-lg text-[var(--t3)] hover:text-[var(--red)] disabled:opacity-30 cursor-pointer"
@@ -560,7 +560,7 @@ export default function BroadcastsPage() {
                     {tr("Cancel")}
                   </Button>
                   <Button size="sm" disabled={seqSubmitting} onClick={handleCreateSequence} className="h-8 text-xs font-medium">
-                    {seqSubmitting ? "Saving..." : seqForm.enroll ? "Save and go live" : "Save as draft"}
+                    {seqSubmitting ? tr("Saving...") : seqForm.enroll ? tr("Save and go live") : tr("Save as draft")}
                   </Button>
                 </div>
               </div>
@@ -587,7 +587,7 @@ export default function BroadcastsPage() {
                           <span className="text-sm font-semibold text-[var(--t1)] truncate">{row.name}</span>
                           <ChannelBadge channel={(row.channel as ChannelType) || "instagram"} size="sm" />
                         </div>
-                        <span className="text-[12px] text-[var(--t4)] tabular-nums block">{count} {count === 1 ? "step" : "steps"}</span>
+                        <span className="text-[12px] text-[var(--t4)] tabular-nums block">{count} {count === 1 ? tr("step") : tr("steps")}</span>
                       </div>
                       <Pill variant={pill.variant} dot={row.status === "live"}>{pill.label}</Pill>
                     </div>

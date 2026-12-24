@@ -65,25 +65,25 @@ export function RecentPaymentsTable({ payments }: RecentPaymentsTableProps) {
       case "verified":
         return (
           <Pill variant="green" dot={false}>
-            {item.statusLabel || "Verified"}
+            {item.statusLabel || tr("Verified")}
           </Pill>
         )
       case "paid":
         return (
           <Pill variant="green" dot={false}>
-            {item.statusLabel || "Paid"}
+            {item.statusLabel || tr("Paid")}
           </Pill>
         )
       case "pending":
         return (
           <Pill variant="amber" dot={false}>
-            {item.statusLabel || "Pending review"}
+            {item.statusLabel || tr("Pending review")}
           </Pill>
         )
       case "rejected":
         return (
           <Pill variant="red" dot={false}>
-            {item.statusLabel || "Rejected"}
+            {item.statusLabel || tr("Rejected")}
           </Pill>
         )
       default:
@@ -115,7 +115,7 @@ export function RecentPaymentsTable({ payments }: RecentPaymentsTableProps) {
             <thead>
               <tr className="border-b border-[var(--line)] bg-[var(--s2)]/40 text-[12px] text-[var(--t3)]">
                 <th scope="col" className="py-2.5 px-4 font-medium">
-                  Date &amp; Plan
+                  {tr("Date & Plan")}
                 </th>
                 <th scope="col" className="py-2.5 px-3 font-medium">
                   {tr("Method")}

@@ -1,5 +1,6 @@
 "use client"
 
+import { useTr } from "@/lib/i18n/useTr"
 import { useMemo, useState } from "react"
 import Link from "next/link"
 import { AlertTriangle, ArrowRight, Clock, Loader2, Smartphone, Wallet } from "lucide-react"
@@ -157,6 +158,7 @@ const field =
   "w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-neutral-500 outline-none focus:border-[#e5a93c]/50"
 
 export default function CheckoutClient({ data }: { data: CheckoutData }) {
+  const { tr } = useTr()
   const { language, setLanguage } = useLanguage()
   const t = COPY[language === "ar" ? "ar" : "en"]
   const dir = language === "ar" ? "rtl" : "ltr"
@@ -234,7 +236,7 @@ export default function CheckoutClient({ data }: { data: CheckoutData }) {
           <p className="text-xs uppercase tracking-wider text-neutral-500 font-mono">{t.doneRef}</p>
           <div className="flex items-center justify-between gap-3" dir="ltr">
             <code className="font-mono text-[#e5a93c] text-lg">{done}</code>
-            <CopyButton value={done} label="payment reference" />
+            <CopyButton value={done} label={tr("payment reference")} />
           </div>
         </div>
         {supportLinks(done)}
@@ -322,7 +324,7 @@ export default function CheckoutClient({ data }: { data: CheckoutData }) {
           <span className="text-neutral-400 text-sm">{t.reference}</span>
           <div className="flex items-center justify-between gap-3 bg-black/40 border border-white/10 rounded-xl px-4 py-2.5" dir="ltr">
             <code className="font-mono text-lg tracking-wider">{data.referenceCode}</code>
-            <CopyButton value={data.referenceCode!} label="payment reference" />
+            <CopyButton value={data.referenceCode!} label={tr("payment reference")} />
           </div>
           <p className="text-xs text-neutral-500">{t.referenceHint}</p>
         </div>
@@ -359,7 +361,7 @@ export default function CheckoutClient({ data }: { data: CheckoutData }) {
                 <p className="font-mono text-2xl font-bold tracking-wider text-[#e5a93c]">{destination.local}</p>
                 <p className="font-mono text-xs text-neutral-500">{destination.intl}</p>
               </div>
-              <CopyButton value={destination.local} label={method === "wallet" ? "wallet number" : "InstaPay number"} />
+              <CopyButton value={destination.local} label={method === "wallet" ? tr("wallet number") : tr("InstaPay number")} />
             </div>
           </div>
           <ol className="space-y-2 text-sm text-neutral-300 list-decimal ps-5">

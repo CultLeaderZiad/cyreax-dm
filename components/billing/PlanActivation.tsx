@@ -19,7 +19,7 @@ const GIVE_UP_MS = 120_000
  * dashboard.
  */
 export function PlanActivation() {
-  const { tr } = useTr()
+  const { tr, trf } = useTr()
   const [phase, setPhase] = useState<Phase>("confirming")
   const [planName, setPlanName] = useState<string | null>(null)
   const [lines, setLines] = useState<string[]>([])
@@ -77,7 +77,7 @@ export function PlanActivation() {
           <>
             <CheckCircle2 className="mx-auto size-10 text-emerald-400" />
             <div className="space-y-1">
-              <h1 className="text-xl font-semibold">{planName ? `Welcome to ${planName}` : "Your plan is active"}</h1>
+              <h1 className="text-xl font-semibold">{planName ? trf("Welcome to {plan}", { plan: planName }) : tr("Your plan is active")}</h1>
               <p className="text-[13.5px] text-[var(--t2)]">{tr("Here is what you now have:")}</p>
             </div>
             {lines.length > 0 && (

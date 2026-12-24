@@ -76,7 +76,7 @@ export function PlansComparisonRow({ currentPlanId = null, onSelectPlan, manualO
                   isAnnual === annual ? "bg-[var(--s3)] text-[var(--t1)]" : "text-[var(--t3)] hover:text-[var(--t2)]",
                 )}
               >
-                {annual ? "Yearly" : "Monthly"}
+                {annual ? tr("Yearly") : tr("Monthly")}
               </button>
             ))}
           </div>
@@ -87,7 +87,7 @@ export function PlansComparisonRow({ currentPlanId = null, onSelectPlan, manualO
         <div className="h-[160px] rounded-xl border border-[var(--line)] bg-[var(--s1)] animate-pulse" />
       ) : error || plans.length === 0 ? (
         <p className="text-[12.5px] text-[var(--t3)] rounded-xl border border-[var(--line)] bg-[var(--s1)] p-4">
-          {error ? "Couldn't load plans. Try again in a moment." : "No plans are available right now."}
+          {error ? tr("Couldn't load plans. Try again in a moment.") : "No plans are available right now."}
         </p>
       ) : (
         <PlansGrid

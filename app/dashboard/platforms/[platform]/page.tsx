@@ -26,7 +26,7 @@ import ConnectPlatformEmptyState from "@/components/dashboard/ConnectPlatformEmp
 import { toast } from "sonner"
 import type { Automation } from "@/lib/types"
 import { ChannelBadge } from "@/components/ui/ChannelBadge"
-import { useTr } from "@/lib/i18n/useTr"
+import { fillSlots, useTr } from "@/lib/i18n/useTr"
 
 const PLATFORM_CONFIG: Record<string, { name: string; color: string; icon: string; description: string }> = {
   instagram: {
@@ -66,6 +66,8 @@ const COLOR_MAP: Record<string, { bg: string; text: string; border: string; badg
 
 export default function PlatformDashboardPage() {
   const { tr, trf } = useTr()
+  const triggerLabel = (value: string) =>
+    ({ comment: tr("Comment"), dm: tr("Direct message"), story: tr("Story"), keyword: tr("Keyword"), mention: tr("Mention"), reply_all: tr("Any message") } as Record<string, string>)[value] || value
   const params = useParams()
   const router = useRouter()
   const platform = params.platform as string
@@ -126,7 +128,7 @@ export default function PlatformDashboardPage() {
     try {
       const res = await fetch(`/api/user/connections?id=${connectionId}`, { method: "DELETE" })
       if (res.ok) {
-        toast.success(`Disconnected ${targetName}. Automations stopped.`)
+        toast.success(fillSlots(tr("Disconnected {name}. Automations stopped."), { name: targetName }))
         await mutateConnections()
         if (displayedConnections.length <= 1) {
           router.push("/dashboard/connected-platforms")
@@ -161,7 +163,7 @@ export default function PlatformDashboardPage() {
           <AlertTriangle className="w-12 h-12 text-yellow-500 mx-auto mb-4" />
           <h2 className="text-xl font-bold text-white mb-2">{tr("Unknown Platform")}</h2>
           <p className="text-neutral-400 text-sm mb-6">
-            &quot;{platform}&quot; is not a supported platform.
+            {trf("“{platform}” is not a supported platform.", { platform })}
           </p>
           <Link
             href="/dashboard/connected-platforms"
@@ -191,7 +193,7 @@ export default function PlatformDashboardPage() {
             <p className="text-neutral-400 text-sm">{config.description}</p>
           </div>
         </div>
-        <ConnectPlatformEmptyState description={`You need to connect your ${config.name} account first.`} />
+        <ConnectPlatformEmptyState description={fillSlots(tr("You need to connect your {name} account first."), { name: config.name })} />
       </div>
     )
   }
@@ -212,7 +214,7 @@ export default function PlatformDashboardPage() {
           <div className="flex items-center gap-3">
             <ChannelBadge channel={platform} size="lg" className="w-12 h-12" />
             <div>
-              <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-white">{config.name} Dashboard</h1>
+              <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-white">{trf("{name} Dashboard", { name: config.name })}</h1>
               <p className="text-neutral-400 text-sm">{config.description}</p>
             </div>
           </div>
@@ -236,12 +238,12 @@ export default function PlatformDashboardPage() {
             {tr("Connected Accounts")}
           </h2>
           <span className={`text-xs px-2 py-1 rounded-full ${colors.badge}`}>
-            {displayedConnections.length} account{displayedConnections.length !== 1 ? "s" : ""}
+            {trf("Accounts: {n}", { n: displayedConnections.length })}
           </span>
         </div>
         {platform === "webchat" && (
           <p className="mt-4 text-xs text-neutral-400 leading-relaxed">
-            Copy the embed snippet from Connected Platforms. Visitors poll this server. They never receive another visitor&apos;s messages.
+            {tr("Copy the embed snippet from Connected Platforms. Visitors poll this server. They never receive another visitor's messages.")}
           </p>
         )}
         {platform === "telegram" && (
@@ -257,13 +259,13 @@ export default function PlatformDashboardPage() {
                 href="/dashboard/automations?platform=telegram&intent=telegram_welcome"
                 className="text-xs px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-white transition-colors"
               >
-                + Welcome message (/start)
+                {tr("+ Welcome message (/start)")}
               </Link>
               <Link
                 href="/dashboard/automations?platform=telegram&intent=telegram_faq"
                 className="text-xs px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-white transition-colors"
               >
-                + FAQ responder
+                {tr("+ FAQ responder")}
               </Link>
               <Link
                 href="/dashboard/ai-engine"
@@ -289,11 +291,11 @@ export default function PlatformDashboardPage() {
                   </p>
                   <p className="text-[12px] text-neutral-500">
                     {conn.metadata?.is_user_profile
-                      ? "Facebook User Profile"
+                      ? tr("Facebook User Profile")
                       : conn.platforms?.length > 1
                       ? "Facebook & Messenger"
                       : conn.platform}{" "}
-                    · Connected {conn.connected_at ? new Date(conn.connected_at).toLocaleDateString() : ""}
+                    · {tr("Connected")} {conn.connected_at ? new Date(conn.connected_at).toLocaleDateString() : ""}
                   </p>
                 </div>
               </div>
@@ -312,7 +314,7 @@ export default function PlatformDashboardPage() {
                 ) : (
                   <Trash2 className="w-3.5 h-3.5" />
                 )}
-                Disconnect
+                {tr("Disconnect")}
               </button>
             </div>
           ))}
@@ -362,7 +364,7 @@ export default function PlatformDashboardPage() {
         <div className="flex items-center justify-between mb-5">
           <h2 className="text-lg font-bold text-white flex items-center gap-2">
             <Zap className="w-5 h-5 text-[#e5a93c]" />
-            {config.name} Automations
+            {trf("{name} automations", { name: config.name })}
           </h2>
           <Link href={`/dashboard/automations?platform=${platform}`} className="text-xs text-[#e5a93c] hover:underline">
             {tr("View All →")}
@@ -381,28 +383,28 @@ export default function PlatformDashboardPage() {
                     <Zap className="w-4 h-4" />
                   </div>
                   <div>
-                    <p className="text-sm text-white font-medium">{auto.name || auto.trigger_value || "Untitled Rule"}</p>
+                    <p className="text-sm text-white font-medium">{auto.name || auto.trigger_value || tr("Untitled Rule")}</p>
                     <p className="text-[12px] text-neutral-500">
-                      {auto.trigger_source} · {auto.trigger_type}
+                      {triggerLabel(auto.trigger_source)} · {triggerLabel(auto.trigger_type)}
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className={`text-[12px] px-2 py-1 rounded-full ${auto.is_active ? "bg-green-500/10 text-green-400" : "bg-white/5 text-neutral-500"}`}>
-                    {auto.is_active ? "Active" : "Paused"}
+                    {auto.is_active ? tr("Active") : tr("Paused")}
                   </span>
                 </div>
               </div>
             ))}
             {platformAutomations.length > 5 && (
               <Link href={`/dashboard/automations?platform=${platform}`} className="block text-center text-xs text-neutral-500 hover:text-white py-2 transition-colors">
-                + {platformAutomations.length - 5} more
+                {trf("+ {n} more", { n: platformAutomations.length - 5 })}
               </Link>
             )}
           </div>
         ) : (
           <div className="text-center py-8">
-            <p className="text-neutral-500 text-sm mb-3">No automations for {config.name} yet</p>
+            <p className="text-neutral-500 text-sm mb-3">{trf("No automations for {name} yet", { name: config.name })}</p>
             <Link
               href={`/dashboard/automations?platform=${platform}`}
               className="inline-flex items-center gap-2 px-4 py-2 bg-white/5 hover:bg-white/10 text-white rounded-lg text-xs transition-colors"
@@ -441,7 +443,7 @@ export default function PlatformDashboardPage() {
           </div>
         ) : (
           <div className="text-center py-8">
-            <p className="text-neutral-500 text-sm">No recent activity for {config.name}</p>
+            <p className="text-neutral-500 text-sm">{trf("No recent activity for {name}", { name: config.name })}</p>
           </div>
         )}
       </div>
@@ -451,12 +453,12 @@ export default function PlatformDashboardPage() {
         <Link href={`/dashboard/automations?platform=${platform}`} className="p-5 rounded-[16px] border border-white/10 bg-[#0b0b0a] hover:border-white/20 transition-colors group">
           <Zap className="w-6 h-6 text-neutral-400 group-hover:text-[#e5a93c] mb-3 transition-colors" />
           <p className="text-sm text-white font-medium">{tr("Automations")}</p>
-          <p className="text-xs text-neutral-500">Manage rules for {config.name}</p>
+          <p className="text-xs text-neutral-500">{trf("Manage rules for {name}", { name: config.name })}</p>
         </Link>
         <Link href={`/dashboard/inbox?platform=${platform}`} className="p-5 rounded-[16px] border border-white/10 bg-[#0b0b0a] hover:border-white/20 transition-colors group">
           <MessageCircle className="w-6 h-6 text-neutral-400 group-hover:text-[#e5a93c] mb-3 transition-colors" />
           <p className="text-sm text-white font-medium">{tr("Inbox")}</p>
-          <p className="text-xs text-neutral-500">View {config.name} conversations</p>
+          <p className="text-xs text-neutral-500">{trf("View {name} conversations", { name: config.name })}</p>
         </Link>
         <Link href="/dashboard/connected-platforms" className="p-5 rounded-[16px] border border-white/10 bg-[#0b0b0a] hover:border-white/20 transition-colors group">
           <Settings className="w-6 h-6 text-neutral-400 group-hover:text-[#e5a93c] mb-3 transition-colors" />
@@ -469,9 +471,9 @@ export default function PlatformDashboardPage() {
       <ConfirmDialog
         open={Boolean(pendingDisconnect)}
         onOpenChange={(open) => !open && setPendingDisconnect(null)}
-        title={`Disconnect ${pendingDisconnect?.name || config.name}?`}
-        description={`Disconnect ${pendingDisconnect?.name || config.name}? Automations on this account will stop immediately and new DMs will not arrive.`}
-        confirmLabel="Disconnect account"
+        title={fillSlots(tr("Disconnect {name}?"), { name: pendingDisconnect?.name || config.name })}
+        description={tr("Automations on this account will stop immediately and new DMs will not arrive.")}
+        confirmLabel={tr("Disconnect account")}
         variant="destructive"
         loading={Boolean(deletingId)}
         onConfirm={handleConfirmDisconnect}

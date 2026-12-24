@@ -65,7 +65,7 @@ function ChannelsPageContent() {
         window.history.replaceState({}, document.title, window.location.pathname)
       }
     } else if (error) {
-      toast.error(`Connection failed: ${error.replace(/_/g, " ")}`)
+      toast.error(tr("Connection failed"), { description: error.replace(/_/g, " ") })
       if (typeof window !== "undefined") {
         window.history.replaceState({}, document.title, window.location.pathname)
       }
@@ -144,7 +144,7 @@ function ChannelsPageContent() {
             ) : (
               <Copy className="w-3.5 h-3.5 text-[var(--t3)]" />
             )}
-            <span aria-live="polite">{copiedLink ? "Copied" : "Copy connect link"}</span>
+            <span aria-live="polite">{copiedLink ? tr("Copied") : "Copy connect link"}</span>
           </Button>
         </div>
 

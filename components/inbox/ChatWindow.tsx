@@ -282,11 +282,11 @@ export function ChatWindow({
         setTimeout(scrollToBottom, 50)
       } else {
         const data = await res.json().catch(() => ({}))
-        setSendError(data.error || "Message was not sent")
+        setSendError(data.error || tr("Message was not sent"))
       }
     } catch (e) {
       console.error("Send failed", e)
-      setSendError("Network error. Please try again.")
+      setSendError(tr("Network error. Please try again."))
     } finally {
       setSending(false)
       setIsAutomationOpen(false)
@@ -331,7 +331,7 @@ export function ChatWindow({
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok || !data.text) {
-        toast.error(data.error || "Could not rewrite right now. Try again in a moment.")
+        toast.error(data.error || tr("Could not rewrite right now. Try again in a moment."))
         return
       }
       setInputText(data.text)
@@ -354,10 +354,10 @@ export function ChatWindow({
     }).catch(() => null)
     const data = await res?.json().catch(() => ({}))
     if (!res?.ok) {
-      toast.error(data?.error || "Could not update the conversation")
+      toast.error(data?.error || tr("Could not update the conversation"))
       return
     }
-    toast.success(isResolved ? "Conversation reopened" : "Conversation resolved. It reopens if the customer writes again.")
+    toast.success(isResolved ? tr("Conversation reopened") : tr("Conversation resolved. It reopens if the customer writes again."))
     onConversationChanged?.()
   }
 

@@ -28,7 +28,7 @@ import {
 import { useTr } from "@/lib/i18n/useTr"
 
 function ConnectPortalContent() {
-  const { tr } = useTr()
+  const { tr, trf } = useTr()
   const searchParams = useSearchParams()
   const token = searchParams.get("token") || ""
 
@@ -64,7 +64,7 @@ function ConnectPortalContent() {
         setTgTesting(true)
         setTgToken("")
       } else {
-        toast.error(data.error || "Failed to connect Telegram bot")
+        toast.error(data.error || tr("Failed to connect Telegram bot"))
       }
     } catch {
       toast.error(tr("Network error connecting Telegram bot"))
@@ -83,30 +83,30 @@ function ConnectPortalContent() {
   }[] = [
     {
       id: "instagram",
-      name: "Instagram",
-      subtitle: "Professional / Creator Account",
-      description: "Connect to automate Instagram direct messages, story mentions, and comment replies.",
-      actionText: "Connect with Instagram",
+      name: tr("Instagram"),
+      subtitle: tr("Professional / Creator Account"),
+      description: tr("Connect to automate Instagram direct messages, story mentions, and comment replies."),
+      actionText: tr("Connect with Instagram"),
       onAction: () => {
         window.location.href = "/api/instagram/auth"
       },
     },
     {
       id: "facebook",
-      name: "Facebook & Messenger",
-      subtitle: "Facebook Business Page",
-      description: "Connect your Facebook Page to automate Messenger conversations and post comments.",
-      actionText: "Connect Facebook Page",
+      name: tr("Facebook & Messenger"),
+      subtitle: tr("Facebook Business Page"),
+      description: tr("Connect your Facebook Page to automate Messenger conversations and post comments."),
+      actionText: tr("Connect Facebook Page"),
       onAction: () => {
         window.location.href = "/api/facebook/auth"
       },
     },
     {
       id: "telegram",
-      name: "Telegram Bot",
-      subtitle: "Official BotFather Bot",
-      description: "Connect your dedicated Telegram bot for instant messaging and broadcast updates.",
-      actionText: "Connect Telegram Bot",
+      name: tr("Telegram Bot"),
+      subtitle: tr("Official BotFather Bot"),
+      description: tr("Connect your dedicated Telegram bot for instant messaging and broadcast updates."),
+      actionText: tr("Connect Telegram Bot"),
       onAction: () => { setTgTesting(false); setTgModalOpen(true) },
     },
   ]
@@ -135,7 +135,7 @@ function ConnectPortalContent() {
 
       {/* Main Container */}
       <main className="flex-1 max-w-4xl mx-auto w-full p-6 md:p-10 space-y-8">
-        <div className="space-y-2 text-center md:text-left">
+        <div className="space-y-2 text-center md:text-start">
           <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#c9974c] bg-[#c9974c]/10 border border-[#c9974c]/20 px-2.5 py-1 rounded-full">
             <Sparkles className="w-3 h-3" />
             <span>{tr("Fast & Private Setup")}</span>
@@ -190,8 +190,8 @@ function ConnectPortalContent() {
                     onClick={channel.onAction}
                     className="w-full text-xs font-medium justify-between h-9"
                   >
-                    <span>{isDone ? "Reconnect" : channel.actionText}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <span>{isDone ? tr("Reconnect") : channel.actionText}</span>
+                    <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
                   </Button>
                 </div>
               </div>
@@ -203,14 +203,14 @@ function ConnectPortalContent() {
         <div className="rounded-xl border border-white/10 bg-[#0e1017]/50 p-4 flex items-center gap-3 text-xs text-neutral-400">
           <Lock className="w-4 h-4 text-neutral-400 shrink-0" />
           <span>
-            OAuth tokens are encrypted at rest using AES-256-GCM. All permissions can be revoked at any time from your platform&apos;s security settings.
+            {tr("Access tokens are stored encrypted (AES-256-GCM). You can revoke permissions at any time from the platform's security settings.")}
           </span>
         </div>
       </main>
 
       {/* Footer */}
       <footer className="border-t border-white/10 py-6 px-6 text-center text-xs text-neutral-500">
-        Powered by {BRAND.name} · {BRAND.tagline}
+        {trf("Powered by {name}", { name: BRAND.name })}
       </footer>
 
       {/* Telegram Connect Modal */}

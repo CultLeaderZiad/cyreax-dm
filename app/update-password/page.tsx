@@ -72,11 +72,11 @@ export default function UpdatePasswordPage() {
   const handleUpdatePassword = async (e: React.FormEvent) => {
     e.preventDefault()
     if (password !== confirmPassword) {
-      setError("Passwords do not match.")
+      setError(tr("Passwords do not match."))
       return
     }
     if (password.length < 6) {
-      setError("Password must be at least 6 characters.")
+      setError(tr("Password must be at least 6 characters."))
       return
     }
 
@@ -186,7 +186,7 @@ export default function UpdatePasswordPage() {
                 disabled={loading || !password || !confirmPassword || isValidSession === null}
                 className="group relative flex w-full justify-center rounded-xl bg-[#e5a93c] hover:bg-[#d4952b] py-2.5 px-4 text-xs font-bold uppercase tracking-wider font-mono-ui text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e5a93c] disabled:opacity-50 transition-all shadow-lg shadow-[#e5a93c]/20 cursor-pointer"
               >
-                {loading ? "Updating..." : "Update Password"}
+                {loading ? tr("Updating...") : tr("Update Password")}
               </button>
             </div>
           </form>

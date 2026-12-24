@@ -9,7 +9,7 @@ import { BRAND } from "@/lib/brand"
 import { useTr } from "@/lib/i18n/useTr"
 
 export default function DataDeletionClient() {
-  const { tr } = useTr()
+  const { tr, trf } = useTr()
   const params = useSearchParams()
   const initial = params.get("code") || ""
   const [code, setCode] = useState(initial)
@@ -46,16 +46,16 @@ export default function DataDeletionClient() {
         <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white tracking-tight">{tr("Data deletion")}</h1>
         <p>{tr("Last updated: September 30, 2026")}</p>
         <p>
-          {BRAND.name} stores the Instagram, Facebook, and Telegram connection you authorize, plus the conversations and contacts that connection receives. You can disconnect a channel in the dashboard. Meta can also call our deletion callback when you remove {BRAND.name} from your Facebook settings.
+          {trf("{name} stores the Instagram, Facebook, and Telegram connection you authorize, plus the conversations and contacts that connection receives. You can disconnect a channel in the dashboard. Meta can also call our deletion callback when you remove {name} from your Facebook settings.", { name: BRAND.name })}
         </p>
         <section className="space-y-2">
-          <h2 className="text-2xl font-bold text-white">Remove {BRAND.name} from Meta</h2>
+          <h2 className="text-2xl font-bold text-white">{trf("Remove {name} from Meta", { name: BRAND.name })}</h2>
           <ol className="list-decimal ps-6 space-y-2">
             <li>{tr("Open Facebook Settings, then Apps and websites.")}</li>
-            <li>Select {BRAND.name} and choose Remove.</li>
+            <li>{trf("Select {name} and choose Remove.", { name: BRAND.name })}</li>
             <li>{tr("Meta sends a signed request to")} <code className="text-white">/api/meta/data-deletion</code>.</li>
-            <li>We revoke the stored tokens, delete conversations and contacts for that Meta user, and return a confirmation code.</li>
-            <li>Your {BRAND.name} login email stays so you can still open the account and export billing records.</li>
+            <li>{tr("We revoke the stored tokens, delete conversations and contacts for that Meta user, and return a confirmation code.")}</li>
+            <li>{trf("Your {name} login email stays so you can still open the account and export billing records.", { name: BRAND.name })}</li>
           </ol>
         </section>
         <section className="space-y-2">
@@ -69,10 +69,10 @@ export default function DataDeletionClient() {
             />
             <button type="submit" className="rounded-xl bg-white text-black text-sm font-medium px-4 py-2">{tr("Look up")}</button>
           </form>
-          {status && <p className="text-sm text-white">Status: {status}</p>}
+          {status && <p className="text-sm text-white">{tr("Status:")} {status === "completed" ? tr("Completed") : status === "unavailable" ? tr("Temporarily unavailable. Try again shortly.") : status === "unknown" ? tr("Unknown code") : tr("Pending")}</p>}
         </section>
         <p>
-          To delete a {BRAND.name} account that was never connected to Meta, email the address on your billing receipt and include the account email. We delete the workspace data after we confirm you own it.
+          {trf("To delete a {name} account that was never connected to Meta, email the address on your billing receipt and include the account email. We delete the workspace data after we confirm you own it.", { name: BRAND.name })}
         </p>
       </div>
       <Footer />

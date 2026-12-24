@@ -6,7 +6,7 @@ import { fetcher } from "@/lib/fetcher"
 import { useInstagramSession } from "@/hooks/use-instagram-session"
 import { COMMENT_TO_DM_TEMPLATES } from "@/lib/growth/tools"
 import { Loader2 } from "lucide-react"
-import { useTr } from "@/lib/i18n/useTr"
+import { fillSlots, useTr } from "@/lib/i18n/useTr"
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -18,7 +18,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 }
 
 export default function GrowthPage() {
-  const { tr } = useTr()
+  const { tr, trf } = useTr()
   const { userId, isLoading } = useInstagramSession()
   const { data, mutate, isLoading: loading } = useSWR(userId ? "/api/growth" : null, fetcher)
   const [mediaId, setMediaId] = useState("")
@@ -35,7 +35,7 @@ export default function GrowthPage() {
       body: JSON.stringify({ templateId, mediaId: mediaId || null }),
     })
     const body = await res.json()
-    setNotice(body.flowId ? "Flow is live for that Reel." : body.migration_required ? "Automation saved. Run the phase 5 migration to attach the flow." : body.error || "Saved")
+    setNotice(body.flowId ? tr("Flow is live for that Reel.") : body.migration_required ? tr("Automation saved. Run the phase 5 migration to attach the flow.") : body.error || tr("Saved"))
     mutate()
   }
 
@@ -46,7 +46,7 @@ export default function GrowthPage() {
       body: JSON.stringify({ kind: "bio", title: bioTitle }),
     })
     const body = await res.json()
-    setNotice(body.bio ? `Page is /b/${body.bio.slug}` : body.error || "Could not save")
+    setNotice(body.bio ? fillSlots(tr("Your page is {path}"), { path: `/b/${body.bio.slug}` }) : body.error || tr("Could not save"))
     mutate()
   }
 
@@ -69,7 +69,7 @@ export default function GrowthPage() {
       body: JSON.stringify({ kind: "giveaway", ...giveaway, winnerCount: Number(giveaway.winnerCount) }),
     })
     const body = await res.json()
-    setNotice(body.giveaway ? "Giveaway is open. Comments with the keyword are entries." : body.error || "")
+    setNotice(body.giveaway ? tr("Giveaway is open. Comments with the keyword are entries.") : body.error || "")
     mutate()
   }
 
@@ -80,7 +80,7 @@ export default function GrowthPage() {
       body: JSON.stringify({ kind: "draw", giveawayId: id }),
     })
     const body = await res.json()
-    setNotice(body.winners ? `Winners: ${body.winners.join(", ") || "none"}` : body.error || "")
+    setNotice(body.winners ? fillSlots(tr("Winners: {names}"), { names: body.winners.join(", ") || tr("none") }) : body.error || "")
     mutate()
   }
 
@@ -111,7 +111,7 @@ export default function GrowthPage() {
           {COMMENT_TO_DM_TEMPLATES.map((template) => (
             <button key={template.id} onClick={() => setupTemplate(template.id)} className="cursor-pointer rounded-[16px] border border-[var(--line)] bg-[var(--s2)] p-4 text-start transition-all hover:-translate-y-0.5 hover:border-[var(--gold)]/50">
               <div className="text-[13.5px] font-medium text-[var(--t1)]">{template.name}</div>
-              <div className="mt-1 text-[12px] text-[var(--t3)]">Keyword {template.keyword}</div>
+              <div className="mt-1 text-[12px] text-[var(--t3)]">{trf("Keyword: {word}", { word: <bdi>{template.keyword}</bdi> })}</div>
             </button>
           ))}
         </div>

@@ -41,7 +41,7 @@ export function MobileTabBar({
   userRole,
   onLogout,
 }: MobileTabBarProps) {
-  const { tr } = useTr()
+  const { tr, trf } = useTr()
   const pathname = usePathname()
   const unread = useUnreadConversations()
   const unreadCount = overrideUnread ?? unread
@@ -183,7 +183,7 @@ export function MobileTabBar({
                   <h3 className="text-[13.5px] font-semibold text-[var(--t1)] leading-tight">
                     {username}
                   </h3>
-                  <p className="text-[12px] text-[var(--t3)] leading-tight">{plan} plan</p>
+                  <p className="text-[12px] text-[var(--t3)] leading-tight">{trf("{plan} plan", { plan })}</p>
                 </div>
               </div>
               <Dialog.Close asChild>

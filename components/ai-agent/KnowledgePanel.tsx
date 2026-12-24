@@ -351,7 +351,7 @@ export function KnowledgePanel({
             {filteredQa.length === 0 ? (
               qaSearch ? (
                 <div className="py-8 text-center text-xs text-[var(--t3)]">
-                  No matching Q&A entries found for &quot;{qaSearch}&quot;.
+                  {trf("No questions match “{query}”.", { query: qaSearch })}
                 </div>
               ) : (
                 <div className="py-8 text-center text-xs text-[var(--t3)] rounded-lg border border-dashed border-[var(--line)] bg-[var(--s2)]/30 p-6 my-2">
@@ -582,7 +582,7 @@ export function KnowledgePanel({
         onOpenChange={(open) => !open && setDeletingQaId(null)}
         title={tr("Delete Q&A Entry")}
         description={tr("Are you sure you want to delete this question and answer? The agent will no longer be able to use this knowledge.")}
-        confirmLabel="Delete entry"
+        confirmLabel={tr("Delete entry")}
         variant="destructive"
         onConfirm={handleDeleteQa}
       />

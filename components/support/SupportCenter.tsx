@@ -83,7 +83,7 @@ export function SupportCenter({ admin = false }: { admin?: boolean }) {
     try {
       const res = await fetch("/api/support/tickets", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) })
       const json = await res.json().catch(() => ({}))
-      if (!res.ok) return toast.error(json.error || "Could not open the ticket")
+      if (!res.ok) return toast.error(json.error || tr("Could not open the ticket"))
       toast.success(tr("Ticket opened. We'll reply here."))
       setCreating(false)
       setForm({ subject: "", category: "bug", body: "", paymentReference: "" })
@@ -101,7 +101,7 @@ export function SupportCenter({ admin = false }: { admin?: boolean }) {
     try {
       const res = await fetch(`/api/support/tickets/${thread.ticket.id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ body: reply }) })
       const json = await res.json().catch(() => ({}))
-      if (!res.ok) return toast.error(json.error || "Could not send")
+      if (!res.ok) return toast.error(json.error || tr("Could not send"))
       setReply("")
       await Promise.all([loadThread(thread.ticket.id), loadList()])
     } finally {
@@ -120,9 +120,9 @@ export function SupportCenter({ admin = false }: { admin?: boolean }) {
     <div className={admin ? "space-y-6 text-[var(--t1)]" : "max-w-6xl mx-auto px-4 md:px-6 py-8 space-y-6 text-[var(--t1)]"}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">{admin ? "Support inbox" : "Support"}</h1>
+          <h1 className="text-2xl font-bold">{admin ? tr("Support inbox") : tr("Support")}</h1>
           <p className="text-sm text-[var(--t3)] mt-1">
-            {admin ? "Customer tickets. Replies notify the customer in their dashboard." : "Report a bug, a payment problem or anything else. We reply right here."}
+            {admin ? tr("Customer tickets. Replies notify the customer in their dashboard.") : "Report a bug, a payment problem or anything else. We reply right here."}
           </p>
         </div>
         {!admin && (
@@ -177,7 +177,7 @@ export function SupportCenter({ admin = false }: { admin?: boolean }) {
               )}
               <textarea className={`${field} min-h-40`} placeholder={tr("What happened? What did you expect? Steps to reproduce help a lot.")} maxLength={5000} value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} required />
               <button disabled={busy} className="inline-flex items-center gap-2 bg-[var(--gold)] hover:bg-[var(--gold2)] text-black font-semibold text-sm px-4 py-2 rounded-lg disabled:opacity-50">
-                {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />} Send
+                {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />} {tr("Send")}
               </button>
             </form>
           ) : thread ? (
@@ -208,7 +208,7 @@ export function SupportCenter({ admin = false }: { admin?: boolean }) {
                   return (
                     <li key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
                       <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap break-words ${mine ? "bg-[#e5a93c]/15 border border-[#e5a93c]/25" : "bg-white/[0.05] border border-[var(--line)]"}`}>
-                        <p className="text-[12px] text-[var(--t3)] mb-1">{m.author_role === "admin" ? "Support" : admin ? "Customer" : "You"} · {when(m.created_at)}</p>
+                        <p className="text-[12px] text-[var(--t3)] mb-1">{m.author_role === "admin" ? tr("Support") : admin ? tr("Customer") : tr("You")} · {when(m.created_at)}</p>
                         {m.body}
                       </div>
                     </li>
@@ -225,7 +225,7 @@ export function SupportCenter({ admin = false }: { admin?: boolean }) {
               )}
             </div>
           ) : (
-            <p className="text-sm text-[var(--t3)]">{admin ? "Pick a ticket." : "Pick a ticket or open a new one."}</p>
+            <p className="text-sm text-[var(--t3)]">{admin ? tr("Pick a ticket.") : "Pick a ticket or open a new one."}</p>
           )}
         </section>
       </div>

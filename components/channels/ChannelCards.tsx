@@ -37,7 +37,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog"
-import { useTr } from "@/lib/i18n/useTr"
+import { fillSlots, useTr } from "@/lib/i18n/useTr"
 
 interface Connection {
   id: string
@@ -70,7 +70,7 @@ export function ChannelCards({
   onDisconnect,
   onRefresh,
 }: ChannelCardsProps) {
-  const { tr } = useTr()
+  const { tr, trf } = useTr()
   const router = useRouter()
 
   // Dynamic connection filtering
@@ -115,7 +115,7 @@ export function ChannelCards({
     try {
       const res = await fetch(`/api/user/connections?id=${id}`, { method: "DELETE" })
       if (res.ok) {
-        toast.success(`Disconnected ${name}`)
+        toast.success(fillSlots(tr("Disconnected {name}"), { name }))
         onRefresh?.()
       } else {
         const data = await res.json().catch(() => ({}))
@@ -179,13 +179,13 @@ export function ChannelCards({
       })
       const data = await res.json()
       if (res.ok) {
-        toast.success(`Connected Facebook page ${data.page?.name || facebookPageIdInput}!`)
+        toast.success(fillSlots(tr("Connected Facebook page {name}"), { name: data.page?.name || facebookPageIdInput }))
         setFacebookModalOpen(false)
         setFacebookPageIdInput("")
         setFacebookPageNameInput("")
         onRefresh?.()
       } else {
-        toast.error(data.error || "Failed to connect Facebook page")
+        toast.error(data.error || tr("Failed to connect Facebook page"))
       }
     } catch {
       toast.error(tr("Network error connecting Facebook page"))
@@ -345,7 +345,7 @@ export function ChannelCards({
                             )}
                           </div>
                           <span className="text-[12px] text-[var(--t3)] tabular-nums truncate">
-                            ID: {page.metadata?.facebook_id || page.page_id} · Associated with main account
+                            {trf("ID: {id} · Associated with main account", { id: page.metadata?.facebook_id || page.page_id })}
                           </span>
                         </div>
                       </div>
@@ -519,7 +519,7 @@ export function ChannelCards({
               <code dir="ltr" className="truncate max-w-[210px] text-[var(--t3)] select-all">
                 {scriptCode}
               </code>
-              <CopyButton value={scriptCode} label="embed script" />
+              <CopyButton value={scriptCode} label={tr("embed script")} />
             </div>
           </div>
 
@@ -652,7 +652,7 @@ export function ChannelCards({
                   disabled={facebookAddingById || !facebookPageIdInput.trim()}
                   className="h-[28px] text-xs font-medium w-full"
                 >
-                  {facebookAddingById ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Link Page to Main Account"}
+                  {facebookAddingById ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : tr("Link Page to Main Account")}
                 </Button>
               </div>
             </div>
@@ -664,10 +664,10 @@ export function ChannelCards({
             </div>
 
             <div className="rounded-lg border border-[var(--line)] bg-[var(--s2)] p-2.5 text-[12px] text-[var(--t3)] space-y-1">
-              <div>✓ Automatically loads all Pages managed by your Facebook user profile</div>
-              <div>✓ Enables instant Messenger and comment automation</div>
+              <div>✓ {tr("Automatically loads all Pages managed by your Facebook user profile")}</div>
+              <div>✓ {tr("Enables instant Messenger and comment automation")}</div>
               <div className="text-[12px] text-[var(--gold)] pt-0.5">
-                💡 <em>Make sure you are switched to the personal Facebook account that manages your Facebook Business Pages when authorizing.</em>
+                💡 <em>{tr("Make sure you are switched to the personal Facebook account that manages your Facebook Business Pages when authorizing.")}</em>
               </div>
             </div>
           </div>
@@ -773,18 +773,18 @@ export function ChannelCards({
               {tr("Install Chat Widget")}
             </DialogTitle>
             <DialogDescription className="text-xs text-[var(--t3)]">
-              Copy and paste the snippet right before the &lt;/body&gt; tag.
+              {trf("Copy and paste the snippet right before the {tag} tag.", { tag: <bdi dir="ltr">&lt;/body&gt;</bdi> })}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-3 py-2 text-xs text-[var(--t2)]">
             <div className="rounded-lg border border-[var(--line)] bg-[var(--s2)] p-2.5 font-mono text-[12px] text-[var(--t1)] flex items-center justify-between">
               <code dir="ltr">{scriptCode}</code>
-              <CopyButton value={scriptCode} label="code snippet" />
+              <CopyButton value={scriptCode} label={tr("code snippet")} />
             </div>
 
             <div className="space-y-1.5 text-[12px] text-[var(--t3)]">
-              <p>• <strong>{tr("Shopify:")}</strong> Online Store → Themes → Edit code → theme.liquid</p>
+              <p>• <strong>{tr("Shopify:")}</strong> <bdi dir="ltr">Online Store → Themes → Edit code → theme.liquid</bdi></p>
               <p>• <strong>{tr("Salla / Zid:")}</strong> {tr("App store custom script settings")}</p>
               <p>• <strong>{tr("WordPress:")}</strong> {tr("Install Header and Footer Scripts plugin")}</p>
             </div>

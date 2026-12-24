@@ -331,6 +331,16 @@ export default function FlowCanvas({
   }
 }
 
+const ARIA_AR = {
+  "node.a11yDescription.default": "دوس Enter أو المسافة عشان تختار خطوة.",
+  "node.a11yDescription.keyboardDisabled": "دوس Enter أو المسافة عشان تختار خطوة، وحرّكها بالأسهم.",
+  "edge.a11yDescription.default": "دوس Enter أو المسافة عشان تختار الخط اللي بين خطوتين.",
+  "controls.ariaLabel": "أدوات العرض",
+  "controls.zoomIn.ariaLabel": "تكبير",
+  "controls.zoomOut.ariaLabel": "تصغير",
+  "controls.fitView.ariaLabel": "إظهار الكل",
+}
+
 function GraphView({ graph, selected, rtl, onSelect, onChange, onReady, children }: { graph: FlowGraph; selected: string | null; rtl: boolean; onSelect: (id: string | null) => void; onChange: (graph: FlowGraph) => void; onReady: (instance: ReactFlowInstance) => void; children: ReactNode }) {
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>([])
   // React Flow keeps measured sizes on its own nodes, so the flow is merged into them instead of replacing them.
@@ -357,6 +367,7 @@ function GraphView({ graph, selected, rtl, onSelect, onChange, onReady, children
         fitView
         fitViewOptions={{ padding: 0.18, maxZoom: 1 }}
         minZoom={0.25}
+        ariaLabelConfig={rtl ? ARIA_AR : undefined}
         proOptions={{ hideAttribution: true }}
       >
         <Background gap={22} size={1.6} color="var(--line3)" />

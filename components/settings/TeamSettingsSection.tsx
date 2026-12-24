@@ -16,7 +16,7 @@ import {
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 import { BRAND } from "@/lib/brand"
-import { useTr } from "@/lib/i18n/useTr"
+import { fillSlots, useTr } from "@/lib/i18n/useTr"
 
 interface TeamMember {
   id: string
@@ -114,7 +114,7 @@ export function TeamSettingsSection() {
   const handleSendInvite = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!inviteEmail || !inviteEmail.includes("@")) {
-      setInviteError("Please enter a valid email address.")
+      setInviteError(tr("Please enter a valid email address."))
       return
     }
 
@@ -129,7 +129,7 @@ export function TeamSettingsSection() {
       })
       const data = await res.json()
       if (res.ok) {
-        toast.success(`Invite sent to ${inviteEmail}`)
+        toast.success(fillSlots(tr("Invite sent to {email}"), { email: inviteEmail }))
         const newInv: TeamMember = {
           id: String(Date.now()),
           name: inviteEmail,
@@ -147,7 +147,7 @@ export function TeamSettingsSection() {
         setInviteOpen(false)
         setInviteEmail("")
       } else {
-        toast.error(data.error || "Failed to send invitation")
+        toast.error(data.error || tr("Failed to send invitation"))
       }
     } catch {
       toast.error(tr("Network error sending invite"))
@@ -163,7 +163,7 @@ export function TeamSettingsSection() {
     try {
       await fetch(`/api/team?id=${id}`, { method: "DELETE" })
       setMembers((prev) => prev.filter((m) => m.id !== id))
-      toast.success(`Removed ${name} from workspace`)
+      toast.success(fillSlots(tr("Removed {name} from the workspace"), { name }))
     } catch {
       toast.error(tr("Failed to remove member"))
     } finally {
@@ -188,7 +188,7 @@ export function TeamSettingsSection() {
         toast.success(tr("White-label settings saved successfully!"))
       } else {
         const data = await res.json()
-        toast.info(data.error || "Settings saved")
+        toast.info(data.error || tr("Settings saved"))
       }
     } catch {
       toast.error(tr("Network error saving white-label settings"))
@@ -346,7 +346,7 @@ export function TeamSettingsSection() {
                             </Pill>
                             <button
                               type="button"
-                              onClick={() => toast.success(`Invite resent to ${m.email}`)}
+                              onClick={() => toast.success(fillSlots(tr("Invite resent to {email}"), { email: m.email }))}
                               className="text-[12px] text-[var(--t3)] hover:text-[var(--t1)] underline cursor-pointer"
                             >
                               {tr("Resend")}
@@ -450,7 +450,7 @@ export function TeamSettingsSection() {
                     onChange={(e) => {
                       if (e.target.files?.[0]) {
                         setLogoName(e.target.files[0].name)
-                        toast.success(`Logo updated to ${e.target.files[0].name}`)
+                        toast.success(fillSlots(tr("Logo updated to {file}"), { file: e.target.files[0].name }))
                       }
                     }}
                   />
@@ -584,7 +584,7 @@ export function TeamSettingsSection() {
                   disabled={savingWhiteLabel}
                   className="h-[30px] px-3.5 text-[12px] font-medium"
                 >
-                  {savingWhiteLabel ? "Saving..." : "Save white-label settings"}
+                  {savingWhiteLabel ? tr("Saving...") : tr("Save white-label settings")}
                 </Button>
               </div>
             </div>
@@ -710,9 +710,9 @@ export function TeamSettingsSection() {
                 }
                 className="w-full h-[32px] rounded-[6px] bg-[var(--s2)] border border-[var(--line2)] px-2.5 text-[12px] text-[var(--t1)] outline-none cursor-pointer"
               >
-                <option value="admin">Admin — Full workspace settings &amp; clients</option>
-                <option value="agent">Agent — Inbox, replies, and client workflows</option>
-                <option value="client-viewer">Client-viewer — View client reports only (Free)</option>
+                <option value="admin">{tr("Admin — Full workspace settings & clients")}</option>
+                <option value="agent">{tr("Agent — Inbox, replies, and client workflows")}</option>
+                <option value="client-viewer">{tr("Client-viewer — View client reports only (Free)")}</option>
               </select>
             </div>
 
@@ -751,7 +751,7 @@ export function TeamSettingsSection() {
                 disabled={inviting}
                 className="h-[30px] text-xs"
               >
-                {inviting ? "Sending..." : "Send invite"}
+                {inviting ? tr("Sending...") : tr("Send invite")}
               </Button>
             </DialogFooter>
           </form>
@@ -764,9 +764,9 @@ export function TeamSettingsSection() {
         onOpenChange={(open) => {
           if (!open) setMemberToRemove(null)
         }}
-        title={`Remove ${memberToRemove?.name || "member"}?`}
-        description={`Remove ${memberToRemove?.name || "this member"} from Mirage Digital? They lose access immediately.`}
-        confirmLabel="Remove member"
+        title={fillSlots(tr("Remove {name}?"), { name: memberToRemove?.name || tr("this member") })}
+        description={tr("They lose access to this workspace immediately.")}
+        confirmLabel={tr("Remove member")}
         cancelLabel="Keep member"
         variant="destructive"
         onConfirm={handleConfirmRemove}

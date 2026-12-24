@@ -1,5 +1,6 @@
 "use client"
 
+import { useTr } from "@/lib/i18n/useTr"
 import React from "react"
 import { cn } from "@/lib/utils"
 import { Loader2 } from "lucide-react"
@@ -23,6 +24,7 @@ export function StickyCTA({
   onClick,
   className,
 }: StickyCTAProps) {
+  const { trf } = useTr()
   return (
     <div
       className={cn(
@@ -48,7 +50,7 @@ export function StickyCTA({
         {loading ? (
           <Loader2 className="w-4 h-4 animate-spin text-black" />
         ) : (
-          <span>Continue with {methodName}</span>
+          <span>{trf("Continue with {method}", { method: methodName })}</span>
         )}
       </button>
     </div>

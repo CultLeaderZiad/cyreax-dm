@@ -142,7 +142,7 @@ export function AccountMenu({
             <div className="flex items-center justify-between px-1 mb-1.5 text-xs text-[var(--t2)] font-medium">
               <span>{tr("Theme")}</span>
               <span className="text-[12px] tabular-nums text-[var(--t3)] capitalize">
-                {mounted ? theme : "system"}
+                {!mounted || theme === "system" ? tr("System") : theme === "light" ? tr("Light") : theme === "gold" ? tr("Gold") : tr("Dark")}
               </span>
             </div>
             <div className="grid grid-cols-4 gap-1 p-0.5 rounded-[8px] bg-[var(--s2)] border border-[var(--line)]">

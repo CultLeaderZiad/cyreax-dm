@@ -42,7 +42,7 @@ export function AnnouncementsSettingsSection() {
     try {
       const res = await fetch("/api/admin/settings/banner", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(state) })
       if (res.ok) toast.success(tr("Saved. Visitors see the change within a minute."))
-      else toast.error((await res.json().catch(() => ({}))).error || "Could not save")
+      else toast.error((await res.json().catch(() => ({}))).error || tr("Could not save"))
     } finally {
       setSaving(false)
     }
@@ -79,7 +79,7 @@ export function AnnouncementsSettingsSection() {
         <div className="flex items-center justify-between gap-4">
           <div>
             <h3 className="text-[14px] font-medium">{tr("Latest updates on the home page")}</h3>
-            <p className="text-[12px] text-[var(--t3)]">The &quot;Latest Updates&quot; block under the features. Off by default.</p>
+            <p className="text-[12px] text-[var(--t3)]">{tr("The \"Latest Updates\" block under the features. Off by default.")}</p>
           </div>
           <Switch checked={state.showUpdates} onCheckedChange={(v) => setState({ ...state, showUpdates: v })} aria-label={tr("Show the latest updates block")} />
         </div>
@@ -90,7 +90,7 @@ export function AnnouncementsSettingsSection() {
       </section>
 
       <Button onClick={save} disabled={saving}>
-        {saving ? <Loader2 className="size-4 animate-spin" /> : "Save"}
+        {saving ? <Loader2 className="size-4 animate-spin" /> : tr("Save")}
       </Button>
     </div>
   )
