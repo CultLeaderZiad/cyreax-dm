@@ -1,5 +1,6 @@
 "use client"
 
+import { UserPhoto } from "@/components/nav/UserPhoto"
 import React, { useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -242,9 +243,11 @@ export function IconRail({
               aria-label={tr("User account options")}
               className="size-10 rounded-full bg-[var(--s3)] border border-[var(--line2)] hover:border-[var(--line3)] flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--gold2)]"
             >
-              <span className="text-[12px] font-semibold text-[var(--t1)] uppercase">
-                {username ? username.slice(0, 2) : "WO"}
-              </span>
+              <UserPhoto>
+                <span className="text-[12px] font-semibold text-[var(--t1)] uppercase">
+                  {username ? username.slice(0, 2) : "WO"}
+                </span>
+              </UserPhoto>
             </button>
           </AccountMenu>
         </div>

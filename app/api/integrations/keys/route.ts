@@ -16,6 +16,18 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({ keys: data || [] })
 }
 
+/** Revokes one of this workspace's keys; it stops working at once. */
+export async function DELETE(request: NextRequest) {
+  const session = await workspaceSession(request)
+  if ("response" in session && session.response) return session.response
+  const id = request.nextUrl.searchParams.get("id") || ""
+  if (!id) return NextResponse.json({ error: "Missing key id" }, { status: 400 })
+  const { data, error } = await session.supabase.from("workspace_api_keys").delete().eq("id", id).eq("user_id", session.userId).select("id")
+  if (error) return NextResponse.json({ error: "Could not revoke the key. Please try again." }, { status: 500 })
+  if (!data?.length) return NextResponse.json({ error: "Key not found" }, { status: 404 })
+  return NextResponse.json({ success: true })
+}
+
 export async function POST(request: NextRequest) {
   const session = await workspaceSession(request)
   if ("response" in session && session.response) return session.response

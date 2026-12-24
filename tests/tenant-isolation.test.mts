@@ -183,7 +183,7 @@ describe("team invites require a confirmed email", () => {
   beforeEach(() => {
     const db = seed()
     db.tables.agency_team_members = [
-      { id: "inv1", email: "b@test.local", status: "invited", permission_level: "admin", workspace_id: "wA", agency_account_id: A },
+      { id: "inv1", member_email: "b@test.local", status: "invited", permission_level: "admin", workspace_id: "wA", agency_account_id: A },
     ]
   })
   it("an unconfirmed account with the invited address cannot take the seat", async () => {
@@ -264,5 +264,47 @@ describe("agents: another account's settings and BYOK key are off limits", () =>
     assert.equal(res.status, 200)
     assert.equal(byokCalls.length, 1)
     assert.equal(byokCalls[0].p_account_id, A)
+  })
+})
+
+const team = await import("../app/api/team/route.ts")
+const keys = await import("../app/api/integrations/keys/route.ts")
+
+describe("team roles and API keys stay inside the workspace", () => {
+  beforeEach(() => {
+    const db = seed()
+    db.tables.workspace_members.push({ workspace_id: "wA", account_id: B, role: "member", created_at: "2026-02-01" })
+    db.tables.agency_team_members = [{ id: "inv1", member_email: "c@test.local", status: "invited", permission_level: "editor", workspace_id: "wA", agency_account_id: A }]
+    db.tables.workspace_api_keys = [{ id: "k1", user_id: 1001, name: "n8n" }]
+  })
+  const roleOf = (accountId: string) => fakeDb().tables.workspace_members.find((row: any) => row.workspace_id === "wA" && row.account_id === accountId)?.role
+
+  it("the owner can change a member's role, but not an owner's", async () => {
+    as(A)
+    assert.equal((await team.PATCH(req("/api/team", json({ id: `wA:${B}`, role: "admin" }, "PATCH")))).status, 200)
+    assert.equal(roleOf(B), "admin")
+    assert.equal((await team.PATCH(req("/api/team", json({ id: `wA:${A}`, role: "member" }, "PATCH")))).status, 404)
+    assert.equal(roleOf(A), "owner")
+  })
+
+  it("nobody can be made an owner, and a pending invite can change role", async () => {
+    as(A)
+    assert.equal((await team.PATCH(req("/api/team", json({ id: `wA:${B}`, role: "owner" }, "PATCH")))).status, 400)
+    assert.equal((await team.PATCH(req("/api/team", json({ id: "inv1", role: "client-viewer" }, "PATCH")))).status, 200)
+    assert.equal(fakeDb().tables.agency_team_members[0].permission_level, "viewer")
+  })
+
+  it("another workspace's owner cannot touch them", async () => {
+    as(B)
+    assert.equal((await team.PATCH(req("/api/team", json({ id: `wA:${B}`, role: "admin" }, "PATCH")))).status, 403)
+    assert.equal((await team.PATCH(req("/api/team", json({ id: "inv1", role: "admin" }, "PATCH")))).status, 404)
+    assert.equal((await keys.DELETE(req("/api/integrations/keys?id=k1", { method: "DELETE" }))).status, 404)
+    assert.equal(fakeDb().tables.workspace_api_keys.length, 1)
+  })
+
+  it("the owner can revoke a key", async () => {
+    as(A)
+    assert.equal((await keys.DELETE(req("/api/integrations/keys?id=k1", { method: "DELETE" }))).status, 200)
+    assert.equal(fakeDb().tables.workspace_api_keys.length, 0)
   })
 })

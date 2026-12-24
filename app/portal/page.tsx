@@ -6,9 +6,8 @@ import { useTr } from "@/lib/i18n/useTr"
 
 export default function PortalPage() {
   const { tr } = useTr()
-  const overview = useSWR("/api/agency/overview", fetcher)
-  const agency = useSWR("/api/agency", fetcher)
-  const brand = agency.data?.agency
+  const overview = useSWR("/api/agency/overview?view=portal", fetcher)
+  const brand = overview.data?.brand
   const color = brand?.primary_color || "#e5a93c"
   const clients = overview.data?.clients || []
   return (

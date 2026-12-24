@@ -11,13 +11,21 @@ export async function GET(request: NextRequest) {
   if (session.response) return session.response
   const supabase = await getSupabaseBypassClient()
   const memberships = await listMemberships(supabase, session.user.id)
-  const owned = (memberships || []).filter((membership) => membership.role === "owner" || membership.role === "admin")
+  // The portal shows a client the workspaces they were invited to view; everyone else sees what they run.
+  const portal = request.nextUrl.searchParams.get("view") === "portal"
+  const viewed = portal ? (memberships || []).filter((membership) => membership.role === "client-viewer") : []
+  const owned = viewed.length ? viewed : (memberships || []).filter((membership) => membership.role === "owner" || membership.role === "admin")
   const clients: Array<{ workspaceId: string; name: string; kpis: ReportKpis }> = []
   for (const membership of owned) {
     const profile = await supabase.from("users").select("id").eq("workspace_id", membership.workspaceId).maybeSingle()
     const userId = profile.data?.id
     const kpis = await kpisFor(supabase, userId)
     clients.push({ workspaceId: membership.workspaceId, name: membership.name, kpis })
+  }
+  if (portal) {
+    const ownerId = viewed[0]?.ownerAccountId || session.user.id
+    const agency = await supabase.from("agencies").select("name, app_name, logo_url, primary_color").eq("owner_account_id", ownerId).maybeSingle()
+    return NextResponse.json({ clients, brand: agency.data || null })
   }
   return NextResponse.json({ clients, totals: sumKpis(clients.map((client) => client.kpis)) })
 }

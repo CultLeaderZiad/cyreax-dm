@@ -38,13 +38,13 @@ export async function POST(request: NextRequest) {
   const supabase = await getSupabaseBypassClient()
   let inviteResult = await supabase
     .from("agency_team_members")
-    .select("id, email, status, permission_level, workspace_id, agency_account_id")
+    .select("id, member_email, status, permission_level, workspace_id, agency_account_id")
     .eq("id", body.id)
     .maybeSingle()
   if (inviteResult.error && /workspace_id/i.test(inviteResult.error.message || "")) {
     inviteResult = await supabase
       .from("agency_team_members")
-      .select("id, email, status, permission_level, agency_account_id")
+      .select("id, member_email, status, permission_level, agency_account_id")
       .eq("id", body.id)
       .maybeSingle()
   }
@@ -52,22 +52,9 @@ export async function POST(request: NextRequest) {
   const error = inviteResult.error
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  if (!invite || invite.status !== "invited" || invite.email?.toLowerCase() !== email) {
+  if (!invite || invite.status !== "invited" || invite.member_email?.toLowerCase() !== email) {
     return NextResponse.json({ error: "Invite not found" }, { status: 404 })
   }
-
-  const { data: updated, error: updateError } = await supabase
-    .from("agency_team_members")
-    .update({
-      status: "active",
-      member_account_id: result.user.id,
-    })
-    .eq("id", invite.id)
-    .eq("status", "invited")
-    .select()
-    .single()
-
-  if (updateError) return NextResponse.json({ error: updateError.message }, { status: 500 })
 
   let workspaceId = invite.workspace_id as string | null
   if (!workspaceId && invite.agency_account_id) {
@@ -79,18 +66,28 @@ export async function POST(request: NextRequest) {
       .limit(1)
     workspaceId = owned?.[0]?.id || null
   }
-  if (workspaceId && updated.member_account_id) {
-    try {
-      await addWorkspaceMember(
-        supabase,
-        workspaceId,
-        updated.member_account_id,
-        workspaceRoleFromLegacy(invite.permission_level),
-      )
-    } catch (memberError) {
-      console.warn("[team/accept] Could not add workspace member:", memberError)
-    }
+  // Join the workspace first: an invite must not be used up without giving access.
+  if (!workspaceId) return NextResponse.json({ error: "This workspace no longer exists" }, { status: 404 })
+  try {
+    await addWorkspaceMember(supabase, workspaceId, result.user.id, workspaceRoleFromLegacy(invite.permission_level))
+  } catch (memberError) {
+    console.error("[team/accept] Could not add workspace member:", memberError)
+    return NextResponse.json({ error: "Could not accept the invite. Please try again." }, { status: 500 })
   }
 
-  return NextResponse.json({ member: updated })
+  const { data: updated, error: updateError } = await supabase
+    .from("agency_team_members")
+    .update({
+      status: "active",
+      member_account_id: result.user.id,
+      joined_at: new Date().toISOString(),
+    })
+    .eq("id", invite.id)
+    .eq("status", "invited")
+    .select()
+    .single()
+
+  if (updateError) return NextResponse.json({ error: updateError.message }, { status: 500 })
+
+  return NextResponse.json({ member: updated, workspaceId })
 }

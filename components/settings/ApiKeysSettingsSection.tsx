@@ -1,10 +1,13 @@
 "use client"
 
 import React, { useState } from "react"
-import { Key, Plus, Trash2 } from "lucide-react"
+import { Plus } from "lucide-react"
 import { Button, HoldToConfirm } from "@/components/ui/button"
 import { CopyButton } from "@/components/ui/CopyButton"
+import useSWR from "swr"
 import { toast } from "sonner"
+import { fetcher } from "@/lib/fetcher"
+import { useLanguage } from "@/lib/i18n/LanguageContext"
 import {
   Dialog,
   DialogContent,
@@ -19,54 +22,56 @@ interface ApiKeyItem {
   id: string
   name: string
   prefix: string
-  createdAt: string
-  lastUsed: string
+  created_at: string
+  last_used_at: string | null
 }
 
 export function ApiKeysSettingsSection() {
   const { tr } = useTr()
-  const [keys, setKeys] = useState<ApiKeyItem[]>([
-    {
-      id: "1",
-      name: "Zapier & Make Automations",
-      prefix: "cyx_live_9a7f••••••••",
-      createdAt: "Sep 14, 2026",
-      lastUsed: "2h ago",
-    },
-    {
-      id: "2",
-      name: "Custom Agency ERP Sync",
-      prefix: "cyx_live_4e2b••••••••",
-      createdAt: "Aug 29, 2026",
-      lastUsed: "Yesterday",
-    },
-  ])
+  const { language } = useLanguage()
+  const { data, error: loadError, isLoading, mutate } = useSWR<{ keys: ApiKeyItem[] }>("/api/integrations/keys", fetcher)
+  const keys = data?.keys || []
+  const [creating, setCreating] = useState(false)
+  const day = (value: string | null) =>
+    value ? new Intl.DateTimeFormat(language === "ar" ? "ar-EG-u-nu-latn" : "en-US", { dateStyle: "medium" }).format(new Date(value)) : tr("Never")
 
   const [createOpen, setCreateOpen] = useState(false)
   const [newKeyName, setNewKeyName] = useState("")
   const [generatedKey, setGeneratedKey] = useState<string | null>(null)
 
-  const handleGenerateKey = (e: React.FormEvent) => {
+  const handleGenerateKey = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!newKeyName) return
-
-    const randomSuffix = Math.random().toString(36).substring(2, 14) + Math.random().toString(36).substring(2, 14)
-    const secret = `cyx_live_${randomSuffix}`
-    setGeneratedKey(secret)
-
-    const newKey: ApiKeyItem = {
-      id: String(Date.now()),
-      name: newKeyName,
-      prefix: `cyx_live_${randomSuffix.substring(0, 4)}••••••••`,
-      createdAt: "Just now",
-      lastUsed: "Never",
+    if (!newKeyName.trim()) return
+    setCreating(true)
+    try {
+      const res = await fetch("/api/integrations/keys", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: newKeyName.trim() }),
+      })
+      const body = await res.json().catch(() => ({}))
+      if (res.ok && body.token) {
+        setGeneratedKey(body.token)
+        mutate()
+      } else {
+        toast.error(body.message || body.error || tr("Could not create the key"))
+      }
+    } catch {
+      toast.error(tr("Network error. Please try again."))
+    } finally {
+      setCreating(false)
     }
-    setKeys((prev) => [newKey, ...prev])
   }
 
-  const handleRevokeKey = (id: string, name: string) => {
-    setKeys((prev) => prev.filter((k) => k.id !== id))
-    toast.success(fillSlots(tr("API key “{name}” revoked"), { name }))
+  const handleRevokeKey = async (id: string, name: string) => {
+    try {
+      const res = await fetch(`/api/integrations/keys?id=${encodeURIComponent(id)}`, { method: "DELETE" })
+      if (res.ok) toast.success(fillSlots(tr("API key “{name}” revoked"), { name }))
+      else toast.error((await res.json().catch(() => ({}))).error || tr("Could not revoke the key"))
+    } catch {
+      toast.error(tr("Network error. Please try again."))
+    }
+    mutate()
   }
 
   return (
@@ -76,7 +81,7 @@ export function ApiKeysSettingsSection() {
           {tr("API keys")}
         </h1>
         <p className="text-[12.5px] text-[var(--t2)]">
-          {tr("Manage REST API secret keys used for webhook signing, Zapier integrations, and custom CRM syncs.")}
+          {tr("Keys let other tools, such as n8n or your CRM, use the CYREAX API.")}
         </p>
       </div>
 
@@ -87,7 +92,7 @@ export function ApiKeysSettingsSection() {
               {tr("Secret keys")}
             </h3>
             <p className="text-[12px] text-[var(--t3)] leading-relaxed">
-              {tr("Keys provide full API access to all workspaces under your agency. Do not share publicly.")}
+              {tr("A key gives full API access to this workspace. Do not share it publicly.")}
             </p>
             <Button
               variant="primary"
@@ -105,7 +110,11 @@ export function ApiKeysSettingsSection() {
           </div>
 
           <div className="rounded-xl border border-[var(--line)] bg-[var(--s1)] overflow-hidden shadow-xs">
-            {keys.length === 0 ? (
+            {isLoading ? (
+              <div className="h-24 animate-pulse bg-[var(--s2)]/40" />
+            ) : loadError ? (
+              <div role="alert" className="py-8 text-center text-[12.5px] text-[var(--red)]">{tr("Could not load your keys. Refresh the page.")}</div>
+            ) : keys.length === 0 ? (
               <div className="py-8 text-center text-[12.5px] text-[var(--t3)]">
                 {tr("No active API keys found.")}
               </div>
@@ -131,15 +140,15 @@ export function ApiKeysSettingsSection() {
                           <bdi>{k.prefix}</bdi>
                         </td>
                         <td className="py-3 px-3 text-[var(--t3)]">
-                          {k.createdAt}
+                          {day(k.created_at)}
                         </td>
                         <td className="py-3 px-3 text-[var(--t3)]">
-                          {k.lastUsed}
+                          {day(k.last_used_at)}
                         </td>
                         <td className="py-3 px-4 text-end">
                           <HoldToConfirm
                             label={tr("Hold to revoke")}
-                            confirmingLabel="Revoking..."
+                            confirmingLabel={tr("Revoking...")}
                             onConfirm={() => handleRevokeKey(k.id, k.name)}
                             className="h-[26px] text-[12px] px-2.5"
                           />
@@ -217,9 +226,10 @@ export function ApiKeysSettingsSection() {
                   type="submit"
                   variant="primary"
                   size="sm"
+                  disabled={creating}
                   className="h-[30px] text-xs"
                 >
-                  {tr("Create key")}
+                  {creating ? tr("Saving...") : tr("Create key")}
                 </Button>
               </DialogFooter>
             </form>

@@ -1,10 +1,36 @@
 export const dynamic = "force-dynamic"
 import { type NextRequest, NextResponse } from "next/server"
-import { forbidBelow, getSessionInstagramUser, loadWorkspaceContext } from "@/lib/auth"
+import { forbidBelow, loadWorkspaceContext } from "@/lib/auth"
 import { getSupabaseBypassClient } from "@/lib/supabase-server"
 import { workspaceRoleFromLegacy, type WorkspaceRole } from "@/lib/workspace-access"
 import { assertWithinLimit, limitPayload, PlanLimitError, resolveAccountPlan } from "@/lib/billing/enforce"
 import { limitFor } from "@/lib/billing/plans"
+import { BRAND } from "@/lib/brand"
+import { sendEmail } from "@/lib/email-provider"
+import { generateEmailHtml } from "@/lib/email-templates"
+import { escapeHtml, takeRateSlots } from "@/lib/rate-limit"
+
+// agency_team_members only accepts these three levels.
+const LEVEL: Record<string, string> = { admin: "admin", member: "editor", "client-viewer": "viewer" }
+
+async function emailInvite(to: string, workspaceName: string): Promise<boolean> {
+  const name = escapeHtml(workspaceName)
+  const subject = `You are invited to join ${workspaceName.replace(/[\r\n]+/g, " ")} on ${BRAND.name}`
+  const sent = await sendEmail({
+    to,
+    subject,
+    html: generateEmailHtml({
+      template: "announcement",
+      subject: escapeHtml(subject),
+      heading: `Join ${name}`,
+      subheading: `You have been invited to work in ${name} on ${BRAND.name}.`,
+      bodyText: "Sign in or create an account with this email address, then accept the invitation at the top of the page.",
+      ctaText: "Open the invitation",
+      ctaUrl: `${BRAND.appUrl}/dashboard`,
+    }),
+  }).catch(() => null)
+  return Boolean(sent?.success)
+}
 
 export async function GET(request: NextRequest) {
   const session = await loadWorkspaceContext(request)
@@ -24,7 +50,7 @@ export async function GET(request: NextRequest) {
   const agencyId = session.workspace?.ownerAccountId || session.account.id
   const { data, error } = await supabase.from("agency_team_members").select("*").eq("agency_account_id", agencyId)
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  return NextResponse.json({ members: data, limit: seatLimit < 0 ? null : seatLimit })
+  return NextResponse.json({ members: (data || []).map((row: any) => ({ ...row, email: row.member_email, role: workspaceRoleFromLegacy(row.permission_level) })), limit: seatLimit < 0 ? null : seatLimit })
 }
 
 export async function POST(request: NextRequest) {
@@ -38,8 +64,10 @@ export async function POST(request: NextRequest) {
   const workspaceId = session.workspace?.id || null
 
   try {
-    const { email, permission_level } = await request.json()
-    if (!email || !email.includes("@")) {
+    const body = await request.json()
+    const permission_level = body.permission_level
+    const email = String(body.email || "").trim().toLowerCase()
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json({ error: "Invalid email" }, { status: 400 })
     }
     const role = workspaceRoleFromLegacy(permission_level)
@@ -55,14 +83,23 @@ export async function POST(request: NextRequest) {
       throw error
     }
 
+    if (!(await takeRateSlots(supabase, [{ key: `abuse:team-invite:account:${session.account.id}`, limit: 30, windowSeconds: 3600 }]))) {
+      return NextResponse.json({ error: "Too many invites. Please try again in an hour." }, { status: 429 })
+    }
+
     const { data: memberAcc } = await supabase.from("accounts").select("id").eq("email", email).maybeSingle()
+
+    if (memberAcc?.id && workspaceId) {
+      const already = await supabase.from("workspace_members").select("role").eq("workspace_id", workspaceId).eq("account_id", memberAcc.id).maybeSingle()
+      if (already.data) return NextResponse.json({ error: "This person is already on the team" }, { status: 409 })
+    }
 
     const row: Record<string, unknown> = {
       agency_account_id: agencyId,
       member_account_id: memberAcc?.id || null,
-      email,
+      member_email: email,
       status: "invited",
-      permission_level: role,
+      permission_level: LEVEL[role],
     }
     if (workspaceId) row.workspace_id = workspaceId
 
@@ -76,7 +113,8 @@ export async function POST(request: NextRequest) {
       throw inserted.error
     }
 
-    return NextResponse.json({ member: inserted.data })
+    const emailSent = await emailInvite(email, session.workspace?.name || BRAND.name)
+    return NextResponse.json({ member: { ...inserted.data, email, role }, emailSent })
   } catch (err: any) {
     console.error("Team invite error", err)
     return NextResponse.json({ error: err.message || "Failed to invite" }, { status: 500 })
@@ -84,59 +122,69 @@ export async function POST(request: NextRequest) {
 }
 
 /**
- * PUT /api/team — invited member accepts their invite.
- *
- * Authenticated via the CALLER's session; the route matches the pending invite by
- * the caller's account email (or an explicit invite id owned by the caller) and
- * flips it to 'active', linking member_account_id. Nobody's session picks up
- * agency data until this acceptance happens.
+ * PATCH /api/team  { id, role } changes a role; { id, resend: true } emails a
+ * pending invite again. `id` is `<workspace>:<account>` for a member, or the
+ * invite id. Accepting an invite is POST /api/team/accept.
  */
-export async function PUT(request: NextRequest) {
-  const session = await getSessionInstagramUser(request)
+export async function PATCH(request: NextRequest) {
+  const session = await loadWorkspaceContext(request)
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (session.denied) return NextResponse.json({ error: "Forbidden" }, { status: 403 })
+  const roleDenied = forbidBelow(session.account.workspace_role, "admin")
+  if (roleDenied) return roleDenied
 
-  try {
-    const { inviteId, action } = await request.json()
-    if (action !== "accept") {
-      return NextResponse.json({ error: "Unsupported action" }, { status: 400 })
-    }
-    if (!inviteId) {
-      return NextResponse.json({ error: "Missing inviteId" }, { status: 400 })
-    }
+  const body = await request.json().catch(() => ({}))
+  const id = String(body.id || "")
+  if (!id) return NextResponse.json({ error: "Missing member ID" }, { status: 400 })
+  const agencyId = session.workspace?.ownerAccountId || session.account.id
+  const supabase = await getSupabaseBypassClient()
 
-    const supabase = await getSupabaseBypassClient()
-
-    // Fetch the pending invite
-    const { data: invite, error: fetchError } = await supabase
+  if (body.resend) {
+    const { data: invite } = await supabase
       .from("agency_team_members")
-      .select("id, agency_account_id, email, member_account_id, status")
-      .eq("id", inviteId)
+      .select("member_email")
+      .eq("id", id)
+      .eq("agency_account_id", agencyId)
       .eq("status", "invited")
       .maybeSingle()
-
-    if (fetchError) throw fetchError
-    if (!invite) {
-      return NextResponse.json({ error: "Invite not found or already handled" }, { status: 404 })
+    if (!invite) return NextResponse.json({ error: "Invite not found" }, { status: 404 })
+    if (!(await takeRateSlots(supabase, [{ key: `abuse:team-invite:account:${session.account.id}`, limit: 30, windowSeconds: 3600 }]))) {
+      return NextResponse.json({ error: "Too many invites. Please try again in an hour." }, { status: 429 })
     }
-
-    // Only the invited person may accept — match by their authenticated email.
-    const callerEmail = session.account.email?.toLowerCase()
-    if (!callerEmail || callerEmail !== invite.email.toLowerCase()) {
-      return NextResponse.json({ error: "This invite was sent to a different email address" }, { status: 403 })
-    }
-
-    const { error: updateError } = await supabase
-      .from("agency_team_members")
-      .update({ status: "active", member_account_id: session.account.id })
-      .eq("id", invite.id)
-
-    if (updateError) throw updateError
-
-    return NextResponse.json({ success: true, agency_account_id: invite.agency_account_id })
-  } catch (err: any) {
-    console.error("Team accept error", err)
-    return NextResponse.json({ error: err.message || "Failed to accept invite" }, { status: 500 })
+    return NextResponse.json({ emailSent: await emailInvite(invite.member_email, session.workspace?.name || BRAND.name) })
   }
+
+  const role = workspaceRoleFromLegacy(body.role)
+  if (!body.role || role === "owner") return NextResponse.json({ error: "Choose a valid role" }, { status: 400 })
+
+  if (id.includes(":")) {
+    const [workspaceId, accountId] = id.split(":")
+    if (!session.workspace || workspaceId !== session.workspace.id || !accountId) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
+    }
+    const { data, error } = await supabase
+      .from("workspace_members")
+      .update({ role })
+      .eq("workspace_id", workspaceId)
+      .eq("account_id", accountId)
+      .neq("role", "owner")
+      .select("account_id")
+    if (error) return NextResponse.json({ error: "Could not change the role. Please try again." }, { status: 500 })
+    if (!data?.length) return NextResponse.json({ error: "Member not found" }, { status: 404 })
+    await supabase.from("agency_team_members").update({ permission_level: LEVEL[role] }).eq("agency_account_id", agencyId).eq("member_account_id", accountId)
+    return NextResponse.json({ success: true })
+  }
+
+  const { data, error } = await supabase
+    .from("agency_team_members")
+    .update({ permission_level: LEVEL[role] })
+    .eq("id", id)
+    .eq("agency_account_id", agencyId)
+    .eq("status", "invited")
+    .select("id")
+  if (error) return NextResponse.json({ error: "Could not change the role. Please try again." }, { status: 500 })
+  if (!data?.length) return NextResponse.json({ error: "Invite not found" }, { status: 404 })
+  return NextResponse.json({ success: true })
 }
 
 export async function DELETE(request: NextRequest) {
@@ -204,12 +252,14 @@ async function listWorkspaceMembers(supabase: any, workspaceId: string) {
   }
   const ids = (data || []).map((row: any) => row.account_id)
   const accounts = ids.length
-    ? await supabase.from("accounts").select("id, email").in("id", ids)
+    ? await supabase.from("accounts").select("id, email, full_name, profile_picture_url").in("id", ids)
     : { data: [] }
-  const emailById = new Map((accounts.data || []).map((row: any) => [row.id, row.email]))
+  const accountById = new Map<string, any>((accounts.data || []).map((row: any) => [row.id, row]))
   const active = (data || []).map((row: any) => ({
     id: `${row.workspace_id}:${row.account_id}`,
-    email: emailById.get(row.account_id) || "",
+    email: accountById.get(row.account_id)?.email || "",
+    name: accountById.get(row.account_id)?.full_name || null,
+    photo: accountById.get(row.account_id)?.profile_picture_url || null,
     permission_level: row.role as WorkspaceRole,
     role: row.role,
     status: "active",
@@ -217,33 +267,9 @@ async function listWorkspaceMembers(supabase: any, workspaceId: string) {
 
   const pending = await supabase
     .from("agency_team_members")
-    .select("id, email, permission_level, status")
+    .select("id, member_email, permission_level, status")
     .eq("workspace_id", workspaceId)
     .eq("status", "invited")
-  const invited = pending.error ? [] : pending.data || []
+  const invited = (pending.data || []).map((row: any) => ({ id: row.id, email: row.member_email, permission_level: row.permission_level, role: workspaceRoleFromLegacy(row.permission_level), status: "invited" }))
   return [...active, ...invited]
-}
-
-async function countSeats(supabase: any, workspaceId: string | null, agencyId: string): Promise<number> {
-  if (workspaceId) {
-    const { count, error } = await supabase
-      .from("workspace_members")
-      .select("*", { count: "exact", head: true })
-      .eq("workspace_id", workspaceId)
-      .neq("role", "owner")
-    if (!error && count !== null) {
-      const pending = await supabase
-        .from("agency_team_members")
-        .select("*", { count: "exact", head: true })
-        .eq("workspace_id", workspaceId)
-        .eq("status", "invited")
-      return count + (pending.count || 0)
-    }
-  }
-  const { count, error } = await supabase
-    .from("agency_team_members")
-    .select("*", { count: "exact", head: true })
-    .eq("agency_account_id", agencyId)
-  if (error) throw error
-  return count || 0
 }

@@ -43,16 +43,20 @@ export async function PUT(request: NextRequest) {
     const body = await request.json().catch(() => ({}))
     const supabase = await getSupabaseBypassClient()
 
+    const input = body?.settings || body || {}
+    const settings: Record<string, boolean> = {}
+    for (const key of ["email_alerts", "handoff_alerts", "lead_alerts", "low_balance_alerts", "weekly_digest"]) {
+      if (typeof input[key] === "boolean") settings[key] = input[key]
+    }
+
     const { error } = await supabase
       .from("accounts")
-      .update({
-        notification_settings: body.settings || body,
-      })
+      .update({ notification_settings: settings })
       .eq("id", account.id)
 
     if (error) throw error
 
-    return NextResponse.json({ success: true, settings: body.settings || body })
+    return NextResponse.json({ success: true, settings })
   } catch (error: any) {
     console.error("[notifications/settings] PUT error:", error?.message)
     return NextResponse.json({ error: "Failed to save notification settings" }, { status: 500 })

@@ -1,5 +1,6 @@
 "use client"
 
+import { UserPhoto } from "@/components/nav/UserPhoto"
 import React, { useState, useEffect, useRef } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -150,7 +151,7 @@ export function MobileDrawer({
   ]
 
   const SETTINGS_SUB_LINKS = [
-    { href: "/dashboard/settings/team", label: "Team & White-label", icon: Users },
+    { href: "/dashboard/settings/team", label: "Team & roles", icon: Users },
     { href: "/dashboard/settings/notifications", label: "Notifications", icon: Bell },
     { href: "/dashboard/settings/api-keys", label: "API Keys", icon: Key },
     { href: "/dashboard/settings/webhooks", label: "Webhooks", icon: Webhook },
@@ -398,7 +399,7 @@ export function MobileDrawer({
                 <div className="flex items-center justify-between gap-2.5 pt-1">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className="w-8 h-8 rounded-full bg-[var(--s3)] border border-[var(--line2)] flex items-center justify-center tabular-nums text-[12px] font-bold text-[var(--t1)] shrink-0">
-                      {userInitials}
+                      <UserPhoto>{userInitials}</UserPhoto>
                     </div>
                     <div className="min-w-0">
                       <p className="text-[13px] font-semibold text-[var(--t1)] leading-tight truncate">

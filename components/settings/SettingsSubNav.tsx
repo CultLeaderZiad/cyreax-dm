@@ -1,6 +1,6 @@
 "use client"
 
-import React from "react"
+import React, { useEffect, useRef } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
@@ -8,6 +8,7 @@ import { useInstagramSession } from "@/hooks/use-instagram-session"
 import { useTr } from "@/lib/i18n/useTr"
 
 interface SubNavItem {
+  adminOnly?: boolean
   id: string
   label: string
   href: string
@@ -47,7 +48,7 @@ const navGroups: SubNavGroup[] = [
     items: [
       { id: "api-keys", label: "API keys", href: "/dashboard/settings/api-keys" },
       { id: "webhooks", label: "Webhooks", href: "/dashboard/settings/webhooks" },
-      { id: "audit-log", label: "Audit log", href: "/dashboard/settings/audit-log" },
+      { id: "audit-log", label: "Audit log", href: "/dashboard/settings/audit-log", adminOnly: true },
     ],
   },
 ]
@@ -57,6 +58,12 @@ export function SettingsSubNav() {
   const pathname = usePathname()
   const { role } = useInstagramSession()
 
+  // On a phone the sections are one sideways row: keep the open one in view.
+  const row = useRef<HTMLElement>(null)
+  useEffect(() => {
+    row.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "center" })
+  }, [pathname])
+
   // Determine current active section
   const currentSection = pathname === "/dashboard/settings"
     ? "team"
@@ -64,16 +71,17 @@ export function SettingsSubNav() {
 
   return (
     <nav
+      ref={row}
       aria-label={tr("Settings")}
-      className="w-full md:w-[210px] shrink-0 border-b md:border-b-0 md:border-e border-[var(--line)] py-5 px-3 select-none space-y-5 overflow-y-auto"
+      className="flex w-full shrink-0 select-none gap-1.5 overflow-x-auto border-b border-[var(--line)] px-3 py-2.5 [scrollbar-width:none] md:block md:w-[210px] md:space-y-5 md:overflow-y-auto md:border-b-0 md:border-e md:py-5"
     >
       {navGroups.filter((group) => !group.adminOnly || role === "admin").map((group) => (
-        <div key={tr(group.title)} className="space-y-1">
-          <span className="block px-2.5 text-[12px] text-[var(--t3)] font-medium lowercase first-letter:uppercase">
+        <div key={tr(group.title)} className="contents md:block md:space-y-1">
+          <span className="hidden px-2.5 text-[12px] md:block text-[var(--t3)] font-medium lowercase first-letter:uppercase">
             {tr(group.title)}
           </span>
-          <div className="space-y-0.5 pt-0.5">
-            {group.items.map((item) => {
+          <div className="contents md:block md:space-y-0.5 md:pt-0.5">
+            {group.items.filter((item) => !item.adminOnly || role === "admin").map((item) => {
               const isActive =
                 currentSection === item.id ||
                 pathname === item.href ||
@@ -85,7 +93,7 @@ export function SettingsSubNav() {
                   href={item.href}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "h-[32px] px-2.5 rounded-[6px] flex items-center text-[12.5px] font-medium transition-colors cursor-pointer",
+                    "h-10 shrink-0 whitespace-nowrap px-3.5 rounded-full md:h-[32px] md:px-2.5 md:rounded-[6px] flex items-center text-[12.5px] font-medium transition-colors cursor-pointer",
                     isActive
                       ? "bg-[var(--s3)] text-[var(--t1)] font-semibold"
                       : "text-[var(--t2)] hover:text-[var(--t1)] hover:bg-[var(--s2)]"

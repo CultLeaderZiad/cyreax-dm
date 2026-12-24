@@ -25,11 +25,6 @@ export async function GET(request: NextRequest) {
 
   const userRole = account.role || "customer";
     
-  // Default avatars based on role
-  let defaultProfilePic = "/agency-avatar.png";
-  if (userRole === "admin") {
-    defaultProfilePic = "/admin-avatar.png";
-  }
 
     const graceMs = await loadGraceMs(await getSupabaseBypassClient());
     let hasValidPayment = false;
@@ -142,7 +137,7 @@ export async function GET(request: NextRequest) {
       // The Instagram user id (int64) — this is the key for ALL business tables.
       userId: igUser?.id?.toString() || null,
       username: (account as any).full_name || igUser?.username || account.email?.split("@")[0] || "User",
-      profilePic: (account as any).profile_picture_url || defaultProfilePic,
+      profilePic: (account as any).profile_picture_url || null,
       created_at: account.created_at,
       plan: effectivePlan,
       trial_ends_at: effectiveTrialEnds,

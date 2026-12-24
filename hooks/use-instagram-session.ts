@@ -125,6 +125,7 @@ async function fetchMe(): Promise<boolean> {
                     if (data.userId) localStorage.setItem("ig_user_id", data.userId)
                     localStorage.setItem("ig_username", data.username)
                     if (data.profilePic) localStorage.setItem("ig_profile_pic", data.profilePic)
+                    else localStorage.removeItem("ig_profile_pic")
                 } catch {
                     // localStorage unavailable - non-fatal
                 }
@@ -136,6 +137,9 @@ async function fetchMe(): Promise<boolean> {
     }
     return false
 }
+
+/** Re-reads the session after the person changes their name or photo. */
+export const refreshSession = fetchMe
 
 /**
  * Initialize the singleton exactly once per page session, regardless of how

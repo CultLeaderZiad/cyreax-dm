@@ -15,16 +15,10 @@ export async function PUT(request: NextRequest) {
     }
 
     const body = await request.json()
-    const { full_name, profile_picture_url } = body
-    
-    // We only update provided fields
-    const updates: any = {}
-    if (full_name !== undefined) updates.full_name = full_name
-    if (profile_picture_url !== undefined) updates.profile_picture_url = profile_picture_url
-
-    if (Object.keys(updates).length === 0) {
-      return NextResponse.json({ error: "No fields to update" }, { status: 400 })
-    }
+    // The photo has its own route (/api/user/avatar), which checks the file.
+    const full_name = typeof body?.full_name === "string" ? body.full_name.trim().slice(0, 80) : ""
+    if (!full_name) return NextResponse.json({ error: "Enter your name." }, { status: 400 })
+    const updates = { full_name }
 
     const adminSupabase = await getSupabaseBypassClient()
 
