@@ -144,6 +144,7 @@ export const arStatic: Record<string, string> = {
   "Custom domain must be a hostname": "اكتب الدومين كده: portal.example.com",
   "Too many invites. Please try again in an hour.": "بعت دعوات كتير. جرّب بعد ساعة.",
   "Could not change the role. Please try again.": "مقدرناش نغيّر الدور. جرّب تاني.",
+  "This person is already on the team": "الشخص ده موجود في الفريق أصلًا.",
   "User is already invited": "الشخص ده مدعو قبل كده.",
   "Could not accept the invite. Please try again.": "مقدرناش نقبل الدعوة. جرّب تاني.",
   "Confirm your email address before accepting an invite": "أكّد إيميلك الأول قبل ما تقبل الدعوة.",

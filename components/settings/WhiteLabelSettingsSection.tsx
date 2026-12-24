@@ -120,13 +120,13 @@ export function WhiteLabelSettingsSection() {
 
         <div className="space-y-1.5">
           <span className="block text-[12px] text-[var(--t3)]">{tr("Client portal preview")}</span>
-          <div data-keep-dark className="space-y-3 rounded-[12px] border border-white/10 bg-[#07080c] p-4 text-white">
+          <div data-keep-dark className="space-y-3 rounded-[12px] p-4" style={{ background: "#07080c", color: "#ffffff" }}>
             <div className="flex items-center gap-2.5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {logo && <img src={logo} alt="" className="h-7 w-auto max-w-[90px] object-contain" />}
               <span className="truncate text-[14px] font-semibold">{name || tr("Your agency")}</span>
             </div>
-            <div className="space-y-1 rounded-[10px] border border-white/10 p-3 text-[12px] text-neutral-300">
+            <div className="space-y-1 rounded-[10px] p-3 text-[12px]" style={{ background: "#15161c", color: "#d4d4d4" }}>
               <span className="block h-1.5 w-10 rounded-full" style={{ backgroundColor: color }} />
               <span className="block">{tr("Conversations")}: 0</span>
               <span className="block">{tr("Contacts")}: 0</span>

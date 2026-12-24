@@ -89,6 +89,11 @@ export async function POST(request: NextRequest) {
 
     const { data: memberAcc } = await supabase.from("accounts").select("id").eq("email", email).maybeSingle()
 
+    if (memberAcc?.id && workspaceId) {
+      const already = await supabase.from("workspace_members").select("role").eq("workspace_id", workspaceId).eq("account_id", memberAcc.id).maybeSingle()
+      if (already.data) return NextResponse.json({ error: "This person is already on the team" }, { status: 409 })
+    }
+
     const row: Record<string, unknown> = {
       agency_account_id: agencyId,
       member_account_id: memberAcc?.id || null,
