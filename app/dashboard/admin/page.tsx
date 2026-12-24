@@ -1,5 +1,7 @@
 "use client"
 
+import { fillSlots, useTr } from "@/lib/i18n/useTr"
+
 import { PLAN_CATALOG } from "@/lib/billing/plans"
 import { useEffect, useState, useCallback } from "react"
 import {
@@ -61,10 +63,10 @@ interface PaymentSubmission {
 }
 
 const PLAN_COLORS: Record<string, string> = {
-  trial: "text-blue-400 bg-blue-400/10 border-blue-400/20",
-  monthly: "text-green-400 bg-green-400/10 border-green-400/20",
-  one_time: "text-purple-400 bg-purple-400/10 border-purple-400/20",
-  expired: "text-red-400 bg-red-400/10 border-red-400/20",
+  trial: "text-blue-700 dark:text-blue-400 bg-blue-400/10 border-blue-400/20",
+  monthly: "text-green-700 dark:text-green-400 bg-green-400/10 border-green-400/20",
+  one_time: "text-purple-700 dark:text-purple-400 bg-purple-400/10 border-purple-400/20",
+  expired: "text-red-700 dark:text-red-400 bg-red-400/10 border-red-400/20",
 }
 
 const ROLE_COLORS: Record<string, string> = {
@@ -80,6 +82,10 @@ function trialDaysLeft(endsAt: string | null) {
 }
 
 export default function AdminPage() {
+  const { tr, trf, language } = useTr()
+  const locale = language === "ar" ? "ar-EG-u-nu-latn" : undefined
+  const planLabels: Record<string, string> = { trial: tr("Trial"), monthly: tr("Monthly"), one_time: tr("One-Time"), expired: tr("Expired") }
+  const roleLabels: Record<string, string> = { user: tr("User"), admin: tr("Admin") }
   const [stats, setStats] = useState<Stats | null>(null)
   const [users, setUsers] = useState<User[]>([])
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([])
@@ -92,7 +98,7 @@ export default function AdminPage() {
   const [totalPages, setTotalPages] = useState(1)
   const [loading, setLoading] = useState(true)
   const [updating, setUpdating] = useState(false)
-  const [activeTab, setActiveTab] = useState<"users" | "audit" | "payments" | "banner" | "matrix" | "smtp" | "subscribers">("users")
+  const [activeTab, setActiveTab] = useState<"users" | "audit" | "payments" | "banner" | "smtp" | "subscribers">("users")
   const [trialsThisWeek, setTrialsThisWeek] = useState<number | null>(null)
   
   // Edit state
@@ -140,14 +146,14 @@ export default function AdminPage() {
         body: JSON.stringify({ id: subscriberToDelete })
       })
       if (res.ok) {
-        toast.success("Subscriber removed")
+        toast.success(tr("Subscriber removed"))
         setSubscriberToDelete(null)
         fetchSubscribers()
       } else {
-        toast.error("Failed to delete subscriber")
+        toast.error(tr("Failed to delete subscriber"))
       }
     } catch (err) {
-      toast.error("Error deleting subscriber")
+      toast.error(tr("Error deleting subscriber"))
     } finally {
       setDeletingSubscriber(false)
     }
@@ -227,20 +233,29 @@ export default function AdminPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(smtpSettings)
       })
-      if (res.ok) toast.success("SMTP Settings saved!")
-      else toast.error("Failed to save SMTP Settings")
+      if (res.ok) toast.success(tr("SMTP Settings saved!"))
+      else toast.error(tr("Failed to save SMTP Settings"))
     } catch (err) {
-      toast.error("Error saving SMTP Settings")
+      toast.error(tr("Error saving SMTP Settings"))
     } finally {
       setSavingSmtp(false)
     }
   }
 
-  // Plan-Agent Matrix state
-  const [agents, setAgents] = useState<any[]>([])
-  const [planAgentsMap, setPlanAgentsMap] = useState<Record<string, boolean>>({})
-  const [matrixDirty, setMatrixDirty] = useState(false)
-  const [savingMatrix, setSavingMatrix] = useState(false)
+  const [testingSmtp, setTestingSmtp] = useState(false)
+  const sendTestEmail = async () => {
+    setTestingSmtp(true)
+    try {
+      const res = await fetch("/api/admin/settings/smtp", { method: "POST" })
+      const data = await res.json().catch(() => ({}))
+      if (res.ok) toast.success(fillSlots(tr("Test email sent to {email}"), { email: data.to }))
+      else toast.error(data.error || tr("Could not send the test email"))
+    } catch {
+      toast.error(tr("Could not send the test email"))
+    } finally {
+      setTestingSmtp(false)
+    }
+  }
 
   const fetchBanner = useCallback(async () => {
     try {
@@ -250,60 +265,14 @@ export default function AdminPage() {
     } catch (err) {}
   }, [])
 
-  const fetchMatrixData = useCallback(async () => {
-      try {
-          const agentsRes = await fetch("/api/admin/agents")
-          const agentsData = await agentsRes.json()
-          if (Array.isArray(agentsData)) setAgents(agentsData)
-
-          const mappingRes = await fetch("/api/admin/plan-agents")
-          const mappingData = await mappingRes.json()
-          
-          if (Array.isArray(mappingData)) {
-              const newMap: Record<string, boolean> = {}
-              mappingData.forEach((row: any) => {
-                  newMap[`${row.plan_id}-${row.agent_id}`] = row.is_enabled
-              })
-              setPlanAgentsMap(newMap)
-          }
-      } catch(err) {
-          console.error("Failed to fetch matrix data", err)
-      }
-  }, [])
-
-  const savePlanAgents = async () => {
-      setSavingMatrix(true)
-      try {
-          // Send each dirty mapping (or all for simplicity)
-          const promises = Object.entries(planAgentsMap).map(([key, is_enabled]) => {
-              const parts = key.split('-')
-              const plan_id = parts[0]
-              const agent_id = parts.slice(1).join('-')
-              return fetch("/api/admin/plan-agents", {
-                  method: "PUT",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ plan_id, agent_id, is_enabled })
-              })
-          })
-          await Promise.all(promises)
-          setMatrixDirty(false)
-          toast.success("Plan-Agent Matrix saved!")
-      } catch (err) {
-          toast.error("Failed to save Plan-Agent Matrix")
-      } finally {
-          setSavingMatrix(false)
-      }
-  }
-
   useEffect(() => {
     fetchStats()
     fetchAuditLogs()
     fetchTrialsThisWeek()
     fetchPendingPayments()
     fetchBanner()
-    fetchMatrixData()
     fetchSmtpSettings()
-  }, [fetchStats, fetchAuditLogs, fetchTrialsThisWeek, fetchPendingPayments, fetchBanner, fetchMatrixData, fetchSmtpSettings])
+  }, [fetchStats, fetchAuditLogs, fetchTrialsThisWeek, fetchPendingPayments, fetchBanner, fetchSmtpSettings])
 
   useEffect(() => {
     fetchUsers()
@@ -367,7 +336,12 @@ export default function AdminPage() {
       if (res.ok) {
         await Promise.all([fetchUsers(), fetchStats(), fetchAuditLogs()])
         setSelectedUser(null)
+        toast.success(tr("Changes saved"))
+      } else {
+        toast.error((await res.json().catch(() => ({}))).error || tr("Could not save the changes"))
       }
+    } catch {
+      toast.error(tr("Could not save the changes"))
     } finally {
       setUpdating(false)
     }
@@ -376,14 +350,15 @@ export default function AdminPage() {
   const saveBanner = async () => {
     setSavingBanner(true)
     try {
-      await fetch("/api/admin/settings/banner", {
+      const res = await fetch("/api/admin/settings/banner", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(bannerState)
       })
-      toast.success("Banner updated!")
+      if (!res.ok) throw new Error()
+      toast.success(tr("Banner updated!"))
     } catch (err) {
-      toast.error("Failed to save banner")
+      toast.error(tr("Failed to save banner"))
     } finally {
       setSavingBanner(false)
     }
@@ -392,7 +367,7 @@ export default function AdminPage() {
   const handlePayment = async (paymentId: string, action: 'approve' | 'reject') => {
     let rejection_reason = null
     if (action === 'reject') {
-      rejection_reason = prompt("Reason for rejecting (shown to the customer, required):")
+      rejection_reason = prompt(tr("Reason for rejecting (shown to the customer, required):"))
       if (rejection_reason === null || !rejection_reason.trim()) return // Cancelled or empty
     }
 
@@ -412,11 +387,11 @@ export default function AdminPage() {
         fetchStats()
       } else {
         setPendingPayments(pendingPayments) // rollback
-        toast.error("Failed to process payment")
+        toast.error(tr("Failed to process payment"))
       }
     } catch (err) {
       setPendingPayments(pendingPayments) // rollback
-      toast.error("Error processing payment")
+      toast.error(tr("Error processing payment"))
     }
   }
 
@@ -426,16 +401,16 @@ export default function AdminPage() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[var(--line)]">
         <div>
-          <h1 className="text-[26px] font-medium leading-tight tracking-[-0.02em] text-[var(--t1)]">Admin Console</h1>
-          <p className="text-xs sm:text-sm text-[var(--t2)] mt-0.5">Users, payments, plans, and platform health at a glance.</p>
+          <h1 className="text-[26px] font-medium leading-tight tracking-[-0.02em] text-[var(--t1)]">{tr("Admin Console")}</h1>
+          <p className="text-xs sm:text-sm text-[var(--t2)] mt-0.5">{tr("Users, payments, plans, and platform health at a glance.")}</p>
         </div>
         <div className="flex items-center gap-2.5 self-start sm:self-center">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#e5a93c]/10 border border-[#e5a93c]/25 text-[var(--gold)] text-[12px] font-bold ">
-            <Shield className="w-3 h-3" /> Admin Access
+            <Shield className="w-3 h-3" /> {tr("Admin Access")}
           </span>
           <button
             onClick={() => { fetchUsers(); fetchStats(); fetchAuditLogs(); fetchPendingPayments() }}
-            title="Refresh all"
+            title={tr("Refresh all")}
             className="p-2 rounded-lg bg-[var(--s2)] border border-[var(--line)] hover:bg-[var(--s3)] text-[var(--t2)] transition-colors"
           >
             <RefreshCw className="w-4 h-4" />
@@ -449,7 +424,7 @@ export default function AdminPage() {
           <Zap className="w-5 h-5 text-[var(--gold)]" />
           <div>
             <p className="text-[var(--t1)] tabular-nums text-sm">
-              <span className="font-bold text-[var(--gold)]">{trialsThisWeek}</span> people started a trial this week.
+              {trf("{count} people started a trial this week.", { count: <span className="font-bold text-[var(--gold)]">{trialsThisWeek}</span> })}
             </p>
           </div>
         </div>
@@ -458,17 +433,17 @@ export default function AdminPage() {
       {/* Pending Payments Alert */}
       {pendingPayments.length > 0 && (
         <div className="bg-blue-500/10 border border-blue-500/30 rounded-xl p-4 flex items-center gap-3 animate-in fade-in duration-500">
-          <CreditCard className="w-5 h-5 text-blue-400" />
+          <CreditCard className="w-5 h-5 text-blue-700 dark:text-blue-400" />
           <div className="flex-1">
             <p className="text-[var(--t1)] tabular-nums text-sm">
-              <span className="font-bold text-blue-400">{pendingPayments.length}</span> pending payment{pendingPayments.length !== 1 ? 's' : ''} require your review.
+              {trf("Payments waiting for your review: {count}", { count: <span className="font-bold text-blue-700 dark:text-blue-400">{pendingPayments.length}</span> })}
             </p>
           </div>
           <button 
             onClick={() => setActiveTab('payments' as any)}
-            className="text-xs tabular-nums font-bold bg-blue-500/20 text-blue-400 px-3 py-1 rounded hover:bg-blue-500/30 transition-colors"
+            className="text-xs tabular-nums font-bold bg-blue-500/20 text-blue-700 dark:text-blue-400 px-3 py-1 rounded hover:bg-blue-500/30 transition-colors"
           >
-            Review Now
+            {tr("Review Now")}
           </button>
         </div>
       )}
@@ -477,13 +452,13 @@ export default function AdminPage() {
       {stats && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { label: "Total Users", value: stats.totalUsers, icon: Users, color: "text-[var(--t1)]", accent: "#ffffff" },
-            { label: "Active Trials", value: stats.activeTrials, icon: Clock, color: "text-blue-400", accent: "#60a5fa" },
-            { label: "Monthly", value: stats.monthlyUsers, icon: DollarSign, color: "text-green-400", accent: "#34d399" },
-            { label: "One-Time", value: stats.oneTimeUsers, icon: Check, color: "text-purple-400", accent: "#c084fc" },
-            { label: "Expired", value: stats.expiredUsers, icon: X, color: "text-red-400", accent: "#f87171" },
-            { label: "Flagged", value: stats.flaggedUsers, icon: Flag, color: "text-orange-400", accent: "#fb923c" },
-            { label: "Automations Today", value: stats.automationsToday, icon: Activity, color: "text-[var(--gold)]", accent: "#e5a93c" },
+            { label: tr("Total Users"), value: stats.totalUsers, icon: Users, color: "text-[var(--t1)]", accent: "#ffffff" },
+            { label: tr("Active Trials"), value: stats.activeTrials, icon: Clock, color: "text-blue-700 dark:text-blue-400", accent: "#60a5fa" },
+            { label: tr("Monthly"), value: stats.monthlyUsers, icon: DollarSign, color: "text-green-700 dark:text-green-400", accent: "#34d399" },
+            { label: tr("One-Time"), value: stats.oneTimeUsers, icon: Check, color: "text-purple-700 dark:text-purple-400", accent: "#c084fc" },
+            { label: tr("Expired"), value: stats.expiredUsers, icon: X, color: "text-red-700 dark:text-red-400", accent: "#f87171" },
+            { label: tr("Flagged"), value: stats.flaggedUsers, icon: Flag, color: "text-orange-700 dark:text-orange-400", accent: "#fb923c" },
+            { label: tr("Automations Today"), value: stats.automationsToday, icon: Activity, color: "text-[var(--gold)]", accent: "#e5a93c" },
           ].map(({ label, value, icon: Icon, color, accent }) => (
             <div
               key={label}
@@ -502,7 +477,7 @@ export default function AdminPage() {
                 </div>
                 <div className="min-w-0">
                   <p className="text-2xl font-extrabold text-[var(--t1)] tracking-tight tabular-nums leading-none">{value}</p>
-                  <p className="tabular-nums text-[12px] text-[var(--t3)] mt-1.5 truncate">{label}</p>
+                  <p className="tabular-nums text-[12px] text-[var(--t3)] mt-1.5">{label}</p>
                 </div>
               </div>
               <div
@@ -516,7 +491,7 @@ export default function AdminPage() {
 
       {/* Tabs - segmented control */}
       <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-2xl bg-[var(--s2)] border border-white/[0.07]">
-        {(["users", "audit", "payments", "matrix", "banner", "smtp", "subscribers"] as const).map((tab) => (
+        {(["users", "audit", "payments", "banner", "smtp", "subscribers"] as const).map((tab) => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab as any)}
@@ -526,7 +501,7 @@ export default function AdminPage() {
                 : "text-[var(--t3)] hover:text-white border border-transparent hover:bg-[var(--s3)]"
             }`}
           >
-            {tab === "users" ? "Users" : tab === "audit" ? "Audit Log" : tab === "payments" ? "Payments" : tab === "matrix" ? "Plan Matrix" : tab === "banner" ? "Banner" : tab === "smtp" ? "SMTP Settings" : "Subscribers"}
+            {tab === "users" ? tr("Users") : tab === "audit" ? tr("Audit Log") : tab === "payments" ? tr("Payments") : tab === "banner" ? tr("Banner") : tab === "smtp" ? tr("SMTP Settings") : tr("Subscribers")}
             {tab === "payments" && pendingPayments.length > 0 && (
               <span className="absolute -top-0.5 -end-0.5 w-2 h-2 rounded-full bg-blue-500 ring-2 ring-[#03010A]" />
             )}
@@ -544,7 +519,7 @@ export default function AdminPage() {
                 <Search className="w-3.5 h-3.5 text-[var(--t3)]" />
                 <input
                   className="bg-transparent font-mono text-xs text-[var(--t1)] outline-none placeholder:text-[var(--t3)] w-32"
-                  placeholder="Search email..."
+                  placeholder={tr("Search email...")}
                   value={search}
                   onChange={e => { setSearch(e.target.value); setPage(1) }}
                 />
@@ -554,20 +529,20 @@ export default function AdminPage() {
                 value={filterPlan}
                 onChange={e => { setFilterPlan(e.target.value); setPage(1) }}
               >
-                <option value="">All Plans</option>
-                <option value="trial">Trial</option>
-                <option value="monthly">Monthly</option>
-                <option value="one_time">One-Time</option>
-                <option value="expired">Expired</option>
+                <option value="">{tr("All Plans")}</option>
+                <option value="trial">{tr("Trial")}</option>
+                <option value="monthly">{tr("Monthly")}</option>
+                <option value="one_time">{tr("One-Time")}</option>
+                <option value="expired">{tr("Expired")}</option>
               </select>
               <select
                 className="border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] tabular-nums text-xs text-[var(--t2)] outline-none"
                 value={filterFlagged}
                 onChange={e => { setFilterFlagged(e.target.value); setPage(1) }}
               >
-                <option value="">All Users</option>
-                <option value="true">Flagged Only</option>
-                <option value="false">Not Flagged</option>
+                <option value="">{tr("All Users")}</option>
+                <option value="true">{tr("Flagged Only")}</option>
+                <option value="false">{tr("Not Flagged")}</option>
               </select>
               <button
                 onClick={() => { fetchUsers(); fetchStats() }}
@@ -581,16 +556,16 @@ export default function AdminPage() {
               <table className="w-full tabular-nums text-xs">
                 <thead>
                   <tr className="border-b border-[var(--line)] bg-[var(--s2)]">
-                    {["Email", "Plan", "Role", "Trial Left", "Flagged", "Joined"].map(h => (
+                    {[tr("Email"), tr("Plan"), tr("Role"), tr("Trial Left"), tr("Flagged"), tr("Joined")].map(h => (
                       <th key={h} className="px-4 py-3 text-start text-[var(--t3)] text-[12px]">{h}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
                   {loading ? (
-                    <tr><td colSpan={6} className="px-4 py-8 text-center text-[var(--t3)]">Loading...</td></tr>
+                    <tr><td colSpan={6} className="px-4 py-8 text-center text-[var(--t3)]">{tr("Loading...")}</td></tr>
                   ) : users.length === 0 ? (
-                    <tr><td colSpan={6} className="px-4 py-8 text-center text-[var(--t3)]">No users found</td></tr>
+                    <tr><td colSpan={6} className="px-4 py-8 text-center text-[var(--t3)]">{tr("No users found")}</td></tr>
                   ) : users.map(user => {
                     const daysLeft = trialDaysLeft(user.trial_ends_at)
                     return (
@@ -604,28 +579,28 @@ export default function AdminPage() {
                         <td className="px-4 py-3 text-[var(--t1)]">{user.email}</td>
                         <td className="px-4 py-3">
                           <span className={`px-2 py-0.5 rounded-full text-[12px] border ${PLAN_COLORS[user.plan] || "text-[var(--t2)]"}`}>
-                            {user.plan}
+                            {planLabels[user.plan] || user.plan}
                           </span>
                         </td>
                         <td className="px-4 py-3">
                           <span className={`px-2 py-0.5 rounded-full text-[12px] border ${ROLE_COLORS[user.role] || "text-[var(--t2)]"}`}>
-                            {user.role}
+                            {roleLabels[user.role] || user.role}
                           </span>
                         </td>
                         <td className="px-4 py-3 text-[var(--t2)]">
                           {user.plan === "trial" && daysLeft !== null
-                            ? <span className={daysLeft <= 0 ? "text-red-400" : daysLeft <= 2 ? "text-orange-400" : "text-blue-400"}>
-                                {daysLeft <= 0 ? "Expired" : `${daysLeft}d`}
+                            ? <span className={daysLeft <= 0 ? "text-red-700 dark:text-red-400" : daysLeft <= 2 ? "text-orange-700 dark:text-orange-400" : "text-blue-700 dark:text-blue-400"}>
+                                {daysLeft <= 0 ? tr("Expired") : fillSlots(tr("{count}d"), { count: daysLeft })}
                               </span>
                             : "—"}
                         </td>
                         <td className="px-4 py-3">
                           {user.is_flagged
-                            ? <span className="text-orange-400 flex items-center gap-1"><Flag className="w-3 h-3" /> Yes</span>
+                            ? <span className="text-orange-700 dark:text-orange-400 flex items-center gap-1"><Flag className="w-3 h-3" /> {tr("Yes")}</span>
                             : <span className="text-[var(--t3)]">—</span>}
                         </td>
                         <td className="px-4 py-3 text-[var(--t3)]">
-                          {new Date(user.created_at).toLocaleDateString()}
+                          {new Date(user.created_at).toLocaleDateString(locale)}
                         </td>
                       </tr>
                     )
@@ -637,7 +612,7 @@ export default function AdminPage() {
             {/* Pagination */}
             {totalPages > 1 && (
               <div className="flex items-center justify-between mt-4">
-                <span className="tabular-nums text-xs text-[var(--t3)]">Page {page} of {totalPages}</span>
+                <span className="tabular-nums text-xs text-[var(--t3)]">{trf("Page {page} of {total}", { page, total: totalPages })}</span>
                 <div className="flex gap-2">
                   <button
                     disabled={page <= 1}
@@ -669,60 +644,60 @@ export default function AdminPage() {
               </div>
 
               <div className="grid grid-cols-2 gap-2 mt-4">
-                <a href={`mailto:${selectedUser.email}`} className="flex items-center justify-center gap-2 bg-blue-500/10 text-blue-400 py-2 rounded-lg font-mono text-xs hover:bg-blue-500/20 transition-colors">
-                  Email
+                <a href={`mailto:${selectedUser.email}`} className="flex items-center justify-center gap-2 bg-blue-500/10 text-blue-700 dark:text-blue-400 py-2 rounded-lg font-mono text-xs hover:bg-blue-500/20 transition-colors">
+                  {tr("Email")}
                 </a>
-                <button onClick={() => window.open(`/dashboard?view_as=${selectedUser.id}`, '_blank')} className="flex items-center justify-center gap-2 bg-purple-500/10 text-purple-400 py-2 rounded-lg font-mono text-xs hover:bg-purple-500/20 transition-colors">
-                  View As
+                <button onClick={() => window.open(`/dashboard?view_as=${selectedUser.id}`, '_blank')} className="flex items-center justify-center gap-2 bg-purple-500/10 text-purple-700 dark:text-purple-400 py-2 rounded-lg font-mono text-xs hover:bg-purple-500/20 transition-colors">
+                  {tr("View As")}
                 </button>
               </div>
 
               <div className="space-y-1 text-[12px] font-mono text-[var(--t3)]">
                 <p>ID: {selectedUser.id}</p>
-                <p>IP: {selectedUser.signup_ip || "unknown"}</p>
-                <p>Joined: {new Date(selectedUser.created_at).toLocaleDateString()}</p>
+                <p>IP: <bdi>{selectedUser.signup_ip || tr("unknown")}</bdi></p>
+                <p>{trf("Joined: {date}", { date: new Date(selectedUser.created_at).toLocaleDateString(locale) })}</p>
               </div>
 
               {/* IP / Fraud Risk Info */}
               <div className="p-3 border border-[var(--line)] rounded-lg bg-[var(--s2)] space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="tabular-nums text-[12px] text-[var(--t3)]">IP Risk</span>
+                  <span className="tabular-nums text-[12px] text-[var(--t3)]">{tr("IP Risk")}</span>
                   <span className={`tabular-nums text-xs font-bold ${
-                    (selectedUser.ip_risk_score ?? 0) > 85 ? 'text-red-400' :
-                    (selectedUser.ip_risk_score ?? 0) > 50 ? 'text-orange-400' : 'text-green-400'
+                    (selectedUser.ip_risk_score ?? 0) > 85 ? 'text-red-700 dark:text-red-400' :
+                    (selectedUser.ip_risk_score ?? 0) > 50 ? 'text-orange-700 dark:text-orange-400' : 'text-green-700 dark:text-green-400'
                   }`}>
-                    {selectedUser.ip_risk_score !== null ? selectedUser.ip_risk_score : "N/A"}
+                    {selectedUser.ip_risk_score !== null ? selectedUser.ip_risk_score : "—"}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="tabular-nums text-[12px] text-[var(--t3)]">VPN/Proxy</span>
-                  <span className={`tabular-nums text-xs font-bold ${selectedUser.vpn_suspected ? 'text-red-400' : 'text-[var(--t2)]'}`}>
-                    {selectedUser.vpn_suspected ? "Yes" : "No"}
+                  <span className="tabular-nums text-[12px] text-[var(--t3)]">{tr("VPN/Proxy")}</span>
+                  <span className={`tabular-nums text-xs font-bold ${selectedUser.vpn_suspected ? 'text-red-700 dark:text-red-400' : 'text-[var(--t2)]'}`}>
+                    {selectedUser.vpn_suspected ? tr("Yes") : tr("No")}
                   </span>
                 </div>
               </div>
 
               <div className="space-y-3">
                 <div>
-                  <label className="tabular-nums text-[12px] text-[var(--t3)]">Plan</label>
+                  <label className="tabular-nums text-[12px] text-[var(--t3)]">{tr("Plan")}</label>
                   <select
                     className="mt-1 w-full border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] tabular-nums text-xs text-[var(--t1)] outline-none"
                     value={editPlan}
                     onChange={e => setEditPlan(e.target.value)}
                   >
-                    <option value="trial">Free trial (Pro features)</option>
+                    <option value="trial">{tr("Free trial (Pro features)")}</option>
                     {PLAN_CATALOG.filter((plan) => !plan.hidden).map((plan) => (
                       <option key={plan.id} value={plan.id}>{plan.name}</option>
                     ))}
-                    <option value="monthly" disabled={editPlan !== "monthly"}>Monthly (legacy)</option>
-                    <option value="one_time" disabled={editPlan !== "one_time"}>One-Time (legacy)</option>
-                    <option value="expired">Expired (blocked)</option>
+                    <option value="monthly" disabled={editPlan !== "monthly"}>{tr("Monthly (legacy)")}</option>
+                    <option value="one_time" disabled={editPlan !== "one_time"}>{tr("One-Time (legacy)")}</option>
+                    <option value="expired">{tr("Expired (blocked)")}</option>
                   </select>
                 </div>
 
                 {PLAN_CATALOG.some((plan) => !plan.hidden && plan.id === editPlan) && selectedUser && editPlan !== selectedUser.plan && (
                   <div>
-                    <label className="font-mono text-[12px] text-[var(--t3)] block mb-1">Paid period to grant (days)</label>
+                    <label className="text-[12px] text-[var(--t3)] block mb-1">{tr("Paid period to grant (days)")}</label>
                     <input
                       type="number"
                       min={1}
@@ -731,16 +706,16 @@ export default function AdminPage() {
                       onChange={(e) => setEditGrantDays(Math.max(1, Math.min(3650, Math.trunc(Number(e.target.value)) || 30)))}
                       className="w-28 border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] tabular-nums text-xs text-[var(--t1)] outline-none"
                     />
-                    <p className="text-[12px] text-[var(--t3)] mt-1">The plan is active for this long, then the account is paused unless the customer pays.</p>
+                    <p className="text-[12px] text-[var(--t3)] mt-1">{tr("The plan is active for this long, then the account is paused unless the customer pays.")}</p>
                   </div>
                 )}
 
                 {editPlan === "trial" && (
                   <div>
-                    <label className="tabular-nums text-[12px] text-[var(--t3)] block mb-1">Trial Access</label>
+                    <label className="tabular-nums text-[12px] text-[var(--t3)] block mb-1">{tr("Trial Access")}</label>
                     <div className="flex items-center gap-3">
                       <span className="tabular-nums text-xs text-[var(--t1)]">
-                        {editTrialEndsAt ? new Date(editTrialEndsAt).toLocaleString() : "No trial date"}
+                        {editTrialEndsAt ? new Date(editTrialEndsAt).toLocaleString(locale) : tr("No trial date")}
                       </span>
                       {[7, 14, 30].map((days) => (
                         <button
@@ -751,9 +726,9 @@ export default function AdminPage() {
                             future.setDate(future.getDate() + days)
                             setEditTrialEndsAt(future.toISOString())
                           }}
-                          className="px-2 py-1 bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 rounded text-xs tabular-nums"
+                          className="px-2 py-1 bg-blue-500/20 text-blue-700 dark:text-blue-400 hover:bg-blue-500/30 rounded text-xs tabular-nums"
                         >
-                          {days} days from now
+                          {trf("{days} days from now", { days })}
                         </button>
                       ))}
                     </div>
@@ -761,33 +736,33 @@ export default function AdminPage() {
                 )}
 
                 <div>
-                  <label className="tabular-nums text-[12px] text-[var(--t3)]">Role</label>
+                  <label className="tabular-nums text-[12px] text-[var(--t3)]">{tr("Role")}</label>
                   <select
                     className="mt-1 w-full border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] tabular-nums text-xs text-[var(--t1)] outline-none"
                     value={editRole}
                     onChange={e => setEditRole(e.target.value)}
                   >
-                    <option value="user">User</option>
-                    <option value="admin">Admin</option>
+                    <option value="user">{tr("User")}</option>
+                    <option value="admin">{tr("Admin")}</option>
                   </select>
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <label className="tabular-nums text-[12px] text-[var(--t3)]">Flagged</label>
+                  <label className="tabular-nums text-[12px] text-[var(--t3)]">{tr("Flagged")}</label>
                   <button
                     onClick={() => setEditFlagged(f => !f)}
                     className={`relative w-10 h-5 rounded-full transition-colors ${editFlagged ? "bg-orange-500" : "bg-white/10"}`}
                   >
-                    <span className={`absolute top-0.5 start-0.5 w-4 h-4 rounded-full bg-white transition-transform ${editFlagged ? "translate-x-5" : ""}`} />
+                    <span className={`absolute top-0.5 start-0.5 w-4 h-4 rounded-full bg-white transition-transform ${editFlagged ? "translate-x-5 rtl:-translate-x-5" : ""}`} />
                   </button>
                 </div>
 
                 {editFlagged && (
                   <div>
-                    <label className="font-mono text-[12px] text-[var(--t3)]">Reason</label>
+                    <label className="text-[12px] text-[var(--t3)]">{tr("Reason")}</label>
                     <input
                       className="mt-1 w-full border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-xs text-[var(--t1)] outline-none placeholder:text-[var(--t3)]"
-                      placeholder="Flag reason..."
+                      placeholder={tr("Flag reason...")}
                       value={editFlaggedReason}
                       onChange={e => setEditFlaggedReason(e.target.value)}
                     />
@@ -795,21 +770,21 @@ export default function AdminPage() {
                 )}
 
                 <div className="flex items-center gap-3 mt-4">
-                  <label className="tabular-nums text-[12px] text-red-500 font-bold">Ban User</label>
+                  <label className="tabular-nums text-[12px] text-red-500 font-bold">{tr("Ban User")}</label>
                   <button
                     onClick={() => setEditBanned(b => !b)}
                     className={`relative w-10 h-5 rounded-full transition-colors ${editBanned ? "bg-red-500" : "bg-white/10"}`}
                   >
-                    <span className={`absolute top-0.5 start-0.5 w-4 h-4 rounded-full bg-white transition-transform ${editBanned ? "translate-x-5" : ""}`} />
+                    <span className={`absolute top-0.5 start-0.5 w-4 h-4 rounded-full bg-white transition-transform ${editBanned ? "translate-x-5 rtl:-translate-x-5" : ""}`} />
                   </button>
                 </div>
 
                 {editBanned && (
                   <div>
-                    <label className="font-mono text-[12px] text-[var(--t3)]">Ban Reason</label>
+                    <label className="text-[12px] text-[var(--t3)]">{tr("Ban Reason")}</label>
                     <input
                       className="mt-1 w-full border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-xs text-[var(--t1)] outline-none placeholder:text-[var(--t3)]"
-                      placeholder="Ban reason..."
+                      placeholder={tr("Ban reason...")}
                       value={editBannedReason}
                       onChange={e => setEditBannedReason(e.target.value)}
                     />
@@ -822,7 +797,7 @@ export default function AdminPage() {
                 disabled={updating}
                 className="w-full bg-[var(--gold)] text-black tabular-nums text-xs font-bold py-2.5 rounded-lg hover:bg-[var(--gold2)] transition-all disabled:opacity-50"
               >
-                {updating ? "Saving..." : "Save Changes"}
+                {updating ? tr("Saving...") : tr("Save Changes")}
               </button>
             </div>
           )}
@@ -834,17 +809,17 @@ export default function AdminPage() {
           <table className="w-full tabular-nums text-xs">
             <thead>
               <tr className="border-b border-[var(--line)] bg-[var(--s2)]">
-                {["Time", "Admin", "Action", "Target", "Details"].map(h => (
+                {[tr("Time"), tr("Admin"), tr("Action"), tr("Target"), tr("Details")].map(h => (
                   <th key={h} className="px-4 py-3 text-start text-[var(--t3)] text-[12px]">{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {auditLogs.length === 0 ? (
-                <tr><td colSpan={5} className="px-4 py-8 text-center text-[var(--t3)]">No audit logs yet</td></tr>
+                <tr><td colSpan={5} className="px-4 py-8 text-center text-[var(--t3)]">{tr("No audit logs yet")}</td></tr>
               ) : auditLogs.map(log => (
                 <tr key={log.id} className="border-b border-white/[0.04]">
-                  <td className="px-4 py-3 text-[var(--t3)]">{new Date(log.created_at).toLocaleString()}</td>
+                  <td className="px-4 py-3 text-[var(--t3)]">{new Date(log.created_at).toLocaleString(locale)}</td>
                   <td className="px-4 py-3 text-[var(--gold)]">{log.admin?.email || "—"}</td>
                   <td className="px-4 py-3 text-[var(--t1)]">{log.action}</td>
                   <td className="px-4 py-3 text-[var(--t2)]">{log.target?.email || "—"}</td>
@@ -863,21 +838,21 @@ export default function AdminPage() {
           <table className="w-full tabular-nums text-xs">
             <thead>
               <tr className="border-b border-[var(--line)] bg-[var(--s2)]">
-                {["Time", "Email", "Transaction Ref", "Amount", "Ordered Plan", "Note (Client Name)", "Actions"].map(h => (
+                {[tr("Time"), tr("Email"), tr("Transaction Ref"), tr("Amount"), tr("Ordered Plan"), tr("Note (Client Name)"), tr("Actions")].map(h => (
                   <th key={h} className="px-4 py-3 text-start text-[var(--t3)] text-[12px]">{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {pendingPayments.length === 0 ? (
-                <tr><td colSpan={7} className="px-4 py-8 text-center text-[var(--t3)]">No pending payments.</td></tr>
+                <tr><td colSpan={7} className="px-4 py-8 text-center text-[var(--t3)]">{tr("No pending payments.")}</td></tr>
               ) : pendingPayments.map(payment => (
                 <tr key={payment.id} className="border-b border-white/[0.04]">
-                  <td className="px-4 py-3 text-[var(--t3)]">{new Date(payment.created_at).toLocaleString()}</td>
+                  <td className="px-4 py-3 text-[var(--t3)]">{new Date(payment.created_at).toLocaleString(locale)}</td>
                   <td className="px-4 py-3 text-[var(--t1)] font-bold">{payment.accounts?.email || `ID: ${payment.user_id}`}</td>
                   <td className="px-4 py-3 text-[var(--gold)]">{payment.transaction_reference}</td>
-                  <td className="px-4 py-3 text-green-400">${payment.amount}</td>
-                  <td className="px-4 py-3 text-blue-400 capitalize">{payment.plan_id || payment.users?.plan || "monthly"}</td>
+                  <td className="px-4 py-3 text-green-700 dark:text-green-400">${payment.amount}</td>
+                  <td className="px-4 py-3 text-blue-700 dark:text-blue-400 capitalize">{payment.plan_id || planLabels[payment.users?.plan] || planLabels.monthly}</td>
                   <td className="px-4 py-3 text-[var(--t2)] max-w-[200px] truncate" title={payment.note || ""}>
                     {payment.note || "—"}
                   </td>
@@ -885,15 +860,15 @@ export default function AdminPage() {
                     <div className="flex gap-2">
                       <button 
                         onClick={() => handlePayment(payment.id, 'approve')}
-                        className="p-1 rounded bg-green-500/10 text-green-400 hover:bg-green-500/20 transition-colors"
-                        title="Approve"
+                        className="p-1 rounded bg-green-500/10 text-green-700 dark:text-green-400 hover:bg-green-500/20 transition-colors"
+                        title={tr("Approve")}
                       >
                         <Check className="w-4 h-4" />
                       </button>
                       <button 
                         onClick={() => handlePayment(payment.id, 'reject')}
-                        className="p-1 rounded bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-colors"
-                        title="Reject"
+                        className="p-1 rounded bg-red-500/10 text-red-700 dark:text-red-400 hover:bg-red-500/20 transition-colors"
+                        title={tr("Reject")}
                       >
                         <XCircle className="w-4 h-4" />
                       </button>
@@ -909,33 +884,33 @@ export default function AdminPage() {
       {activeTab === "banner" && (
         <div className="border border-[var(--line)] rounded-xl overflow-hidden p-6 bg-[var(--s2)] space-y-6 max-w-2xl">
           <div className="space-y-2">
-            <h2 className="text-xl font-bold text-[var(--t1)] tabular-nums">Global Announcement Banner</h2>
-            <p className="text-[var(--t2)] tabular-nums text-xs">Update the banner shown at the top of every page across the app.</p>
+            <h2 className="text-xl font-bold text-[var(--t1)] tabular-nums">{tr("Global Announcement Banner")}</h2>
+            <p className="text-[var(--t2)] tabular-nums text-xs">{tr("Update the banner shown at the top of every page across the app.")}</p>
           </div>
 
           <div className="space-y-4">
             <div className="flex items-center gap-3">
-              <label className="tabular-nums text-xs text-[var(--t3)] w-24">Active</label>
+              <label className="tabular-nums text-xs text-[var(--t3)] w-24">{tr("Active")}</label>
               <button
                 onClick={() => setBannerState(s => ({ ...s, isActive: !s.isActive }))}
                 className={`relative w-12 h-6 rounded-full transition-colors ${bannerState.isActive ? "bg-green-500" : "bg-white/10"}`}
               >
-                <span className={`absolute top-1 start-1 w-4 h-4 rounded-full bg-white transition-transform ${bannerState.isActive ? "translate-x-6" : ""}`} />
+                <span className={`absolute top-1 start-1 w-4 h-4 rounded-full bg-white transition-transform ${bannerState.isActive ? "translate-x-6 rtl:-translate-x-6" : ""}`} />
               </button>
             </div>
 
             <div className="flex items-center gap-3">
-              <label className="font-mono text-xs text-[var(--t3)] w-24">Message</label>
+              <label className="text-xs text-[var(--t3)] w-24">{tr("Message")}</label>
               <input
                 className="flex-1 border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-sm text-[var(--t1)] outline-none placeholder:text-[var(--t3)]"
-                placeholder={`e.g. ${BRAND.name} v2.0 is now live!`}
+                placeholder={fillSlots(tr("e.g. {name} v2.0 is now live!"), { name: BRAND.name })}
                 value={bannerState.message}
                 onChange={e => setBannerState(s => ({ ...s, message: e.target.value }))}
               />
             </div>
 
             <div className="flex items-center gap-3">
-              <label className="font-mono text-xs text-[var(--t3)] w-24">Link URL</label>
+              <label className="text-xs text-[var(--t3)] w-24">{tr("Link URL")}</label>
               <input
                 className="flex-1 border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-sm text-[var(--t1)] outline-none placeholder:text-[var(--t3)]"
                 placeholder="e.g. /dashboard/agents"
@@ -945,19 +920,19 @@ export default function AdminPage() {
             </div>
 
             <div className="flex items-center gap-3">
-              <label className="tabular-nums text-xs text-[var(--t3)] w-24">Banner Type</label>
+              <label className="tabular-nums text-xs text-[var(--t3)] w-24">{tr("Banner Type")}</label>
               <select
                 className="flex-1 border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] tabular-nums text-sm text-[var(--t1)] outline-none"
                 value={bannerState.type || "standard"}
                 onChange={e => setBannerState(s => ({ ...s, type: e.target.value }))}
               >
-                <option value="standard">Standard Text Banner</option>
-                <option value="lanyard">3D Lanyard Badge (Left Aligned)</option>
+                <option value="standard">{tr("Standard Text Banner")}</option>
+                <option value="lanyard">{tr("3D Lanyard Badge (Left Aligned)")}</option>
               </select>
             </div>
 
             <div className="space-y-3 pt-2">
-              <label className="font-mono text-xs text-[var(--t3)] block">Update Page Content (Markdown)</label>
+              <label className="text-xs text-[var(--t3)] block">{tr("Update Page Content (Markdown)")}</label>
               <textarea
                 className="w-full h-48 border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-sm text-[var(--t1)] outline-none placeholder:text-[var(--t3)] resize-none"
                 placeholder="# New Updates\n\n- Feature A..."
@@ -972,125 +947,27 @@ export default function AdminPage() {
                 disabled={savingBanner}
                 className="bg-[var(--gold)] text-black tabular-nums text-sm font-bold px-6 py-2 rounded-lg hover:bg-[var(--gold2)] transition-all disabled:opacity-50"
               >
-                {savingBanner ? "Saving..." : "Save Banner"}
+                {savingBanner ? tr("Saving...") : tr("Save Banner")}
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {activeTab === "matrix" && (
-        <div className="space-y-6">
-          <div className="flex items-center justify-between">
-            <div className="space-y-2">
-              <h2 className="text-xl font-bold text-[var(--t1)] tabular-nums">Plan-Agent Matrix</h2>
-              <p className="text-[var(--t2)] tabular-nums text-xs">Configure which agents are available in each plan.</p>
-            </div>
-            <button
-                onClick={savePlanAgents}
-                disabled={savingMatrix}
-                className="bg-[var(--gold)] text-black tabular-nums text-sm font-bold px-6 py-2 rounded-lg hover:bg-[var(--gold2)] transition-all disabled:opacity-50 flex items-center gap-2"
-              >
-                {savingMatrix ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
-                {savingMatrix ? "Saving..." : "Save Matrix"}
-            </button>
-          </div>
-
-          <div className="border border-[var(--line)] rounded-xl overflow-x-auto">
-            <table className="w-full tabular-nums text-sm text-start">
-              <thead>
-                <tr className="border-b border-[var(--line)] bg-[var(--s2)]">
-                  <th className="px-6 py-4 text-[var(--t2)] font-medium">Agent</th>
-                  {["trial", "monthly", "one_time"].map(plan => (
-                    <th key={plan} className="px-6 py-4 font-medium text-center capitalize text-[var(--t1)]">
-                      {plan.replace('_', '-')}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/[0.04]">
-                {agents.map(agent => (
-                  <tr key={agent.id} className="hover:bg-[var(--s3)] transition-colors">
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-white/[0.05] border border-[var(--line)] flex items-center justify-center shrink-0">
-                          {agent.icon && <span className="text-lg">{agent.icon}</span>}
-                        </div>
-                        <div>
-                          <p className="text-[var(--t1)] font-bold">{agent.name}</p>
-                          <p className="text-xs text-[var(--t3)] max-w-xs truncate">{agent.description}</p>
-                        </div>
-                        {!agent.is_active && (
-                          <span className="text-[12px] bg-red-500/10 text-red-400 border border-red-500/20 px-2 py-0.5 rounded ms-2">
-                            Inactive
-                          </span>
-                        )}
-                      </div>
-                    </td>
-                    {["trial", "monthly", "one_time"].map(plan => {
-                      const mappingKey = `${plan}-${agent.id}`
-                      const isEnabled = !!planAgentsMap[mappingKey]
-                      
-                      return (
-                        <td key={plan} className="px-6 py-4 text-center">
-                          <button
-                            onClick={() => {
-                                setPlanAgentsMap(prev => ({
-                                    ...prev,
-                                    [mappingKey]: !isEnabled
-                                }))
-                                setMatrixDirty(true)
-                            }}
-                            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${
-                              isEnabled ? 'bg-green-500' : 'bg-white/10'
-                            }`}
-                          >
-                            <span
-                              className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                                isEnabled ? 'translate-x-6' : 'translate-x-1'
-                              }`}
-                            />
-                          </button>
-                        </td>
-                      )
-                    })}
-                  </tr>
-                ))}
-                {agents.length === 0 && (
-                  <tr>
-                    <td colSpan={4} className="px-6 py-10 text-center text-[var(--t3)]">
-                      No agents found.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-          
-          {matrixDirty && (
-              <div className="flex justify-end">
-                <p className="text-orange-400 text-xs tabular-nums flex items-center gap-2">
-                    <AlertTriangle className="w-3.5 h-3.5" />
-                    You have unsaved changes
-                </p>
-              </div>
-          )}
-        </div>
-      )}
       {activeTab === "smtp" && (
         <div className="max-w-2xl border border-[var(--line)] rounded-xl p-6 bg-[var(--s2)] space-y-6">
           <div className="flex items-center gap-3 border-b border-[var(--line)] pb-4">
             <Mail className="w-5 h-5 text-[var(--gold)]" />
             <div>
-              <h2 className="tabular-nums text-sm font-bold text-[var(--t1)]">SMTP Settings</h2>
-              <p className="tabular-nums text-xs text-[var(--t3)]">Configure outbound email provider credentials.</p>
+              <h2 className="tabular-nums text-sm font-bold text-[var(--t1)]">{tr("SMTP Settings")}</h2>
+              <p className="tabular-nums text-xs text-[var(--t3)]">{tr("Configure outbound email provider credentials.")}</p>
             </div>
           </div>
 
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="font-mono text-xs text-[var(--t3)] block mb-1">SMTP Host</label>
+                <label className="text-xs text-[var(--t3)] block mb-1">{tr("SMTP Host")}</label>
                 <input
                   className="w-full border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-sm text-[var(--t1)] outline-none placeholder:text-[var(--t3)]"
                   placeholder="smtp.example.com"
@@ -1099,7 +976,7 @@ export default function AdminPage() {
                 />
               </div>
               <div>
-                <label className="font-mono text-xs text-[var(--t3)] block mb-1">SMTP Port</label>
+                <label className="text-xs text-[var(--t3)] block mb-1">{tr("SMTP Port")}</label>
                 <input
                   className="w-full border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-sm text-[var(--t1)] outline-none placeholder:text-[var(--t3)]"
                   placeholder="465"
@@ -1110,18 +987,18 @@ export default function AdminPage() {
             </div>
 
             <div className="flex items-center gap-3 pt-2">
-              <label className="tabular-nums text-xs text-[var(--t3)]">Use Secure Connection (TLS/SSL)</label>
+              <label className="tabular-nums text-xs text-[var(--t3)]">{tr("Use Secure Connection (TLS/SSL)")}</label>
               <button
                 onClick={() => setSmtpSettings(s => ({ ...s, secure: !s.secure }))}
                 className={`relative w-10 h-5 rounded-full transition-colors ${smtpSettings.secure ? "bg-green-500" : "bg-white/10"}`}
               >
-                <span className={`absolute top-0.5 start-0.5 w-4 h-4 rounded-full bg-white transition-transform ${smtpSettings.secure ? "translate-x-5" : ""}`} />
+                <span className={`absolute top-0.5 start-0.5 w-4 h-4 rounded-full bg-white transition-transform ${smtpSettings.secure ? "translate-x-5 rtl:-translate-x-5" : ""}`} />
               </button>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="font-mono text-xs text-[var(--t3)] block mb-1">SMTP User / Email</label>
+                <label className="text-xs text-[var(--t3)] block mb-1">{tr("SMTP User / Email")}</label>
                 <input
                   className="w-full border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-sm text-[var(--t1)] outline-none placeholder:text-[var(--t3)]"
                   placeholder="user@example.com"
@@ -1130,7 +1007,7 @@ export default function AdminPage() {
                 />
               </div>
               <div>
-                <label className="font-mono text-xs text-[var(--t3)] block mb-1">SMTP Password / Key</label>
+                <label className="text-xs text-[var(--t3)] block mb-1">{tr("SMTP Password / Key")}</label>
                 <input
                   type="password"
                   className="w-full border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-sm text-[var(--t1)] outline-none placeholder:text-[var(--t3)]"
@@ -1143,7 +1020,7 @@ export default function AdminPage() {
 
             <div className="grid grid-cols-2 gap-4 pt-4 border-t border-[var(--line)]">
               <div>
-                <label className="font-mono text-xs text-[var(--t3)] block mb-1">Default From Name</label>
+                <label className="text-xs text-[var(--t3)] block mb-1">{tr("Default From Name")}</label>
                 <input
                   className="w-full border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-sm text-[var(--t1)] outline-none placeholder:text-[var(--t3)]"
                   placeholder={BRAND.name}
@@ -1152,7 +1029,7 @@ export default function AdminPage() {
                 />
               </div>
               <div>
-                <label className="font-mono text-xs text-[var(--t3)] block mb-1">Default From Email</label>
+                <label className="text-xs text-[var(--t3)] block mb-1">{tr("Default From Email")}</label>
                 <input
                   className="w-full border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-sm text-[var(--t1)] outline-none placeholder:text-[var(--t3)]"
                   placeholder={BRAND.emails.support}
@@ -1162,14 +1039,24 @@ export default function AdminPage() {
               </div>
             </div>
 
-            <div className="pt-4 flex justify-end">
+            <p className="text-[12px] text-[var(--t3)]">{tr("Save first, then send yourself a test email to make sure it works.")}</p>
+            <div className="pt-4 flex flex-wrap justify-end gap-2">
+              <button
+                type="button"
+                onClick={sendTestEmail}
+                disabled={testingSmtp || savingSmtp}
+                className="border border-[var(--line2)] text-[var(--t1)] text-sm font-medium px-4 py-2 rounded-lg hover:bg-[var(--s3)] transition-colors disabled:opacity-50 flex items-center gap-2"
+              >
+                {testingSmtp ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Mail className="w-4 h-4" />}
+                {tr("Send a test email")}
+              </button>
               <button
                 onClick={saveSmtpSettings}
                 disabled={savingSmtp}
                 className="bg-[var(--gold)] text-black tabular-nums text-sm font-bold px-6 py-2 rounded-lg hover:bg-[var(--gold2)] transition-all disabled:opacity-50 flex items-center gap-2"
               >
                 {savingSmtp ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-                {savingSmtp ? "Saving..." : "Save SMTP Settings"}
+                {savingSmtp ? tr("Saving...") : tr("Save SMTP Settings")}
               </button>
             </div>
           </div>
@@ -1181,8 +1068,8 @@ export default function AdminPage() {
             <div className="flex items-center gap-3">
               <Mail className="w-5 h-5 text-[var(--gold)]" />
               <div>
-                <h2 className="tabular-nums text-sm font-bold text-[var(--t1)]">Newsletter Subscribers</h2>
-                <p className="tabular-nums text-xs text-[var(--t3)]">View and manage users who subscribed to the weekly newsletter.</p>
+                <h2 className="tabular-nums text-sm font-bold text-[var(--t1)]">{tr("Newsletter Subscribers")}</h2>
+                <p className="tabular-nums text-xs text-[var(--t3)]">{tr("View and manage users who subscribed to the weekly newsletter.")}</p>
               </div>
             </div>
             {/* Search Input */}
@@ -1190,7 +1077,7 @@ export default function AdminPage() {
               <Search className="w-3.5 h-3.5 text-[var(--t3)]" />
               <input
                 className="bg-transparent font-mono text-xs text-[var(--t1)] outline-none placeholder:text-[var(--t3)] w-48"
-                placeholder="Search email..."
+                placeholder={tr("Search email...")}
                 value={subscribersSearch}
                 onChange={e => setSubscribersSearch(e.target.value)}
               />
@@ -1198,16 +1085,16 @@ export default function AdminPage() {
           </div>
 
           {subscribersLoading ? (
-            <div className="text-center tabular-nums text-[var(--t3)] text-xs py-8 text-[var(--t1)]">Loading subscribers...</div>
+            <div className="text-center tabular-nums text-[var(--t3)] text-xs py-8 text-[var(--t1)]">{tr("Loading subscribers...")}</div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-start border-collapse">
                 <thead>
                   <tr className="border-b border-[var(--line)] tabular-nums text-[12px] text-[var(--t3)]">
-                    <th className="pb-3 ps-4">Name</th>
-                    <th className="pb-3">Email</th>
-                    <th className="pb-3">Subscribed At</th>
-                    <th className="pb-3 text-end pe-4">Actions</th>
+                    <th className="pb-3 ps-4">{tr("Name")}</th>
+                    <th className="pb-3">{tr("Email")}</th>
+                    <th className="pb-3">{tr("Subscribed At")}</th>
+                    <th className="pb-3 text-end pe-4">{tr("Actions")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/[0.04]">
@@ -1217,12 +1104,12 @@ export default function AdminPage() {
                       <tr key={sub.id} className="text-xs text-[var(--t2)] font-mono hover:bg-[var(--s3)] transition-colors">
                         <td className="py-4 ps-4 font-bold text-[var(--t1)]">{sub.name || "—"}</td>
                         <td className="py-4 font-bold text-[var(--t1)]">{sub.email}</td>
-                        <td className="py-4">{new Date(sub.created_at).toLocaleString()}</td>
+                        <td className="py-4">{new Date(sub.created_at).toLocaleString(locale)}</td>
                         <td className="py-4 text-end pe-4">
                           <button
                             onClick={() => deleteSubscriber(sub.id)}
-                            className="text-red-400 hover:text-red-300 transition-colors p-1"
-                            title="Remove Subscriber"
+                            className="text-red-700 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 transition-colors p-1"
+                            title={tr("Remove Subscriber")}
                           >
                             <X className="w-4 h-4" />
                           </button>
@@ -1231,7 +1118,7 @@ export default function AdminPage() {
                     ))}
                   {subscribers.filter(s => s.email.toLowerCase().includes(subscribersSearch.toLowerCase()) || (s.name && s.name.toLowerCase().includes(subscribersSearch.toLowerCase()))).length === 0 && (
                     <tr>
-                      <td colSpan={4} className="text-center py-8 text-[var(--t3)] tabular-nums text-xs">No subscribers found.</td>
+                      <td colSpan={4} className="text-center py-8 text-[var(--t3)] tabular-nums text-xs">{tr("No subscribers found.")}</td>
                     </tr>
                   )}
                 </tbody>
@@ -1244,9 +1131,9 @@ export default function AdminPage() {
       <ConfirmDialog
         open={!!subscriberToDelete}
         onOpenChange={(open) => !open && setSubscriberToDelete(null)}
-        title="Remove subscriber"
-        description="Are you sure you want to remove this subscriber from the mailing list?"
-        confirmLabel="Remove"
+        title={tr("Remove subscriber")}
+        description={tr("Are you sure you want to remove this subscriber from the mailing list?")}
+        confirmLabel={tr("Remove")}
         variant="destructive"
         loading={deletingSubscriber}
         onConfirm={handleConfirmDeleteSubscriber}

@@ -1,5 +1,7 @@
 "use client"
 
+import { useTr } from "@/lib/i18n/useTr"
+
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { Card, CardContent } from "@/components/ui/card"
@@ -13,6 +15,7 @@ import { toast } from "sonner"
 import { useLanguage } from "@/lib/i18n/LanguageContext"
 
 export default function CreateCampaignPage() {
+  const { tr } = useTr()
   const router = useRouter()
   const { t, language } = useLanguage()
   const [loading, setLoading] = useState(false)
@@ -73,7 +76,7 @@ export default function CreateCampaignPage() {
   const isRtl = language === 'ar'
 
   return (
-    <div className={`max-w-4xl mx-auto space-y-6 ${isRtl ? 'text-end' : ''}`} dir={isRtl ? 'rtl' : 'ltr'}>
+    <div className="max-w-4xl mx-auto space-y-6" dir={isRtl ? 'rtl' : 'ltr'}>
       <div className="flex items-center gap-4">
         <Button 
           variant="ghost" 
@@ -119,10 +122,10 @@ export default function CreateCampaignPage() {
                     <SelectItem value="monthly">{t.monthlyOnly}</SelectItem>
                     <SelectItem value="one_time">{t.oneTimeOnly}</SelectItem>
                     <SelectItem value="expired">{t.expiredSubs}</SelectItem>
-                    <SelectItem value="newsletter">Newsletter Subscribers</SelectItem>
-                    <SelectItem value="active">Active Customers</SelectItem>
-                    <SelectItem value="inactive">Inactive Customers</SelectItem>
-                    <SelectItem value="flagged">Flagged Accounts</SelectItem>
+                    <SelectItem value="newsletter">{tr("Newsletter Subscribers")}</SelectItem>
+                    <SelectItem value="active">{tr("Active Customers")}</SelectItem>
+                    <SelectItem value="inactive">{tr("Inactive Customers")}</SelectItem>
+                    <SelectItem value="flagged">{tr("Flagged Accounts")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -235,23 +238,23 @@ export default function CreateCampaignPage() {
 
           </div>
 
-          <div className={`flex justify-end pt-4 border-t border-[var(--line)] gap-3 ${isRtl ? 'flex-row-reverse' : ''}`}>
+          <div className="flex justify-end pt-4 border-t border-[var(--line)] gap-3">
             <Button 
               onClick={() => handleSaveDraft('draft')} 
               disabled={loading}
               variant="outline"
               className="bg-transparent border-[var(--line)] text-[var(--t1)] hover:bg-[var(--s2)]"
             >
-              {loading ? <Loader2 className={`w-4 h-4 ${isRtl ? 'ms-2' : 'me-2'} animate-spin`} /> : <Save className={`w-4 h-4 ${isRtl ? 'ms-2' : 'me-2'}`} />}
-              Save to drafts page
+              {loading ? <Loader2 className="w-4 h-4 me-2 animate-spin" /> : <Save className="w-4 h-4 me-2" />}
+              {tr("Save to drafts page")}
             </Button>
             <Button 
               onClick={() => handleSaveDraft('continue')} 
               disabled={loading}
               className="bg-white text-black hover:bg-zinc-200"
             >
-              {loading ? <Loader2 className={`w-4 h-4 ${isRtl ? 'ms-2' : 'me-2'} animate-spin`} /> : null}
-              Continue
+              {loading ? <Loader2 className="w-4 h-4 me-2 animate-spin" /> : null}
+              {tr("Continue")}
             </Button>
           </div>
 

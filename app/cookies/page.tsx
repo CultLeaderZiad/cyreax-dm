@@ -6,6 +6,7 @@ import Link from "next/link"
 import { ArabicLegal } from "@/components/legal/ArabicLegal"
 import { ArabicTitle, ByLanguage } from "@/lib/i18n/ByLanguage"
 import { cookiesAr } from "@/lib/legal/ar"
+import { CookieChoiceControl } from "@/components/legal/CookieChoiceControl"
 import BackToTop from "@/components/ui/BackToTop"
 import { BRAND } from "@/lib/brand"
 
@@ -27,7 +28,7 @@ export default function CookiesPage() {
             <Header activeHref="/cookies" />
             <div className="max-w-3xl mx-auto px-4 py-24 sm:py-32 relative z-10">
                 <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-8 tracking-tight text-white"><ByLanguage en={<>Cookie &amp; Data Processing Policy</>} ar="سياسة ملفات تعريف الارتباط ومعالجة البيانات" /></h1>
-                <LastUpdated />
+                <LastUpdated on="2026-12-24" />
 
                 <ArabicTitle title={`سياسة ملفات تعريف الارتباط ومعالجة البيانات | ${BRAND.name}`} />
                 <ByLanguage ar={<ArabicLegal text={cookiesAr} />} en={
@@ -43,8 +44,8 @@ export default function CookiesPage() {
                             {BRAND.name} keeps cookies to the minimum required to run the Service. We do{" "}
                             <strong className="text-white">not</strong> use advertising cookies, cross-site trackers,
                             or third-party marketing pixels. The first time you visit, a small banner lets you accept
-                            or reject the optional preference cookie — and either choice works: the site is fully
-                            functional either way.
+                            or reject anonymous visit counts (Vercel Analytics, which sets no cookies). Nothing is counted
+                            before you accept, and the site is fully functional either way.
                         </p>
                     </section>
 
@@ -84,7 +85,7 @@ export default function CookiesPage() {
                             <li><strong className="text-white">Legal bases (GDPR &amp; Egypt/GCC PDPL):</strong> contract performance (running your automations and billing), legitimate interest (service security, abuse prevention), and compliance with legal accounting obligations.</li>
                             <li><strong className="text-white">Sub-processors:</strong> Supabase (hosting/database/auth), Paymob and Tap (payment processing), Vercel (hosting/analytics), Sentry (error diagnostics), IPQualityScore (OAuth fraud protection), Meta and Telegram (platform APIs), and AI providers (Groq by default, or your configured BYOK keys). Complete details in the <Link href="/privacy" className="text-[var(--gold,#D6AE5C)] hover:underline">Privacy Policy</Link>.</li>
                             <li><strong className="text-white">International transfers:</strong> our processors store and process data in secure cloud regions outside Egypt/GCC; they maintain contractual and technical safeguards for cross-border transfers.</li>
-                            <li><strong className="text-white">Your choices &amp; rights:</strong> you can clear or block cookies in your browser at any time. To exercise data subject rights (access, rectification, erasure), contact us at {BRAND.emails.support ? <a href={`mailto:${BRAND.emails.support}`} className="text-[var(--gold,#D6AE5C)] hover:underline">{BRAND.emails.support}</a> : <span>support</span>}.</li>
+                            <li><strong className="text-white">Your choices &amp; rights:</strong> you can change your visit-count choice at the bottom of this page, and clear or block cookies in your browser at any time. To exercise data subject rights (access, rectification, erasure), contact us at {BRAND.emails.support ? <a href={`mailto:${BRAND.emails.support}`} className="text-[var(--gold,#D6AE5C)] hover:underline">{BRAND.emails.support}</a> : <span>support</span>}.</li>
                         </ul>
                     </section>
 
@@ -97,6 +98,7 @@ export default function CookiesPage() {
                     </section>
                 </div>
                 } />
+                <CookieChoiceControl />
             </div>
             <Footer />
             <BackToTop />
