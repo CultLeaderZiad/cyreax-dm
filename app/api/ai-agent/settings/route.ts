@@ -20,7 +20,11 @@ export async function GET(request: NextRequest) {
 export async function PUT(request: NextRequest) {
   const session = await workspaceSession(request)
   if ("response" in session && session.response) return session.response
-  const body = await request.json().catch(() => ({}))
+  const sent = await request.json().catch(() => ({}))
+  // The switch sends only "enabled": whatever is left out keeps its saved value instead of being reset.
+  const current = await session.supabase.from("ai_agent_settings").select("*").eq("user_id", session.userId).maybeSingle()
+  if (current.error && !isMissingTable(current.error)) return NextResponse.json({ error: "Failed to save settings" }, { status: 500 })
+  const body = { ...(current.data ? settingsFromRow(current.data) : {}), ...sent }
   const tone = body.tone === "professional" || body.tone === "concise" ? body.tone : "friendly"
   const row = {
     user_id: session.userId,

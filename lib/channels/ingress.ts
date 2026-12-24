@@ -279,6 +279,8 @@ export async function processTelegramUpdate(supabase: Db, botId: string, update:
 
   const { data: user } = await supabase.from("users").select("*").eq("id", connection.user_id).maybeSingle()
   if (!user) return
+  const { finishTelegramTest } = await import("@/lib/telegram-test")
+  if (await finishTelegramTest(supabase, connection, accessToken, update, user.bot_locale === "ar" ? "ar" : "en")) return
   const account = await loadAccount(supabase, user.account_id)
   if (user.account_id && !(await accountMayAutomate(supabase, account))) return
 

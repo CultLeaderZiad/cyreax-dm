@@ -26,6 +26,7 @@ import { toast } from "sonner"
 import type { ContactRecord } from "@/lib/contacts"
 import { ContactAvatar, avatarSrc } from "@/components/ui/ContactAvatar"
 import { displayName as getDisplayName } from "@/lib/ui/contactName"
+import { useLanguage } from "@/lib/i18n/LanguageContext"
 import { useTr } from "@/lib/i18n/useTr"
 
 type RailTab = "copilot" | "details" | "orders" | "notes"
@@ -53,10 +54,10 @@ interface CustomerCopilotRailProps {
 }
 
 const LEAD_STAGES = [
-  { id: 1, label: "New Lead", key: "new" },
-  { id: 2, label: "Engaged", key: "engaged" },
-  { id: 3, label: "Proposal / Link Sent", key: "proposal" },
-  { id: 4, label: "Closed / Won", key: "won" },
+  { id: 1, label: "New Lead", ar: "زبون جديد", key: "new" },
+  { id: 2, label: "Engaged", ar: "بيتكلم معاك", key: "engaged" },
+  { id: 3, label: "Proposal / Link Sent", ar: "بعتله اللينك", key: "proposal" },
+  { id: 4, label: "Closed / Won", ar: "اشترى", key: "won" },
 ]
 
 export function CustomerCopilotRail({
@@ -71,6 +72,8 @@ export function CustomerCopilotRail({
   onInsertText,
 }: CustomerCopilotRailProps) {
   const { tr } = useTr()
+  const { language } = useLanguage()
+  const stageName = (item?: { label: string; ar: string }) => (item ? (language === "ar" ? item.ar : item.label) : "")
   const contact = contactContext?.contact
   const [activeTab, setActiveTab] = useState<RailTab>("copilot")
   const [isAddingTag, setIsAddingTag] = useState(false)
@@ -149,7 +152,7 @@ export function CustomerCopilotRail({
           body: JSON.stringify({ tags: updated }),
         }).catch(() => {})
       }
-      toast.success(`Tag "${clean}" added`)
+      toast.success(tr("Tag added"))
     }
     setNewTagInput("")
     setIsAddingTag(false)
@@ -165,7 +168,7 @@ export function CustomerCopilotRail({
         body: JSON.stringify({ tags: updated }),
       }).catch(() => {})
     }
-    toast.info(`Tag "${tagToRemove}" removed`)
+    toast.info(tr("Tag removed"))
   }
 
   const handleSetStage = (newStage: number) => {
@@ -183,7 +186,7 @@ export function CustomerCopilotRail({
         }),
       }).catch(() => {})
     }
-    toast.success(`Lead stage set to "${stageObj?.label}"`)
+    toast.success(tr("Stage saved"))
   }
 
   const handleSaveNote = () => {
@@ -237,7 +240,7 @@ export function CustomerCopilotRail({
     )
   }, [displayName])
 
-  const sourceText = contact?.source || (platform ? `${platform} direct` : "Inbound conversation")
+  const sourceText = contact?.source || tr("Wrote to you first")
   const emailText = contact?.email || null
   const phoneText = contact?.phone || null
 
@@ -390,7 +393,7 @@ export function CustomerCopilotRail({
                 <div className="flex items-start gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-[var(--gold)] mt-1.5 shrink-0" />
                   <span>
-                    {tr("Lead status:")} <strong className="text-[var(--t1)]">{tr(LEAD_STAGES.find((s) => s.id === stage)?.label || "")}</strong>.
+                    {tr("Lead status:")} <strong className="text-[var(--t1)]">{stageName(LEAD_STAGES.find((s) => s.id === stage))}</strong>.
                   </span>
                 </div>
                 {tags.length > 0 && (
@@ -438,7 +441,7 @@ export function CustomerCopilotRail({
                   {tr("Lead Stage")}
                 </span>
                 <span className="font-mono text-[12px] text-[var(--gold)]">
-                  {stage} / 4 · {tr(LEAD_STAGES.find((s) => s.id === stage)?.label || "")}
+                  {stage} / 4 · {stageName(LEAD_STAGES.find((s) => s.id === stage))}
                 </span>
               </div>
               <div className="grid grid-cols-4 gap-1.5 pt-1">
@@ -451,7 +454,7 @@ export function CustomerCopilotRail({
                       "h-1.5 rounded-full transition-all cursor-pointer",
                       s.id <= stage ? "bg-[var(--gold)]" : "bg-[var(--s3)] hover:bg-[var(--line2)]"
                     )}
-                    title={`Set stage: ${s.label}`}
+                    title={stageName(s)}
                   />
                 ))}
               </div>
@@ -475,7 +478,7 @@ export function CustomerCopilotRail({
                       type="button"
                       onClick={() => handleRemoveTag(t)}
                       className="opacity-60 group-hover:opacity-100 hover:text-[var(--red)] transition-opacity cursor-pointer"
-                      title={`Remove tag ${t}`}
+                      title={`${tr("Remove tag")} ${t}`}
                     >
                       <X className="w-2.5 h-2.5" />
                     </button>
@@ -511,7 +514,7 @@ export function CustomerCopilotRail({
                     className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] border border-dashed border-[var(--line2)] hover:border-[var(--line3)] text-[12px] tabular-nums text-[var(--t3)] hover:text-[var(--t2)] transition-colors cursor-pointer"
                   >
                     <Plus className="w-3 h-3" />
-                    <span>tag</span>
+                    <span>{tr("Tag")}</span>
                   </button>
                 )}
               </div>

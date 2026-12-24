@@ -55,7 +55,7 @@ export function ModelKeyPicker({
   mode?: "summary" | "full"
   onManageKeys?: () => void
 }) {
-  const { tr } = useTr()
+  const { tr, trf } = useTr()
   const [dialogOpen, setDialogOpen] = useState(false)
   const [isByokActive, setIsByokActive] = useState(true)
   const [byokProvider, setByokProvider] = useState("Groq")
@@ -79,7 +79,7 @@ export function ModelKeyPicker({
         ? "Google Gemini"
         : "Anthropic"
     setByokProvider(providerName)
-    toast.success(`Configured custom API key for ${providerName}`)
+    toast.success(trf("Your {name} key is saved", { name: providerName }))
     setDialogOpen(false)
     setApiKeyInput("")
   }
@@ -88,7 +88,7 @@ export function ModelKeyPicker({
     setIsByokActive(false)
     setMaskedKey("")
     setIsConfirmRemoveOpen(false)
-    toast.success(`Custom API key removed. Reverted to ${BRAND.name} default inference.`)
+    toast.success(tr("Your key was removed"))
   }
 
   // Summary Mode (Agents tab card)
@@ -103,7 +103,7 @@ export function ModelKeyPicker({
             </h3>
             {isByokActive ? (
               <Pill variant="gold" dot={false}>
-                🔑 Your own key
+                {tr("Your own key")}
               </Pill>
             ) : (
               <Pill variant="neutral" dot={false}>
@@ -252,13 +252,13 @@ export function ModelKeyPicker({
               <span>{tr("Provider & API Key Configuration")}</span>
             </h3>
             <p className="text-xs text-[var(--t3)] mt-0.5">
-              Securely configure your custom LLM provider credentials or use {BRAND.name} default routing.
+              {trf("Use your own AI key, or leave it to {name}.", { name: BRAND.name })}
             </p>
           </div>
 
           {isByokActive ? (
             <Pill variant="gold" dot={false}>
-              🔑 Your own key
+              {tr("Your own key")}
             </Pill>
           ) : (
             <Pill variant="neutral" dot={false}>
@@ -451,8 +451,8 @@ export function ModelKeyPicker({
         open={isConfirmRemoveOpen}
         onOpenChange={setIsConfirmRemoveOpen}
         title={tr("Remove Custom API Key")}
-        description={`Are you sure you want to remove your custom key? The workspace will revert to ${BRAND.name} default managed inference.`}
-        confirmLabel="Remove key"
+        description={tr("The assistant will go back to the built-in model.")}
+        confirmLabel={tr("Remove key")}
         variant="destructive"
         onConfirm={handleRemoveKey}
       />

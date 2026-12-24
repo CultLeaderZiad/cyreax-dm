@@ -59,7 +59,9 @@ export function ChannelBadge({ channel, size = "sm", className, ...props }: Chan
         size === "sm" && "w-[18px] h-[18px]",
         size === "md" && "w-[28px] h-[28px]",
         size === "lg" && "w-[36px] h-[36px]",
-        className
+        className,
+        // The Messenger bubble has a tail outside the circle.
+        normChannel === "messenger" && "rounded-none shadow-none"
       )}
       {...props}
     >

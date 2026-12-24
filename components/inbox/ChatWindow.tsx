@@ -25,6 +25,7 @@ import { Pill } from "@/components/ui/Pill"
 import { Tag } from "@/components/ui/Tag"
 import { ChannelBadge, type ChannelType } from "@/components/ui/ChannelBadge"
 import { cn } from "@/lib/utils"
+import s from "./inbox.module.css"
 import type { Message } from "@/types/db"
 import useSWR from "swr"
 import { fetcher } from "@/lib/fetcher"
@@ -55,75 +56,12 @@ interface ChatWindowProps {
   onConversationChanged?: () => void
 }
 
-const PLATFORM_THEMES: Record<
-  string,
-  {
-    name: string
-    badge: ChannelType
-    color: string
-    subtitle: string
-    placeholder: string
-    focusBorder: string
-    sendBg: string
-    sendText: string
-    outBubble: string
-  }
-> = {
-  instagram: {
-    name: "Instagram",
-    badge: "instagram",
-    color: "#E1306C",
-    subtitle: "Instagram DM · 24h Meta Window",
-    placeholder: "Reply on Instagram DM…",
-    focusBorder: "focus-within:border-pink-500/40",
-    sendBg: "bg-[var(--t1)] text-[#09090B]",
-    outBubble: "bg-[var(--bubble-out)] text-[var(--t1)] border-[var(--line2)]",
-    sendText: "text-[#09090B]",
-  },
-  telegram: {
-    name: "Telegram",
-    badge: "telegram",
-    color: "#229ED9",
-    subtitle: "Telegram Bot Direct · Real-time",
-    placeholder: "Send Telegram message (supports Markdown)…",
-    focusBorder: "focus-within:border-cyan-500/40",
-    sendBg: "bg-[#229ED9] text-white",
-    outBubble: "bg-[var(--bubble-out)] text-[var(--t1)] border-[var(--line2)]",
-    sendText: "text-white",
-  },
-  facebook: {
-    name: "Messenger",
-    badge: "messenger",
-    color: "#0084FF",
-    subtitle: "Facebook Messenger · Page conversation",
-    placeholder: "Reply on Messenger…",
-    focusBorder: "focus-within:border-blue-500/40",
-    sendBg: "bg-[#0084FF] text-white",
-    outBubble: "bg-[var(--bubble-out)] text-[var(--t1)] border-[var(--line2)]",
-    sendText: "text-white",
-  },
-  messenger: {
-    name: "Messenger",
-    badge: "messenger",
-    color: "#0084FF",
-    subtitle: "Facebook Messenger · Page conversation",
-    placeholder: "Reply on Messenger…",
-    focusBorder: "focus-within:border-blue-500/40",
-    sendBg: "bg-[#0084FF] text-white",
-    outBubble: "bg-[var(--bubble-out)] text-[var(--t1)] border-[var(--line2)]",
-    sendText: "text-white",
-  },
-  webchat: {
-    name: "WebChat",
-    badge: "webchat",
-    color: "#F5A623",
-    subtitle: "Website Live Visitor Session",
-    placeholder: "Reply to website visitor…",
-    focusBorder: "focus-within:border-amber-500/40",
-    sendBg: "bg-[var(--gold)] text-black",
-    outBubble: "bg-[var(--goldbg)] text-[var(--t1)] border-[var(--goldline)]",
-    sendText: "text-black",
-  },
+/** Name in both languages. The colours of each platform are in inbox.module.css. */
+const PLATFORMS: Record<string, { badge: ChannelType; en: string; ar: string }> = {
+  instagram: { badge: "instagram", en: "Instagram", ar: "إنستجرام" },
+  messenger: { badge: "messenger", en: "Messenger", ar: "ماسنجر" },
+  telegram: { badge: "telegram", en: "Telegram", ar: "تليجرام" },
+  webchat: { badge: "webchat", en: "Website chat", ar: "شات الموقع" },
 }
 
 function isArabicText(text: string): boolean {
@@ -158,7 +96,8 @@ export function ChatWindow({
 
   const channel = platform === "facebook" ? "messenger" : platform.toLowerCase()
   const platformKey = channel || "instagram"
-  const platformTheme = PLATFORM_THEMES[platformKey] || PLATFORM_THEMES.instagram
+  const platformTheme = PLATFORMS[platformKey] || PLATFORMS.instagram
+  const platformName = isAr ? platformTheme.ar : platformTheme.en
 
   // Real messages query
   const {
@@ -447,7 +386,7 @@ export function ChatWindow({
       }).catch(() => {})
     }
     if (mutateContact) mutateContact()
-    toast.success(nextState ? "AI Agent paused for this contact" : "AI Agent resumed")
+    toast.success(nextState ? tr("The assistant stopped answering this person") : tr("The assistant answers this person again"))
   }
 
   // HOOKS MUST RUN UNCONDITIONALLY BEFORE ANY RETURN STATEMENT (Fixes React Error #310)
@@ -511,7 +450,7 @@ export function ChatWindow({
   }
 
   return (
-    <div className="flex-1 flex flex-col h-full min-h-0 bg-[var(--bg)] overflow-hidden relative">
+    <div className={cn(s.thread, "flex-1 flex flex-col h-full min-h-0 bg-[var(--bg)] overflow-hidden relative")} data-channel={platformTheme.badge}>
       {/* 1. Header (56px sticky, --bg, bottom border) matching 08-mobile-inbox.png */}
       <div className="h-[56px] border-b border-[var(--line)] px-2.5 sm:px-4 flex items-center justify-between bg-[var(--bg)] shrink-0 z-20 sticky top-0">
         {/* Left: Back chevron + 40px Avatar + Name & Subtitle */}
@@ -521,7 +460,7 @@ export function ChatWindow({
               type="button"
               onClick={onBack}
               aria-label={isAr ? "الرجوع إلى صندوق الوارد" : "Back to inbox"}
-              className="w-11 h-11 -ms-1 rounded-[6px] text-[var(--t2)] hover:text-[var(--t1)] hover:bg-[var(--s2)] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              className="md:hidden w-11 h-11 -ms-1 rounded-[6px] text-[var(--t2)] hover:text-[var(--t1)] hover:bg-[var(--s2)] flex items-center justify-center transition-colors cursor-pointer shrink-0"
             >
               <ChevronLeft className="w-5 h-5 rtl:rotate-180" />
             </button>
@@ -541,7 +480,7 @@ export function ChatWindow({
             {/* Name + Second Line (Channel + Timer) */}
             <div className="min-w-0">
               <h1 className="text-[16px] font-semibold text-[var(--t1)] truncate leading-tight">
-                {resolvedDisplayName}
+                <bdi>{resolvedDisplayName}</bdi>
               </h1>
               <div className="flex items-center gap-1.5 text-[12px] text-[var(--t3)] leading-tight mt-0.5">
                 <ChannelBadge
@@ -550,7 +489,7 @@ export function ChatWindow({
                   className="size-3.5 rounded-full shrink-0"
                 />
                 <span className="truncate">
-                  {platformTheme.name}
+                  {platformName}
                   {" · "}
                   <span
                     className={
@@ -576,13 +515,14 @@ export function ChatWindow({
             onClick={handleToggleBot}
             aria-label={botPaused ? tr("Resume AI") : tr("Pause AI")}
             className={cn(
-              "h-8 px-3 rounded-[8px] text-[13px] font-medium transition-colors cursor-pointer flex items-center gap-1 leading-none",
+              "h-10 px-3 rounded-[12px] text-[14px] font-medium transition-colors cursor-pointer flex items-center gap-2 leading-none",
               botPaused
                 ? "border border-[var(--goldline)] bg-[var(--goldbg)]/40 text-[var(--gold)] hover:bg-[var(--goldbg)]"
                 : "border border-[var(--line2)] bg-[var(--s2)] text-[var(--t1)] hover:bg-[var(--s3)]"
             )}
           >
-            <span>{botPaused ? tr("AI paused") : tr("AI handling")}</span>
+            <Bot className="size-4" aria-hidden="true" />
+            <span className="max-[359px]:sr-only md:max-lg:sr-only">{botPaused ? tr("Resume AI") : tr("Pause AI")}</span>
           </button>
 
           {/* Desktop Resolve Button */}
@@ -614,7 +554,7 @@ export function ChatWindow({
       <div
         ref={scrollContainerRef}
         onScroll={handleScroll}
-        className="flex-1 overflow-y-auto p-3.5 sm:p-5 scrollbar-thin scrollbar-thumb-[var(--line2)] scrollbar-track-transparent"
+        className={`${s.paper} flex-1 overflow-y-auto p-3.5 sm:p-5 scrollbar-thin scrollbar-thumb-[var(--line2)] scrollbar-track-transparent`}
       >
         {loading ? (
           /* Skeleton bubbles on loading */
@@ -657,7 +597,7 @@ export function ChatWindow({
               {resolvedDisplayName}
             </h4>
             <p className="text-[12px] text-[var(--t3)] mt-0.5 flex items-center gap-1.5 justify-center">
-              <span>{platformTheme.name}</span>
+              <span>{platformName}</span>
               <span>·</span>
               <span>{countdown.formatted}</span>
             </p>
@@ -691,7 +631,7 @@ export function ChatWindow({
                   {newDay && (
                     <div className="flex items-center gap-3 py-3 text-[12px] text-[var(--t4)]">
                       <span className="h-px flex-1 bg-[var(--line)]" />
-                      {new Date(msg.created_at).toLocaleDateString(isAr ? "ar-EG" : "en-GB", { day: "numeric", month: "long" })}
+                      {new Date(msg.created_at).toLocaleDateString(isAr ? "ar-EG-u-nu-latn" : "en-GB", { day: "numeric", month: "long" })}
                       <span className="h-px flex-1 bg-[var(--line)]" />
                     </div>
                   )}
@@ -711,15 +651,10 @@ export function ChatWindow({
                       )}
                       <div
                         dir={isArabic ? "rtl" : "auto"}
-                        data-keep-dark={isMe && !isAi && platformTheme.outBubble.includes("text-white") ? true : undefined}
                         className={cn(
-                          "rounded-[18px] px-3.5 py-2 text-[14.5px] leading-[1.6] border whitespace-pre-wrap break-words",
+                          "rounded-[18px] px-3.5 py-2 text-[15px] leading-[1.6] border whitespace-pre-wrap break-words",
                           isArabic && "font-arabic",
-                          isAi
-                            ? "rounded-ee-md bg-[var(--goldbg)] text-[var(--t1)] border-[var(--goldline)]"
-                            : isMe
-                            ? cn("rounded-ee-md", platformTheme.outBubble)
-                            : "rounded-es-md bg-[var(--s3)] text-[var(--t1)] border-transparent"
+                          isMe ? cn("rounded-ee-md", s.mine) : cn("rounded-es-md text-[var(--t1)]", s.theirs)
                         )}
                       >
                         {system ? (
@@ -752,46 +687,13 @@ export function ChatWindow({
         </button>
       )}
 
-      {/* 3. Copilot Card pinned above composer matching 08-mobile-inbox.png */}
       {copilotSuggestion && (
-        <div className="mx-3.5 mb-2.5 p-3 rounded-[12px] bg-[var(--s1)] border border-[var(--goldline)] shrink-0 z-20 shadow-lg relative">
-          {/* Card Header: ✦ Copilot · {intent} + Dismiss X */}
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-[12.5px] truncate">
-              <span className="text-[var(--gold)] font-medium flex items-center gap-1 shrink-0">
-                <Sparkles className="w-3.5 h-3.5 text-[var(--gold)]" />
-                <span>{tr("Copilot")}</span>
-              </span>
-              <span className="text-[var(--t3)] truncate">· {copilotSuggestion.intent}</span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setCopilotDismissed(true)}
-              aria-label={tr("Dismiss suggestion")}
-              className="w-11 h-11 -my-2.5 -me-2.5 rounded-full text-[var(--t3)] hover:text-[var(--t1)] hover:bg-[var(--s2)] flex items-center justify-center transition-colors cursor-pointer shrink-0"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-
-          {/* Suggestion Bubble inside (--s2, RTL, tap inserts into composer) */}
-          <div
-            role="button"
-            tabIndex={0}
-            onClick={() => handleInsertSuggestion(copilotSuggestion.text)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault()
-                handleInsertSuggestion(copilotSuggestion.text)
-              }
-            }}
-            dir="rtl"
-            className="mt-2.5 p-3 rounded-lg bg-[var(--s2)] border border-[var(--line)] text-[14px] sm:text-[15px] leading-[1.6] text-[var(--t1)] font-arabic cursor-pointer hover:bg-[var(--s3)] transition-colors active:scale-[0.99] focus:outline-none focus:ring-1 focus:ring-[var(--gold)]"
-            title={tr("Tap to insert suggestion into reply box")}
-          >
-            {copilotSuggestion.text}
-          </div>
+        <div className="flex shrink-0 items-center gap-1 border-t border-[var(--line)] bg-[var(--bg)] px-3 pt-2.5">
+          <button type="button" className={s.hint} onClick={() => handleInsertSuggestion(copilotSuggestion.text)} title={tr("Tap to insert suggestion into reply box")}>
+            <Bot aria-hidden="true" />
+            <span className="min-w-0"><b>{tr("Suggestion")}:</b> <span dir="auto">{copilotSuggestion.text}</span></span>
+          </button>
+          <button type="button" onClick={() => setCopilotDismissed(true)} aria-label={tr("Dismiss suggestion")} className="grid size-11 shrink-0 place-items-center rounded-full text-[var(--t3)] hover:bg-[var(--s2)] hover:text-[var(--t1)]"><X className="size-4" /></button>
         </div>
       )}
 
@@ -855,7 +757,7 @@ export function ChatWindow({
           {/* Pill Input (radius 22, --s2, auto-grows up to 5 lines then scrolls) */}
           <div className={cn(
             "flex-1 min-w-0 rounded-[22px] bg-[var(--s2)] border border-[var(--line)] px-4 py-2.5 transition-colors flex items-center",
-            platformTheme.focusBorder
+            s.field
           )}>
             <textarea
               ref={textareaRef}
@@ -868,7 +770,7 @@ export function ChatWindow({
                   handleSendMessage()
                 }
               }}
-              placeholder={isAr ? "اكتب رد…" : platformTheme.placeholder}
+              placeholder={isAr ? `اكتب رد على ${platformName}…` : `Reply on ${platformName}…`}
               className="w-full bg-transparent text-[15px] text-[var(--t1)] placeholder:text-[var(--t4)] focus:outline-none resize-none leading-normal font-arabic max-h-[120px] scrollbar-none"
               dir="auto"
               disabled={sending}
@@ -880,17 +782,16 @@ export function ChatWindow({
             type="button"
             onClick={() => handleSendMessage()}
             disabled={sending || !inputText.trim()}
-            aria-label={`Send via ${platformTheme.name}`}
+            aria-label={isAr ? `ابعت على ${platformName}` : `Send on ${platformName}`}
             className={cn(
               "w-11 h-11 rounded-full flex items-center justify-center transition-all cursor-pointer shrink-0 shadow-sm active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed",
-              platformTheme.sendBg,
-              platformTheme.sendText
+              s.send
             )}
           >
             {sending ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
-              <Send className="w-4 h-4" />
+              <Send className="w-4 h-4 rtl:-scale-x-100" />
             )}
           </button>
         </div>
@@ -910,7 +811,7 @@ export function ChatWindow({
             <button
               type="button"
               onClick={() => {
-                setInputText((prev) => prev + (prev ? "\n" : "") + "Payment link: ")
+                setInputText((prev) => prev + (prev ? "\n" : "") + (isAr ? "لينك الدفع: " : "Payment link: "))
                 textareaRef.current?.focus()
               }}
               className="p-1.5 rounded-[5px] text-[var(--t3)] hover:text-[var(--t1)] hover:bg-[var(--s3)] transition-colors cursor-pointer"

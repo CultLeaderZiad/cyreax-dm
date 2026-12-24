@@ -14,6 +14,8 @@ import {
 } from "lucide-react"
 import { ChannelBadge, type ChannelType } from "@/components/ui/ChannelBadge"
 import { Button } from "@/components/ui/button"
+import { TelegramGuide } from "@/components/channels/TelegramGuide"
+import { TelegramTest } from "@/components/channels/TelegramTest"
 import { toast } from "sonner"
 import {
   Dialog,
@@ -32,6 +34,7 @@ function ConnectPortalContent() {
 
   // Telegram modal state
   const [tgModalOpen, setTgModalOpen] = useState(false)
+  const [tgTesting, setTgTesting] = useState(false)
   const [tgToken, setTgToken] = useState("")
   const [tgConnecting, setTgConnecting] = useState(false)
 
@@ -57,9 +60,8 @@ function ConnectPortalContent() {
       })
       const data = await res.json()
       if (res.ok) {
-        toast.success(`Telegram bot @${data.bot?.username || "bot"} connected successfully!`)
         setConnectedMap((prev) => ({ ...prev, telegram: true }))
-        setTgModalOpen(false)
+        setTgTesting(true)
         setTgToken("")
       } else {
         toast.error(data.error || "Failed to connect Telegram bot")
@@ -105,7 +107,7 @@ function ConnectPortalContent() {
       subtitle: "Official BotFather Bot",
       description: "Connect your dedicated Telegram bot for instant messaging and broadcast updates.",
       actionText: "Connect Telegram Bot",
-      onAction: () => setTgModalOpen(true),
+      onAction: () => { setTgTesting(false); setTgModalOpen(true) },
     },
   ]
 
@@ -221,7 +223,7 @@ function ConnectPortalContent() {
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-3 py-2">
+          {tgTesting ? <TelegramTest /> : <div className="space-y-3 py-2">
             <div>
               <label className="text-xs text-neutral-300 block mb-1">{tr("Bot Token")}</label>
               <input
@@ -232,18 +234,16 @@ function ConnectPortalContent() {
                 className="w-full h-9 bg-black/40 border border-white/10 rounded-lg px-3 text-xs text-white focus:outline-none focus:border-[#c9974c]"
               />
             </div>
-            <p className="text-[11px] text-neutral-400">
-              {tr("Open")} <a href="https://t.me/BotFather" target="_blank" rel="noreferrer" className="text-[#c9974c] underline">@BotFather</a> on Telegram, type <code className="bg-white/10 px-1 py-0.5 rounded text-[10px]">/newbot</code>, follow the prompts, and paste the API token here.
-            </p>
-          </div>
+            <TelegramGuide />
+          </div>}
 
           <DialogFooter className="gap-2">
             <Button variant="secondary" size="sm" onClick={() => setTgModalOpen(false)}>
-              {tr("Cancel")}
+              {tgTesting ? tr("Done") : tr("Cancel")}
             </Button>
-            <Button variant="default" size="sm" onClick={handleConnectTelegram} disabled={tgConnecting}>
-              {tgConnecting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Save Bot"}
-            </Button>
+            {!tgTesting && <Button variant="default" size="sm" onClick={handleConnectTelegram} disabled={tgConnecting}>
+              {tgConnecting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : tr("Save and test")}
+            </Button>}
           </DialogFooter>
         </DialogContent>
       </Dialog>

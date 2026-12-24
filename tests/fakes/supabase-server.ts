@@ -17,6 +17,8 @@ export interface FakeState {
   rpc?: Record<string, (args: any) => { data: any; error: any }>
   /** bucket -> path -> { bytes, contentType } */
   storage?: Record<string, Record<string, { bytes: Uint8Array; contentType?: string }>>
+  /** Opt in: `select("*, child(*)")` returns the rows as stored, and simple `or(...)` filters work. */
+  embed?: boolean
   /** Consumed once. The next matching query returns this error instead of running. */
   forcedError?: { table: string; op: "select" | "insert" | "update" | "delete" | "upsert"; error: { code: string; message: string } } | null
 }
@@ -75,7 +77,11 @@ class Query implements PromiseLike<any> {
   lte(c: string, v: any) { this.filters.push((r) => r[c] <= v); return this }
   ilike() { return this }
   not() { return this }
-  or() { this.filters.push(() => false); return this }
+  or(expr = "") {
+    const parts = expr.split(",").map((part) => part.split("."))
+    this.filters.push((r) => Boolean(state.embed) && parts.some(([c, op, v]) => (op === "is" ? (r[c] ?? null) === null : op === "eq" && String(r[c]) === v)))
+    return this
+  }
   order(col: string, o: { ascending?: boolean } = {}) { this.orderBy = { col, asc: o.ascending !== false }; return this }
   limit(n: number) { this.max = n; return this }
   range(from: number, to: number) { this.max = to - from + 1; return this }
@@ -92,7 +98,7 @@ class Query implements PromiseLike<any> {
     const match = (r: Row) => this.filters.every((f) => f(r))
     let out: Row[]
     if (this.op === "select") {
-      if (this.embedded) return { data: null, error: { code: "PGRST200", message: "embedding unsupported in fake" } }
+      if (this.embedded && !state.embed) return { data: null, error: { code: "PGRST200", message: "embedding unsupported in fake" } }
       out = rows.filter(match)
     } else if (this.op === "upsert") {
       // Like Postgres ON CONFLICT (cols) DO UPDATE: merge into the matching row.

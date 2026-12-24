@@ -1,576 +1,269 @@
 "use client"
 
-import { PageHeader } from "@/components/ui/PageHeader"
-import { useState, useEffect, Suspense, useMemo } from "react"
-import { useSearchParams, useRouter } from "next/navigation"
-import { useInstagramSession } from "@/hooks/use-instagram-session"
-import { AutomationsTable } from "@/components/automations/AutomationsTable"
-import { AutomationFlowPreview } from "@/components/automations/AutomationFlowPreview"
-import {
-  AutomationTemplatesModal,
-  AUTOMATION_TEMPLATES,
-  type TemplateItem,
-} from "@/components/automations/AutomationTemplatesModal"
-import { CreateRuleForm } from "@/components/dashboard/CreateRuleForm"
-import { IceBreakersManager } from "@/components/dashboard/IceBreakersManager"
-import { Button } from "@/components/ui/button"
-import { ChannelBadge, type ChannelType } from "@/components/ui/ChannelBadge"
-import { ContentCardSkeleton } from "@/components/ui/DashboardSkeleton"
-import { EmptyState } from "@/components/ui/EmptyState"
-import ConnectPlatformEmptyState from "@/components/dashboard/ConnectPlatformEmptyState"
-import {
-  Sparkles,
-  Plus,
-  BookOpen,
-  Link as LinkIcon,
-  ChevronDown,
-  Layers,
-  X,
-  Loader2,
-  MessageSquare,
-} from "lucide-react"
-import type { Automation } from "@/lib/types"
-import { toast } from "sonner"
+import { Suspense, useEffect, useMemo, useState } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
 import useSWR from "swr"
+import { Copy, Pencil, Plus, Trash2 } from "lucide-react"
+import { toast } from "sonner"
+import ConnectPlatformEmptyState from "@/components/dashboard/ConnectPlatformEmptyState"
+import { IceBreakersManager } from "@/components/dashboard/IceBreakersManager"
+import { RuleForm, RULE_ICONS } from "@/components/automations/RuleForm"
+import { RulePreview } from "@/components/automations/RulePreview"
+import { readRule, ruleSteps, type RuleStep } from "@/components/automations/rule"
+import { stepSummary, useRuleCopy } from "@/components/automations/rule-copy"
+import { ruleTemplates } from "@/components/automations/templates"
+import { ChannelBadge } from "@/components/ui/ChannelBadge"
+import { ConfirmDialog } from "@/components/ui/confirm-dialog"
+import { ContentCardSkeleton } from "@/components/ui/DashboardSkeleton"
+import { Switch } from "@/components/ui/switch"
+import { useInstagramSession } from "@/hooks/use-instagram-session"
 import { fetcher } from "@/lib/fetcher"
-import { cn } from "@/lib/utils"
-import { useTr } from "@/lib/i18n/useTr"
+import type { Automation } from "@/lib/types"
+import f from "@/components/flows/flow.module.css"
+import s from "@/components/automations/rule.module.css"
 
-function AutomationsPageContent() {
-  const { tr } = useTr()
+const en = {
+  title: "Automations",
+  sub: "If someone writes this, we reply with that. Press any step to change it.",
+  create: "New automation",
+  newTitle: "New automation",
+  editTitle: "Edit the automation",
+  allChannels: "All",
+  types: { all: "Everything", comment: "Comments", dm: "Messages", story: "Story", ice_breaker: "Opening questions" } as Record<string, string>,
+  runs: (count: number) => `${count} times in 7 days`,
+  turnOn: "Turn on",
+  turnOff: "Turn off",
+  edit: "Edit",
+  copy: "Copy",
+  remove: "Delete",
+  copied: (name: string) => `${name} (copy)`,
+  onToast: "The automation is on",
+  offToast: "The automation is off",
+  failed: "That did not work. Try again.",
+  deleted: "Deleted",
+  confirmTitle: (name: string) => `Delete “${name}”?`,
+  confirmText: "It stops replying and cannot be brought back.",
+  cancel: "Cancel",
+  steps: "The steps",
+  stepsHint: "Press a step to see it on the phone, or edit it.",
+  emptyTitle: "No automations yet",
+  emptyText: "Start from a ready one below, or make your own.",
+  none: "Nothing here with these filters.",
+  loadFailed: "Your automations could not be loaded.",
+  retry: "Try again",
+  ready: "Start from a ready one",
+  readyText: "It opens for you to add your words and prices. It does not run until you start it.",
+  connect: "Connect a channel to create and manage automations.",
+}
+
+const ar: typeof en = {
+  title: "الأتمتة",
+  sub: "لو حد كتب كذا، نرد عليه بكذا. دوس على أي خطوة عشان تغيّرها.",
+  create: "أتمتة جديدة",
+  newTitle: "أتمتة جديدة",
+  editTitle: "تعديل الأتمتة",
+  allChannels: "الكل",
+  types: { all: "كل الأنواع", comment: "كومنتات", dm: "رسايل", story: "ستوري", ice_breaker: "أسئلة البداية" },
+  runs: (count) => `اشتغلت ${count} مرة في 7 أيام`,
+  turnOn: "شغّل",
+  turnOff: "وقّف",
+  edit: "تعديل",
+  copy: "نسخة",
+  remove: "امسح",
+  copied: (name) => `${name} (نسخة)`,
+  onToast: "الأتمتة اشتغلت",
+  offToast: "الأتمتة وقفت",
+  failed: "محصلش. جرّب تاني.",
+  deleted: "اتمسحت",
+  confirmTitle: (name) => `تمسح «${name}»؟`,
+  confirmText: "هتبطّل ترد، ومش هتقدر ترجّعها.",
+  cancel: "إلغاء",
+  steps: "الخطوات",
+  stepsHint: "دوس على خطوة تشوفها على التليفون، أو عدّلها.",
+  emptyTitle: "لسه مفيش أتمتة",
+  emptyText: "ابدأ من واحدة جاهزة تحت، أو اعمل واحدة من عندك.",
+  none: "مفيش حاجة هنا بالاختيارات دي.",
+  loadFailed: "مقدرناش نحمّل الأتمتة بتاعتك.",
+  retry: "جرّب تاني",
+  ready: "ابدأ من واحدة جاهزة",
+  readyText: "بتتفتحلك عشان تحط كلامك وأسعارك. ومش بتشتغل غير لما تشغّلها.",
+  connect: "وصّل قناة عشان تعمل أتمتة.",
+}
+
+type Row = Automation & { runs_7d?: number | null }
+interface Editing { source: Partial<Automation>; isNew: boolean; step?: RuleStep; intent?: string }
+
+function Automations() {
+  const { copy, rtl } = useRuleCopy()
+  const t = rtl ? ar : en
   const router = useRouter()
-  const searchParams = useSearchParams()
-  const { userId, isLoading: isSessionLoading } = useInstagramSession()
+  const params = useSearchParams()
+  const { userId, username, isLoading: starting } = useInstagramSession()
+  const { data: me } = useSWR("/api/auth/me", fetcher)
+  const canEdit = (me?.permission_level || "admin") !== "viewer"
+  const { data, error, mutate, isLoading } = useSWR<Row[]>(userId ? `/api/automations?userId=${userId}` : null, fetcher)
+  const rows = useMemo(() => (Array.isArray(data) ? data : []), [data])
+  const templates = useMemo(() => ruleTemplates(rtl ? "ar" : "en"), [rtl])
 
-  const { data: roleData } = useSWR("/api/auth/me", fetcher)
-  const userRole = roleData?.permission_level || "admin"
+  const channel = params.get("channel") || params.get("platform") || "all"
+  const type = params.get("type") || "all"
+  const intent = params.get("intent") || undefined
+  const [editing, setEditing] = useState<Editing | null>(() => (intent ? { source: { platform: channel === "all" ? "instagram" : channel }, isNew: true, intent } : null))
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [shown, setShown] = useState<RuleStep>("message")
+  const [deleting, setDeleting] = useState<Row | null>(null)
 
-  const {
-    data: automationsData,
-    mutate: mutateAutomations,
-    isLoading: isAutomationsLoading,
-  } = useSWR<Automation[]>(
-    userId ? `/api/automations?userId=${userId}` : null,
-    fetcher
-  )
-  const rawAutomations = Array.isArray(automationsData) ? automationsData : []
+  const platformOf = (row: Row) => (row.platform || "instagram").toLowerCase()
+  const channels = Array.from(new Set(rows.map(platformOf)))
+  const visible = rows.filter((row) => (channel === "all" || platformOf(row) === channel) && (type === "all" || row.trigger_source === type))
+  const selected = visible.find((row) => row.id === selectedId) || visible[0]
+  const rule = selected && selected.trigger_source !== "ice_breaker" ? readRule(selected) : null
+  const steps = rule ? ruleSteps(rule) : []
 
-  // Real rules only. Sample rules used to fill this list and fake-succeeded
-  // on toggle/delete; the empty state and Templates cover a new workspace.
-  const automations: Automation[] = rawAutomations
+  useEffect(() => { window.scrollTo({ top: 0 }) }, [editing])
 
-  const [selectedChannel, setSelectedChannel] = useState<string>("all")
-  const [selectedType, setSelectedType] = useState<string>("all")
-  const [selectedRuleId, setSelectedRuleId] = useState<string | null>(null)
-  const [showCreateForm, setShowCreateForm] = useState(false)
-  const [editRule, setEditRule] = useState<Automation | null>(null)
-  const [templatesModalOpen, setTemplatesModalOpen] = useState(false)
-  const [typeMenuOpen, setTypeMenuOpen] = useState(false)
-
-  // Sync state from URL query parameters
-  useEffect(() => {
-    const channelParam = searchParams?.get("channel")
-    if (channelParam) setSelectedChannel(channelParam)
-
-    const typeParam = searchParams?.get("type")
-    if (typeParam) setSelectedType(typeParam)
-
-    const intent = searchParams?.get("intent")
-    if (intent) {
-      setShowCreateForm(true)
-    }
-  }, [searchParams])
-
-  // Ensure first rule is selected by default for preview
-  useEffect(() => {
-    if (!selectedRuleId && automations.length > 0) {
-      setSelectedRuleId(automations[0].id)
-    }
-  }, [automations, selectedRuleId])
-
-  // Sync filter changes back to the URL
-  const handleChannelFilter = (channel: string) => {
-    setSelectedChannel(channel)
-    const params = new URLSearchParams(searchParams?.toString() || "")
-    if (channel === "all") params.delete("channel")
-    else params.set("channel", channel)
-    const qs = params.toString()
-    router.replace(`/dashboard/automations${qs ? `?${qs}` : ""}`, { scroll: false })
+  function filter(key: "channel" | "type", value: string) {
+    const next = new URLSearchParams(params.toString())
+    if (key === "channel") next.delete("platform")
+    if (value === "all") next.delete(key)
+    else next.set(key, value)
+    router.replace(`/dashboard/automations${next.size ? `?${next}` : ""}`, { scroll: false })
   }
 
-  const handleTypeFilter = (type: string) => {
-    setSelectedType(type)
-    const params = new URLSearchParams(searchParams?.toString() || "")
-    if (type === "all") params.delete("type")
-    else params.set("type", type)
-    const qs = params.toString()
-    router.replace(`/dashboard/automations${qs ? `?${qs}` : ""}`, { scroll: false })
+  function edit(row: Row, step?: RuleStep) {
+    // Opening questions have their own editor on this page.
+    if (row.trigger_source === "ice_breaker") return filter("type", "ice_breaker")
+    setEditing({ source: row, isNew: false, step })
   }
 
-  // Filter automations
-  const filteredAutomations = useMemo(() => {
-    return automations.filter((rule) => {
-      if (selectedChannel !== "all") {
-        const plat = (rule.platform || "instagram").toLowerCase()
-        if (plat !== selectedChannel.toLowerCase()) return false
-      }
-      if (selectedType !== "all") {
-        if (rule.trigger_source !== selectedType) return false
-      }
-      return true
-    })
-  }, [automations, selectedChannel, selectedType])
+  async function send(method: "PATCH" | "DELETE", row: Row, body?: unknown) {
+    const response = await fetch(method === "DELETE" ? `/api/automations?id=${row.id}` : "/api/automations", { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined }).catch(() => null)
+    if (!response?.ok) toast.error(t.failed)
+    await mutate()
+    return Boolean(response?.ok)
+  }
 
-  // Active selected rule for preview
-  const selectedAutomation = useMemo(() => {
+  async function turn(row: Row, on: boolean) {
+    void mutate((list) => (list || []).map((item) => (item.id === row.id ? { ...item, is_active: on } : item)), false)
+    if (await send("PATCH", row, { id: row.id, is_active: on })) toast.success(on ? t.onToast : t.offToast)
+  }
+
+  if (!starting && !userId) return <div className={s.page}><ConnectPlatformEmptyState description={t.connect} /></div>
+
+  if (editing && userId) {
     return (
-      filteredAutomations.find((a) => a.id === selectedRuleId) ||
-      filteredAutomations[0] ||
-      null
-    )
-  }, [filteredAutomations, selectedRuleId])
-
-  // Channel counts
-  const channelCounts = useMemo(() => {
-    return {
-      all: automations.length,
-      instagram: automations.filter((a) => (a.platform || "instagram").toLowerCase() === "instagram").length,
-      facebook: automations.filter((a) => (a.platform || "").toLowerCase() === "facebook" || (a.platform || "").toLowerCase() === "messenger").length,
-      telegram: automations.filter((a) => (a.platform || "").toLowerCase() === "telegram").length,
-    }
-  }, [automations])
-
-  const handleToggleRule = async (rule: Automation, active: boolean) => {
-    if (rule.id.startsWith("demo-")) {
-      toast.success(active ? "Automation activated" : "Automation paused")
-      return
-    }
-    const previous = rule.is_active
-    mutateAutomations(
-      (prev) => (prev || []).map((a) => (a.id === rule.id ? { ...a, is_active: active } : a)),
-      false
-    )
-    try {
-      const res = await fetch("/api/automations", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: rule.id, is_active: active }),
-      })
-      if (!res.ok) throw new Error("PATCH failed")
-      toast.success(active ? "Automation activated" : "Automation paused")
-      mutateAutomations()
-    } catch {
-      mutateAutomations(
-        (prev) => (prev || []).map((a) => (a.id === rule.id ? { ...a, is_active: previous } : a)),
-        false
-      )
-      toast.error(tr("Failed to update status"))
-    }
-  }
-
-  const handleDeleteRule = async (id: string) => {
-    if (id.startsWith("demo-")) {
-      toast.success(tr("Automation removed"))
-      return
-    }
-    await fetch(`/api/automations?id=${id}`, { method: "DELETE" })
-    toast.success(tr("Automation deleted"))
-    mutateAutomations()
-  }
-
-  const handleEditRule = (rule: Automation) => {
-    setEditRule(rule)
-    setShowCreateForm(true)
-  }
-
-  const handleDuplicateRule = (rule: Automation) => {
-    const { id: _ignoredId, created_at: _ignoredCreatedAt, ...rest } = rule
-    const duplicated = {
-      ...rest,
-      name: `${rule.name} (Copy)`,
-      is_active: false,
-    } as unknown as Automation
-    setEditRule(duplicated)
-    setShowCreateForm(true)
-    toast.success(`Duplicated "${rule.name}" as draft`)
-  }
-
-  const handleSelectTemplate = (template: TemplateItem) => {
-    setEditRule({
-      user_id: userId || "",
-      name: template.title,
-      trigger_source: template.triggerSource,
-      keywords: template.keywords,
-      platform: template.platform,
-      is_active: false,
-      response_content: {
-        message: template.defaultReply || template.description,
-      },
-    } as unknown as Automation)
-    setShowCreateForm(true)
-    toast.info(`Loaded template: ${template.title}`)
-  }
-
-  if (isSessionLoading) {
-    return (
-      <div className="flex items-center justify-center h-[calc(100vh-var(--shell-top,52px))] bg-[var(--bg)]">
-        <Loader2 className="w-7 h-7 text-[var(--t3)] animate-spin" />
-      </div>
-    )
-  }
-
-  if (!userId) {
-    return (
-      <div className="h-[calc(100vh-var(--shell-top,52px))] bg-[var(--bg)] p-6 flex items-center justify-center">
-        <ConnectPlatformEmptyState description={tr("Connect a channel to create and manage automations.")} />
+      <div className={s.page}>
+        <header className={s.top}><h1>{editing.isNew ? t.newTitle : t.editTitle}</h1></header>
+        <RuleForm userId={userId} username={username} source={editing.source} isNew={editing.isNew} firstStep={editing.step} intent={editing.intent} onCancel={() => setEditing(null)} onSaved={() => { setEditing(null); void mutate() }} />
       </div>
     )
   }
 
   return (
-    <div className="min-h-[calc(100vh-var(--shell-top,52px))] bg-[var(--bg)] text-[var(--t1)] flex flex-col select-none">
-      {/* Main 2-Pane Split View */}
-      <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
-        {/* Left Pane (Table + Templates + Migration Banner, fluid padding 20/28) */}
-        <div className="flex-1 p-5 lg:p-7 overflow-y-auto space-y-6 scrollbar-thin scrollbar-thumb-[var(--line2)]">
-          <PageHeader
-            title={tr("Automations")}
-            description={tr("Rules that reply, tag and route conversations across every channel.")}
-            actions={
-              <>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => setTemplatesModalOpen(true)}
-            className="h-9 rounded-[8px] px-4 text-[14px] font-medium gap-1.5"
-          >
-            <BookOpen className="w-3.5 h-3.5 text-[var(--t3)]" />
-            <span>{tr("Templates")}</span>
-          </Button>
+    <div className={s.page}>
+      <header className={s.top}>
+        <div><h1>{t.title}</h1><p>{t.sub}</p></div>
+        {canEdit && <button type="button" className={`${f.button} ${s.primary}`} onClick={() => setEditing({ source: { platform: channel === "all" ? "instagram" : channel }, isNew: true })}><Plus aria-hidden="true" />{t.create}</button>}
+      </header>
 
-          {userRole !== "viewer" && (
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => {
-                if (showCreateForm) setEditRule(null)
-                setShowCreateForm(!showCreateForm)
-              }}
-              className="h-9 rounded-[8px] px-4 text-[14px] font-medium gap-1.5"
-            >
-              <Plus
-                className={cn(
-                  "w-3.5 h-3.5 transition-transform duration-200",
-                  showCreateForm && "rotate-45"
-                )}
-              />
-              <span>{showCreateForm ? tr("Close") : tr("New automation")}</span>
-            </Button>
-          )}
-              </>
-            }
-          />
-
-          {/* Collapsible Create Rule Form */}
-          {showCreateForm && (
-            <div className="rounded-[16px] border border-[var(--line)] bg-[var(--s1)] p-6 shadow-xl animate-in fade-in slide-in-from-top-2 duration-200">
-              <div className="flex items-center justify-between mb-4 pb-2 border-b border-[var(--line)]">
-                <h3 className="text-sm font-semibold text-[var(--t1)]">
-                  {editRule ? "Edit automation" : "Create new automation"}
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowCreateForm(false)
-                    setEditRule(null)
-                  }}
-                  className="p-1 rounded-[4px] text-[var(--t3)] hover:text-[var(--t1)] cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-              <CreateRuleForm
-                userId={userId}
-                triggerSource={
-                  editRule && editRule.trigger_source !== "ice_breaker"
-                    ? (editRule.platform === "telegram" || editRule.platform === "webchat" ? "dm" : editRule.trigger_source)
-                    : (selectedChannel === "telegram" || selectedChannel === "webchat" ? "dm" : "comment")
-                }
-                editRule={editRule}
-                initialIntent={searchParams?.get("intent") || undefined}
-                defaultPlatform={selectedChannel !== "all" ? selectedChannel : "instagram"}
-                onSuccess={() => {
-                  mutateAutomations()
-                  setShowCreateForm(false)
-                  setEditRule(null)
-                  toast.success(tr("Automation saved successfully"))
-                }}
-              />
-            </div>
-          )}
-
-          {/* Channel Filters Row */}
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              {/* All */}
-              <button
-                type="button"
-                onClick={() => handleChannelFilter("all")}
-                className={cn(
-                  "h-[28px] px-2.5 rounded-full text-[12px] font-medium transition-colors cursor-pointer flex items-center gap-1.5",
-                  selectedChannel === "all"
-                    ? "bg-[var(--s3)] text-[var(--t1)] border border-[var(--line2)]"
-                    : "bg-[var(--s2)] text-[var(--t3)] hover:text-[var(--t2)] border border-[var(--line)]"
-                )}
-              >
-                <span>{tr("All")}</span>
-                <span className="tabular-nums text-[12px] opacity-80">{channelCounts.all}</span>
-              </button>
-
-              {/* Instagram */}
-              <button
-                type="button"
-                onClick={() => handleChannelFilter("instagram")}
-                className={cn(
-                  "h-[28px] px-2.5 rounded-full text-[12px] font-medium transition-colors cursor-pointer flex items-center gap-1.5",
-                  selectedChannel === "instagram"
-                    ? "bg-[var(--s3)] text-[var(--t1)] border border-[var(--line2)]"
-                    : "bg-[var(--s2)] text-[var(--t3)] hover:text-[var(--t2)] border border-[var(--line)]"
-                )}
-              >
-                <ChannelBadge channel="instagram" size="sm" className="w-3.5 h-3.5 rounded-full" />
-                <span>{tr("Instagram")}</span>
-                <span className="tabular-nums text-[12px] opacity-80">{channelCounts.instagram}</span>
-              </button>
-
-              {/* Facebook */}
-              <button
-                type="button"
-                onClick={() => handleChannelFilter("facebook")}
-                className={cn(
-                  "h-[28px] px-2.5 rounded-full text-[12px] font-medium transition-colors cursor-pointer flex items-center gap-1.5",
-                  selectedChannel === "facebook"
-                    ? "bg-[var(--s3)] text-[var(--t1)] border border-[var(--line2)]"
-                    : "bg-[var(--s2)] text-[var(--t3)] hover:text-[var(--t2)] border border-[var(--line)]"
-                )}
-              >
-                <ChannelBadge channel="facebook" size="sm" className="w-3.5 h-3.5 rounded-full" />
-                <span>{tr("Facebook")}</span>
-                <span className="tabular-nums text-[12px] opacity-80">{channelCounts.facebook}</span>
-              </button>
-
-              {/* Telegram */}
-              <button
-                type="button"
-                onClick={() => handleChannelFilter("telegram")}
-                className={cn(
-                  "h-[28px] px-2.5 rounded-full text-[12px] font-medium transition-colors cursor-pointer flex items-center gap-1.5",
-                  selectedChannel === "telegram"
-                    ? "bg-[var(--s3)] text-[var(--t1)] border border-[var(--line2)]"
-                    : "bg-[var(--s2)] text-[var(--t3)] hover:text-[var(--t2)] border border-[var(--line)]"
-                )}
-              >
-                <ChannelBadge channel="telegram" size="sm" className="w-3.5 h-3.5 rounded-full" />
-                <span>{tr("Telegram")}</span>
-                <span className="tabular-nums text-[12px] opacity-80">{channelCounts.telegram}</span>
-              </button>
-            </div>
-
-            {/* Type Filter Dropdown */}
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setTypeMenuOpen(!typeMenuOpen)}
-                className="h-[28px] px-2.5 rounded-[6px] border border-[var(--line)] bg-[var(--s2)] hover:bg-[var(--s3)] text-[12px] font-medium text-[var(--t2)] hover:text-[var(--t1)] flex items-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <span>
-                  {tr("Type")}:{" "}
-                  {({ all: tr("All"), comment: tr("Comment"), dm: tr("DM keyword"), story: tr("Story mention"), ice_breaker: tr("Ice breaker") } as Record<string, string>)[selectedType] || selectedType}
-                </span>
-                <ChevronDown className="w-3 h-3 text-[var(--t3)]" />
-              </button>
-
-              {typeMenuOpen && (
-                <>
-                  <div
-                    className="fixed inset-0 z-30"
-                    onClick={() => setTypeMenuOpen(false)}
-                  />
-                  <div className="absolute end-0 top-full mt-1 w-40 rounded-lg border border-[var(--line)] bg-[var(--s2)] shadow-xl p-1 z-40">
-                    {[
-                      { id: "all", label: "All types" },
-                      { id: "comment", label: "Comment" },
-                      { id: "dm", label: "DM keyword" },
-                      { id: "story", label: "Story mention" },
-                      { id: "ice_breaker", label: "Ice breaker" },
-                    ].map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => {
-                          handleTypeFilter(opt.id)
-                          setTypeMenuOpen(false)
-                        }}
-                        className={cn(
-                          "w-full text-start px-2 py-1.5 rounded-[5px] text-[12px] transition-colors cursor-pointer",
-                          selectedType === opt.id
-                            ? "bg-[var(--s3)] text-[var(--t1)] font-medium"
-                            : "text-[var(--t2)] hover:bg-[var(--s3)] hover:text-[var(--t1)]"
-                        )}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-
-          {/* Automations Table or Empty State */}
-          {isAutomationsLoading ? (
-            <div className="grid gap-4 md:grid-cols-2">
-              <ContentCardSkeleton />
-              <ContentCardSkeleton />
-            </div>
-          ) : automations.length === 0 ? (
-            <EmptyState
-              icon={Layers}
-              badge={tr("Automations")}
-              title={tr("No automations yet")}
-              description={tr("Start with a comment-to-DM rule to engage your followers.")}
-              action={{
-                label: "New automation",
-                onClick: () => setShowCreateForm(true),
-              }}
-            />
-          ) : (
-            <AutomationsTable
-              automations={filteredAutomations}
-              selectedId={selectedRuleId}
-              onSelect={(rule) => setSelectedRuleId(rule.id)}
-              onToggle={handleToggleRule}
-              onEdit={handleEditRule}
-              onDuplicate={handleDuplicateRule}
-              onDelete={handleDeleteRule}
-            />
-          )}
-
-          {/* Ice Breakers Editor (active when filtering by ice_breaker) */}
-          {selectedType === "ice_breaker" && (
-            <div className="pt-4 border-t border-[var(--line)]">
-              <IceBreakersManager />
-            </div>
-          )}
-
-          {/* Start from a template section */}
-          <div className="space-y-3 pt-2">
-            <div>
-              <h3 className="text-[13px] font-semibold text-[var(--t1)]">
-                {tr("Start from a template")}
-              </h3>
-              <p className="text-[12px] text-[var(--t3)]">
-                {tr("Built for Egypt & GCC sellers")}
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              {AUTOMATION_TEMPLATES.slice(0, 3).map((tmpl) => (
-                <div
-                  key={tmpl.id}
-                  onClick={() => handleSelectTemplate(tmpl)}
-                  className="rounded-[16px] border border-[var(--line)] bg-[var(--s1)] p-3.5 hover:bg-[var(--s2)] transition-colors cursor-pointer space-y-2 group surface"
-                >
-                  <div className="flex items-center gap-2">
-                    <ChannelBadge
-                      channel={tmpl.platform}
-                      size="sm"
-                      className="w-4 h-4 rounded-full"
-                    />
-                    <h4 className="text-[12.5px] font-semibold text-[var(--t1)] group-hover:text-white transition-colors truncate">
-                      {tmpl.title}
-                    </h4>
-                  </div>
-                  <p className="text-[12px] text-[var(--t3)] line-clamp-2 leading-relaxed">
-                    {tmpl.description}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Tracked posts & ice breakers migration banner */}
-          <div className="rounded-[16px] border border-[var(--line)] bg-[var(--s1)] p-3.5 flex items-center justify-between gap-4 surface">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-[var(--s2)] border border-[var(--line)] flex items-center justify-center text-[var(--t3)] shrink-0">
-                <LinkIcon className="w-4 h-4" />
-              </div>
-              <div className="min-w-0">
-                <h4 className="text-[12.5px] font-semibold text-[var(--t1)] truncate">
-                  {tr("Tracked posts & ice breakers live here now")}
-                </h4>
-                <p className="text-[12px] text-[var(--t3)] truncate">
-                  {tr("Paste a post link as a trigger. Comment sentiment shows on each rule, not on a separate empty tab.")}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0">
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => {
-                  handleTypeFilter("ice_breaker")
-                  toast.info(tr("Viewing ice breaker automations"))
-                }}
-                className="h-[28px] px-3 text-[12px] font-medium"
-              >
-                {tr("Ice breakers")}
-              </Button>
-
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => {
-                  setShowCreateForm(true)
-                  toast.info(tr("Create a rule targeting a specific post link"))
-                }}
-                className="h-[28px] px-3 text-[12px] font-medium"
-              >
-                {tr("Track a post")}
-              </Button>
-            </div>
+      {(rows.length > 0 || type !== "all") && (
+        <div className={s.filters}>
+          {channels.length > 1 && ["all", ...channels].map((id) => (
+            <button key={id} type="button" aria-pressed={channel === id} onClick={() => filter("channel", id)}>
+              {id !== "all" && <ChannelBadge channel={id} size="sm" />}{id === "all" ? t.allChannels : copy.channels[id] || id}<small>{id === "all" ? rows.length : rows.filter((row) => platformOf(row) === id).length}</small>
+            </button>
+          ))}
+          <div className={s.types}>
+            {Object.entries(t.types).map(([id, label]) => <button key={id} type="button" aria-pressed={type === id} onClick={() => filter("type", id)}>{label}</button>)}
           </div>
         </div>
+      )}
 
-        {/* Right Pane (Flow Preview / Inspector, 420px wide, scrolls independently) */}
-        {automations.length > 0 && !showCreateForm && (
-          <div className="w-full lg:w-[420px] shrink-0 lg:self-stretch">
-            <AutomationFlowPreview automation={selectedAutomation} />
+      {(starting || isLoading) && <ContentCardSkeleton />}
+      {!isLoading && error && <div className={s.empty} role="alert"><p>{t.loadFailed}</p><button type="button" className={f.button} onClick={() => mutate()}>{t.retry}</button></div>}
+      {!starting && !isLoading && !error && !rows.length && <div className={s.empty}><h2>{t.emptyTitle}</h2><p>{t.emptyText}</p></div>}
+      {rows.length > 0 && !visible.length && type !== "ice_breaker" && <p className={s.empty}>{t.none}</p>}
+
+      {visible.length > 0 && (
+        <div className={s.split}>
+          <ul className={s.rows}>
+            {visible.map((row) => (
+              <li key={row.id} data-on={row.id === selected?.id || undefined}>
+                <button type="button" className={s.open} aria-pressed={row.id === selected?.id} onClick={() => (window.matchMedia("(max-width: 1100px)").matches && canEdit ? edit(row) : setSelectedId(row.id))}>
+                  <ChannelBadge channel={platformOf(row)} size="lg" />
+                  <span>
+                    <b dir="auto">{row.name}</b>
+                    <small>{row.trigger_source === "ice_breaker" ? t.types.ice_breaker : stepSummary(readRule(row), "start", copy)}</small>
+                    {row.runs_7d != null && <small>{t.runs(Number(row.runs_7d))}</small>}
+                  </span>
+                </button>
+                {canEdit && (
+                  <>
+                    <Switch checked={row.is_active} aria-label={`${row.is_active ? t.turnOff : t.turnOn}: ${row.name}`} onCheckedChange={(on) => turn(row, on)} />
+                    <button type="button" className={s.act} title={t.edit} aria-label={`${t.edit}: ${row.name}`} onClick={() => edit(row)}><Pencil aria-hidden="true" /></button>
+                    {row.trigger_source !== "ice_breaker" && <button type="button" className={s.act} title={t.copy} aria-label={`${t.copy}: ${row.name}`} onClick={() => setEditing({ source: { ...row, id: undefined, automation_variants: [], name: t.copied(row.name) }, isNew: true })}><Copy aria-hidden="true" /></button>}
+                    <button type="button" className={s.act} title={t.remove} aria-label={`${t.remove}: ${row.name}`} onClick={() => setDeleting(row)}><Trash2 aria-hidden="true" /></button>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+          {rule && (
+            <aside className={s.side}>
+              <div>
+              <h2>{t.steps}</h2>
+              <p className={s.stepsHint}>{t.stepsHint}</p>
+              <ol className={s.steps}>
+                {steps.map((step) => {
+                  const [Icon, tone] = RULE_ICONS[step]
+                  return (
+                    <li key={step} data-shown={shown === step || undefined}>
+                      <div className={s.face}>
+                        <button type="button" className={s.pick} aria-pressed={shown === step} onClick={() => setShown(step)}>
+                          <span className={f.tile} data-tone={tone}><Icon aria-hidden="true" /></span>
+                          <span className={s.faceText}><b>{copy.steps[step]}</b><span dir="auto">{stepSummary(rule, step, copy)}</span></span>
+                        </button>
+                        {canEdit && <button type="button" className={s.edit} aria-label={`${t.edit}: ${copy.steps[step]}`} onClick={() => edit(selected, step)}>{t.edit}</button>}
+                      </div>
+                    </li>
+                  )
+                })}
+              </ol>
+              </div>
+              <RulePreview rule={rule} step={steps.includes(shown) ? shown : "message"} username={username} />
+            </aside>
+          )}
+        </div>
+      )}
+
+      {type === "ice_breaker" && <section className={s.section}><IceBreakersManager /></section>}
+
+      {canEdit && type !== "ice_breaker" && (
+        <section className={s.section}>
+          <h2>{t.ready}</h2>
+          <p>{t.readyText}</p>
+          <div className={s.templates}>
+            {templates.map((item) => <button key={item.id} type="button" onClick={() => setEditing({ source: item.rule, isNew: true, step: "message" })}><ChannelBadge channel="instagram" size="md" /><span><b>{item.rule.name}</b><small>{item.about}</small></span></button>)}
           </div>
-        )}
-      </div>
+        </section>
+      )}
 
-      {/* Templates Modal */}
-      <AutomationTemplatesModal
-        isOpen={templatesModalOpen}
-        onClose={() => setTemplatesModalOpen(false)}
-        onSelectTemplate={handleSelectTemplate}
-      />
+      {deleting && (
+        <ConfirmDialog
+          open
+          onOpenChange={(open) => { if (!open) setDeleting(null) }}
+          title={t.confirmTitle(deleting.name)}
+          description={t.confirmText}
+          confirmLabel={t.remove}
+          cancelLabel={t.cancel}
+          variant="destructive"
+          onConfirm={async () => { const row = deleting; setDeleting(null); if (await send("DELETE", row)) toast.success(t.deleted) }}
+        />
+      )}
     </div>
   )
 }
 
 export default function AutomationsPage() {
-  return (
-    <Suspense
-      fallback={
-        <div className="h-[calc(100vh-var(--shell-top,52px))] flex items-center justify-center bg-[var(--bg)]">
-          <Loader2 className="w-7 h-7 text-[var(--t3)] animate-spin" />
-        </div>
-      }
-    >
-      <AutomationsPageContent />
-    </Suspense>
-  )
+  return <Suspense fallback={<div className={s.page}><ContentCardSkeleton /></div>}><Automations /></Suspense>
 }

@@ -428,8 +428,9 @@ export async function runChannelPipeline(input: {
     }
   }
   try {
+    // The shop's own reply under a comment comes back as a new comment: it must not start the flow again.
     const { dispatchFlowTriggers } = await import("@/lib/flows/runtime")
-    await dispatchFlowTriggers(supabase, { userId: tenant.userId, workspaceId: tenant.workspaceId }, events)
+    await dispatchFlowTriggers(supabase, { userId: tenant.userId, workspaceId: tenant.workspaceId }, events.filter((event) => !tenant.ownIds.includes(event.contactExternalId)))
   } catch (error) {
     console.error("[pipeline] flow dispatch failed:", error)
     throw error
@@ -554,6 +555,8 @@ async function runAction(
     matchRule = await leadStateRule(supabase, tenant, event, rules)
   }
   if (!matchRule && !preset) {
+    const { flowWillAnswer } = await import("@/lib/flows/runtime")
+    if (await flowWillAnswer(supabase, tenant.userId, event)) return
     await maybeAi(supabase, adapter, tenant, policy, event, recorded.conversation?.id)
     return
   }

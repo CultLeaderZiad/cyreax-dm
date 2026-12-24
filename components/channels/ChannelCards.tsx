@@ -26,6 +26,8 @@ import { toast } from "sonner"
 import { useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { TelegramGuide } from "@/components/channels/TelegramGuide"
+import { TelegramTest } from "@/components/channels/TelegramTest"
+import { useLanguage } from "@/lib/i18n/LanguageContext"
 import { TELEGRAM_TOKEN_HELP, TELEGRAM_TOKEN_PATTERN } from "@/lib/telegram-token"
 import {
   Dialog,
@@ -78,6 +80,10 @@ export function ChannelCards({
 
   // Telegram setup
   const [telegramModalOpen, setTelegramModalOpen] = useState(false)
+  /** The bot is saved: the same window now tests it. */
+  const [telegramTesting, setTelegramTesting] = useState(false)
+  const isAr = useLanguage().language === "ar"
+  const say = (ar: string, en: string) => (isAr ? ar : en)
   const [telegramToken, setTelegramToken] = useState("")
   const [telegramConnecting, setTelegramConnecting] = useState(false)
   const [telegramDisconnected, setTelegramDisconnected] = useState(false)
@@ -127,7 +133,7 @@ export function ChannelCards({
       return
     }
     if (!TELEGRAM_TOKEN_PATTERN.test(telegramToken.trim())) {
-      toast.error(TELEGRAM_TOKEN_HELP)
+      toast.error(say("التوكن ده مش كامل. شكله رقم، وبعده نقطتين، وبعدهم حروف كتير. انسخه كله من @BotFather.", TELEGRAM_TOKEN_HELP))
       return
     }
 
@@ -140,13 +146,12 @@ export function ChannelCards({
       })
       const data = await res.json()
       if (res.ok) {
-        toast.success(`Connected @${data.bot?.username || "your bot"}. Send it a message on Telegram to test.`)
-        setTelegramModalOpen(false)
+        setTelegramTesting(true)
         setTelegramDisconnected(false)
         setTelegramToken("")
         onRefresh?.()
       } else {
-        toast.error(data.error || "Failed to validate Telegram bot token")
+        toast.error(say("تليجرام مقبلش البوت ده. انسخ التوكن تاني من @BotFather وجرّب.", data.error || "Telegram did not accept this bot. Copy the token again from @BotFather."))
       }
     } catch {
       toast.error(tr("Network error connecting Telegram bot"))
@@ -446,12 +451,24 @@ export function ChannelCards({
             <Button
               variant="secondary"
               size="sm"
-              onClick={() => setTelegramModalOpen(true)}
+              onClick={() => { setTelegramTesting(false); setTelegramModalOpen(true) }}
               className="h-[28px] px-2.5 text-[12px] font-medium gap-1"
             >
               <Plus className="w-3 h-3" />
               <span>{tr("Add bot")}</span>
             </Button>
+
+            {tgConnection && !telegramDisconnected && (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => { setTelegramTesting(true); setTelegramModalOpen(true) }}
+                className="h-[28px] px-2.5 text-[12px] font-medium gap-1"
+              >
+                <Send className="w-3 h-3" />
+                <span>{say("جرّب البوت", "Test")}</span>
+              </Button>
+            )}
 
             <Button
               variant="secondary"
@@ -543,14 +560,14 @@ export function ChannelCards({
         <DialogContent className="sm:max-w-md bg-[var(--s1)] border-[var(--line)] text-[var(--t1)]">
           <DialogHeader>
             <DialogTitle className="text-sm font-semibold">
-              {tr("Connect Telegram Bot")}
+              {telegramTesting ? say("البوت اتربط", "The bot is connected") : tr("Connect Telegram Bot")}
             </DialogTitle>
             <DialogDescription className="text-xs text-[var(--t3)]">
-              {tr("Provide your HTTP API token from BotFather to enable 2-way Telegram messaging.")}
+              {telegramTesting ? say("جرّبه دلوقتي، وبعدها اكتب أول رد أوتوماتيك.", "Test it now, then write its first automatic reply.") : tr("Provide your HTTP API token from BotFather to enable 2-way Telegram messaging.")}
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-3 py-2">
+          {telegramTesting ? <TelegramTest /> : <div className="space-y-3 py-2">
             <div>
               <label className="text-[12px] text-[var(--t2)] font-medium block mb-1">
                 {tr("Telegram Bot Token")}
@@ -564,7 +581,7 @@ export function ChannelCards({
               />
             </div>
             <TelegramGuide />
-          </div>
+          </div>}
 
           <DialogFooter className="gap-2">
             <Button
@@ -573,8 +590,13 @@ export function ChannelCards({
               onClick={() => setTelegramModalOpen(false)}
               className="h-[28px] text-xs"
             >
-              {tr("Cancel")}
+              {telegramTesting ? say("تمام", "Done") : tr("Cancel")}
             </Button>
+            {telegramTesting ? (
+              <Button variant="default" size="sm" onClick={() => router.push("/dashboard/automations?channel=telegram")} className="text-xs font-medium">
+                {say("اكتب أول رد", "Write the first reply")}
+              </Button>
+            ) : (
             <Button
               variant="default"
               size="sm"
@@ -582,8 +604,9 @@ export function ChannelCards({
               disabled={telegramConnecting}
               className="h-[28px] text-xs font-medium"
             >
-              {telegramConnecting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Save bot"}
+              {telegramConnecting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : say("احفظ وجرّب", "Save and test")}
             </Button>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -1,101 +1,36 @@
 "use client"
+
 import Link from "next/link"
-
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react"
-import {
-  ReactFlow,
-  Background,
-  Controls,
-  addEdge,
-  useNodesState,
-  useEdgesState,
-  type Connection,
-  type Edge,
-  type Node,
-} from "@xyflow/react"
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { createPortal } from "react-dom"
+import { Background, Controls, ReactFlow, useNodesState, type Connection, type Edge, type Node, type ReactFlowInstance } from "@xyflow/react"
 import "@xyflow/react/dist/style.css"
-import { flowNodeTypes, nodeSummary } from "@/components/flows/FlowNodes"
+import { ArrowLeft, ArrowRight, Check, CircleHelp, ListTree, Play, Trash2, Undo2, WandSparkles, X } from "lucide-react"
+import { toast } from "sonner"
+import { ChannelBadge } from "@/components/ui/ChannelBadge"
+import { arrange, connect, edgeFrom, edgeId, findGaps, insertAfter, removeAnswer, removeStep, STEP_WIDTH, waysOut } from "@/lib/flows/edit"
+import { channelCapabilities, findNode, triggerFromGraph } from "@/lib/flows/graph"
 import type { FlowGraph, FlowNodeType } from "@/lib/flows/types"
-import { useTr } from "@/lib/i18n/useTr"
+import { FlowBoardContext, flowEdgeTypes, flowNodeTypes, gapText, wayName, type FlowBoard } from "./FlowNodes"
+import { FlowPreview } from "./FlowPreview"
+import { FlowSteps } from "./FlowSteps"
+import { Sheet } from "./Sheet"
+import { StepEditor } from "./StepEditor"
+import { useFlowCopy } from "./copy"
+import { newStepData, STEP_GROUPS, STEP_ICONS, STEP_TONE } from "./steps"
+import { NARROW, useNarrow } from "./use-narrow"
+import s from "./flow.module.css"
 
-const PALETTE: Array<{ type: FlowNodeType; label: string }> = [
-  { type: "send_message", label: "Message" },
-  { type: "public_reply", label: "Comment" },
-  { type: "condition", label: "Condition" },
-  { type: "add_tag", label: "Tag" },
-  { type: "set_field", label: "Field" },
-  { type: "ai_agent", label: "AI Agent" },
-  { type: "smart_delay", label: "Delay" },
-  { type: "handoff", label: "Handoff" },
-  { type: "webhook", label: "Webhook" },
-  { type: "jump", label: "Jump" },
-  { type: "product_card", label: "Product" },
-  { type: "capture_order", label: "Order" },
-]
-
-interface Stat {
-  node_id: string
-  runs: number
-  clicks: number
+const GUIDE_KEY = "cyreax-flow-guide-hidden"
+/** Random step id; generated in event handlers only, never during render. */
+function newStepId(type: string) {
+  return `${type}_${Math.random().toString(36).slice(2, 8)}`
 }
 
-function toFlowNodes(graph: FlowGraph, stats: Stat[]): Node[] {
-  const byId = new Map(stats.map((row) => [row.node_id, row]))
-  return graph.nodes.map((node) => {
-    const stat = byId.get(node.id)
-    return {
-      id: node.id,
-      type: node.type,
-      position: node.position || { x: 80, y: 80 },
-      data: {
-        ...node.data,
-        kind: node.type,
-        summary: nodeSummary(node.type, node.data),
-        runs: stat?.runs || 0,
-        clicks: stat?.clicks || 0,
-      },
-    }
-  })
-}
-
-function toFlowEdges(graph: FlowGraph): Edge[] {
-  return graph.edges.map((edge) => ({
-    id: edge.id,
-    source: edge.source,
-    target: edge.target,
-    sourceHandle: edge.sourceHandle || "default",
-    label: edge.sourceHandle && edge.sourceHandle !== "default" ? edge.sourceHandle : undefined,
-    style: { stroke: "#cbd5e1" },
-  }))
-}
-
-export function graphFrom(nodes: Node[], edges: Edge[]): FlowGraph {
-  return {
-    nodes: nodes.map((node) => {
-      const data = { ...(node.data as Record<string, unknown>) }
-      delete data.kind
-      delete data.summary
-      delete data.runs
-      delete data.clicks
-      return {
-        id: node.id,
-        type: (node.type || "send_message") as FlowNodeType,
-        position: node.position,
-        data,
-      }
-    }),
-    edges: edges.map((edge) => ({
-      id: edge.id,
-      source: edge.source,
-      target: edge.target,
-      sourceHandle: edge.sourceHandle || "default",
-    })),
-  }
-}
-
-/** Random node id; generated in event handlers only, never during render. */
-function newNodeId(type: string) {
-  return `${type}_${Math.random().toString(36).slice(2, 7)}`
+/** Older flows can have steps stacked on one spot; those are arranged once when the flow opens. */
+function opening(graph: FlowGraph): FlowGraph {
+  const spots = new Set(graph.nodes.map((node) => `${Math.round((node.position?.x || 0) / 60)}:${Math.round((node.position?.y || 0) / 60)}`))
+  return spots.size < graph.nodes.length ? arrange(graph) : graph
 }
 
 export default function FlowCanvas({
@@ -103,8 +38,7 @@ export default function FlowCanvas({
   name,
   channel,
   status,
-  version,
-  graph,
+  graph: initial,
   stats,
   performance,
   onSaved,
@@ -113,310 +47,322 @@ export default function FlowCanvas({
   name: string
   channel: string
   status: string
-  version: number
   graph: FlowGraph
-  stats: Stat[]
+  stats: Array<{ node_id: string; runs: number; clicks: number }>
   performance: { runs: number; waiting: number; completed: number; clicks: number }
   onSaved: () => void
 }) {
-  const { tr } = useTr()
-  const [nodes, setNodes, onNodesChange] = useNodesState(toFlowNodes(graph, stats))
-  const [edges, setEdges, onEdgesChange] = useEdgesState(toFlowEdges(graph))
-  const [selected, setSelected] = useState<string | null>(graph.nodes[0]?.id || null)
+  const { copy, rtl } = useFlowCopy()
+  const narrow = useNarrow()
+  const [graph, setGraph] = useState<FlowGraph>(() => opening(initial))
   const [title, setTitle] = useState(name)
-  const [saving, setSaving] = useState(false)
-  const [message, setMessage] = useState("")
+  const [past, setPast] = useState<FlowGraph[]>([])
+  const [dirty, setDirty] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [selected, setSelected] = useState<string | null>(() => (typeof window !== "undefined" && window.matchMedia(NARROW).matches ? null : initial.nodes[0]?.id || null))
+  const [adding, setAdding] = useState<{ source: string; handle: string } | null>(null)
+  const [helping, setHelping] = useState(false)
+  const [tryAt, setTryAt] = useState<string | null>(null)
+  const [trying, setTrying] = useState(false)
+  const [guide, setGuide] = useState(() => typeof window === "undefined" || window.localStorage.getItem(GUIDE_KEY) !== "1")
+  const flow = useRef<ReactFlowInstance | null>(null)
+  const editing = useRef<string | null>(null)
+
+  const gaps = useMemo(() => findGaps(graph), [graph])
+  const node = findNode(graph, selected)
+
+  /** Every change to the flow goes through here, so each one can be undone. Typing in one field counts as one change. */
+  const change = useCallback((next: FlowGraph, field: string | null = null) => {
+    if (!field || editing.current !== field) setPast((list) => [...list.slice(-40), graph])
+    editing.current = field
+    setGraph(next)
+    setDirty(true)
+  }, [graph])
+
+  const undo = useCallback(() => {
+    const before = past[past.length - 1]
+    if (!before) return
+    editing.current = null
+    setGraph(before)
+    setPast((list) => list.slice(0, -1))
+    setDirty(true)
+  }, [past])
+
+  const reframe = () => requestAnimationFrame(() => requestAnimationFrame(() => flow.current?.fitView({ padding: 0.18, maxZoom: 1, duration: 250 })))
+
+  function addStep(type: FlowNodeType) {
+    if (!adding) return
+    const id = newStepId(type)
+    change(arrange(insertAfter(graph, adding.source, adding.handle, { id, type, position: { x: 0, y: 0 }, data: newStepData(type) })))
+    setAdding(null)
+    setSelected(id)
+    reframe()
+  }
+
+  const deleteStep = useCallback((id: string) => {
+    const result = removeStep(graph, id)
+    if (!result.removed.length) return
+    change(result.graph)
+    setSelected(null)
+    toast(copy.deleted(result.removed.length), {
+      action: { label: copy.undo, onClick: () => { setGraph(graph); setPast((list) => list.slice(0, -1)); toast(copy.undone) } },
+    })
+  }, [change, copy, graph])
+
+  function openAnswer(payload: string) {
+    if (!node) return
+    const target = edgeFrom(graph, node.id, payload)?.target
+    if (target) return setSelected(target)
+    const id = newStepId("send_message")
+    change(arrange(insertAfter(graph, node.id, payload, { id, type: "send_message", position: { x: 0, y: 0 }, data: newStepData("send_message") })))
+    setSelected(id)
+    reframe()
+  }
+
+  function dropAnswer(payload: string) {
+    if (!node) return
+    const result = removeAnswer(graph, node.id, payload)
+    change(result.graph)
+    if (result.removed.length) toast(copy.deleted(result.removed.length))
+  }
+
+  async function save(publish: boolean) {
+    setBusy(true)
+    try {
+      const saved = await fetch(`/api/flows/${flowId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: title, channel, graph }),
+      })
+      const problem = async (response: Response) => String((await response.json().catch(() => ({})))?.error || "")
+      if (!saved.ok) return void toast.error(copy.saveFailed, { description: await problem(saved) })
+      setDirty(false)
+      if (publish) {
+        const published = await fetch(`/api/flows/${flowId}/publish`, { method: "POST" })
+        if (!published.ok) return void toast.error(copy.publishFailed, { description: await problem(published) })
+        const bot = channel === "telegram" ? await fetch("/api/telegram/test").then((response) => response.json(), () => null) : null
+        toast.success(copy.published, bot?.bot && !bot.problem ? { description: copy.tryBot, action: { label: copy.openBot, onClick: () => window.open(`https://t.me/${bot.bot}`, "_blank", "noreferrer") }, duration: 15000 } : bot?.problem ? { description: copy.botProblem, duration: 15000 } : undefined)
+      }
+      onSaved()
+    } catch {
+      toast.error(copy.saveFailed)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function tryPublish() {
+    const first = gaps[0]
+    if (!first) return void save(true)
+    toast(copy.leftToDo(gaps.length), { description: gapText(first, copy) })
+    goToGap()
+  }
+
+  function goToGap() {
+    const first = gaps[0]
+    if (!first) return
+    if (first.code === "nothingNext") return setAdding({ source: first.nodeId, handle: "default" })
+    if (first.code === "answer" && first.handle) return setAdding({ source: first.nodeId, handle: first.handle })
+    setTrying(false)
+    setSelected(first.nodeId)
+  }
 
   useEffect(() => {
-    setNodes(toFlowNodes(graph, stats))
-    setEdges(toFlowEdges(graph))
-  }, [flowId]) // reload when opening another flow
+    if (!dirty) return
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault()
+    window.addEventListener("beforeunload", warn)
+    return () => window.removeEventListener("beforeunload", warn)
+  }, [dirty])
 
-  const selectedNode = nodes.find((node) => node.id === selected) || null
-
-  const onConnect = useCallback((connection: Connection) => {
-    setEdges((current) => addEdge({ ...connection, id: `e_${connection.source}_${connection.target}_${connection.sourceHandle || "default"}` }, current))
-  }, [setEdges])
-
-  function addNode(type: FlowNodeType) {
-    const id = newNodeId(type)
-    const data = defaultData(type)
-    setNodes((current) => [
-      ...current,
-      {
-        id,
-        type,
-        position: { x: 120 + current.length * 24, y: 80 + current.length * 36 },
-        data: { ...data, kind: type, summary: nodeSummary(type, data), runs: 0, clicks: 0 },
-      },
-    ])
-    setSelected(id)
-  }
-
-  async function save(publish = false) {
-    setSaving(true)
-    setMessage("")
-    const next = graphFrom(nodes, edges)
-    const saved = await fetch(`/api/flows/${flowId}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: title, channel, graph: next }),
-    })
-    if (!saved.ok) {
-      const body = await saved.json().catch(() => ({}))
-      setSaving(false)
-      setMessage(body.error || "Save failed")
-      return
-    }
-    if (publish) {
-      const published = await fetch(`/api/flows/${flowId}/publish`, { method: "POST" })
-      if (!published.ok) {
-        const body = await published.json().catch(() => ({}))
-        setSaving(false)
-        setMessage(`Saved, but publish failed${body.error ? `: ${body.error}` : ""}`)
-        return
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement
+      if (target.closest("input, textarea, select, dialog, [contenteditable]")) return
+      if ((event.key === "Delete" || event.key === "Backspace") && selected && !narrow) {
+        event.preventDefault()
+        deleteStep(selected)
+      }
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z" && !event.shiftKey) {
+        event.preventDefault()
+        undo()
       }
     }
-    setSaving(false)
-    setMessage(publish ? "Published" : "Saved")
-    onSaved()
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [deleteStep, narrow, selected, undo])
+
+  const board: FlowBoard = useMemo(
+    () => ({ graph, gaps, stats: new Map(stats.map((row) => [row.node_id, row])), onAdd: (source, handle) => setAdding({ source, handle }) }),
+    [graph, gaps, stats],
+  )
+
+  const has = (...codes: string[]) => gaps.some((gap) => codes.includes(gap.code))
+  const progress = [!has("keywords", "refCode"), !has("nothingNext", "text", "blank", "variants", "goal", "url", "tag"), !has("nothingNext", "answer", "target", "loose"), status === "live" && !dirty]
+  const current = progress.findIndex((done) => !done)
+  const Back = rtl ? ArrowRight : ArrowLeft
+  const editor = node && (
+    <div key={node.id} className={s.editor}>
+      <StepEditor
+        graph={graph}
+        node={node}
+        channel={channel}
+        onChange={(data) => change({ ...graph, nodes: graph.nodes.map((item) => (item.id === node.id ? { ...item, data: { ...item.data, ...data } } : item)) }, `${node.id}:${Object.keys(data).join()}`)}
+        onRemoveAnswer={dropAnswer}
+        onAnswer={openAnswer}
+      />
+      {node.type !== "trigger" && <button type="button" className={s.delete} onClick={() => deleteStep(node.id)}><Trash2 aria-hidden="true" />{copy.deleteStep}</button>}
+    </div>
+  )
+  const results = performance.runs > 0 && (
+    <p className={s.resultLine}>
+      {copy.results.map(([key, label]) => <span key={key}><b>{performance[key]}</b> {label}</span>)}
+    </p>
+  )
+  const stateText = busy ? copy.saving : dirty ? copy.unsaved : copy.saved
+
+  const view = (
+    <FlowBoardContext.Provider value={board}>
+      <div className={s.shell}>
+        <header className={s.bar}>
+          <Link href="/dashboard/flows" className={s.icon} aria-label={copy.back} onClick={(event) => { if (dirty && !window.confirm(copy.leave)) event.preventDefault() }}><Back /></Link>
+          <ChannelBadge channel={channel} size="md" />
+          <div className={s.name}>
+            <h1><input value={title} aria-label={copy.nameLabel} dir="auto" onChange={(event) => { setTitle(event.target.value); setDirty(true) }} /></h1>
+            <p role="status"><b data-live={status === "live" || undefined}>{status === "live" ? copy.live : copy.draft}</b> {stateText}</p>
+          </div>
+          <button type="button" className={s.icon} aria-label={copy.undo} title={copy.undo} disabled={!past.length} onClick={undo}><Undo2 /></button>
+          <button type="button" className={`${s.button} ${s.saveButton}`} disabled={busy || !dirty} onClick={() => save(false)}>{copy.save}</button>
+          <button type="button" className={`${s.button} ${s.primary}`} disabled={busy} onClick={tryPublish}>{copy.publish}</button>
+        </header>
+
+        {guide && (
+          <section className={s.guide} aria-label={copy.guideTitle}>
+            <ol>
+              {copy.guide.map((label, index) => (
+                <li key={label} data-done={progress[index] || undefined} aria-current={index === current ? "step" : undefined}>
+                  <i>{progress[index] ? <Check aria-hidden="true" /> : index + 1}</i>{label}
+                </li>
+              ))}
+            </ol>
+            <button type="button" className={s.nextUp} onClick={goToGap} disabled={!gaps.length}>
+              {gaps.length ? <><span>{copy.guideNext}</span> <b>{gapText(gaps[0], copy)}</b></> : copy.guideReady}
+            </button>
+            <button type="button" className={s.button} onClick={() => setHelping(true)}><CircleHelp aria-hidden="true" />{copy.howItWorks}</button>
+            <button type="button" className={s.icon} aria-label={copy.close} onClick={() => { setGuide(false); window.localStorage.setItem(GUIDE_KEY, "1") }}><X /></button>
+          </section>
+        )}
+
+        {narrow ? (
+          <>
+            {trying ? <FlowPreview key={tryAt} graph={graph} channel={channel} selected={tryAt} framed={false} /> : <FlowSteps board={board} onOpen={setSelected} foot={results} />}
+            <nav className={s.tabs} aria-label={title}>
+              <button type="button" aria-pressed={!trying} onClick={() => setTrying(false)}><ListTree aria-hidden="true" />{copy.steps}</button>
+              <button type="button" aria-pressed={trying} onClick={() => { setTryAt(null); setTrying(true) }}><Play aria-hidden="true" />{copy.tryIt}</button>
+              {dirty && <button type="button" disabled={busy} onClick={() => save(false)}><Check aria-hidden="true" />{copy.save}</button>}
+            </nav>
+            <Sheet open={Boolean(node)} title={node ? copy.kinds[node.type].name : ""} close={copy.done} onClose={() => setSelected(null)} full>
+              {node && <button type="button" className={`${s.button} ${s.seeIt}`} onClick={() => { setTryAt(node.id); setTrying(true); setSelected(null) }}><Play aria-hidden="true" />{copy.seeStep}</button>}
+              {editor}
+            </Sheet>
+          </>
+        ) : (
+          <div className={s.work}>
+            <aside className={s.side} aria-label={node ? copy.kinds[node.type].name : copy.selectStep}>
+              {node ? <><h2>{copy.kinds[node.type].name}</h2>{editor}</> : <p className={s.hint}>{copy.selectStep}</p>}
+            </aside>
+            <GraphView graph={graph} selected={selected} rtl={rtl} onSelect={setSelected} onChange={change} onReady={(instance) => { flow.current = instance }}>
+              {results && <div className={s.results}>{results}</div>}
+              <div className={s.tools}>
+                <button type="button" className={s.button} onClick={() => { change(arrange(graph)); reframe() }}><WandSparkles aria-hidden="true" />{copy.tidy}</button>
+                {!guide && <button type="button" className={s.button} onClick={() => setHelping(true)}><CircleHelp aria-hidden="true" />{copy.howItWorks}</button>}
+                {node && node.type !== "trigger" && <button type="button" className={`${s.button} ${s.danger}`} onClick={() => deleteStep(node.id)}><Trash2 aria-hidden="true" />{copy.deleteStep}</button>}
+              </div>
+            </GraphView>
+            <aside className={s.phoneSide} aria-label={copy.seen}><FlowPreview graph={graph} channel={channel} selected={selected} framed /></aside>
+          </div>
+        )}
+
+        <Sheet open={Boolean(adding)} title={adding ? addingTitle() : ""} close={copy.close} onClose={() => setAdding(null)}>
+          {adding && STEP_GROUPS.map((types, index) => {
+            const offered = types.filter(canAdd)
+            return offered.length > 0 && (
+              <section key={copy.groups[index]} className={s.group}>
+                <h3>{copy.groups[index]}</h3>
+                <div>
+                  {offered.map((type) => {
+                    const Icon = STEP_ICONS[type]
+                    return (
+                      <button key={type} type="button" onClick={() => addStep(type)}>
+                        <span className={s.tile} data-tone={STEP_TONE[type]}><Icon aria-hidden="true" /></span>
+                        <span><b>{copy.kinds[type].name}</b><small>{copy.kinds[type].hint}</small></span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </section>
+            )
+          })}
+        </Sheet>
+
+        <Sheet open={helping} title={copy.howItWorks} close={copy.done} onClose={() => { setHelping(false); setGuide(true); window.localStorage.removeItem(GUIDE_KEY) }}>
+          <ol className={s.help}>{copy.help.map(([head, text], index) => <li key={head}><i>{index + 1}</i><div><h3>{head}</h3><p>{text}</p></div></li>)}</ol>
+          <p className={s.hint}>{copy.helpDelete}</p>
+        </Sheet>
+      </div>
+    </FlowBoardContext.Provider>
+  )
+  // On a phone the editor covers the whole screen, above the app's own bars.
+  return narrow ? createPortal(view, document.body) : view
+
+  function addingTitle() {
+    const source = adding && findNode(graph, adding.source)
+    const way = source && waysOut(graph, source).find((item) => item.handle === adding.handle)
+    return way && way.kind !== "next" ? copy.whatNextAfter(wayName(way, copy)) : copy.whatNext
   }
 
-  const live = status === "live"
-  const inspector = useMemo(() => (selectedNode ? (selectedNode.data as Record<string, unknown>) : null), [selectedNode])
-
-  function patchSelected(partial: Record<string, unknown>) {
-    if (!selected) return
-    setNodes((current) =>
-      current.map((node) => {
-        if (node.id !== selected) return node
-        const data = { ...(node.data as Record<string, unknown>), ...partial }
-        data.summary = nodeSummary(String(node.type), data)
-        return { ...node, data }
-      }),
-    )
+  /** Only offer steps that can work here: a comment reply needs a comment, and ending steps go at the end. */
+  function canAdd(type: FlowNodeType) {
+    if (type === "public_reply") return triggerFromGraph(graph).type === "comment" && channelCapabilities(channel).publicReply
+    if (type === "handoff" || type === "jump") {
+      if (!adding || edgeFrom(graph, adding.source, adding.handle)) return false
+      return type === "handoff" || graph.nodes.length > 2
+    }
+    return true
   }
+}
 
+function GraphView({ graph, selected, rtl, onSelect, onChange, onReady, children }: { graph: FlowGraph; selected: string | null; rtl: boolean; onSelect: (id: string | null) => void; onChange: (graph: FlowGraph) => void; onReady: (instance: ReactFlowInstance) => void; children: ReactNode }) {
+  const [nodes, setNodes, onNodesChange] = useNodesState<Node>([])
+  // React Flow keeps measured sizes on its own nodes, so the flow is merged into them instead of replacing them.
+  useEffect(() => {
+    setNodes((now) => graph.nodes.map((node) => ({ ...now.find((item) => item.id === node.id), id: node.id, type: node.type, position: node.position, data: node.data, selected: node.id === selected, initialWidth: STEP_WIDTH, initialHeight: 90 })))
+  }, [graph, selected, setNodes])
+  const edges: Edge[] = useMemo(
+    () => graph.edges.map((edge) => ({ id: edge.id || edgeId(edge.source, edge.sourceHandle || "default", edge.target), source: edge.source, target: edge.target, sourceHandle: edge.sourceHandle || "default", type: "step" })),
+    [graph.edges],
+  )
   return (
-    <div className="h-[calc(100vh-52px)] flex flex-col bg-[#f4f5f7] text-slate-800">
-      <header className="h-14 shrink-0 border-b border-slate-200 bg-white flex items-center justify-between px-4 gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <Link href="/dashboard/flows" className="text-xs text-slate-400 hover:text-slate-700">{tr("Flows")}</Link>
-          <input value={title} onChange={(event) => setTitle(event.target.value)} className="text-sm font-semibold bg-transparent outline-none min-w-0" />
-          <span className="text-[12px] uppercase tracking-wide text-slate-400">{channel}</span>
-          <span className={`text-[12px] px-2 py-0.5 rounded-full ${live ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{live ? "Live" : status}</span>
-          <span className="text-[12px] text-slate-400">v{version}</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-slate-400">{message}</span>
-          <button onClick={() => save(false)} disabled={saving} className="h-8 px-3 rounded-lg border border-slate-200 text-xs disabled:opacity-60">{tr("Save")}</button>
-          <button onClick={() => save(true)} disabled={saving} className="h-8 px-3 rounded-lg bg-[var(--gold)] text-black text-xs font-medium disabled:opacity-60">{tr("Publish changes")}</button>
-        </div>
-      </header>
-      <div className="flex-1 flex min-h-0">
-        <div className="flex-1 relative"
-          onDragOver={(event) => event.preventDefault()}
-          onDrop={(event) => {
-            const type = event.dataTransfer.getData("application/cyreax-node") as FlowNodeType
-            if (type) addNode(type)
-          }}
-        >
-          <ReactFlow
-            nodes={nodes}
-            edges={edges}
-            onNodesChange={onNodesChange}
-            onEdgesChange={onEdgesChange}
-            onConnect={onConnect}
-            nodeTypes={flowNodeTypes}
-            onNodeClick={(_event, node) => setSelected(node.id)}
-            fitView
-            fitViewOptions={{ padding: 0.3, maxZoom: 1 }}
-            minZoom={0.2}
-            proOptions={{ hideAttribution: true }}
-          >
-            <Background gap={18} size={1.4} color="#d5d8e0" />
-            <Controls />
-          </ReactFlow>
-          <div className="absolute start-4 top-4 z-10 bg-white rounded-2xl shadow border border-slate-200 px-4 py-3 text-xs">
-            <div className="text-[12px] uppercase tracking-wider text-slate-400 mb-2">{tr("Flow performance")}</div>
-            <div className="flex gap-4">
-              <Metric label={tr("Runs")} value={performance.runs} />
-              <Metric label={tr("Waiting")} value={performance.waiting} />
-              <Metric label={tr("Completed")} value={performance.completed} />
-              <Metric label={tr("Clicks")} value={performance.clicks} />
-            </div>
-          </div>
-          <div className="absolute left-1/2 -translate-x-1/2 bottom-3 flex gap-1 bg-white border border-slate-200 rounded-2xl shadow px-2 py-1.5">
-            {PALETTE.map((item) => (
-              <button
-                key={item.type}
-                draggable
-                onDragStart={(event) => event.dataTransfer.setData("application/cyreax-node", item.type)}
-                onClick={() => addNode(item.type)}
-                className="px-2.5 py-1.5 rounded-xl text-[12px] text-slate-600 hover:bg-slate-50"
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-        </div>
-        <aside className="w-[320px] shrink-0 border-s border-slate-200 bg-white overflow-y-auto p-4">
-          {inspector && selectedNode ? (
-            <Inspector nodeId={selectedNode.id} type={String(selectedNode.type)} data={inspector} onChange={patchSelected} />
-          ) : (
-            <p className="text-sm text-slate-400">{tr("Select a step to edit it.")}</p>
-          )}
-        </aside>
-      </div>
+    <div className={s.graph} dir="ltr">
+      <ReactFlow
+        nodes={nodes}
+        edges={edges}
+        nodeTypes={flowNodeTypes}
+        edgeTypes={flowEdgeTypes}
+        onNodesChange={onNodesChange}
+        onNodeClick={(_event, node) => onSelect(node.id)}
+        onNodeDragStop={(_event, moved) => onChange({ ...graph, nodes: graph.nodes.map((node) => (node.id === moved.id ? { ...node, position: moved.position } : node)) })}
+        onConnect={(link: Connection) => onChange(connect(graph, link.source, link.sourceHandle || "default", link.target))}
+        onInit={(instance) => onReady(instance as unknown as ReactFlowInstance)}
+        deleteKeyCode={null}
+        fitView
+        fitViewOptions={{ padding: 0.18, maxZoom: 1 }}
+        minZoom={0.25}
+        proOptions={{ hideAttribution: true }}
+      >
+        <Background gap={22} size={1.6} color="var(--line3)" />
+        <Controls showInteractive={false} position="bottom-right" />
+      </ReactFlow>
+      <div dir={rtl ? "rtl" : "ltr"}>{children}</div>
     </div>
   )
 }
-
-function Metric({ label, value }: { label: string; value: number }) {
-  return (
-    <div>
-      <div className="text-lg font-semibold tabular-nums">{value}</div>
-      <div className="text-[12px] uppercase tracking-wide text-slate-400">{label}</div>
-    </div>
-  )
-}
-
-function defaultData(type: FlowNodeType): Record<string, unknown> {
-  if (type === "send_message") return { text: "Hello", waitFor: "none", buttons: [], quickReplies: [] }
-  if (type === "public_reply") return { variants: ["Check your inbox"] }
-  if (type === "condition") return { label: "Has tag", match: "all", clauses: [{ type: "tag", tag: "vip", present: true }] }
-  if (type === "add_tag") return { tags: ["lead"] }
-  if (type === "remove_tag") return { tags: ["lead"] }
-  if (type === "set_field") return { key: "city", value: "" }
-  if (type === "smart_delay") return { delayMs: 2 * 60 * 60 * 1000, respectWindow: true, skipIfReplied: true }
-  if (type === "ai_agent") return { agentName: "Assistant", goal: "Answer the question and offer the next step.", sendReply: true }
-  if (type === "handoff") return { reason: "Needs a person" }
-  if (type === "webhook") return { url: "", method: "POST", body: "{\"id\":\"{{external_id}}\"}" }
-  if (type === "jump") return { targetId: "" }
-  if (type === "product_card") return { productIds: [], text: "" }
-  if (type === "capture_order") return { productIds: [] }
-  return {}
-}
-
-function Inspector({
-  nodeId,
-  type,
-  data,
-  onChange,
-}: {
-  nodeId: string
-  type: string
-  data: Record<string, unknown>
-  onChange: (partial: Record<string, unknown>) => void
-}) {
-  const { tr } = useTr()
-  const trigger = (data.trigger || {}) as Record<string, unknown>
-  return (
-    <div className="space-y-3 text-sm">
-      <div>
-        <div className="text-[12px] uppercase tracking-wider text-slate-400">{tr("Step")}</div>
-        <div className="font-medium capitalize">{type.replace(/_/g, " ")}</div>
-        <div className="text-[12px] text-slate-400 mt-1">{nodeId}</div>
-      </div>
-      {type === "trigger" && (
-        <>
-          <Field label={tr("Trigger")}>
-            <select className={input} value={String(trigger.type || "keyword_dm")} onChange={(event) => onChange({ trigger: { ...trigger, type: event.target.value } })}>
-              <option value="keyword_dm">{tr("Keyword DM")}</option>
-              <option value="comment">{tr("Comment on a post")}</option>
-              <option value="story_reply">{tr("Story reply")}</option>
-              <option value="story_mention">{tr("Story mention")}</option>
-              <option value="ice_breaker">{tr("Ice breaker")}</option>
-              <option value="website_visitor">{tr("Website visitor")}</option>
-              <option value="ref">{tr("Ref link")}</option>
-              <option value="order_status">{tr("Order status")}</option>
-            </select>
-          </Field>
-          {trigger.type === "order_status" ? (
-            <Field label={tr("Order statuses")}>
-              <input className={input} value={String(trigger.keywords || "")} placeholder="paid, fulfilled, or any" onChange={(event) => onChange({ trigger: { ...trigger, keywords: event.target.value } })} />
-            </Field>
-          ) : (
-            <Field label={tr("Keywords")}>
-              <input className={input} value={String(trigger.keywords || "")} onChange={(event) => onChange({ trigger: { ...trigger, keywords: event.target.value, match: "keyword" } })} />
-            </Field>
-          )}
-          <Field label={tr("Post or Reel id")}>
-            <input className={input} value={String(trigger.mediaId || "")} placeholder={tr("Empty = any post")} onChange={(event) => onChange({ trigger: { ...trigger, mediaId: event.target.value || null, anyPost: !event.target.value } })} />
-          </Field>
-          <Field label={tr("Ref code")}>
-            <input className={input} value={String(trigger.refCode || "")} onChange={(event) => onChange({ trigger: { ...trigger, refCode: event.target.value } })} />
-          </Field>
-        </>
-      )}
-      {type === "send_message" && (
-        <>
-          <Field label={tr("Text")}>
-            <textarea className={input} rows={4} value={String(data.text || "")} onChange={(event) => onChange({ text: event.target.value })} />
-          </Field>
-          <Field label={tr("Media URL")}>
-            <input className={input} value={String((data.media as { url?: string } | undefined)?.url || "")} onChange={(event) => onChange({ media: event.target.value ? { type: "image", url: event.target.value } : null })} />
-          </Field>
-          <p className="text-[12px] text-slate-400">{tr("Buttons and quick replies are hidden on channels that cannot send them.")}</p>
-        </>
-      )}
-      {type === "public_reply" && (
-        <Field label={tr("Variants, one per line")}>
-          <textarea className={input} rows={4} value={Array.isArray(data.variants) ? data.variants.join("\n") : ""} onChange={(event) => onChange({ variants: event.target.value.split("\n").map((line) => line.trim()).filter(Boolean) })} />
-        </Field>
-      )}
-      {type === "condition" && (
-        <Field label={tr("Tag must be present")}>
-          <input className={input} value={String(((data.clauses as Array<{ tag?: string }> | undefined)?.[0]?.tag) || "")} onChange={(event) => onChange({ label: `Tag ${event.target.value}`, clauses: [{ type: "tag", tag: event.target.value, present: true }] })} />
-        </Field>
-      )}
-      {(type === "add_tag" || type === "remove_tag") && (
-        <Field label={tr("Tags")}>
-          <input className={input} value={Array.isArray(data.tags) ? data.tags.join(", ") : ""} onChange={(event) => onChange({ tags: event.target.value.split(",").map((tag) => tag.trim()).filter(Boolean) })} />
-        </Field>
-      )}
-      {type === "set_field" && (
-        <>
-          <Field label={tr("Field")}><input className={input} value={String(data.key || "")} onChange={(event) => onChange({ key: event.target.value })} /></Field>
-          <Field label={tr("Value")}><input className={input} value={String(data.value || "")} onChange={(event) => onChange({ value: event.target.value })} /></Field>
-        </>
-      )}
-      {type === "smart_delay" && (
-        <Field label={tr("Minutes")}>
-          <input className={input} type="number" value={Math.round(Number(data.delayMs || 0) / 60000)} onChange={(event) => onChange({ delayMs: Number(event.target.value) * 60000, respectWindow: true, skipIfReplied: true })} />
-        </Field>
-      )}
-      {type === "ai_agent" && (
-        <Field label={tr("Goal")}>
-          <textarea className={input} rows={4} value={String(data.goal || "")} onChange={(event) => onChange({ goal: event.target.value })} />
-        </Field>
-      )}
-      {type === "webhook" && (
-        <Field label={tr("HTTPS URL")}>
-          <input className={input} value={String(data.url || "")} placeholder="https://your-server.com/hook" onChange={(event) => onChange({ url: event.target.value, method: "POST" })} />
-        </Field>
-      )}
-      {(type === "product_card" || type === "capture_order") && (
-        <Field label={tr("Product ids, comma separated")}>
-          <input className={input} value={Array.isArray(data.productIds) ? data.productIds.join(", ") : ""} placeholder={tr("Empty sends the first 10")} onChange={(event) => onChange({ productIds: event.target.value.split(",").map((id) => id.trim()).filter(Boolean) })} />
-        </Field>
-      )}
-      {type === "jump" && (
-        <Field label={tr("Target node id")}>
-          <input className={input} value={String(data.targetId || "")} onChange={(event) => onChange({ targetId: event.target.value })} />
-        </Field>
-      )}
-    </div>
-  )
-}
-
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <label className="block space-y-1">
-      <span className="text-[12px] text-slate-500">{label}</span>
-      {children}
-    </label>
-  )
-}
-
-const input = "w-full rounded-lg border border-slate-200 px-2 py-1.5 text-sm outline-none focus:border-slate-400"

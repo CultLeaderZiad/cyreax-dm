@@ -71,19 +71,27 @@
   padding-inline: 24px;
 }
 
-/* ── Hero ── */
+/* ── Hero: the promise and the steps on one side, the shop window on the other ── */
 .hero {
-  padding-top: clamp(48px, 6vw, 80px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 490px);
+  grid-template-areas: "pitch shop" "side shop";
+  grid-template-rows: auto 1fr;
+  column-gap: clamp(32px, 5vw, 72px);
+  padding-block: clamp(28px, 3.4vw, 48px) clamp(56px, 6vw, 88px);
 }
 
+.pitch { grid-area: pitch; }
+.pitch p { max-width: 540px; margin: 24px 0; font-size: clamp(18px, 1.6vw, 21px); font-weight: 500; }
+
 .page .title {
-  font-size: clamp(64px, 13.4vw, 190px);
-  line-height: 1;
+  font-size: clamp(60px, 7.8vw, 118px);
+  line-height: 1.02;
 }
 
 .page:lang(en) .title {
-  font-size: clamp(56px, 10.6vw, 144px);
-  line-height: 0.92;
+  font-size: clamp(50px, 6.2vw, 92px);
+  line-height: 0.95;
 }
 
 .title span {
@@ -92,22 +100,6 @@
 
 .answer {
   color: var(--answer);
-}
-
-.lead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  padding: 28px 0 56px;
-}
-
-.lead p {
-  flex: 0 1 540px;
-  margin: 0;
-  font-size: clamp(18px, 1.6vw, 21px);
-  font-weight: 500;
 }
 
 .button {
@@ -140,7 +132,9 @@
 
 /* ── The shop ── */
 .shop {
-  max-width: 940px;
+  grid-area: shop;
+  width: 100%;
+  max-width: 490px;
   margin: 0 auto;
 }
 
@@ -192,44 +186,23 @@
 }
 
 .window {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin: -92px 0 0;
-  padding: 128px clamp(28px, 5vw, 64px) 44px;
+  display: grid;
+  justify-items: center;
+  margin-top: -92px;
+  padding: 112px 24px 40px;
   background: var(--paper);
-  box-shadow: inset 0 0 0 14px var(--solid);
-  list-style: none;
+  box-shadow: inset 0 0 0 12px var(--solid);
 }
 
-.bubble {
-  align-self: flex-start;
-  max-width: 82%;
-  padding: 11px 18px;
-  border-radius: 20px;
-  background: var(--mist);
-  font-size: 18px;
-  line-height: 1.5;
-  animation: say 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-}
-
-.reply {
-  align-self: flex-end;
-  background: var(--solid);
-  color: var(--on-solid);
-}
-
-.bubble:nth-child(1) { animation-delay: 0.5s; }
-.bubble:nth-child(2) { animation-delay: 1.2s; }
-.bubble:nth-child(3) { animation-delay: 2s; }
-.bubble:nth-child(4) { animation-delay: 2.7s; }
-
-.note {
-  align-self: center;
-  margin-top: 10px;
-  color: var(--soft);
-  font-size: 15px;
-}
+/* ── Where the shop answers ── */
+.places { padding: clamp(56px, 6vw, 84px) 24px; background: var(--floor); }
+.page .places .display { font-size: clamp(36px, 4.6vw, 62px); line-height: 1.15; text-align: center; }
+.places ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 32px 12px; max-width: 1180px; margin: 44px auto 0; padding: 0; list-style: none; }
+.places li { display: grid; align-content: start; justify-items: center; gap: 14px; width: 210px; text-align: center; }
+.places li .logo { width: 76px; height: 76px; }
+.places strong, .places li div span { display: block; }
+.places strong { font-size: 21px; font-weight: 600; }
+.places li div span { color: var(--soft); font-size: 16px; }
 
 /* ── The four questions ── */
 .questions {
@@ -313,61 +286,10 @@
   font-size: 18px;
 }
 
-.prices {
-  margin: 0;
-  padding: 0;
-  border-top: 3px solid var(--ink);
-  list-style: none;
-}
-
-.prices li {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 210px;
-  gap: 12px 32px;
-  align-items: center;
-  padding: 22px 0;
-  border-bottom: 1px solid var(--rule);
-}
-
-.page .prices h3 {
-  font-size: clamp(30px, 3.4vw, 44px);
-  line-height: 1.15;
-}
-
-.amount {
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-.amount small {
-  display: block;
-  font-size: 16px;
-  font-weight: 400;
-}
-
-.choose {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  padding: 6px 24px;
-  border-radius: 999px;
-  box-shadow: inset 0 0 0 2px var(--ink);
-  color: var(--ink);
-  font-weight: 600;
-  text-decoration: none;
-  transition: background-color 0.18s ease-out, color 0.18s ease-out;
-}
-
-.choose:hover {
-  background: var(--solid);
-  color: var(--on-solid);
-}
-
 .more {
-  display: inline-block;
-  margin-top: 28px;
+  display: table;
+  margin-inline: auto;
+  margin-top: 36px;
   color: var(--ink);
   font-weight: 600;
   text-decoration: underline;
@@ -402,7 +324,7 @@
   font-weight: 500;
 }
 
-@media (max-width: 820px) {
+@media (max-width: 900px) {
   .questions,
   .steps {
     grid-template-columns: minmax(0, 1fr);
@@ -423,35 +345,33 @@
 
   .window {
     margin-top: -74px;
-    padding-top: 104px;
-    box-shadow: inset 0 0 0 10px var(--solid);
+    padding: 92px 8px 26px;
+    box-shadow: inset 0 0 0 8px var(--solid);
   }
 
-  .prices li {
-    grid-template-columns: minmax(0, 1fr) auto;
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "pitch" "shop" "side";
+    row-gap: 32px;
   }
 
-  .choose {
-    grid-column: 1 / -1;
-  }
+  .pitch .button { width: 100%; }
+
+  .places li { grid-template-columns: 58px minmax(0, 1fr); justify-items: start; align-items: center; width: 100%; max-width: 340px; text-align: start; }
+  .places li .logo { width: 58px; height: 58px; }
+  .places ul { gap: 22px; }
 }
 
 @keyframes unroll {
   from { transform: scaleY(0.15); }
 }
 
-@keyframes say {
-  from { opacity: 0; transform: translateY(12px); }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .awning,
-  .bubble {
+  .awning {
     animation: none;
   }
 
-  .button,
-  .choose {
+  .button {
     transition: none;
   }
 }
