@@ -1,5 +1,7 @@
 "use client"
 
+import { fillSlots, useTr } from "@/lib/i18n/useTr"
+
 import { useState, useEffect } from "react"
 import { useRouter, useParams } from "next/navigation"
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card"
@@ -28,10 +30,12 @@ interface CustomerPreview {
 }
 
 export default function CampaignDetailsPage() {
+  const { tr, trf } = useTr()
   const router = useRouter()
   const params = useParams()
   const id = params.id as string
   const { t, language } = useLanguage()
+  const locale = language === "ar" ? "ar-EG-u-nu-latn" : undefined
 
   const [campaign, setCampaign] = useState<Campaign | null>(null)
   const [audience, setAudience] = useState<CustomerPreview[]>([])
@@ -43,13 +47,13 @@ export default function CampaignDetailsPage() {
 
   const handleScheduleCampaign = async () => {
     if (!scheduleTime) {
-      toast.error("Please select a date and time to schedule the campaign.")
+      toast.error(tr("Please select a date and time to schedule the campaign."))
       return
     }
 
     const scheduledDate = new Date(scheduleTime)
     if (scheduledDate.getTime() <= Date.now()) {
-      toast.error("Schedule time must be in the future.")
+      toast.error(tr("Schedule time must be in the future."))
       return
     }
 
@@ -64,9 +68,9 @@ export default function CampaignDetailsPage() {
         })
       })
       const data = await res.json()
-      if (!res.ok) throw new Error(data.error || "Failed to schedule campaign")
+      if (!res.ok) throw new Error(data.error || tr("Failed to schedule campaign"))
       
-      toast.success("Campaign scheduled successfully!")
+      toast.success(tr("Campaign scheduled successfully!"))
       fetchData()
     } catch (error: any) {
       toast.error(error.message)
@@ -87,9 +91,9 @@ export default function CampaignDetailsPage() {
         })
       })
       const data = await res.json()
-      if (!res.ok) throw new Error(data.error || "Failed to cancel schedule")
+      if (!res.ok) throw new Error(data.error || tr("Failed to cancel schedule"))
       
-      toast.success("Schedule cancelled and returned to draft!")
+      toast.success(tr("Schedule cancelled and returned to draft!"))
       fetchData()
     } catch (error: any) {
       toast.error(error.message)
@@ -107,7 +111,7 @@ export default function CampaignDetailsPage() {
     try {
       // 1. Fetch Campaign
       const resCamp = await fetch(`/api/admin/campaigns/${id}`)
-      if (!resCamp.ok) throw new Error("Failed to fetch campaign")
+      if (!resCamp.ok) throw new Error(tr("Failed to fetch campaign"))
       const campData = await resCamp.json()
       setCampaign(campData.campaign)
 
@@ -133,7 +137,7 @@ export default function CampaignDetailsPage() {
         setSelectedCustomerIds(new Set(customers.map((c: any) => c.id)))
       }
     } catch (error) {
-      toast.error("Failed to load details")
+      toast.error(tr("Failed to load details"))
       console.error(error)
     } finally {
       setLoading(false)
@@ -210,8 +214,8 @@ export default function CampaignDetailsPage() {
   const isRtl = language === 'ar'
 
   return (
-    <div className={`max-w-5xl mx-auto space-y-6 ${isRtl ? 'text-end' : ''}`} dir={isRtl ? 'rtl' : 'ltr'}>
-      <div className={`flex items-center justify-between ${isRtl ? 'flex-row-reverse' : ''}`}>
+    <div className="max-w-5xl mx-auto space-y-6" dir={isRtl ? 'rtl' : 'ltr'}>
+      <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
           <Button 
             variant="ghost" 
@@ -228,7 +232,7 @@ export default function CampaignDetailsPage() {
                 campaign.status === "draft" 
                   ? 'bg-[var(--s2)] text-[var(--t2)] border-[var(--line)]' 
                   : campaign.status === "scheduled"
-                    ? 'bg-blue-500/10 text-blue-400 border-blue-500/20'
+                    ? 'bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20'
                     : 'bg-[var(--gold)]/10 text-[var(--gold)] border-[var(--gold)]/30'
               }`}>
                 {campaign.status.toUpperCase()}
@@ -241,13 +245,13 @@ export default function CampaignDetailsPage() {
         {campaign.status === "scheduled" && (
           <div className="flex items-center gap-3">
             <span className="text-[var(--t2)] text-xs tabular-nums">
-              Scheduled: {campaign.scheduled_at ? new Date(campaign.scheduled_at).toLocaleString() : "N/A"}
+              {trf("Scheduled: {date}", { date: campaign.scheduled_at ? new Date(campaign.scheduled_at).toLocaleString(locale) : "—" })}
             </span>
             <Button 
               onClick={handleCancelSchedule}
               className="bg-red-600 hover:bg-red-700 text-white text-xs font-semibold py-1.5 h-auto rounded px-3"
             >
-              Cancel Schedule
+              {tr("Cancel Schedule")}
             </Button>
           </div>
         )}
@@ -260,7 +264,7 @@ export default function CampaignDetailsPage() {
               disabled={sendingTest || sendingReal}
               className="border-[var(--line)] bg-[var(--s2)] hover:bg-[var(--s3)] text-[var(--t1)]"
             >
-              {sendingTest ? <Loader2 className={`w-4 h-4 ${isRtl ? 'ms-2' : 'me-2'} animate-spin`} /> : <Mail className={`w-4 h-4 ${isRtl ? 'ms-2' : 'me-2'}`} />}
+              {sendingTest ? <Loader2 className="w-4 h-4 me-2 animate-spin" /> : <Mail className="w-4 h-4 me-2" />}
               {t.sendTestEmail}
             </Button>
             <Button 
@@ -268,7 +272,7 @@ export default function CampaignDetailsPage() {
               disabled={sendingTest || sendingReal || selectedCustomerIds.size === 0}
               className="bg-[var(--gold)] hover:bg-[var(--gold2)] text-black font-semibold"
             >
-              {sendingReal ? <Loader2 className={`w-4 h-4 ${isRtl ? 'ms-2' : 'me-2'} animate-spin`} /> : <Send className={`w-4 h-4 ${isRtl ? 'ms-2' : 'me-2'}`} />}
+              {sendingReal ? <Loader2 className="w-4 h-4 me-2 animate-spin" /> : <Send className="w-4 h-4 me-2" />}
               {t.sendToCustomers.replace('{{count}}', selectedCustomerIds.size.toString())}
             </Button>
             <div className="flex items-center gap-2 border border-[var(--line)] bg-[var(--s2)] p-1 rounded-lg">
@@ -283,7 +287,7 @@ export default function CampaignDetailsPage() {
                 disabled={sendingTest || sendingReal || !scheduleTime}
                 className="bg-white hover:bg-white/90 text-black text-xs font-semibold py-1 h-7 rounded px-3"
               >
-                Schedule
+                {tr("Schedule")}
               </Button>
             </div>
           </div>
@@ -316,12 +320,12 @@ export default function CampaignDetailsPage() {
                       <Checkbox 
                         checked={selectedCustomerIds.size > 0 && selectedCustomerIds.size === audience.length}
                         onCheckedChange={handleToggleAll}
-                        aria-label="Select all"
+                        aria-label={tr("Select all")}
                       />
                     </th>
-                    <th className={`px-4 py-3 font-medium ${isRtl ? 'text-end' : 'text-start'}`}>Name</th>
-                    <th className={`px-4 py-3 font-medium ${isRtl ? 'text-end' : 'text-start'}`}>{t.email}</th>
-                    <th className={`px-4 py-3 font-medium ${isRtl ? 'text-end' : 'text-start'}`}>{t.plan}</th>
+                    <th className="px-4 py-3 font-medium text-start">{tr("Name")}</th>
+                    <th className="px-4 py-3 font-medium text-start">{t.email}</th>
+                    <th className="px-4 py-3 font-medium text-start">{t.plan}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--line)]">
@@ -338,7 +342,7 @@ export default function CampaignDetailsPage() {
                           <Checkbox 
                             checked={selectedCustomerIds.has(c.id)}
                             onCheckedChange={() => handleToggleCustomer(c.id)}
-                            aria-label={`Select ${c.email}`}
+                            aria-label={fillSlots(tr("Select {email}"), { email: c.email })}
                           />
                         </td>
                         <td className="px-4 py-3 text-[var(--t1)] font-medium">{c.full_name || 'N/A'}</td>
@@ -362,7 +366,7 @@ export default function CampaignDetailsPage() {
             <CardContent className="p-0">
               <ul className="divide-y divide-[var(--line)]">
                 <li className="p-4 flex items-start gap-3">
-                  <div className={`mt-0.5 rounded-full p-1 ${campaign.subject ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'}`}>
+                  <div className={`mt-0.5 rounded-full p-1 ${campaign.subject ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-400' : 'bg-red-500/20 text-red-700 dark:text-red-400'}`}>
                     {campaign.subject ? <Send className="w-3 h-3" /> : <AlertTriangle className="w-3 h-3" />}
                   </div>
                   <div>
@@ -371,7 +375,7 @@ export default function CampaignDetailsPage() {
                   </div>
                 </li>
                 <li className="p-4 flex items-start gap-3">
-                  <div className={`mt-0.5 rounded-full p-1 ${audience.length > 0 ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'}`}>
+                  <div className={`mt-0.5 rounded-full p-1 ${audience.length > 0 ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-400' : 'bg-amber-500/20 text-amber-700 dark:text-amber-400'}`}>
                     {audience.length > 0 ? <Users className="w-3 h-3" /> : <AlertTriangle className="w-3 h-3" />}
                   </div>
                   <div>
@@ -402,9 +406,9 @@ export default function CampaignDetailsPage() {
       <ConfirmDialog
         open={confirmSendOpen}
         onOpenChange={setConfirmSendOpen}
-        title={isRtl ? "إرسال الحملة" : "Send Campaign"}
+        title={tr("Send Campaign")}
         description={t.confirmSend.replace('{{count}}', selectedCustomerIds.size.toString())}
-        confirmLabel={isRtl ? "إرسال الآن" : "Send Now"}
+        confirmLabel={tr("Send Now")}
         variant="default"
         loading={sendingReal}
         onConfirm={handleConfirmSendReal}

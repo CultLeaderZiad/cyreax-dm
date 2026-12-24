@@ -1,5 +1,7 @@
 "use client"
 
+import { fillSlots, useTr } from "@/lib/i18n/useTr"
+
 import { PLAN_CATALOG, type PlanLimits } from "@/lib/billing/plans"
 import { TrialGraceSetting } from "@/components/admin/TrialGraceSetting"
 import { EntitlementsEditor } from "@/components/admin/EntitlementsEditor"
@@ -89,6 +91,8 @@ const EMPTY_FORM = {
 }
 
 export default function DashboardAdminPlansPage() {
+  const { tr } = useTr()
+  const cycleLabels = { monthly: tr("monthly"), yearly: tr("yearly"), lifetime: tr("lifetime") }
   const [plans, setPlans] = useState<Plan[]>([])
   const [agents, setAgents] = useState<Agent[]>([])
   const [planAgents, setPlanAgents] = useState<PlanAgent[]>([])
@@ -117,7 +121,7 @@ export default function DashboardAdminPlansPage() {
         fetch("/api/admin/plan-agents")
       ])
 
-      if (!plansRes.ok) throw new Error("Failed to load plans")
+      if (!plansRes.ok) throw new Error(tr("Failed to load plans"))
       
       const plansData = await plansRes.json()
       setPlans(plansData)
@@ -151,10 +155,10 @@ export default function DashboardAdminPlansPage() {
         body: JSON.stringify({ plan_id: planId, agent_id: agentId, enable })
       })
 
-      if (!res.ok) throw new Error("Failed to update agent mapping")
+      if (!res.ok) throw new Error(tr("Failed to update agent mapping"))
     } catch (err) {
       fetchPlans() // revert
-      toast.error("Failed to update mapping")
+      toast.error(tr("Failed to update mapping"))
     }
   }
 
@@ -193,7 +197,7 @@ export default function DashboardAdminPlansPage() {
 
   const handleSave = async () => {
     if (!form.name.trim() || !form.price_usd) {
-      toast.error("Name and price are required")
+      toast.error(tr("Name and price are required"))
       return
     }
     setSaving(true)
@@ -234,7 +238,7 @@ export default function DashboardAdminPlansPage() {
 
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
-        throw new Error(data.error || "Failed to save plan")
+        throw new Error(data.error || tr("Failed to save plan"))
       }
 
       setDialogOpen(false)
@@ -252,8 +256,8 @@ export default function DashboardAdminPlansPage() {
     try {
       const res = await fetch("/api/admin/plans/whop-sync", { method: "POST" })
       const data = await res.json().catch(() => ({}))
-      if (!res.ok) { toast.error(data.error || "Could not reach the card checkout"); return }
-      toast.success(data.updated?.length ? `Updated ${data.updated.length} price${data.updated.length === 1 ? "" : "s"} from card checkout` : "Prices already match card checkout")
+      if (!res.ok) { toast.error(data.error || tr("Could not reach the card checkout")); return }
+      toast.success(data.updated?.length ? fillSlots(tr("Prices updated from card checkout: {count}"), { count: data.updated.length }) : tr("Prices already match card checkout"))
       await fetchPlans()
       await mutateWhopStatus()
     } finally {
@@ -268,7 +272,7 @@ export default function DashboardAdminPlansPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ is_active: !plan.is_active }),
       })
-      if (!res.ok) throw new Error("Failed to update plan")
+      if (!res.ok) throw new Error(tr("Failed to update plan"))
       await fetchPlans()
     } catch (err: any) {
       toast.error(err.message)
@@ -287,8 +291,8 @@ export default function DashboardAdminPlansPage() {
     setDeleting(true)
     try {
       const res = await fetch(`/api/admin/plans/${planToDelete}`, { method: "DELETE" })
-      if (!res.ok) throw new Error("Failed to delete plan")
-      toast.success("Plan deleted")
+      if (!res.ok) throw new Error(tr("Failed to delete plan"))
+      toast.success(tr("Plan deleted"))
       setPlanToDelete(null)
       await fetchPlans()
     } catch (err: any) {
@@ -300,19 +304,19 @@ export default function DashboardAdminPlansPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-[26px] font-medium leading-tight tracking-[-0.02em] text-[var(--t1)]">Plans & Billing</h1>
+          <h1 className="text-[26px] font-medium leading-tight tracking-[-0.02em] text-[var(--t1)]">{tr("Plans & Billing")}</h1>
           <p className="text-xs text-[var(--t3)] mt-1">
-            Changes go live on the public pricing page immediately.
+            {tr("Changes go live on the public pricing page immediately.")}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button onClick={syncFromWhop} disabled={syncing} variant="secondary" className="font-semibold">
-            {syncing ? <Loader2 className="w-4 h-4 me-1.5 animate-spin" /> : <RefreshCw className="w-4 h-4 me-1.5" />} Sync prices from card checkout
+            {syncing ? <Loader2 className="w-4 h-4 me-1.5 animate-spin" /> : <RefreshCw className="w-4 h-4 me-1.5" />} {tr("Sync prices from card checkout")}
           </Button>
           <Button onClick={openCreate} className="bg-[var(--gold)] text-black hover:bg-[var(--gold2)] font-semibold">
-            <Plus className="w-4 h-4 me-1.5" /> Add Plan
+            <Plus className="w-4 h-4 me-1.5" /> {tr("Add Plan")}
           </Button>
         </div>
       </div>
@@ -320,7 +324,7 @@ export default function DashboardAdminPlansPage() {
       <TrialGraceSetting />
 
       {error && (
-        <div className="p-4 bg-red-500/10 text-red-400 border border-red-500/20 rounded-lg text-sm">
+        <div className="p-4 bg-red-500/10 text-red-700 dark:text-red-400 border border-red-500/20 rounded-lg text-sm">
           {error}
         </div>
       )}
@@ -334,12 +338,12 @@ export default function DashboardAdminPlansPage() {
           <div className="w-16 h-16 mx-auto mb-4 bg-[var(--s2)] rounded-2xl flex items-center justify-center border border-[var(--line)]">
             <Plus className="w-7 h-7 text-[var(--t2)]" />
           </div>
-          <h3 className="text-base font-bold text-[var(--t1)] mb-1">No Custom Plans Created</h3>
+          <h3 className="text-base font-bold text-[var(--t1)] mb-1">{tr("No Custom Plans Created")}</h3>
           <p className="text-sm text-[var(--t2)] mb-6">
-            Create your first subscription tier or enterprise plan to display on the public pricing page.
+            {tr("Create your first subscription tier or enterprise plan to display on the public pricing page.")}
           </p>
           <Button onClick={openCreate} className="bg-[var(--gold)] hover:bg-[var(--gold2)] text-black font-semibold text-xs cursor-pointer">
-            <Plus className="w-4 h-4 me-1.5" /> Add Plan
+            <Plus className="w-4 h-4 me-1.5" /> {tr("Add Plan")}
           </Button>
         </div>
       ) : (
@@ -355,21 +359,21 @@ export default function DashboardAdminPlansPage() {
                   <div>
                     <h3 className="font-bold text-[var(--t1)] text-lg">{plan.name}</h3>
                     <p className="text-xs text-[var(--t2)] mt-1 line-clamp-2">
-                      {plan.description || "No description"}
+                      {plan.description || tr("No description")}
                     </p>
                   </div>
                   <div className="flex items-center gap-1">
                     <button
                       onClick={() => openEdit(plan)}
                       className="p-2 hover:bg-[var(--s3)] rounded-lg transition-colors text-[var(--t2)] hover:text-white cursor-pointer"
-                      title="Edit plan"
+                      title={tr("Edit plan")}
                     >
                       <Pencil className="w-4 h-4" />
                     </button>
                     <button
                       onClick={() => handleDelete(plan.id)}
-                      className="p-2 hover:bg-red-500/10 rounded-lg transition-colors text-[var(--t2)] hover:text-red-400 cursor-pointer"
-                      title="Delete plan"
+                      className="p-2 hover:bg-red-500/10 rounded-lg transition-colors text-[var(--t2)] hover:text-red-700 dark:hover:text-red-400 cursor-pointer"
+                      title={tr("Delete plan")}
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -382,16 +386,16 @@ export default function DashboardAdminPlansPage() {
                   <div className="flex items-baseline gap-1">
                     <span className="tabular-nums text-2xl text-[var(--t1)] font-bold">${plan.price_usd}</span>
                     <span className="text-[12px] text-[var(--t3)]">
-                      /{plan.billing_cycle}
+                      /{cycleLabels[plan.billing_cycle] || plan.billing_cycle}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span
                       className={`text-[12px] font-bold ${
-                        plan.is_active ? "text-green-400" : "text-[var(--t3)]"
+                        plan.is_active ? "text-green-700 dark:text-green-400" : "text-[var(--t3)]"
                       }`}
                     >
-                      {plan.is_active ? "Live" : "Hidden"}
+                      {plan.is_active ? tr("Live") : tr("Hidden")}
                     </span>
                     <Switch
                       checked={plan.is_active}
@@ -404,7 +408,7 @@ export default function DashboardAdminPlansPage() {
           ))}
           {plans.length === 0 && (
             <div className="col-span-full p-8 text-center border border-dashed border-[var(--line)] rounded-xl text-[var(--t3)]">
-              No plans found. Create one to get started.
+              {tr("No plans found. Create one to get started.")}
             </div>
           )}
         </div>
@@ -414,16 +418,16 @@ export default function DashboardAdminPlansPage() {
       {!loading && plans.length > 0 && agents.length > 0 && (
         <div className="mt-12">
           <div className="mb-6">
-            <h2 className="text-xl font-bold text-[var(--t1)]">Plan-Agent Matrix</h2>
+            <h2 className="text-xl font-bold text-[var(--t1)]">{tr("Plan-Agent Matrix")}</h2>
             <p className="text-xs text-[var(--t3)] mt-1">
-              Configure which AI agents are available in each plan. Changes apply immediately.
+              {tr("Configure which AI agents are available in each plan. Changes apply immediately.")}
             </p>
           </div>
           <div className="bg-[var(--s1)] border border-[var(--line)] rounded-2xl overflow-x-auto">
             <table className="w-full text-start text-sm whitespace-nowrap">
               <thead className="bg-[var(--s2)] border-b border-[var(--line)]">
                 <tr>
-                  <th className="px-6 py-4 text-[12px] st text-[var(--t3)] sticky start-0 bg-[var(--s1)] z-10 border-e border-[var(--line)]">Agent</th>
+                  <th className="px-6 py-4 text-[12px] st text-[var(--t3)] sticky start-0 bg-[var(--s1)] z-10 border-e border-[var(--line)]">{tr("Agent")}</th>
                   {plans.map(plan => (
                     <th key={plan.id} className="px-6 py-4 text-[12px] st text-[var(--t3)] text-center">
                       {plan.name}
@@ -459,28 +463,28 @@ export default function DashboardAdminPlansPage() {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="bg-[var(--s1)] border-[var(--line)] text-[var(--t1)] max-w-lg">
           <DialogHeader>
-            <DialogTitle>{editingId ? "Edit Plan" : "Add Plan"}</DialogTitle>
+            <DialogTitle>{editingId ? tr("Edit Plan") : tr("Add Plan")}</DialogTitle>
             <DialogDescription className="text-[var(--t2)]">
               {editingId
-                ? "Update the plan — changes apply to the public pricing page immediately."
-                : "Create a new plan visible on the public pricing page."}
+                ? tr("Update the plan — changes apply to the public pricing page immediately.")
+                : tr("Create a new plan visible on the public pricing page.")}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-2">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-4">
               <div className="space-y-1.5">
-                <Label className="text-[var(--t2)]">Name</Label>
+                <Label className="text-[var(--t2)]">{tr("Name")}</Label>
                 <Input
                   className="bg-[var(--s2)] border-[var(--line)] text-[var(--t1)]"
-                  placeholder="Pro Plan"
+                  placeholder={tr("Pro Plan")}
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label className="text-[var(--t2)]">Price (Mo)</Label>
+                  <Label className="text-[var(--t2)]">{tr("Price (Mo)")}</Label>
                   <Input
                     type="number"
                     step="0.01"
@@ -489,12 +493,12 @@ export default function DashboardAdminPlansPage() {
                     placeholder="9.99"
                     value={form.price_usd}
                     disabled={Boolean(form.whop_variant_id.trim())}
-                    title={form.whop_variant_id.trim() ? "Follows the card checkout price" : undefined}
+                    title={form.whop_variant_id.trim() ? tr("Follows the card checkout price") : undefined}
                     onChange={(e) => setForm({ ...form, price_usd: e.target.value })}
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-[var(--t2)]">Price (Yr)</Label>
+                  <Label className="text-[var(--t2)]">{tr("Price (Yr)")}</Label>
                   <Input
                     type="number"
                     step="0.01"
@@ -503,47 +507,47 @@ export default function DashboardAdminPlansPage() {
                     placeholder="99.99"
                     value={form.price_yearly}
                     disabled={Boolean(form.whop_variant_id_yearly.trim())}
-                    title={form.whop_variant_id_yearly.trim() ? "Follows the card checkout price" : undefined}
+                    title={form.whop_variant_id_yearly.trim() ? tr("Follows the card checkout price") : undefined}
                     onChange={(e) => setForm({ ...form, price_yearly: e.target.value })}
                   />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label className="text-[var(--t2)]">EGP price (Mo / one-time)</Label>
+                  <Label className="text-[var(--t2)]">{tr("EGP price (Mo / one-time)")}</Label>
                   <Input type="number" step="1" min="0" className="bg-[var(--s2)] border-[var(--line)] text-[var(--t1)]" placeholder="1450"
                     value={form.price_egp} onChange={(e) => setForm({ ...form, price_egp: e.target.value })} />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-[var(--t2)]">EGP price (Yr)</Label>
+                  <Label className="text-[var(--t2)]">{tr("EGP price (Yr)")}</Label>
                   <Input type="number" step="1" min="0" className="bg-[var(--s2)] border-[var(--line)] text-[var(--t1)]" placeholder="14500"
                     value={form.price_yearly_egp} onChange={(e) => setForm({ ...form, price_yearly_egp: e.target.value })} />
                 </div>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-[var(--t2)]">Grants plan (limits) on approval</Label>
+                <Label className="text-[var(--t2)]">{tr("Grants plan (limits) on approval")}</Label>
                 <select className="w-full h-9 rounded-md bg-[var(--s2)] border border-[var(--line)] text-[var(--t1)] px-2 text-sm"
                   value={form.catalog_plan_id} onChange={(e) => setForm({ ...form, catalog_plan_id: e.target.value })}>
-                  <option value="">Default (monthly → Creator, other → Creator Plus)</option>
+                  <option value="">{tr("Default (monthly → Creator, other → Creator Plus)")}</option>
                   {PLAN_CATALOG.filter((entry) => !entry.hidden).map((entry) => (
                     <option key={entry.id} value={entry.id}>{entry.name}</option>
                   ))}
                 </select>
-                <p className="text-[12px] text-[var(--t3)]">Egyptian customers can pay the EGP price by e-wallet or InstaPay.</p>
+                <p className="text-[12px] text-[var(--t3)]">{tr("Egyptian customers can pay the EGP price by e-wallet or InstaPay.")}</p>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label className="text-[var(--t2)]">Card checkout plan ID (Mo / one-time)</Label>
+                  <Label className="text-[var(--t2)]">{tr("Card checkout plan ID (Mo / one-time)")}</Label>
                   <Input dir="ltr" className="bg-[var(--s2)] border-[var(--line)] text-[var(--t1)] tabular-nums" placeholder="plan_XXXXXXXX"
                     value={form.whop_variant_id} onChange={(e) => setForm({ ...form, whop_variant_id: e.target.value })} />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-[var(--t2)]">Card checkout plan ID (Yr)</Label>
+                  <Label className="text-[var(--t2)]">{tr("Card checkout plan ID (Yr)")}</Label>
                   <Input dir="ltr" className="bg-[var(--s2)] border-[var(--line)] text-[var(--t1)] tabular-nums" placeholder="plan_XXXXXXXX"
                     value={form.whop_variant_id_yearly} onChange={(e) => setForm({ ...form, whop_variant_id_yearly: e.target.value })} />
                 </div>
               </div>
-              <p className="text-[12px] text-[var(--t3)]">The plan ID of the pricing option in your card checkout dashboard. Card checkout is offered only when this is set.</p>
+              <p className="text-[12px] text-[var(--t3)]">{tr("The plan ID of the pricing option in your card checkout dashboard. Card checkout is offered only when this is set.")}</p>
               <EntitlementsEditor
                 catalogPlanId={form.catalog_plan_id}
                 value={form.entitlements}
@@ -552,10 +556,10 @@ export default function DashboardAdminPlansPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-[var(--t2)]">Description</Label>
+              <Label className="text-[var(--t2)]">{tr("Description")}</Label>
               <Textarea
                 className="bg-[var(--s2)] border-[var(--line)] text-[var(--t1)]"
-                placeholder="What does this plan include?"
+                placeholder={tr("What does this plan include?")}
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
               />
@@ -563,7 +567,7 @@ export default function DashboardAdminPlansPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label className="text-[var(--t2)]">Billing Cycle</Label>
+                <Label className="text-[var(--t2)]">{tr("Billing Cycle")}</Label>
                 <Select
                   value={form.billing_cycle}
                   onValueChange={(v) =>
@@ -574,19 +578,19 @@ export default function DashboardAdminPlansPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="bg-[var(--s1)] border-[var(--line)] text-[var(--t1)]">
-                    <SelectItem value="monthly">Monthly</SelectItem>
-                    <SelectItem value="yearly">Yearly</SelectItem>
-                    <SelectItem value="lifetime">Lifetime</SelectItem>
+                    <SelectItem value="monthly">{tr("Monthly")}</SelectItem>
+                    <SelectItem value="yearly">{tr("Yearly")}</SelectItem>
+                    <SelectItem value="lifetime">{tr("Lifetime")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-[var(--t2)]">Features (comma separated)</Label>
+              <Label className="text-[var(--t2)]">{tr("Features (comma separated)")}</Label>
               <Textarea
                 className="bg-[var(--s2)] border-[var(--line)] text-[var(--t1)]"
-                placeholder="Unlimited automations, AI ice breakers, Priority support"
+                placeholder={tr("Unlimited automations, AI ice breakers, Priority support")}
                 value={form.features}
                 onChange={(e) => setForm({ ...form, features: e.target.value })}
               />
@@ -595,8 +599,8 @@ export default function DashboardAdminPlansPage() {
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between rounded-lg border border-[var(--line)] px-4 py-3">
                 <div>
-                  <p className="text-sm text-[var(--t1)]">Active on pricing page</p>
-                  <p className="text-xs text-[var(--t3)]">Toggle to show or hide this plan publicly.</p>
+                  <p className="text-sm text-[var(--t1)]">{tr("Active on pricing page")}</p>
+                  <p className="text-xs text-[var(--t3)]">{tr("Toggle to show or hide this plan publicly.")}</p>
                 </div>
                 <Switch
                   checked={form.is_active}
@@ -605,8 +609,8 @@ export default function DashboardAdminPlansPage() {
               </div>
               <div className="flex items-center justify-between rounded-lg border border-[var(--line)] px-4 py-3">
                 <div>
-                  <p className="text-sm text-[var(--t1)]">Contact Sales / Enterprise Plan</p>
-                  <p className="text-xs text-[var(--t3)]">Enable this if it&apos;s a custom/enterprise plan without fixed pricing.</p>
+                  <p className="text-sm text-[var(--t1)]">{tr("Contact Sales / Enterprise Plan")}</p>
+                  <p className="text-xs text-[var(--t3)]">{tr("Enable this if it's a custom/enterprise plan without fixed pricing.")}</p>
                 </div>
                 <Switch
                   checked={form.is_contact_sales}
@@ -616,7 +620,7 @@ export default function DashboardAdminPlansPage() {
             </div>
 
             <div className="space-y-3 pt-2">
-              <Label className="text-[var(--t2)]">Supported Platforms</Label>
+              <Label className="text-[var(--t2)]">{tr("Supported Platforms")}</Label>
               <div className="grid grid-cols-2 gap-3">
                 {Object.keys(form.platforms).map((platform) => (
                   <div key={platform} className="flex items-center justify-between rounded-lg border border-[var(--line)] px-3 py-2 bg-[var(--s2)]">
@@ -636,14 +640,14 @@ export default function DashboardAdminPlansPage() {
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)} className="border-[var(--line)] text-[var(--t2)] hover:bg-white/5">
-              Cancel
+              {tr("Cancel")}
             </Button>
             <Button
               onClick={handleSave}
               disabled={saving}
               className="bg-[var(--gold)] text-black hover:bg-[var(--gold2)] font-semibold disabled:opacity-50"
             >
-              {saving ? "Saving..." : editingId ? "Save Changes" : "Create Plan"}
+              {saving ? tr("Saving...") : editingId ? tr("Save Changes") : tr("Create Plan")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -652,9 +656,9 @@ export default function DashboardAdminPlansPage() {
       <ConfirmDialog
         open={!!planToDelete}
         onOpenChange={(open) => !open && setPlanToDelete(null)}
-        title="Delete plan"
-        description="Are you sure you want to delete this subscription plan? Users currently subscribed will not be affected until their billing period ends."
-        confirmLabel="Delete plan"
+        title={tr("Delete plan")}
+        description={tr("Are you sure you want to delete this subscription plan? Users currently subscribed will not be affected until their billing period ends.")}
+        confirmLabel={tr("Delete plan")}
         variant="destructive"
         loading={deleting}
         onConfirm={handleConfirmDelete}
@@ -664,8 +668,9 @@ export default function DashboardAdminPlansPage() {
 }
 
 function WhopLine({ id, status, localPrice }: { id?: string | null; status?: { whop: { title: string | null; price: number | null; currency: string | null } | null; error: string | null }; localPrice: number }) {
+  const { tr, trf } = useTr()
   if (!id) {
-    return <p className="text-[12px] text-amber-400">No card checkout plan id: card checkout is off for this plan. Edit the plan to add one.</p>
+    return <p className="text-[12px] text-amber-700 dark:text-amber-400">{tr("No card checkout plan id: card checkout is off for this plan. Edit the plan to add one.")}</p>
   }
   const live = status?.whop
   const mismatch = live?.price != null && live.currency === "USD" && Math.abs(live.price - Number(localPrice)) > 0.001
@@ -673,18 +678,18 @@ function WhopLine({ id, status, localPrice }: { id?: string | null; status?: { w
     <div className="rounded-lg border border-[var(--line)] bg-[var(--s2)] p-3 space-y-1">
       <div className="flex items-center justify-between gap-2">
         <code className="font-mono text-[12px] text-[var(--t2)] truncate" dir="ltr">{id}</code>
-        <a href={`https://whop.com/checkout/${id}`} target="_blank" rel="noopener noreferrer" className="shrink-0 text-[var(--t2)] hover:text-white transition-colors" title="Open this plan's checkout page">
+        <a href={`https://whop.com/checkout/${id}`} target="_blank" rel="noopener noreferrer" className="shrink-0 text-[var(--t2)] hover:text-white transition-colors" title={tr("Open this plan's checkout page")}>
           <ExternalLink className="w-3.5 h-3.5" />
         </a>
       </div>
       {!status ? (
-        <p className="text-[12px] text-[var(--t3)] animate-pulse">Checking card checkout...</p>
+        <p className="text-[12px] text-[var(--t3)] animate-pulse">{tr("Checking card checkout...")}</p>
       ) : status.error ? (
-        <p className="text-[12px] text-red-400">{status.error}</p>
+        <p className="text-[12px] text-red-700 dark:text-red-400">{status.error}</p>
       ) : (
-        <p className="text-[12px] text-[var(--t2)]" dir="ltr">
-          Live price: {live?.title || "plan"}{live?.price != null ? ` · ${live.price} ${live.currency || ""}` : ""}
-          {mismatch && <span className="text-amber-400"> · differs from the price shown here (${localPrice})</span>}
+        <p className="text-[12px] text-[var(--t2)]" >
+          {trf("Live price: {price}", { price: <bdi>{live?.title || tr("plan")}{live?.price != null ? ` · ${live.price} ${live.currency || ""}` : ""}</bdi> })}
+          {mismatch && <span className="text-amber-700 dark:text-amber-400"> · {trf("differs from the price shown here ({price})", { price: `$${localPrice}` })}</span>}
         </p>
       )}
     </div>

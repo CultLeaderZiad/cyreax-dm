@@ -1,5 +1,7 @@
 "use client"
 
+import { useTr } from "@/lib/i18n/useTr"
+
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card"
@@ -24,10 +26,12 @@ interface Campaign {
 }
 
 export default function CampaignsPage() {
+  const { tr } = useTr()
   const router = useRouter()
   const searchParams = useSearchParams()
   const tabParam = searchParams.get("tab")
   const { t, language } = useLanguage()
+  const locale = language === "ar" ? "ar-EG-u-nu-latn" : undefined
   const [campaigns, setCampaigns] = useState<Campaign[]>([])
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState(tabParam || "all")
@@ -42,11 +46,11 @@ export default function CampaignsPage() {
     setLoading(true)
     try {
       const res = await fetch("/api/admin/campaigns")
-      if (!res.ok) throw new Error("Failed to fetch campaigns")
+      if (!res.ok) throw new Error(tr("Failed to fetch campaigns"))
       const data = await res.json()
       setCampaigns(data.campaigns || [])
     } catch (error) {
-      toast.error("Failed to load campaigns")
+      toast.error(tr("Failed to load campaigns"))
       console.error(error)
     } finally {
       setLoading(false)
@@ -62,13 +66,13 @@ export default function CampaignsPage() {
       case 'draft':
         return <span className="px-2.5 py-1 text-xs rounded-full bg-[var(--s2)] text-[var(--t2)] font-medium border border-[var(--line)] flex items-center gap-1.5"><Clock className="w-3 h-3" /> {t.draft}</span>
       case 'scheduled':
-        return <span className="px-2.5 py-1 text-xs rounded-full bg-blue-500/10 text-blue-400 font-medium border border-blue-500/20 flex items-center gap-1.5"><Clock className="w-3 h-3" /> Scheduled</span>
+        return <span className="px-2.5 py-1 text-xs rounded-full bg-blue-500/10 text-blue-700 dark:text-blue-400 font-medium border border-blue-500/20 flex items-center gap-1.5"><Clock className="w-3 h-3" /> {tr("Scheduled")}</span>
       case 'sending':
-        return <span className="px-2.5 py-1 text-xs rounded-full bg-blue-500/10 text-blue-400 font-medium border border-blue-500/20 flex items-center gap-1.5"><Activity className="w-3 h-3 animate-pulse" /> {t.sending}</span>
+        return <span className="px-2.5 py-1 text-xs rounded-full bg-blue-500/10 text-blue-700 dark:text-blue-400 font-medium border border-blue-500/20 flex items-center gap-1.5"><Activity className="w-3 h-3 animate-pulse" /> {t.sending}</span>
       case 'completed':
-        return <span className="px-2.5 py-1 text-xs rounded-full bg-emerald-500/10 text-emerald-400 font-medium border border-emerald-500/20 flex items-center gap-1.5"><Send className="w-3 h-3" /> {t.completed}</span>
+        return <span className="px-2.5 py-1 text-xs rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-medium border border-emerald-500/20 flex items-center gap-1.5"><Send className="w-3 h-3" /> {t.completed}</span>
       case 'failed':
-        return <span className="px-2.5 py-1 text-xs rounded-full bg-red-500/10 text-red-400 font-medium border border-red-500/20 flex items-center gap-1.5"><AlertTriangle className="w-3 h-3" /> {t.failed}</span>
+        return <span className="px-2.5 py-1 text-xs rounded-full bg-red-500/10 text-red-700 dark:text-red-400 font-medium border border-red-500/20 flex items-center gap-1.5"><AlertTriangle className="w-3 h-3" /> {t.failed}</span>
       default:
         return null
     }
@@ -82,10 +86,10 @@ export default function CampaignsPage() {
       'monthly': t.monthlyPlan || "Monthly Plan",
       'one_time': t.oneTimePlan || "One-Time Plan",
       'expired': t.expiredSubs || "Expired Subscriptions",
-      'newsletter': "Newsletter Subscribers",
-      'active': "Active Subscribers",
-      'inactive': "Inactive Subscribers",
-      'flagged': "Flagged Accounts",
+      'newsletter': tr("Newsletter Subscribers"),
+      'active': tr("Active Subscribers"),
+      'inactive': tr("Inactive Subscribers"),
+      'flagged': tr("Flagged Accounts"),
     }
     return map[filter] || filter
   }
@@ -93,7 +97,7 @@ export default function CampaignsPage() {
   const isRtl = language === 'ar'
 
   return (
-    <div className={`space-y-6 ${isRtl ? 'text-end' : ''}`} dir={isRtl ? 'rtl' : 'ltr'}>
+    <div className="space-y-6" dir={isRtl ? 'rtl' : 'ltr'}>
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
@@ -109,7 +113,7 @@ export default function CampaignsPage() {
           onClick={() => router.push("/dashboard/admin/campaigns/create")}
           className="bg-white hover:bg-neutral-200 text-black font-semibold"
         >
-          <Plus className={`w-4 h-4 ${isRtl ? 'ms-2' : 'me-2'}`} />
+          <Plus className="w-4 h-4 me-2" />
           {t.newCampaign}
         </Button>
       </div>
@@ -139,7 +143,7 @@ export default function CampaignsPage() {
                 </p>
               </div>
               <div className="w-10 h-10 rounded-full bg-emerald-500/10 flex items-center justify-center">
-                <Send className="w-5 h-5 text-emerald-400" />
+                <Send className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />
               </div>
             </div>
           </CardContent>
@@ -160,12 +164,12 @@ export default function CampaignsPage() {
       </div>
 
       {/* Campaigns List */}
-      <Tabs value={activeTab} onValueChange={(val) => { setActiveTab(val); router.replace(`/dashboard/admin/campaigns?tab=${val}`); }} className="w-full">
+      <Tabs dir={isRtl ? 'rtl' : 'ltr'} value={activeTab} onValueChange={(val) => { setActiveTab(val); router.replace(`/dashboard/admin/campaigns?tab=${val}`); }} className="w-full">
         <div className="flex justify-between items-center mb-4">
           <TabsList className="bg-[var(--s2)] border border-[var(--line)]">
-            <TabsTrigger value="all" className="data-[state=active]:bg-[var(--s2)]">All Campaigns</TabsTrigger>
-            <TabsTrigger value="scheduled" className="data-[state=active]:bg-[var(--s2)]">Scheduled</TabsTrigger>
-            <TabsTrigger value="drafts" className="data-[state=active]:bg-[var(--s2)]">Drafts</TabsTrigger>
+            <TabsTrigger value="all" className="data-[state=active]:bg-[var(--s2)]">{tr("All Campaigns")}</TabsTrigger>
+            <TabsTrigger value="scheduled" className="data-[state=active]:bg-[var(--s2)]">{tr("Scheduled")}</TabsTrigger>
+            <TabsTrigger value="drafts" className="data-[state=active]:bg-[var(--s2)]">{tr("Drafts")}</TabsTrigger>
           </TabsList>
         </div>
 
@@ -190,7 +194,7 @@ export default function CampaignsPage() {
                   <p className="text-[var(--t2)] max-w-sm mb-6">{t.createFirstCampaign}</p>
                   <Button 
                     onClick={() => router.push("/dashboard/admin/campaigns/create")}
-                    className="bg-[#ccff00] hover:bg-[#b3e600] text-black font-semibold"
+                    className="bg-[var(--gold)] hover:bg-[var(--gold2)] text-black font-semibold"
                   >
                     {t.newCampaign}
                   </Button>
@@ -199,12 +203,12 @@ export default function CampaignsPage() {
                 <table className="w-full text-sm text-start">
                   <thead className="text-xs text-[var(--t2)] uppercase bg-[var(--s2)] border-b border-[var(--line)]">
                     <tr>
-                      <th className={`px-6 py-4 font-medium ${isRtl ? 'text-end' : 'text-start'}`}>{t.campaignName}</th>
-                      <th className={`px-6 py-4 font-medium ${isRtl ? 'text-end' : 'text-start'}`}>{t.status}</th>
-                      <th className={`px-6 py-4 font-medium ${isRtl ? 'text-end' : 'text-start'}`}>{t.audience}</th>
-                      <th className={`px-6 py-4 font-medium ${isRtl ? 'text-end' : 'text-start'}`}>{t.recipients}</th>
-                      <th className={`px-6 py-4 font-medium ${isRtl ? 'text-end' : 'text-start'}`}>{t.date}</th>
-                      <th className={`px-6 py-4 font-medium ${isRtl ? 'text-start' : 'text-end'}`}>{t.actions}</th>
+                      <th className="px-6 py-4 font-medium text-start">{t.campaignName}</th>
+                      <th className="px-6 py-4 font-medium text-start">{t.status}</th>
+                      <th className="px-6 py-4 font-medium text-start">{t.audience}</th>
+                      <th className="px-6 py-4 font-medium text-start">{t.recipients}</th>
+                      <th className="px-6 py-4 font-medium text-start">{t.date}</th>
+                      <th className="px-6 py-4 font-medium text-end">{t.actions}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--line)]">
@@ -231,13 +235,13 @@ export default function CampaignsPage() {
                           {campaign.recipient_count}
                         </td>
                         <td className="px-6 py-4 text-[var(--t2)] text-xs">
-                          {new Date(campaign.created_at).toLocaleDateString(undefined, {
+                          {new Date(campaign.created_at).toLocaleDateString(locale, {
                             month: 'short', day: 'numeric', year: 'numeric'
                           })}
                         </td>
                         <td className="px-6 py-4 text-end">
                           <Button variant="ghost" size="sm" className="opacity-0 group-hover:opacity-100 transition-opacity text-[var(--gold)] hover:text-[var(--gold2)] hover:bg-[var(--gold)]/10">
-                            View
+                            {tr("View")}
                             <ArrowRight className="w-4 h-4 ms-1" />
                           </Button>
                         </td>
@@ -246,7 +250,7 @@ export default function CampaignsPage() {
                     {campaigns.filter(c => c.status !== 'draft').length === 0 && !loading && (
                       <tr>
                         <td colSpan={6} className="px-6 py-8 text-center text-[var(--t3)]">
-                          No active or completed campaigns yet.
+                          {tr("No active or completed campaigns yet.")}
                         </td>
                       </tr>
                     )}
@@ -260,8 +264,8 @@ export default function CampaignsPage() {
         <TabsContent value="scheduled" className="m-0">
           <Card className="bg-[var(--s1)] border-[var(--line)] shadow-xl overflow-hidden">
             <CardHeader className="border-b border-[var(--line)] bg-[var(--s2)]">
-              <CardTitle className="text-lg">Scheduled Campaigns</CardTitle>
-              <CardDescription>Campaigns that are scheduled to be sent in the future.</CardDescription>
+              <CardTitle className="text-lg">{tr("Scheduled Campaigns")}</CardTitle>
+              <CardDescription>{tr("Campaigns that are scheduled to be sent in the future.")}</CardDescription>
             </CardHeader>
             <div className="overflow-x-auto">
               {loading ? (
@@ -274,18 +278,18 @@ export default function CampaignsPage() {
                   <div className="w-16 h-16 rounded-full bg-[var(--s2)] flex items-center justify-center mb-4 border border-[var(--line)]">
                     <Clock className="w-8 h-8 text-[var(--t3)]" />
                   </div>
-                  <h3 className="text-xl font-medium text-[var(--t1)] mb-2">No scheduled campaigns</h3>
-                  <p className="text-[var(--t2)] max-w-sm mb-6">You don&apos;t have any scheduled campaigns.</p>
+                  <h3 className="text-xl font-medium text-[var(--t1)] mb-2">{tr("No scheduled campaigns")}</h3>
+                  <p className="text-[var(--t2)] max-w-sm mb-6">{tr("You don't have any scheduled campaigns.")}</p>
                 </div>
               ) : (
                 <table className="w-full text-sm text-start">
                   <thead className="text-xs text-[var(--t2)] uppercase bg-[var(--s2)] border-b border-[var(--line)]">
                     <tr>
-                      <th className={`px-6 py-4 font-medium ${isRtl ? 'text-end' : 'text-start'}`}>{t.campaignName}</th>
-                      <th className={`px-6 py-4 font-medium ${isRtl ? 'text-end' : 'text-start'}`}>{t.status}</th>
-                      <th className={`px-6 py-4 font-medium ${isRtl ? 'text-end' : 'text-start'}`}>{t.audience}</th>
-                      <th className={`px-6 py-4 font-medium ${isRtl ? 'text-end' : 'text-start'}`}>Scheduled For</th>
-                      <th className={`px-6 py-4 font-medium ${isRtl ? 'text-start' : 'text-end'}`}>{t.actions}</th>
+                      <th className="px-6 py-4 font-medium text-start">{t.campaignName}</th>
+                      <th className="px-6 py-4 font-medium text-start">{t.status}</th>
+                      <th className="px-6 py-4 font-medium text-start">{t.audience}</th>
+                      <th className="px-6 py-4 font-medium text-start">{tr("Scheduled For")}</th>
+                      <th className="px-6 py-4 font-medium text-end">{t.actions}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--line)]">
@@ -308,12 +312,12 @@ export default function CampaignsPage() {
                             {formatAudience(campaign.audience_filter)}
                           </div>
                         </td>
-                        <td className="px-6 py-4 text-blue-400 text-xs tabular-nums">
-                          {campaign.scheduled_at ? new Date(campaign.scheduled_at).toLocaleString() : "N/A"}
+                        <td className="px-6 py-4 text-blue-700 dark:text-blue-400 text-xs tabular-nums">
+                          {campaign.scheduled_at ? new Date(campaign.scheduled_at).toLocaleString(locale) : "—"}
                         </td>
                         <td className="px-6 py-4 text-end">
                           <Button variant="ghost" size="sm" className="opacity-0 group-hover:opacity-100 transition-opacity text-[var(--gold)] hover:text-[var(--gold2)] hover:bg-[var(--gold)]/10">
-                            View
+                            {tr("View")}
                             <ArrowRight className="w-4 h-4 ms-1" />
                           </Button>
                         </td>
@@ -329,8 +333,8 @@ export default function CampaignsPage() {
         <TabsContent value="drafts" className="m-0">
           <Card className="bg-[var(--s1)] border-[var(--line)] shadow-xl overflow-hidden">
             <CardHeader className="border-b border-[var(--line)] bg-[var(--s2)]">
-              <CardTitle className="text-lg">Draft Campaigns</CardTitle>
-              <CardDescription>Campaigns that are saved as drafts and not yet sent.</CardDescription>
+              <CardTitle className="text-lg">{tr("Draft Campaigns")}</CardTitle>
+              <CardDescription>{tr("Campaigns that are saved as drafts and not yet sent.")}</CardDescription>
             </CardHeader>
             <div className="overflow-x-auto">
               {loading ? (
@@ -343,18 +347,18 @@ export default function CampaignsPage() {
                   <div className="w-16 h-16 rounded-full bg-[var(--s2)] flex items-center justify-center mb-4 border border-[var(--line)]">
                     <Clock className="w-8 h-8 text-[var(--t3)]" />
                   </div>
-                  <h3 className="text-xl font-medium text-[var(--t1)] mb-2">No drafts</h3>
-                  <p className="text-[var(--t2)] max-w-sm mb-6">You don&apos;t have any drafts.</p>
+                  <h3 className="text-xl font-medium text-[var(--t1)] mb-2">{tr("No drafts")}</h3>
+                  <p className="text-[var(--t2)] max-w-sm mb-6">{tr("You don't have any drafts.")}</p>
                 </div>
               ) : (
                 <table className="w-full text-sm text-start">
                   <thead className="text-xs text-[var(--t2)] uppercase bg-[var(--s2)] border-b border-[var(--line)]">
                     <tr>
-                      <th className={`px-6 py-4 font-medium ${isRtl ? 'text-end' : 'text-start'}`}>{t.campaignName}</th>
-                      <th className={`px-6 py-4 font-medium ${isRtl ? 'text-end' : 'text-start'}`}>{t.status}</th>
-                      <th className={`px-6 py-4 font-medium ${isRtl ? 'text-end' : 'text-start'}`}>{t.audience}</th>
-                      <th className={`px-6 py-4 font-medium ${isRtl ? 'text-end' : 'text-start'}`}>{t.date}</th>
-                      <th className={`px-6 py-4 font-medium ${isRtl ? 'text-start' : 'text-end'}`}>{t.actions}</th>
+                      <th className="px-6 py-4 font-medium text-start">{t.campaignName}</th>
+                      <th className="px-6 py-4 font-medium text-start">{t.status}</th>
+                      <th className="px-6 py-4 font-medium text-start">{t.audience}</th>
+                      <th className="px-6 py-4 font-medium text-start">{t.date}</th>
+                      <th className="px-6 py-4 font-medium text-end">{t.actions}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--line)]">
@@ -378,13 +382,13 @@ export default function CampaignsPage() {
                           </div>
                         </td>
                         <td className="px-6 py-4 text-[var(--t2)] text-xs">
-                          {new Date(campaign.created_at).toLocaleDateString(undefined, {
+                          {new Date(campaign.created_at).toLocaleDateString(locale, {
                             month: 'short', day: 'numeric', year: 'numeric'
                           })}
                         </td>
                         <td className="px-6 py-4 text-end">
                           <Button variant="ghost" size="sm" className="opacity-0 group-hover:opacity-100 transition-opacity text-[var(--gold)] hover:text-[var(--gold2)] hover:bg-[var(--gold)]/10">
-                            Edit
+                            {tr("Edit")}
                             <ArrowRight className="w-4 h-4 ms-1" />
                           </Button>
                         </td>

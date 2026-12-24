@@ -216,11 +216,12 @@ export async function addWorkspaceMember(
     .maybeSingle()
   if (existing?.role === "owner") return
   if (existing) {
-    await supabase
+    const { error: updateError } = await supabase
       .from("workspace_members")
       .update({ role })
       .eq("workspace_id", workspaceId)
       .eq("account_id", accountId)
+    if (updateError) throw updateError
     return
   }
   const { error } = await supabase.from("workspace_members").insert({

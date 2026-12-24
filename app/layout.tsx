@@ -1,7 +1,7 @@
 import type React from "react"
 import type { Metadata } from "next"
 import { Geist, Geist_Mono, Noto_Sans_Arabic, Cairo, Alexandria } from "next/font/google"
-import { Analytics } from "@vercel/analytics/next"
+import { SiteAnalytics } from "@/components/layout/SiteAnalytics"
 import "./globals.css"
 import { Toaster } from "@/components/ui/sonner"
 import { ThemeProvider } from "@/components/theme-provider"
@@ -113,7 +113,7 @@ export default function RootLayout({
             </ThemeProvider>
           </LanguageProvider>
         </ErrorBoundary>
-        <Analytics />
+        <SiteAnalytics />
       </body>
     </html>
   )
