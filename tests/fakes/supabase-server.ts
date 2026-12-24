@@ -185,6 +185,12 @@ const client = {
           error: null,
         }
         : { data: { user: null }, error: { message: "no session" } },
+    admin: {
+      getUserById: async (id: string) => {
+        const row = (state.tables.accounts || []).find((a) => a.id === id)
+        return { data: { user: row ? { id, email: row.email, email_confirmed_at: row.unconfirmed ? null : "2026-01-01T00:00:00Z" } : null }, error: null }
+      },
+    },
     getSession: async () => ({ data: { session: null }, error: null }),
   },
 }

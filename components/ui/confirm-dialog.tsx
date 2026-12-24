@@ -53,7 +53,7 @@ export function ConfirmDialog({
             size="sm"
             onClick={() => onOpenChange(false)}
             disabled={loading}
-            className="h-[28px] text-xs"
+            className="h-10 px-4 text-sm"
           >
             {cancelLabel}
           </Button>
@@ -63,7 +63,7 @@ export function ConfirmDialog({
             size="sm"
             onClick={onConfirm}
             disabled={loading}
-            className="h-[28px] text-xs"
+            className="h-10 px-4 text-sm"
           >
             {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : confirmLabel}
           </Button>

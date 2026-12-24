@@ -6,7 +6,7 @@ import { encryptString, decryptString } from "@/lib/crypto"
 import { appendLeadRows, leadRow } from "@/lib/integrations/sync"
 
 export async function POST(request: NextRequest) {
-  const session = await workspaceSession(request)
+  const session = await workspaceSession(request, "admin")
   if ("response" in session && session.response) return session.response
   const body = await request.json().catch(() => ({}))
   if (body.spreadsheetId || body.accessToken) {

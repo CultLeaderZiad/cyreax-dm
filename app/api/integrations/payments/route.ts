@@ -5,7 +5,7 @@ import { workspaceSession } from "@/lib/flows/session"
 import { encryptString } from "@/lib/crypto"
 
 export async function POST(request: NextRequest) {
-  const session = await workspaceSession(request)
+  const session = await workspaceSession(request, "admin")
   if ("response" in session && session.response) return session.response
   const body = await request.json().catch(() => ({}))
   const kind = body.provider === "stripe" ? "stripe" : body.provider === "paymob" ? "paymob" : body.provider === "tap" ? "tap" : null

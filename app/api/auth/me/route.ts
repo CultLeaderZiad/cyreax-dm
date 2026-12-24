@@ -32,7 +32,8 @@ export async function GET(request: NextRequest) {
     let isPastDeadline = false;
 
     let effectivePlan = igUser?.plan ?? account.plan;
-    let effectiveTrialEnds = igUser?.trial_ends_at ?? account.trial_ends_at;
+    // The account decides, except for someone working in a workspace they were invited to.
+    let effectiveTrialEnds = account.is_team_member ? (igUser?.trial_ends_at ?? account.trial_ends_at) : (account.trial_ends_at ?? igUser?.trial_ends_at);
 
     if (effectiveTrialEnds) {
       const trialDate = new Date(effectiveTrialEnds);

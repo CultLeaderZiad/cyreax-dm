@@ -126,7 +126,8 @@ describe("Telegram automations", () => {
 describe("Telegram flows", () => {
   async function live(id: string, language: "ar" | "en" = "ar") {
     const template = flowTemplates(language).find((item) => item.id === id)!
-    const graph = JSON.parse(JSON.stringify(template.graph))
+    // The shop fills in the [blanks] first; an unfinished flow cannot be published.
+    const graph = JSON.parse(JSON.stringify(template.graph).replace(/\[[^\]"{}]{3,}\]/g, "50"))
     const start = graph.nodes.find((node: any) => node.type === "trigger")
     start.data.trigger = { ...start.data.trigger, channel: "telegram" }
     const created = await flows.POST(request("/api/flows", "POST", { name: "Questions", channel: "telegram", graph }))

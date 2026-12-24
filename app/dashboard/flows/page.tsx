@@ -4,10 +4,12 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useMemo, useState } from "react"
 import useSWR from "swr"
-import { ChevronLeft, ChevronRight, Loader2, Plus, Search } from "lucide-react"
+import { Loader2, Pencil, Plus, Search, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { ChannelBadge } from "@/components/ui/ChannelBadge"
 import { FlowPreview } from "@/components/flows/FlowPreview"
+import { ConfirmDialog } from "@/components/ui/confirm-dialog"
+import { Switch } from "@/components/ui/switch"
 import { useFlowCopy } from "@/components/flows/copy"
 import { START_ICONS } from "@/components/flows/steps"
 import { fetcher } from "@/lib/fetcher"
@@ -25,8 +27,20 @@ const en = {
   create: "New flow",
   search: "Search flows",
   all: "All",
-  live: "Live",
+  live: "On",
+  paused: "Off",
   draft: "Draft",
+  turnOn: "Turn on",
+  turnOff: "Turn off",
+  onToast: "The flow is on. It now replies to customers.",
+  offToast: "The flow is off. It sends nothing until you turn it on.",
+  notReady: "This flow is not finished yet, so it cannot be turned on.",
+  finish: "Finish it",
+  changeFailed: "That did not work. Try again.",
+  remove: "Delete",
+  confirmTitle: (name: string) => `Delete “${name}”?`,
+  confirmText: "The flow and its results are deleted for good. Customers in the middle of it get nothing more.",
+  removed: "Flow deleted.",
   starts: "Starts with:",
   notSet: "not chosen yet",
   updated: "Edited",
@@ -58,7 +72,19 @@ const ar: typeof en = {
   search: "دوّر في الـ flows",
   all: "الكل",
   live: "شغال",
+  paused: "متوقف",
   draft: "مسودة",
+  turnOn: "شغّل",
+  turnOff: "وقّف",
+  onToast: "الـ flow اشتغل، وبقى بيرد على الزباين.",
+  offToast: "الـ flow اتوقف. مش هيبعت حاجة لحد ما تشغّله.",
+  notReady: "الـ flow ده لسه ناقص، فمينفعش يشتغل.",
+  finish: "كمّله",
+  changeFailed: "منفعش. جرّب تاني.",
+  remove: "امسح",
+  confirmTitle: (name: string) => `تمسح "${name}"؟`,
+  confirmText: "الـ flow ونتايجه هيتمسحوا نهائي. والزبون اللي في نص المحادثة مش هيوصله حاجة تاني.",
+  removed: "الـ flow اتمسح.",
   starts: "بيبدأ بـ:",
   notSet: "لسه متحددش",
   updated: "اتعدّل",
@@ -96,12 +122,13 @@ export default function FlowsPage() {
   const [busy, setBusy] = useState(false)
   const templates = useMemo(() => flowTemplates(rtl ? "ar" : "en"), [rtl])
   const [shown, setShown] = useState(0)
+  const [deleting, setDeleting] = useState<FlowRow | null>(null)
+  const [pending, setPending] = useState<string | null>(null)
 
   const flows: FlowRow[] = Array.isArray(data?.flows) ? data.flows : []
   const used = Array.from(new Set(flows.map((flow) => flow.channel || "instagram")))
   const visible = flows.filter((flow) => flow.name.toLowerCase().includes(search.trim().toLowerCase()) && (channel === "all" || (flow.channel || "instagram") === channel))
   const day = new Intl.DateTimeFormat(rtl ? "ar-EG-u-nu-latn" : "en-GB", { day: "numeric", month: "long" })
-  const Go = rtl ? ChevronLeft : ChevronRight
   const template: FlowTemplate = templates[shown]
 
   async function create(flow: { name: string; channel: string; graph?: FlowGraph }) {
@@ -115,6 +142,29 @@ export default function FlowsPage() {
       toast.error(t.createFailed)
     }
     setBusy(false)
+  }
+
+  async function turn(flow: FlowRow, on: boolean) {
+    setPending(flow.id)
+    const response = await (on
+      ? fetch(`/api/flows/${flow.id}/publish`, { method: "POST" })
+      : fetch(`/api/flows/${flow.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: "paused" }) })
+    ).catch(() => null)
+    if (response?.ok) toast.success(on ? t.onToast : t.offToast)
+    else if (response?.status === 409) toast.error(t.notReady, { action: { label: t.finish, onClick: () => router.push(`/dashboard/flows/${flow.id}`) } })
+    else toast.error(t.changeFailed)
+    await mutate()
+    setPending(null)
+  }
+
+  async function remove(flow: FlowRow) {
+    setPending(flow.id)
+    const response = await fetch(`/api/flows/${flow.id}`, { method: "DELETE" }).catch(() => null)
+    if (response?.ok) toast.success(t.removed)
+    else toast.error(t.changeFailed)
+    await mutate()
+    setPending(null)
+    setDeleting(null)
   }
 
   return (
@@ -159,16 +209,22 @@ export default function FlowsPage() {
             {visible.map((flow) => {
               const type = flow.trigger?.type
               return (
-                <li key={flow.id}>
+                <li key={flow.id} aria-busy={pending === flow.id || undefined}>
                   <Link href={`/dashboard/flows/${flow.id}`}>
                     <ChannelBadge channel={flow.channel || "instagram"} size="lg" />
                     <span className={s.rowText}>
-                      <b dir="auto">{flow.name}</b>
+                      <b><bdi>{flow.name}</bdi></b>
                       <small>{t.starts} {type ? copy.starts[type]?.name : t.notSet}{flow.updated_at ? `، ${t.updated} ${day.format(new Date(flow.updated_at))}`.replace("،", rtl ? "،" : ",") : ""}</small>
                     </span>
-                    <span className={s.state} data-live={flow.status === "live" || undefined}>{flow.status === "live" ? t.live : t.draft}</span>
-                    <span className={s.go}>{t.open}<Go aria-hidden="true" /></span>
                   </Link>
+                  <div className={s.controls}>
+                    <label className={s.power}>
+                      <span className={s.state} data-live={flow.status === "live" || undefined}>{flow.status === "live" ? t.live : flow.status === "paused" ? t.paused : t.draft}</span>
+                      <Switch checked={flow.status === "live"} disabled={pending === flow.id} aria-label={`${flow.status === "live" ? t.turnOff : t.turnOn}: ${flow.name}`} onCheckedChange={(on) => turn(flow, on)} />
+                    </label>
+                    <Link className={s.act} href={`/dashboard/flows/${flow.id}`} title={t.open} aria-label={`${t.open}: ${flow.name}`}><Pencil aria-hidden="true" /></Link>
+                    <button type="button" className={s.act} title={t.remove} aria-label={`${t.remove}: ${flow.name}`} disabled={pending === flow.id} onClick={() => setDeleting(flow)}><Trash2 aria-hidden="true" /></button>
+                  </div>
                 </li>
               )
             })}
@@ -198,6 +254,20 @@ export default function FlowsPage() {
         </div>
         <FlowPreview key={template.id + rtl} graph={template.graph} channel={template.channel} selected={null} framed />
       </section>
+
+      {deleting && (
+        <ConfirmDialog
+          open
+          onOpenChange={(open) => { if (!open) setDeleting(null) }}
+          title={t.confirmTitle(`\u2068${deleting.name}\u2069`)}
+          description={t.confirmText}
+          confirmLabel={t.remove}
+          cancelLabel={t.cancel}
+          loading={pending === deleting.id}
+          variant="destructive"
+          onConfirm={() => remove(deleting)}
+        />
+      )}
     </div>
   )
 }

@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
 
 /** Revokes one of this workspace's keys; it stops working at once. */
 export async function DELETE(request: NextRequest) {
-  const session = await workspaceSession(request)
+  const session = await workspaceSession(request, "admin")
   if ("response" in session && session.response) return session.response
   const id = request.nextUrl.searchParams.get("id") || ""
   if (!id) return NextResponse.json({ error: "Missing key id" }, { status: 400 })
@@ -29,7 +29,7 @@ export async function DELETE(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const session = await workspaceSession(request)
+  const session = await workspaceSession(request, "admin")
   if ("response" in session && session.response) return session.response
   const body = await request.json().catch(() => ({}))
   const accountId = await accountIdForProfile(session.supabase, session.userId)

@@ -10,6 +10,8 @@ import {
   WORKSPACE_COOKIE,
   type WorkspaceRole,
 } from "@/lib/workspace-access"
+import { clientIpFromHeaders } from "@/lib/rate-limit"
+import { reviewNewAccount } from "@/lib/signup-guard"
 import { ensureDefaultWorkspace, listMemberships } from "@/lib/workspaces"
 
 /**
@@ -65,7 +67,7 @@ export async function getSessionUser(request?: NextRequest) {
         })
         return null
       }
-      return newAccount
+      return reviewed(adminSupabase, newAccount, request)
     } else {
       console.error("[auth] Failed to load account:", {
         userId: user.id,
@@ -77,7 +79,20 @@ export async function getSessionUser(request?: NextRequest) {
     return null
   }
 
-  return account
+  return reviewed(adminSupabase, account, request)
+}
+
+/** First use of a new account: a repeat or throwaway sign-up does not get another free trial. */
+async function reviewed(supabase: Awaited<ReturnType<typeof createAdminClient>>, account: any, request?: NextRequest) {
+  if (account.signup_ip) return account
+  try {
+    const source = request?.headers ?? (await (await import("next/headers")).headers())
+    return { ...account, ...(await reviewNewAccount(supabase, account, clientIpFromHeaders(source))) }
+  } catch (error) {
+    // Never lock someone out because this check failed; it runs again on the next request.
+    console.error("[auth] New account review failed:", error instanceof Error ? error.message : error)
+    return account
+  }
 }
 
 /**

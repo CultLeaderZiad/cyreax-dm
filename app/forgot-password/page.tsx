@@ -3,6 +3,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import { getSupabaseBrowserClient } from "@/lib/supabase-client"
+import { authErrorText } from "@/lib/auth-errors"
 import BackToHome from "@/components/ui/back-to-home"
 import { FrontBackground } from "@/components/layout/FrontBackground"
 import { BrandLogo } from "@/components/ui/BrandLogo"
@@ -41,7 +42,7 @@ export default function ForgotPasswordPage() {
     })
 
     if (error) {
-      setError(error.message)
+      setError(authErrorText(error, tr))
     } else {
       setSuccess(true)
     }
