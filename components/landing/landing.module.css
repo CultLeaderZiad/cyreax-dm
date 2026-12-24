@@ -307,23 +307,6 @@
 .news a { text-decoration: underline; }
 
 /* ── Last call ── */
-.last {
-  padding: clamp(80px, 10vw, 140px) 24px;
-  text-align: center;
-}
-
-.page .last .display {
-  margin-bottom: 32px;
-  font-size: clamp(56px, 10.5vw, 148px);
-  line-height: 1.02;
-}
-
-.last p {
-  margin: 18px 0 0;
-  font-size: 18px;
-  font-weight: 500;
-}
-
 @media (max-width: 900px) {
   .questions,
   .steps {

@@ -9,7 +9,11 @@ export function BackToTop() {
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > 600)
+    const onScroll = () => {
+      // The public footer has its own button in the same corner.
+      const footer = document.querySelector("[data-site-footer]")
+      setVisible(window.scrollY > 600 && !(footer && footer.getBoundingClientRect().bottom < window.innerHeight + 120))
+    }
     onScroll()
     window.addEventListener("scroll", onScroll, { passive: true })
     return () => window.removeEventListener("scroll", onScroll)

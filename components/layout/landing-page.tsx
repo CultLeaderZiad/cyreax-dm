@@ -49,8 +49,6 @@ const COPY = {
     compare: "Compare every detail",
     news: "What’s new",
     allNews: "All updates",
-    last: "Your shop never closes.",
-    lastNote: "Every Pro feature, no card needed.",
   },
   ar: {
     ask: "الزبون بيسأل.",
@@ -83,8 +81,6 @@ const COPY = {
     compare: "قارن كل التفاصيل",
     news: "الجديد عندنا",
     allNews: "كل التحديثات",
-    last: "محلك مبيقفلش.",
-    lastNote: "كل مميزات Pro، ومن غير كارت.",
   },
 }
 
@@ -186,12 +182,6 @@ export function LandingPage() {
           <PriceList copy={copy} />
           <News copy={copy} />
         </div>
-
-        <section className={s.last}>
-          <h2 className={s.display}>{copy.last}</h2>
-          <Link href="/signup" className={`${s.button} ${s.buttonLight}`}>{copy.cta}</Link>
-          <p>{copy.lastNote}</p>
-        </section>
       </main>
 
       <Footer />
