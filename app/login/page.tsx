@@ -2,6 +2,8 @@
 
 import { checkoutNext, trialNext } from "@/lib/auth-redirect"
 import { useEffect, useState } from "react"
+import { authErrorText } from "@/lib/auth-errors"
+import { useSkipIfSignedIn } from "@/hooks/use-skip-if-signed-in"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { getSupabaseBrowserClient } from "@/lib/supabase-client"
@@ -27,8 +29,10 @@ export default function LoginPage() {
   useEffect(() => {
     const q = new URLSearchParams(window.location.search)
     const target = q.get("trial") === "1" ? trialNext(q.get("plan_id")) : checkoutNext(q.get("plan_id"), q.get("cycle"))
+    if (q.get("error")) setError(tr("That link has expired or was already used. Sign in, or ask for a new one."))
     if (target) setCarry(`?plan_id=${q.get("plan_id")}${q.get("trial") === "1" ? "&trial=1" : q.get("cycle") === "yearly" ? "&cycle=yearly" : ""}`)
   }, [])
+  useSkipIfSignedIn(null)
   let supabase: ReturnType<typeof getSupabaseBrowserClient>
   try {
     supabase = getSupabaseBrowserClient()
@@ -60,7 +64,7 @@ export default function LoginPage() {
     })
 
     if (error) {
-      setError(error.message)
+      setError(authErrorText(error, tr))
       setLoading(false)
     } else {
       window.location.href = nextAfterLogin()
@@ -78,7 +82,7 @@ export default function LoginPage() {
     })
     
     if (error) {
-      setError(error.message)
+      setError(authErrorText(error, tr))
       setLoading(false)
     }
   }

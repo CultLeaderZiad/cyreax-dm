@@ -1,5 +1,7 @@
 "use client"
 
+import { authErrorText, MIN_PASSWORD } from "@/lib/auth-errors"
+import { signOut } from "@/lib/sign-out"
 import React, { useState } from "react"
 import { Key, ShieldAlert, Check, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -31,8 +33,8 @@ export function SecuritySettingsSection() {
 
   const handleUpdatePassword = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (newPassword.length < 6) {
-      setPasswordError(tr("Password must be at least 6 characters."))
+    if (newPassword.length < MIN_PASSWORD) {
+      setPasswordError(tr("Password must be at least 8 characters."))
       return
     }
     if (newPassword !== confirmPassword) {
@@ -47,7 +49,7 @@ export function SecuritySettingsSection() {
       const supabase = getSupabaseBrowserClient()
       const { error } = await supabase.auth.updateUser({ password: newPassword })
       if (error) {
-        setPasswordError(error.message)
+        setPasswordError(authErrorText(error, tr))
       } else {
         toast.success(tr("Password updated"))
         setNewPassword("")
@@ -63,11 +65,7 @@ export function SecuritySettingsSection() {
   const handleLogoutAll = async () => {
     setLoggingOut(true)
     try {
-      await fetch("/api/auth/logout", { method: "POST" })
-      toast.success(tr("Signed out of all sessions"))
-      router.push("/login")
-    } catch {
-      toast.error(tr("Error signing out"))
+      if (!(await signOut(true))) toast.error(tr("Error signing out"))
     } finally {
       setLoggingOut(false)
       setLogoutAllOpen(false)
@@ -197,7 +195,7 @@ export function SecuritySettingsSection() {
         onOpenChange={setLogoutAllOpen}
         title={tr("Sign out of all sessions?")}
         description={tr("You will be disconnected on all devices, including mobile and other active browsers.")}
-        confirmLabel="Sign out everywhere"
+        confirmLabel={tr("Sign out everywhere")}
         cancelLabel="Cancel"
         loading={loggingOut}
         variant="destructive"

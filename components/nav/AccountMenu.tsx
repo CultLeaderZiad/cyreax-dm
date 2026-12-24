@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { useTheme } from "next-themes"
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu"
+import { signOut } from "@/lib/sign-out"
 import { cn } from "@/lib/utils"
 import {
   User,
@@ -56,7 +57,7 @@ export function AccountMenu({
     if (onLogout) {
       onLogout()
     } else {
-      window.location.href = "/api/auth/logout"
+      void signOut()
     }
   }
 

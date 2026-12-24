@@ -59,10 +59,13 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     const flow = await loadOwned(session.supabase, session.userId, id)
     if (!flow) return NextResponse.json({ error: "Not found" }, { status: 404 })
     const body = await request.json()
-    const patch: Record<string, unknown> = { updated_at: new Date().toISOString() }
+    const patch: Record<string, unknown> = {}
+    // Switching on or off is not an edit, so the list keeps its order.
+    if (typeof body.name === "string" || typeof body.channel === "string" || body.graph) patch.updated_at = new Date().toISOString()
     if (typeof body.name === "string") patch.name = body.name.slice(0, 120)
     if (typeof body.channel === "string") patch.channel = body.channel
     if (body.status === "paused" || body.status === "draft") patch.status = body.status
+    if (!Object.keys(patch).length) return NextResponse.json({ error: "Nothing to change" }, { status: 400 })
     let version = null
     if (body.graph) {
       const graph = body.graph as FlowGraph
@@ -102,8 +105,9 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     const session = await workspaceSession(request)
     if ("response" in session && session.response) return session.response
     const { id } = await params
-    const { error } = await session.supabase.from("flows").delete().eq("id", id).eq("user_id", session.userId)
+    const { data, error } = await session.supabase.from("flows").delete().eq("id", id).eq("user_id", session.userId).select("id")
     if (error) throw error
+    if (!data?.length) return NextResponse.json({ error: "Not found" }, { status: 404 })
     return NextResponse.json({ ok: true })
   } catch (error) {
     console.error("[flows] DELETE", error)

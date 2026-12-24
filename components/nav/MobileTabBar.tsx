@@ -4,6 +4,7 @@ import { UserPhoto } from "@/components/nav/UserPhoto"
 import React, { useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { signOut } from "@/lib/sign-out"
 import { cn } from "@/lib/utils"
 import {
   Inbox,
@@ -102,7 +103,7 @@ export function MobileTabBar({
       isDestructive: true,
       onClick: () => {
         if (onLogout) onLogout()
-        else window.location.href = "/api/auth/logout"
+        else void signOut()
       },
     },
   ]

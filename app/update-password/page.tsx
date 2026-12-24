@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { getSupabaseBrowserClient } from "@/lib/supabase-client"
+import { authErrorText, MIN_PASSWORD } from "@/lib/auth-errors"
 import BackToHome from "@/components/ui/back-to-home"
 import { FrontBackground } from "@/components/layout/FrontBackground"
 import { PasswordInput } from "@/components/ui/password-input"
@@ -75,8 +76,8 @@ export default function UpdatePasswordPage() {
       setError(tr("Passwords do not match."))
       return
     }
-    if (password.length < 6) {
-      setError(tr("Password must be at least 6 characters."))
+    if (password.length < MIN_PASSWORD) {
+      setError(tr("Password must be at least 8 characters."))
       return
     }
 
@@ -88,7 +89,7 @@ export default function UpdatePasswordPage() {
     })
 
     if (error) {
-      setError(error.message)
+      setError(authErrorText(error, tr))
     } else {
       setSuccess(true)
       setTimeout(() => {

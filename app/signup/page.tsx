@@ -2,6 +2,8 @@
 
 import { checkoutNext, trialNext } from "@/lib/auth-redirect"
 import { useState } from "react"
+import { authErrorText, MIN_PASSWORD } from "@/lib/auth-errors"
+import { useSkipIfSignedIn } from "@/hooks/use-skip-if-signed-in"
 import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { createBrowserClient } from "@supabase/ssr"
@@ -21,6 +23,7 @@ function SignupForm() {
   const [agreeTerms, setAgreeTerms] = useState(false)
   const [agreeError, setAgreeError] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [exists, setExists] = useState(false)
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState(false)
   const router = useRouter()
@@ -30,6 +33,8 @@ function SignupForm() {
   const next = wantsTrial ? trialNext(planId) : checkoutNext(planId, searchParams.get("cycle"))
   const carry = planId && next ? `?plan_id=${planId}${wantsTrial ? "&trial=1" : searchParams.get("cycle") === "yearly" ? "&cycle=yearly" : ""}` : ""
   
+  useSkipIfSignedIn(next || "/dashboard")
+
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
@@ -38,16 +43,31 @@ function SignupForm() {
   const handleEmailSignup = async (e: React.FormEvent) => {
     e.preventDefault()
     setError(null)
-    
+    setExists(false)
+
     if (!agreeTerms) {
       setAgreeError(true)
       return
     }
     setAgreeError(false)
 
+    if (password.length < MIN_PASSWORD) {
+      setError(tr("Password must be at least 8 characters."))
+      return
+    }
+
     setLoading(true)
-    
-    const { error } = await supabase.auth.signUp({
+
+    const check = await fetch("/api/auth/signup-check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) }).then((r) => r.json()).catch(() => null)
+    if (check?.code === "exists") setExists(true)
+    else if (check?.code === "disposable") setError(tr("Use your own email address. Temporary inboxes are not accepted."))
+    else if (check?.code === "too_many" || check?.code === "rate_limited") setError(tr("Too many attempts. Wait a few minutes, then try again."))
+    if (check && check.ok !== true && ["exists", "disposable", "too_many", "rate_limited"].includes(check.code)) {
+      setLoading(false)
+      return
+    }
+
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
@@ -56,7 +76,12 @@ function SignupForm() {
     })
 
     if (error) {
-      setError(error.message)
+      if (error.code === "user_already_exists" || error.code === "email_exists") setExists(true)
+      else setError(authErrorText(error, tr))
+      setLoading(false)
+    } else if (data.user && !data.user.identities?.length) {
+      // The provider answers like this, and sends nothing, when the address is taken.
+      setExists(true)
       setLoading(false)
     } else {
       setSuccess(true)
@@ -75,7 +100,7 @@ function SignupForm() {
     })
     
     if (error) {
-      setError(error.message)
+      setError(authErrorText(error, tr))
       setLoading(false)
     }
   }
@@ -132,6 +157,15 @@ function SignupForm() {
           </p>
         </div>
         <form className="mt-6 space-y-5" onSubmit={handleEmailSignup}>
+          {exists && (
+            <div role="alert" className="space-y-3 rounded-xl border border-[#e5a93c]/30 bg-[#e5a93c]/10 p-4 text-sm">
+              <p className="text-white">{tr("You already have an account with this email. Sign in instead.")}</p>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                <Link href={`/login${carry}`} className="inline-flex min-h-11 items-center rounded-xl bg-[#e5a93c] px-5 font-bold text-black hover:bg-[#d4952b]">{tr("Sign in")}</Link>
+                <Link href="/forgot-password" className="inline-flex min-h-11 items-center text-[#e5a93c] hover:underline">{tr("Forgot your password?")}</Link>
+              </div>
+            </div>
+          )}
           {error && (
             <div role="alert" className="rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-xs text-red-400">
               {error}
@@ -151,7 +185,7 @@ function SignupForm() {
                 className="w-full rounded-xl border border-white/10 bg-white/[0.04] py-2.5 px-3.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#e5a93c]/50 focus:ring-1 focus:ring-[#e5a93c]/40 transition-all"
                 placeholder={tr("Email address")}
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => { setEmail(e.target.value); setExists(false) }}
               />
             </div>
             <div>
@@ -163,8 +197,8 @@ function SignupForm() {
                 name="password"
                 autoComplete="new-password"
                 required
-                minLength={6}
-                placeholder={tr("Password (min 6 characters)")}
+                minLength={MIN_PASSWORD}
+                placeholder={tr("Password (min 8 characters)")}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />

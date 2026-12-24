@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect, useCallback } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
+import { signOut } from "@/lib/sign-out"
 import { cn } from "@/lib/utils"
 import {
   SlidersHorizontal,
@@ -100,9 +101,7 @@ export const SETTINGS_SLIDE_ITEMS: SlideMenuItem[] = [
         icon: LogOut,
         isDestructive: true,
         onClick: () => {
-          if (typeof window !== "undefined") {
-            window.location.href = "/api/auth/logout"
-          }
+          void signOut(true)
         },
       },
     ],

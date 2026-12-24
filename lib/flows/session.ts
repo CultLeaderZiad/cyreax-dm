@@ -1,11 +1,15 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { requireSessionUser } from "@/lib/auth"
+import { forbidBelow, requireSessionUser } from "@/lib/auth"
+import type { WorkspaceRole } from "@/lib/workspace-access"
 import { getSupabaseBypassClient } from "@/lib/supabase-server"
 import { ensureTenantProfile } from "@/lib/tenant-user"
 
-export async function workspaceSession(request: NextRequest) {
+/** `minimum` raises the role a caller needs, for example admin for API keys and payment secrets. */
+export async function workspaceSession(request: NextRequest, minimum?: WorkspaceRole) {
   const result = await requireSessionUser(request)
   if (result.response) return { response: result.response as NextResponse }
+  const refused = minimum ? forbidBelow(result.user.workspace_role, minimum) : null
+  if (refused) return { response: refused }
   
   const supabase = await getSupabaseBypassClient()
   let userId = result.igUser?.id
