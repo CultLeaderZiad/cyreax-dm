@@ -1,5 +1,6 @@
 "use client"
 
+import { UserPhoto } from "@/components/nav/UserPhoto"
 import React, { useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -177,7 +178,7 @@ export function MobileTabBar({
             <div className="flex items-center justify-between pb-3 mb-2 border-b border-[var(--line)]">
               <div className="flex items-center gap-2.5">
                 <div className="size-8 rounded-full bg-[var(--s3)] border border-[var(--line2)] flex items-center justify-center text-[12px] font-semibold text-[var(--t1)]">
-                  {username ? username.slice(0, 2).toUpperCase() : "WO"}
+                  <UserPhoto>{username ? username.slice(0, 2).toUpperCase() : "WO"}</UserPhoto>
                 </div>
                 <div>
                   <h3 className="text-[13.5px] font-semibold text-[var(--t1)] leading-tight">

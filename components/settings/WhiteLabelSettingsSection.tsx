@@ -1,323 +1,135 @@
 "use client"
 
-import React, { useState, useRef, useEffect } from "react"
+import React, { useEffect, useRef, useState } from "react"
+import useSWR from "swr"
 import { Upload } from "lucide-react"
-import { Pill } from "@/components/ui/Pill"
-import { Button } from "@/components/ui/button"
-import { BRAND } from "@/lib/brand"
 import { toast } from "sonner"
+import { Button } from "@/components/ui/button"
+import { uploadImage } from "@/lib/client-image"
+import { fetcher } from "@/lib/fetcher"
+import { useTr } from "@/lib/i18n/useTr"
 import { cn } from "@/lib/utils"
-import { fillSlots, useTr } from "@/lib/i18n/useTr"
+
+const SWATCHES = ["#0B0B0D", "#635BFF", "#E8590C", "#0CA678"]
+const field = "h-[36px] w-full rounded-[6px] border border-[var(--line2)] bg-[var(--s2)] px-3 text-[13px] text-[var(--t1)] outline-none focus:border-[var(--line3)]"
 
 export function WhiteLabelSettingsSection() {
   const { tr } = useTr()
-  const [customDomain, setCustomDomain] = useState("portal.cyreax-dm.com")
-  const [senderEmail, setSenderEmail] = useState("reports@cyreax-dm.com")
-  const [selectedColor, setSelectedColor] = useState("#0B0B0D")
-  const [logoName, setLogoName] = useState("cyreax-logo.svg")
-  const [hideBranding, setHideBranding] = useState(true)
-  const [monthlyPdfReport, setMonthlyPdfReport] = useState(true)
-  const [saving, setSaving] = useState(false)
-  const logoInputRef = useRef<HTMLInputElement>(null)
+  const { data, isLoading, mutate } = useSWR("/api/agency", fetcher)
+  const [name, setName] = useState("")
+  const [domain, setDomain] = useState("")
+  const [color, setColor] = useState(SWATCHES[0])
+  const [logo, setLogo] = useState<string | null>(null)
+  const [busy, setBusy] = useState<"" | "logo" | "save">("")
+  const logoInput = useRef<HTMLInputElement>(null)
+  const agency = data?.agency
 
   useEffect(() => {
-    fetch("/api/agency")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data?.agency) {
-          if (data.agency.custom_domain) setCustomDomain(data.agency.custom_domain)
-          if (data.agency.primary_color) setSelectedColor(data.agency.primary_color)
-          if (data.agency.logo_url) setLogoName(data.agency.logo_url)
-        }
-      })
-      .catch(console.error)
-  }, [])
+    if (!agency) return
+    setName(agency.name || "")
+    setDomain(agency.custom_domain || "")
+    if (agency.primary_color) setColor(agency.primary_color)
+    setLogo(agency.logo_url || null)
+  }, [agency])
 
-  const handleSave = async () => {
-    setSaving(true)
+  const pickLogo = async (file: File) => {
+    setBusy("logo")
+    const result = await uploadImage("/api/agency/logo", file, 1024)
+    if ("error" in result) toast.error(result.error)
+    else {
+      setLogo(result.url)
+      toast.success(tr("Logo uploaded. Press Save to use it."))
+    }
+    if (logoInput.current) logoInput.current.value = ""
+    setBusy("")
+  }
+
+  const save = async (event: React.FormEvent) => {
+    event.preventDefault()
+    setBusy("save")
     try {
       const res = await fetch("/api/agency", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          customDomain: customDomain.trim(),
-          primaryColor: selectedColor,
-          appName: BRAND.name,
-          logoUrl: logoName,
-        }),
+        body: JSON.stringify({ name: name.trim(), appName: name.trim(), customDomain: domain.trim(), primaryColor: color, accentColor: agency?.accent_color || undefined, logoUrl: logo }),
       })
+      const body = await res.json().catch(() => ({}))
       if (res.ok) {
         toast.success(tr("White-label branding saved successfully!"))
+        mutate()
       } else {
-        const data = await res.json()
-        toast.info(data.error || tr("Settings saved"))
+        toast.error(res.status === 402 ? tr("Your plan does not cover this. You can upgrade from Billing.") : body.error || tr("Something went wrong. Please try again."))
       }
     } catch {
       toast.error(tr("Network error saving white-label settings"))
     } finally {
-      setSaving(false)
+      setBusy("")
     }
   }
 
-  const swatches = [
-    { id: "dark", hex: "#0B0B0D" },
-    { id: "indigo", hex: "#635BFF" },
-    { id: "orange", hex: "#E8590C" },
-    { id: "teal", hex: "#0CA678" },
-  ]
-
   return (
-    <div className="space-y-8 select-none">
+    <div className="space-y-8">
       <div className="space-y-1">
-        <h1 className="text-[26px] font-medium text-[var(--t1)] tracking-tight">
-          {tr("White-label")}
-        </h1>
-        <p className="text-[12.5px] text-[var(--t2)]">
-          {tr("Your clients see your brand on the portal, reports and emails. The platform stays invisible.")}
-        </p>
+        <h1 className="text-[26px] font-medium text-[var(--t1)] tracking-tight">{tr("White-label")}</h1>
+        <p className="text-[12.5px] text-[var(--t2)]">{tr("Your name, logo and colour on the client portal.")}</p>
       </div>
 
-      <div className="space-y-8 divide-y divide-[var(--line)]">
-        <div className="pt-2 grid grid-cols-1 md:grid-cols-[190px_1fr] gap-6 items-start">
-          <div className="space-y-1">
-            <h3 className="text-[13px] font-semibold text-[var(--t1)]">
-              {tr("Branding")}
-            </h3>
-            <p className="text-[12px] text-[var(--t3)] leading-relaxed">
-              {tr("Custom domain, brand colors, reports sender, and agency asset settings.")}
-            </p>
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_260px]">
+        <form onSubmit={save} className="max-w-xl space-y-5">
+          <div className="space-y-1.5">
+            <label htmlFor="wl-name" className="block text-[12px] font-medium text-[var(--t2)]">{tr("Agency name")}</label>
+            <input id="wl-name" required maxLength={40} value={name} onChange={(e) => setName(e.target.value)} className={field} />
           </div>
 
-          <div className="grid grid-cols-1 xl:grid-cols-[1fr_210px] gap-6 items-start">
-            <div className="space-y-4">
-              {/* Custom domain */}
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="wl-custom-domain"
-                  className="text-[12px] text-[var(--t2)] font-medium block"
-                >
-                  {tr("Custom domain")}
-                </label>
-                <div className="h-[34px] rounded-[6px] bg-[var(--s2)] border border-[var(--line2)] flex items-center justify-between px-3 gap-2">
-                  <input
-                    id="wl-custom-domain"
-                    type="text"
-                    value={customDomain}
-                    onChange={(e) => setCustomDomain(e.target.value)}
-                    className="tabular-nums text-[12px] text-[var(--t1)] bg-transparent outline-none flex-1"
-                    placeholder="portal.youragency.com"
-                  />
-                </div>
-              </div>
-
-              {/* Logo & Brand color */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <span className="text-[12px] text-[var(--t2)] font-medium block">
-                    {tr("Logo")}
-                  </span>
-                  <input
-                    ref={logoInputRef}
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(e) => {
-                      if (e.target.files?.[0]) {
-                        setLogoName(e.target.files[0].name)
-                        toast.success(fillSlots(tr("Logo updated to {file}"), { file: e.target.files[0].name }))
-                      }
-                    }}
-                  />
-                  <div className="h-[34px] rounded-[6px] bg-[var(--s2)] border border-[var(--line2)] flex items-center justify-between px-2.5 text-[12px]">
-                    <div className="flex items-center gap-1.5 truncate">
-                      <Upload className="w-3.5 h-3.5 text-[var(--t3)] shrink-0" />
-                      <span className="text-[var(--t1)] tabular-nums text-[12px] truncate">
-                        {logoName}
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => logoInputRef.current?.click()}
-                      className="text-[12px] text-[var(--t3)] hover:text-[var(--t1)] shrink-0 transition-colors cursor-pointer"
-                    >
-                      {tr("Replace")}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <span className="text-[12px] text-[var(--t2)] font-medium block">
-                    {tr("Brand color")}
-                  </span>
-                  <div
-                    role="radiogroup"
-                    aria-label={tr("Brand color swatches")}
-                    className="h-[34px] flex items-center gap-2 px-1"
-                  >
-                    {swatches.map((swatch) => {
-                      const isSelected = selectedColor === swatch.hex
-                      return (
-                        <button
-                          key={swatch.id}
-                          type="button"
-                          role="radio"
-                          aria-checked={isSelected}
-                          onClick={() => setSelectedColor(swatch.hex)}
-                          className={cn(
-                            "w-5 h-5 rounded-full transition-all cursor-pointer relative",
-                            isSelected && "ring-2 ring-[var(--t1)] ring-offset-2 ring-offset-[var(--bg)]"
-                          )}
-                          style={{ backgroundColor: swatch.hex }}
-                          title={swatch.hex}
-                        />
-                      )
-                    })}
-                  </div>
-                </div>
-              </div>
-
-              {/* Sender email */}
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="wl-sender-email"
-                  className="text-[12px] text-[var(--t2)] font-medium block"
-                >
-                  {tr("Sender email for reports")}
-                </label>
-                <div className="h-[34px] rounded-[6px] bg-[var(--s2)] border border-[var(--line2)] flex items-center justify-between px-3 gap-2">
-                  <input
-                    id="wl-sender-email"
-                    type="email"
-                    value={senderEmail}
-                    onChange={(e) => setSenderEmail(e.target.value)}
-                    className="tabular-nums text-[12px] text-[var(--t1)] bg-transparent outline-none flex-1"
-                    placeholder="reports@youragency.com"
-                  />
-                </div>
-              </div>
-
-              {/* Toggles */}
-              <div className="flex flex-wrap items-center gap-6 pt-1">
-                <label className="flex items-center gap-2 cursor-pointer select-none">
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={hideBranding}
-                    onClick={() => setHideBranding(!hideBranding)}
-                    className={cn(
-                      "w-8 h-4 rounded-full transition-colors relative flex items-center p-0.5",
-                      hideBranding ? "bg-[var(--green)]" : "bg-[var(--s3)]"
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "w-3 h-3 rounded-full bg-black transition-transform",
-                        hideBranding ? "translate-x-4" : "translate-x-0"
-                      )}
-                    />
-                  </button>
-                  <span className="text-[12px] text-[var(--t1)]">
-                    {tr("Hide platform branding")}
-                  </span>
-                </label>
-
-                <label className="flex items-center gap-2 cursor-pointer select-none">
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={monthlyPdfReport}
-                    onClick={() => setMonthlyPdfReport(!monthlyPdfReport)}
-                    className={cn(
-                      "w-8 h-4 rounded-full transition-colors relative flex items-center p-0.5",
-                      monthlyPdfReport ? "bg-[var(--green)]" : "bg-[var(--s3)]"
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "w-3 h-3 rounded-full bg-black transition-transform",
-                        monthlyPdfReport ? "translate-x-4" : "translate-x-0"
-                      )}
-                    />
-                  </button>
-                  <span className="text-[12px] text-[var(--t1)]">
-                    {tr("Monthly PDF report")}
-                  </span>
-                </label>
-              </div>
-
-              {/* Save Button */}
-              <div className="pt-2">
-                <Button
-                  type="button"
-                  variant="primary"
-                  size="sm"
-                  onClick={handleSave}
-                  disabled={saving}
-                  className="h-[30px] px-3.5 text-[12px] font-medium"
-                >
-                  {saving ? tr("Saving...") : tr("Save white-label settings")}
-                </Button>
-              </div>
+          <div className="space-y-1.5">
+            <span className="block text-[12px] font-medium text-[var(--t2)]">{tr("Logo")}</span>
+            <input ref={logoInput} type="file" accept="image/*" className="hidden" aria-label={tr("Logo")} onChange={(e) => e.target.files?.[0] && pickLogo(e.target.files[0])} />
+            <div className="flex flex-wrap items-center gap-3">
+              {logo && (
+                <span className="grid h-12 min-w-12 place-items-center rounded-[8px] border border-[var(--line2)] bg-neutral-500/30 px-2">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={logo} alt={tr("Logo")} className="max-h-9 max-w-[140px] object-contain" />
+                </span>
+              )}
+              <Button type="button" variant="secondary" size="sm" disabled={busy !== ""} onClick={() => logoInput.current?.click()} className="h-[34px] gap-1.5 px-3 text-xs">
+                <Upload className="size-3.5" />
+                {busy === "logo" ? tr("Uploading...") : logo ? tr("Replace") : tr("Upload logo")}
+              </Button>
+              {logo && <Button type="button" variant="ghost" size="sm" disabled={busy !== ""} onClick={() => setLogo(null)} className="h-[34px] px-3 text-xs">{tr("Remove")}</Button>}
             </div>
+          </div>
 
-            {/* Portal preview */}
-            <div className="space-y-1.5">
-              <span className="text-[12px] text-[var(--t3)] block">
-                {tr("Client portal preview")}
-              </span>
-              <div className="rounded-[8px] bg-white text-neutral-900 border border-neutral-200 overflow-hidden shadow-xs p-3 space-y-2.5">
-                <div
-                  data-keep-dark
-                  className="text-white text-[12px] font-semibold py-1 px-2 rounded-[3px] flex items-center justify-between"
-                  style={{ backgroundColor: selectedColor === "#0B0B0D" ? "#0B2E24" : selectedColor }}
-                >
-                  <span>{BRAND.name} · Client Portal</span>
-                </div>
+          <div className="space-y-1.5">
+            <span className="block text-[12px] font-medium text-[var(--t2)]">{tr("Brand color")}</span>
+            <div className="flex flex-wrap items-center gap-3">
+              {SWATCHES.map((hex) => (
+                <button key={hex} type="button" aria-label={hex} aria-pressed={color.toUpperCase() === hex} onClick={() => setColor(hex)} style={{ backgroundColor: hex }} className={cn("size-8 cursor-pointer rounded-full border border-[var(--line3)]", color.toUpperCase() === hex && "ring-2 ring-[var(--t1)] ring-offset-2 ring-offset-[var(--bg)]")} />
+              ))}
+              <input type="color" value={color} aria-label={tr("Pick another color")} onChange={(e) => setColor(e.target.value)} className="h-8 w-12 cursor-pointer rounded border border-[var(--line2)] bg-[var(--s2)] p-0.5" />
+            </div>
+          </div>
 
-                <div className="grid grid-cols-2 gap-2 text-start">
-                  <div className="p-1.5 rounded bg-neutral-50 border border-neutral-100">
-                    <span className="text-[8.5px] text-neutral-500 uppercase tabular-nums block">
-                      {tr("Conversations")}
-                    </span>
-                    <span className="text-[13px] font-bold text-neutral-900 tabular-nums">
-                      —
-                    </span>
-                  </div>
-                  <div className="p-1.5 rounded bg-neutral-50 border border-neutral-100">
-                    <span className="text-[8.5px] text-neutral-500 uppercase tabular-nums block">
-                      {tr("Leads")}
-                    </span>
-                    <span className="text-[13px] font-bold text-neutral-900 tabular-nums">
-                      —
-                    </span>
-                  </div>
-                  <div className="p-1.5 rounded bg-neutral-50 border border-neutral-100">
-                    <span className="text-[8.5px] text-neutral-500 uppercase tabular-nums block">
-                      {tr("AI handled")}
-                    </span>
-                    <span className="text-[13px] font-bold text-neutral-900 tabular-nums">
-                      —
-                    </span>
-                  </div>
-                  <div className="p-1.5 rounded bg-neutral-50 border border-neutral-100">
-                    <span className="text-[8.5px] text-neutral-500 uppercase tabular-nums block">
-                      {tr("Sales")}
-                    </span>
-                    <span className="text-[13px] font-bold text-neutral-900 tabular-nums">
-                      —
-                    </span>
-                  </div>
-                </div>
+          <div className="space-y-1.5">
+            <label htmlFor="wl-custom-domain" className="block text-[12px] font-medium text-[var(--t2)]">{tr("Custom domain (optional)")}</label>
+            <input id="wl-custom-domain" dir="ltr" value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="portal.youragency.com" className={field} />
+            <p className="text-[12px] text-[var(--t3)]">{tr("The domain works only after our team connects it. Save it here, then write to support.")}</p>
+          </div>
 
-                <div className="pt-1 border-t border-neutral-100 flex items-center justify-between text-[12px]">
-                  <span className="text-neutral-600 truncate max-w-[130px]">
-                    {tr("Approve a broadcast before it is sent")}
-                  </span>
-                  <span className="text-emerald-700 font-semibold shrink-0 cursor-pointer hover:underline">
-                    {tr("Approve →")}
-                  </span>
-                </div>
-              </div>
+          <Button type="submit" variant="primary" size="sm" disabled={busy !== "" || isLoading} className="h-[36px] px-4 text-xs font-semibold">{busy === "save" ? tr("Saving...") : tr("Save changes")}</Button>
+        </form>
+
+        <div className="space-y-1.5">
+          <span className="block text-[12px] text-[var(--t3)]">{tr("Client portal preview")}</span>
+          <div data-keep-dark className="space-y-3 rounded-[12px] border border-white/10 bg-[#07080c] p-4 text-white">
+            <div className="flex items-center gap-2.5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {logo && <img src={logo} alt="" className="h-7 w-auto max-w-[90px] object-contain" />}
+              <span className="truncate text-[14px] font-semibold">{name || tr("Your agency")}</span>
+            </div>
+            <div className="space-y-1 rounded-[10px] border border-white/10 p-3 text-[12px] text-neutral-300">
+              <span className="block h-1.5 w-10 rounded-full" style={{ backgroundColor: color }} />
+              <span className="block">{tr("Conversations")}: 0</span>
+              <span className="block">{tr("Contacts")}: 0</span>
             </div>
           </div>
         </div>

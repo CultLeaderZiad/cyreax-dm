@@ -1,117 +1,89 @@
 "use client"
 
-import React, { useState, useEffect } from "react"
-import { Layers, Plus, ExternalLink } from "lucide-react"
+import React, { useState } from "react"
+import useSWR from "swr"
+import { toast } from "sonner"
 import { Pill } from "@/components/ui/Pill"
 import { Button } from "@/components/ui/button"
-import Link from "next/link"
+import { fetcher } from "@/lib/fetcher"
 import { useTr } from "@/lib/i18n/useTr"
 
 interface WorkspaceItem {
   id: string
   name: string
-  handle: string
-  channels?: number
-  status?: string
+  role: string
 }
-
-const defaultWorkspacesList: WorkspaceItem[] = [
-  { id: "1", name: "Primary Workspace", handle: "@primary", channels: 3, status: "active" },
-]
 
 export function ClientWorkspacesSettingsSection() {
   const { tr, trf } = useTr()
-  const [workspaces, setWorkspaces] = useState<WorkspaceItem[]>(defaultWorkspacesList)
+  const { data, error, isLoading } = useSWR<{ workspaces: WorkspaceItem[] }>("/api/workspaces", fetcher)
+  const { data: me } = useSWR("/api/auth/me", fetcher)
+  const workspaces = data?.workspaces || []
+  const [name, setName] = useState("")
+  const [busy, setBusy] = useState<string | null>(null)
+  const roles: Record<string, string> = { owner: tr("Owner"), admin: tr("Admin"), member: tr("Agent"), "client-viewer": tr("Client-viewer") }
 
-  useEffect(() => {
-    fetch("/api/workspaces")
-      .then((res) => res.json())
-      .then((data) => {
-        if (Array.isArray(data?.workspaces) && data.workspaces.length > 0) {
-          setWorkspaces(
-            data.workspaces.map((w: any) => ({
-              id: w.id,
-              name: w.name,
-              handle: `@${w.name.toLowerCase().replace(/\s+/g, "_")}`,
-              channels: 1,
-              status: "active",
-            }))
-          )
-        }
-      })
-      .catch(console.error)
-  }, [])
+  // The whole app reads the active workspace, so a full load follows a change.
+  const send = async (key: string, path: string, body: object) => {
+    setBusy(key)
+    try {
+      const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      if (res.ok) {
+        window.location.assign("/dashboard")
+        return
+      }
+      const result = await res.json().catch(() => ({}))
+      toast.error(res.status === 402 ? tr("Your plan does not cover this. You can upgrade from Billing.") : result.error || tr("Something went wrong. Please try again."))
+    } catch {
+      toast.error(tr("Network error. Please try again."))
+    }
+    setBusy(null)
+  }
 
   return (
-    <div className="space-y-8 select-none">
+    <div className="space-y-8">
       <div className="space-y-1">
-        <h1 className="text-[26px] font-medium text-[var(--t1)] tracking-tight">
-          {tr("Client workspaces")}
-        </h1>
-        <p className="text-[12.5px] text-[var(--t2)]">
-          {tr("Manage isolated client workspaces, channel allocations, and seat assignments.")}
-        </p>
+        <h1 className="text-[26px] font-medium text-[var(--t1)] tracking-tight">{tr("Client workspaces")}</h1>
+        <p className="text-[12.5px] text-[var(--t2)]">{tr("Each client gets a separate place for channels, chats and automations.")}</p>
       </div>
 
-      <div className="space-y-8 divide-y divide-[var(--line)]">
-        <div className="pt-2 grid grid-cols-1 md:grid-cols-[190px_1fr] gap-6 items-start">
-          <div className="space-y-2">
-            <h3 className="text-[13px] font-semibold text-[var(--t1)]">
-              {tr("Workspaces")}
-            </h3>
-            <p className="text-[12px] text-[var(--t3)] leading-relaxed">
-              {trf("Active client workspaces: {n}", { n: workspaces.length })}
-            </p>
-            <Button asChild variant="primary" size="sm" className="h-[28px] text-[12px] gap-1">
-              <Link href="/dashboard/billing">
-                <Plus className="w-3.5 h-3.5" />
-                <span>{tr("Add workspace")}</span>
-              </Link>
-            </Button>
-          </div>
-
-          <div className="rounded-xl border border-[var(--line)] bg-[var(--s1)] overflow-hidden shadow-xs">
-            <div className="overflow-x-auto">
-              <table className="w-full text-start text-[12px] border-collapse" aria-label={tr("Workspaces table")}>
-                <thead>
-                  <tr className="border-b border-[var(--line)] bg-[var(--s2)]/40 text-[12px] text-[var(--t3)]">
-                    <th scope="col" className="py-2.5 px-4 font-medium">{tr("Workspace")}</th>
-                    <th scope="col" className="py-2.5 px-3 font-medium">{tr("Channels")}</th>
-                    <th scope="col" className="py-2.5 px-3 font-medium">{tr("Status")}</th>
-                    <th scope="col" className="py-2.5 px-4 font-medium text-end">{tr("Switch")}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--line)]">
-                  {workspaces.map((ws) => (
-                    <tr key={ws.id} className="hover:bg-[var(--s2)]/50 transition-colors">
-                      <td className="py-3 px-4">
-                        <span className="font-medium text-[12.5px] text-[var(--t1)] block">
-                          {ws.name}
-                        </span>
-                        <span className="tabular-nums text-[12px] text-[var(--t3)] block">
-                          {ws.handle}
-                        </span>
-                      </td>
-                      <td className="py-3 px-3 text-[12px] text-[var(--t2)] tabular-nums">
-                        {trf("{n} connected", { n: ws.channels })}
-                      </td>
-                      <td className="py-3 px-3">
-                        <Pill variant="green" dot className="text-[12px]">
-                          {tr("Active")}
-                        </Pill>
-                      </td>
-                      <td className="py-3 px-4 text-end">
-                        <Button variant="ghost" size="sm" className="h-[26px] text-[12px] text-[var(--t3)] hover:text-[var(--t1)]">
-                          {tr("Open")}
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (name.trim()) send("new", "/api/workspaces", { name: name.trim() })
+        }}
+        className="flex max-w-xl flex-col gap-2 sm:flex-row sm:items-end"
+      >
+        <div className="flex-1 space-y-1.5">
+          <label htmlFor="new-workspace" className="block text-[12px] font-medium text-[var(--t2)]">{tr("New workspace name")}</label>
+          <input id="new-workspace" value={name} maxLength={60} required onChange={(e) => setName(e.target.value)} className="h-[36px] w-full rounded-[6px] border border-[var(--line2)] bg-[var(--s2)] px-3 text-[13px] text-[var(--t1)] outline-none focus:border-[var(--line3)]" />
         </div>
+        <Button type="submit" variant="primary" size="sm" disabled={busy !== null} className="h-[36px] px-4 text-xs">{busy === "new" ? tr("Saving...") : tr("Add workspace")}</Button>
+      </form>
+
+      <div className="max-w-3xl space-y-2">
+        <p className="text-[12px] text-[var(--t3)]">{trf("Your workspaces: {n}", { n: workspaces.length })}</p>
+        {isLoading ? (
+          <div className="h-20 animate-pulse rounded-xl border border-[var(--line)] bg-[var(--s1)]" />
+        ) : error ? (
+          <p role="alert" className="rounded-xl border border-[var(--line)] bg-[var(--s1)] p-5 text-[13px] text-[var(--red)]">{tr("Could not load your workspaces. Refresh the page.")}</p>
+        ) : (
+          <ul className="divide-y divide-[var(--line)] rounded-xl border border-[var(--line)] bg-[var(--s1)]">
+            {workspaces.map((ws) => (
+              <li key={ws.id} className="flex items-center justify-between gap-3 p-4">
+                <div className="min-w-0">
+                  <span className="block truncate text-[13px] font-medium text-[var(--t1)]"><bdi>{ws.name}</bdi></span>
+                  <span className="block text-[12px] text-[var(--t3)]">{roles[ws.role] || ws.role}</span>
+                </div>
+                {ws.id === me?.workspace_id ? (
+                  <Pill variant="green" dot className="text-[12px]">{tr("Open now")}</Pill>
+                ) : (
+                  <Button variant="secondary" size="sm" disabled={busy !== null} onClick={() => send(ws.id, "/api/workspaces/switch", { workspaceId: ws.id })} className="h-[34px] px-3 text-xs">{tr("Switch")}</Button>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   )

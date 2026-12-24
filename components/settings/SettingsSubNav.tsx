@@ -8,6 +8,7 @@ import { useInstagramSession } from "@/hooks/use-instagram-session"
 import { useTr } from "@/lib/i18n/useTr"
 
 interface SubNavItem {
+  adminOnly?: boolean
   id: string
   label: string
   href: string
@@ -47,7 +48,7 @@ const navGroups: SubNavGroup[] = [
     items: [
       { id: "api-keys", label: "API keys", href: "/dashboard/settings/api-keys" },
       { id: "webhooks", label: "Webhooks", href: "/dashboard/settings/webhooks" },
-      { id: "audit-log", label: "Audit log", href: "/dashboard/settings/audit-log" },
+      { id: "audit-log", label: "Audit log", href: "/dashboard/settings/audit-log", adminOnly: true },
     ],
   },
 ]
@@ -73,7 +74,7 @@ export function SettingsSubNav() {
             {tr(group.title)}
           </span>
           <div className="space-y-0.5 pt-0.5">
-            {group.items.map((item) => {
+            {group.items.filter((item) => !item.adminOnly || role === "admin").map((item) => {
               const isActive =
                 currentSection === item.id ||
                 pathname === item.href ||

@@ -4,6 +4,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import { requireSessionUser } from "@/lib/auth"
 import { getSupabaseBypassClient } from "@/lib/supabase-server"
 import { sanitizeBrand } from "@/lib/agency/tenant"
+import { removePublicImage } from "@/lib/storage/public-image"
 import { isMissingTable } from "@/lib/flows/session"
 import { assertFeature, limitPayload, PlanLimitError } from "@/lib/billing/enforce"
 
@@ -35,7 +36,7 @@ export async function PUT(request: NextRequest) {
   const body = await request.json().catch(() => ({}))
   const brand = sanitizeBrand(body)
   if (!brand.ok) return NextResponse.json({ error: brand.error }, { status: 400 })
-  const existing = await supabase.from("agencies").select("id").eq("owner_account_id", session.user.id).maybeSingle()
+  const existing = await supabase.from("agencies").select("id, logo_url").eq("owner_account_id", session.user.id).maybeSingle()
   if (existing.error && isMissingTable(existing.error)) {
     return NextResponse.json({ error: "Run the phase 6 migration first" }, { status: 503 })
   }
@@ -53,6 +54,9 @@ export async function PUT(request: NextRequest) {
     ? await supabase.from("agencies").update(row).eq("id", existing.data.id).select("*").maybeSingle()
     : await supabase.from("agencies").insert(row).select("*").maybeSingle()
   if (saved.error) return NextResponse.json({ error: saved.error.message }, { status: 400 })
+  if (existing.data?.logo_url && existing.data.logo_url !== brand.value.logoUrl) {
+    await removePublicImage(supabase, existing.data.logo_url, `logos/${session.user.id}`)
+  }
   if (saved.data?.id && session.workspace?.id) {
     await supabase.from("workspaces").update({ agency_id: saved.data.id }).eq("id", session.workspace.id)
   }

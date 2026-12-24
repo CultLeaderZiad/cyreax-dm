@@ -4,6 +4,7 @@ import { Suspense, useState, useEffect, useRef } from "react"
 import { useRouter, usePathname, useSearchParams } from "next/navigation"
 import { IconRail, MobileTabBar, MobileDrawer, SidebarTree } from "@/components/nav"
 import { TopBar } from "@/components/layout/TopBar"
+import { TeamInviteNotice } from "@/components/layout/TeamInviteNotice"
 import { useInstagramSession } from "@/hooks/use-instagram-session"
 import { Loader2, Menu } from "lucide-react"
 import { TrialBanner } from "@/components/layout/TrialBanner"
@@ -151,11 +152,11 @@ export default function DashboardShell({
 
     // Paid, waiting for the admin to approve access: the details form is not open yet.
     if (onboardingStatus === 'awaiting_access' && role !== 'admin') {
-        return <AwaitingAccess onLogout={logout} email={email} />
+        return <><TeamInviteNotice /><AwaitingAccess onLogout={logout} email={email} /></>
     }
 
     if (onboardingRequired) {
-        return <OnboardingForm />
+        return <><TeamInviteNotice /><OnboardingForm /></>
     }
 
     // Details sent, waiting for the admin to approve: nothing else opens until then.
@@ -164,7 +165,7 @@ export default function DashboardShell({
     }
 
     if (gateReason) {
-        return <PlanGate reason={gateReason} onLogout={logout} email={email} />
+        return <><TeamInviteNotice /><PlanGate reason={gateReason} onLogout={logout} email={email} /></>
     }
 
     if (isBanned) {
@@ -273,6 +274,7 @@ export default function DashboardShell({
                     }`}
                 >
                     {!trialExempt && <TrialBanner plan={plan || ""} trialEndsAt={trialEndsAt} graceEndsAt={trialGraceEndsAt} />}
+                    <TeamInviteNotice />
                     <OnboardingBanner status={onboardingStatus} />
                     <UsageNotice />
                     {instagramReconnectRequired && (

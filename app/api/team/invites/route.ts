@@ -18,12 +18,17 @@ export async function GET(request: NextRequest) {
   const supabase = await getSupabaseBypassClient()
   const { data, error } = await supabase
     .from("agency_team_members")
-    .select("id, email, permission_level, status, created_at, agency_account_id")
+    .select("id, member_email, permission_level, status, invited_at, agency_account_id, workspace_id")
     .eq("status", "invited")
-    .ilike("email", email)
+    .ilike("member_email", email.replace(/([%_\\])/g, "\\$1"))
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
-  const invites = (data || []).filter((row) => row.email?.toLowerCase() === email.toLowerCase())
-  return NextResponse.json({ invites })
+  const rows = (data || []).filter((row) => row.member_email?.toLowerCase() === email.toLowerCase())
+  const workspaceIds = rows.map((row) => row.workspace_id).filter(Boolean)
+  const named = workspaceIds.length ? await supabase.from("workspaces").select("id, name").in("id", workspaceIds) : { data: [] }
+  const nameById = new Map((named.data || []).map((row: { id: string; name: string }) => [row.id, row.name]))
+  return NextResponse.json({
+    invites: rows.map((row) => ({ id: row.id, role: row.permission_level, workspace_name: nameById.get(row.workspace_id) || null })),
+  })
 }
