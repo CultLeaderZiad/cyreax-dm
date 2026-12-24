@@ -697,7 +697,7 @@ export default function AdminPage() {
 
                 {PLAN_CATALOG.some((plan) => !plan.hidden && plan.id === editPlan) && selectedUser && editPlan !== selectedUser.plan && (
                   <div>
-                    <label className="font-mono text-[12px] text-[var(--t3)] block mb-1">{tr("Paid period to grant (days)")}</label>
+                    <label className="text-[12px] text-[var(--t3)] block mb-1">{tr("Paid period to grant (days)")}</label>
                     <input
                       type="number"
                       min={1}
@@ -759,7 +759,7 @@ export default function AdminPage() {
 
                 {editFlagged && (
                   <div>
-                    <label className="font-mono text-[12px] text-[var(--t3)]">{tr("Reason")}</label>
+                    <label className="text-[12px] text-[var(--t3)]">{tr("Reason")}</label>
                     <input
                       className="mt-1 w-full border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-xs text-[var(--t1)] outline-none placeholder:text-[var(--t3)]"
                       placeholder={tr("Flag reason...")}
@@ -781,7 +781,7 @@ export default function AdminPage() {
 
                 {editBanned && (
                   <div>
-                    <label className="font-mono text-[12px] text-[var(--t3)]">{tr("Ban Reason")}</label>
+                    <label className="text-[12px] text-[var(--t3)]">{tr("Ban Reason")}</label>
                     <input
                       className="mt-1 w-full border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-xs text-[var(--t1)] outline-none placeholder:text-[var(--t3)]"
                       placeholder={tr("Ban reason...")}
@@ -900,7 +900,7 @@ export default function AdminPage() {
             </div>
 
             <div className="flex items-center gap-3">
-              <label className="font-mono text-xs text-[var(--t3)] w-24">{tr("Message")}</label>
+              <label className="text-xs text-[var(--t3)] w-24">{tr("Message")}</label>
               <input
                 className="flex-1 border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-sm text-[var(--t1)] outline-none placeholder:text-[var(--t3)]"
                 placeholder={fillSlots(tr("e.g. {name} v2.0 is now live!"), { name: BRAND.name })}
@@ -910,7 +910,7 @@ export default function AdminPage() {
             </div>
 
             <div className="flex items-center gap-3">
-              <label className="font-mono text-xs text-[var(--t3)] w-24">{tr("Link URL")}</label>
+              <label className="text-xs text-[var(--t3)] w-24">{tr("Link URL")}</label>
               <input
                 className="flex-1 border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-sm text-[var(--t1)] outline-none placeholder:text-[var(--t3)]"
                 placeholder="e.g. /dashboard/agents"
@@ -932,7 +932,7 @@ export default function AdminPage() {
             </div>
 
             <div className="space-y-3 pt-2">
-              <label className="font-mono text-xs text-[var(--t3)] block">{tr("Update Page Content (Markdown)")}</label>
+              <label className="text-xs text-[var(--t3)] block">{tr("Update Page Content (Markdown)")}</label>
               <textarea
                 className="w-full h-48 border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-sm text-[var(--t1)] outline-none placeholder:text-[var(--t3)] resize-none"
                 placeholder="# New Updates\n\n- Feature A..."
@@ -967,7 +967,7 @@ export default function AdminPage() {
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="font-mono text-xs text-[var(--t3)] block mb-1">{tr("SMTP Host")}</label>
+                <label className="text-xs text-[var(--t3)] block mb-1">{tr("SMTP Host")}</label>
                 <input
                   className="w-full border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-sm text-[var(--t1)] outline-none placeholder:text-[var(--t3)]"
                   placeholder="smtp.example.com"
@@ -976,7 +976,7 @@ export default function AdminPage() {
                 />
               </div>
               <div>
-                <label className="font-mono text-xs text-[var(--t3)] block mb-1">{tr("SMTP Port")}</label>
+                <label className="text-xs text-[var(--t3)] block mb-1">{tr("SMTP Port")}</label>
                 <input
                   className="w-full border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-sm text-[var(--t1)] outline-none placeholder:text-[var(--t3)]"
                   placeholder="465"
@@ -998,7 +998,7 @@ export default function AdminPage() {
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="font-mono text-xs text-[var(--t3)] block mb-1">{tr("SMTP User / Email")}</label>
+                <label className="text-xs text-[var(--t3)] block mb-1">{tr("SMTP User / Email")}</label>
                 <input
                   className="w-full border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-sm text-[var(--t1)] outline-none placeholder:text-[var(--t3)]"
                   placeholder="user@example.com"
@@ -1007,7 +1007,7 @@ export default function AdminPage() {
                 />
               </div>
               <div>
-                <label className="font-mono text-xs text-[var(--t3)] block mb-1">{tr("SMTP Password / Key")}</label>
+                <label className="text-xs text-[var(--t3)] block mb-1">{tr("SMTP Password / Key")}</label>
                 <input
                   type="password"
                   className="w-full border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-sm text-[var(--t1)] outline-none placeholder:text-[var(--t3)]"
@@ -1020,7 +1020,7 @@ export default function AdminPage() {
 
             <div className="grid grid-cols-2 gap-4 pt-4 border-t border-[var(--line)]">
               <div>
-                <label className="font-mono text-xs text-[var(--t3)] block mb-1">{tr("Default From Name")}</label>
+                <label className="text-xs text-[var(--t3)] block mb-1">{tr("Default From Name")}</label>
                 <input
                   className="w-full border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-sm text-[var(--t1)] outline-none placeholder:text-[var(--t3)]"
                   placeholder={BRAND.name}
@@ -1029,7 +1029,7 @@ export default function AdminPage() {
                 />
               </div>
               <div>
-                <label className="font-mono text-xs text-[var(--t3)] block mb-1">{tr("Default From Email")}</label>
+                <label className="text-xs text-[var(--t3)] block mb-1">{tr("Default From Email")}</label>
                 <input
                   className="w-full border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--s2)] font-mono text-sm text-[var(--t1)] outline-none placeholder:text-[var(--t3)]"
                   placeholder={BRAND.emails.support}
