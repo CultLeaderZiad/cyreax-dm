@@ -85,7 +85,7 @@ export default function PricingClient({ plans }: { plans: any[] }) {
                 className={`flex items-center gap-2 px-6 py-2 rounded-xl text-xs font-semibold uppercase tracking-wider font-mono-ui transition-all ${isAnnual ? 'bg-[#e5a93c] text-black shadow-lg' : 'text-neutral-400 hover:text-white'}`}
               >
                 {t.annually || "Annually"}{" "}
-                <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider ${isAnnual ? 'bg-black/20 text-black' : 'bg-emerald-500/20 text-emerald-400'}`}>
+                <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider ${isAnnual ? 'bg-white/25 text-inherit' : 'bg-emerald-500/20 text-emerald-400'}`}>
                   {t.save20 || "Save 20%"}
                 </span>
               </button>

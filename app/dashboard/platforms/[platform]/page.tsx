@@ -58,7 +58,7 @@ const PLATFORM_CONFIG: Record<string, { name: string; color: string; icon: strin
 const COLOR_MAP: Record<string, { bg: string; text: string; border: string; badge: string }> = {
   pink: { bg: "bg-pink-500/10", text: "text-pink-500", border: "border-pink-500/20", badge: "bg-pink-500/10 text-pink-400" },
   blue: { bg: "bg-blue-500/10", text: "text-blue-500", border: "border-blue-500/20", badge: "bg-blue-500/10 text-blue-400" },
-  cyan: { bg: "bg-[#2AABEE]/10", text: "text-[#2AABEE]", border: "border-[#2AABEE]/20", badge: "bg-[#2AABEE]/10 text-[#2AABEE]" },
+  cyan: { bg: "bg-[#2AABEE]/10", text: "text-sky-400", border: "border-[#2AABEE]/20", badge: "bg-[#2AABEE]/10 text-sky-400" },
   green: { bg: "bg-green-500/10", text: "text-green-500", border: "border-green-500/20", badge: "bg-green-500/10 text-green-400" },
   zinc: { bg: "bg-white/10", text: "text-white", border: "border-white/20", badge: "bg-white/10 text-white" },
   amber: { bg: "bg-[#e5a93c]/10", text: "text-[#e5a93c]", border: "border-[#e5a93c]/20", badge: "bg-[#e5a93c]/10 text-[#e5a93c]" },
@@ -150,7 +150,7 @@ export default function PlatformDashboardPage() {
   if (isSessionLoading || isConnLoading) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
-        <Loader2 className="w-8 h-8 text-white/20 animate-spin" />
+        <Loader2 className="w-8 h-8 text-[var(--t3)] animate-spin" />
       </div>
     )
   }

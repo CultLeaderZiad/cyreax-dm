@@ -681,7 +681,7 @@ export function ChatWindow({
         <button
           type="button"
           onClick={scrollToBottom}
-          className="absolute bottom-24 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1.5 rounded-full bg-[var(--s3)] border border-[var(--goldline)] text-[var(--gold)] text-[12px] font-medium shadow-[var(--shadow-pop)] hover:bg-[var(--s4)] flex items-center gap-1.5 transition-colors motion-fade-in-up cursor-pointer"
+          className="absolute bottom-24 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1.5 rounded-full bg-[var(--s1)] border border-[var(--goldline)] text-[var(--gold)] text-[12px] font-medium shadow-[var(--shadow-pop)] hover:bg-[var(--s4)] flex items-center gap-1.5 transition-colors motion-fade-in-up cursor-pointer"
         >
           <span>{tr("New messages")} ↓</span>
         </button>

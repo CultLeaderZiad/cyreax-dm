@@ -19,7 +19,7 @@ export default function ConnectPlatformEmptyState({
       </p>
       <Link 
         href="/dashboard/connected-platforms"
-        className="h-[30px] px-3.5 rounded-[6px] bg-[var(--t1)] hover:bg-white text-[var(--bg)] text-[12.5px] font-medium inline-flex items-center justify-center transition-colors"
+        className="h-[30px] px-3.5 rounded-[6px] bg-[var(--t1)] hover:opacity-90 text-[var(--bg)] text-[12.5px] font-medium inline-flex items-center justify-center transition-colors"
       >
         Go to Channels
       </Link>

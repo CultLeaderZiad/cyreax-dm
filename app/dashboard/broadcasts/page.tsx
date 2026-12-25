@@ -226,7 +226,7 @@ export default function BroadcastsPage() {
               >
                 <span>{tab.label}</span>
                 {tab.count !== null && (
-                  <bdi className="text-[12px] opacity-75 tabular-nums">
+                  <bdi className="text-[12px] tabular-nums">
                     {tab.count}
                   </bdi>
                 )}

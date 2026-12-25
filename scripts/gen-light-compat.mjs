@@ -22,6 +22,7 @@ function files(dir) {
   })
 }
 
+const HUES = "red|rose|pink|fuchsia|purple|violet|indigo|blue|sky|cyan|teal|emerald|green|lime|amber|orange|yellow"
 const VARIANTS = "(?:(?:hover|focus|focus-visible|focus-within|group-hover|active|placeholder|disabled):)?"
 const CLASS = new RegExp(
   "(?<![\\w-])" + VARIANTS + "(" + [
@@ -37,6 +38,7 @@ const CLASS = new RegExp(
     "border-(?:neutral|zinc|gray|slate|stone)-(?:700|800|900)(?:/[0-9]+)?",
     "bg-\\[#[0-9a-fA-F]{6}\\](?:/[0-9]+)?",
     "border-\\[#[0-9a-fA-F]{6}\\]",
+    `text-(?:${HUES})-(?:50|[1-7]00)(?:/[0-9]+)?`,
     "text-\\[#(?:e5a93c|E5A93C|D6AE5C|d6ae5c|e5a73c)\\]",
   ].join("|") + ")(?![\\w/\\[-])",
   "g",
@@ -60,6 +62,9 @@ function mapping(base) {
   if (/^text-white/.test(base)) return ["color", "var(--t1)"]
   let m = base.match(/^text-(?:neutral|gray|zinc|slate|stone)-([1-6])00$/)
   if (m) return ["color", Number(m[1]) <= 3 ? "var(--t2)" : Number(m[1]) === 4 ? "var(--t3)" : "var(--t4)"]
+  // Bright status colours are for dark surfaces; on light ones they need the darker token.
+  m = base.match(new RegExp(`^text-(${HUES})-`))
+  if (m) return ["color", /red|rose|pink/.test(m[1]) ? "var(--red)" : /green|emerald|lime|teal/.test(m[1]) ? "var(--green)" : /amber|orange|yellow/.test(m[1]) ? "var(--amber)" : /blue|sky|cyan/.test(m[1]) ? "var(--blue)" : "var(--violet)"]
   if (/^placeholder-/.test(base)) return ["color", "var(--t4)"]
   if (/^text-\[#/.test(base)) return ["color", "var(--gold)"]
   if (/^bg-white\//.test(base)) return ["background-color", ink(alpha(base))]
@@ -119,21 +124,22 @@ for (const cls of [...found].sort()) {
   else if (variant === "active") selector += ":active"
   else if (variant === "disabled") selector += ":disabled"
   else if (variant === "group-hover") selector = `.group:hover ${selector}`
-  else if (variant === "placeholder") selector += "::placeholder"
-  if (/^placeholder-/.test(base)) selector += "::placeholder"
+  // A pseudo-element must come last, or the browser drops the whole rule.
+  const pseudo = variant === "placeholder" || /^placeholder-/.test(base) ? "::placeholder" : ""
   const guard = base.startsWith("text-white") ? notSolid : ""
   const island = ":not([data-keep-dark] *)"
   if (/^divide-/.test(base)) {
     rules.push(`${LIGHT} ${selector}${island} > :not(:last-child) { ${prop}: ${value}; }`)
   } else {
-    rules.push(`${LIGHT} ${selector}${guard}${island} { ${prop}: ${value}; }`)
+    rules.push(`${LIGHT} ${selector}${guard}${island}${pseudo} { ${prop}: ${value}; }`)
   }
   // Gold is a dark theme: translucent white overlays already work there, but
   // hardcoded near-black surfaces, greys and gold accents should pick up the
   // warm Gold tokens so every page (not only token-based ones) turns gold.
-  if (!/^(bg|border|divide|ring)-white\//.test(base) && !/^placeholder-/.test(base)) {
+  const status = new RegExp(`^text-(${HUES})-`).test(base)
+  if (!status && !/^(bg|border|divide|ring)-white\//.test(base) && !/^placeholder-/.test(base)) {
     const goldValue = base.startsWith("text-white") ? "var(--t1)" : value
-    gold.push(`.gold ${selector}${guard}${island} { ${prop}: ${goldValue}; }`)
+    gold.push(`.gold ${selector}${guard}${island}${pseudo} { ${prop}: ${goldValue}; }`)
   }
 }
 
@@ -143,6 +149,9 @@ const css = [
   " * Wrap an intentionally dark island (e.g. a QR code card on purpose) in data-keep-dark. */",
   "",
   ...rules,
+  "",
+  "/* Black labels sit on accent buttons that are bright by night and deep by day. */",
+  `${LIGHT} .text-black:is(${["gold", "gold2", "amber", "blue", "green", "red"].map((t) => `[class*="bg-[var(--${t})]"]`).join(", ")}) { color: var(--primary-foreground); }`,
   "",
   "/* Gold (premium) theme: same classes, warm Gold tokens. */",
   ...gold,

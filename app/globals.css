@@ -24,20 +24,20 @@
   --t1: #22262C;
   --t2: #3B414A;
   --t3: #4F5560;
-  --t4: #636973;
+  --t4: #5B616B;
 
-  --gold: #A16207;
+  --gold: #8F5606;
   --gold2: #854D0E;
   --goldbg: rgba(161, 98, 7, 0.08);
   --goldline: rgba(161, 98, 7, 0.22);
 
-  --green: #15803D;
+  --green: #166534;
   --greenbg: rgba(21, 128, 61, 0.10);
-  --red: #DC2626;
+  --red: #B91C1C;
   --redbg: rgba(220, 38, 38, 0.10);
-  --amber: #B45309;
+  --amber: #92400E;
   --amberbg: rgba(180, 83, 9, 0.10);
-  --blue: #2563EB;
+  --blue: #1D4ED8;
   --bluebg: rgba(37, 99, 235, 0.10);
 
   --bubble-out: #E9E5FB;
@@ -124,7 +124,7 @@
   --t1: #F6F4EF;
   --t2: #CDCAC3;
   --t3: #A19E97;
-  --t4: #7F7C76;
+  --t4: #9A978F;
 
   --gold: #E8C268;
   --gold2: #F3D58F;
@@ -133,7 +133,7 @@
 
   --green: #3DD68C;
   --greenbg: rgba(61, 214, 140, 0.10);
-  --red: #F2555A;
+  --red: #FA7B7F;
   --redbg: rgba(242, 85, 90, 0.10);
   --amber: #F5A524;
   --amberbg: rgba(245, 165, 36, 0.10);
@@ -283,7 +283,12 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground antialiased selection:bg-[#e5a93c]/20 selection:text-white;
+    @apply bg-background text-foreground antialiased selection:bg-[#e5a93c]/20 selection:text-foreground;
+  }
+  /* Browsers fade placeholders to about half; keep them readable. */
+  ::placeholder {
+    color: var(--t4);
+    opacity: 1;
   }
 }
 
@@ -482,7 +487,7 @@ html[dir="rtl"] .font-mono-ui {
   --t1: #F7EBD0;
   --t2: #D9C8A2;
   --t3: #A8976F;
-  --t4: #7A6B4A;
+  --t4: #9E8D65;
 
   --gold: #E8B84A;
   --gold2: #F6D27A;

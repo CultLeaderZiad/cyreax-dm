@@ -770,7 +770,7 @@ export default function AdminPage() {
                 )}
 
                 <div className="flex items-center gap-3 mt-4">
-                  <label className="tabular-nums text-[12px] text-red-500 font-bold">{tr("Ban User")}</label>
+                  <label className="tabular-nums text-[12px] text-red-400 font-bold">{tr("Ban User")}</label>
                   <button
                     onClick={() => setEditBanned(b => !b)}
                     className={`relative w-10 h-5 rounded-full transition-colors ${editBanned ? "bg-red-500" : "bg-white/10"}`}

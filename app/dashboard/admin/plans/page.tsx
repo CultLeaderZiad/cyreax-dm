@@ -352,7 +352,7 @@ export default function DashboardAdminPlansPage() {
             <div key={plan.id} className="relative flex flex-col h-full">
               <div
                 className={`border border-[var(--line)] hover:border-[var(--line2)] bg-[var(--s1)] rounded-2xl p-6 flex flex-col justify-between gap-4 h-full shadow-xl backdrop-blur-md transition-all ${
-                  !plan.is_active ? "opacity-60" : ""
+                  !plan.is_active ? "border-dashed shadow-none" : ""
                 }`}
               >
                 <div className="flex items-start justify-between">

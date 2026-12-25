@@ -11,13 +11,13 @@ export default function ShareReportPage({ params }: { params: Promise<{ token: s
   const { token } = use(params)
   const report = useSWR(`/api/share/report/${token}`, fetcher)
   const kpis = report.data?.kpis
-  if (report.isLoading) return <main className="min-h-screen bg-white text-slate-900 p-10">{tr("Loading report…")}</main>
-  if (!kpis) return <main className="min-h-screen bg-white text-slate-900 p-10">{tr("This report is not available.")}</main>
+  if (report.isLoading) return <main className="min-h-screen bg-white text-[#0f172a] p-10">{tr("Loading report…")}</main>
+  if (!kpis) return <main className="min-h-screen bg-white text-[#0f172a] p-10">{tr("This report is not available.")}</main>
   return (
-    <main className="min-h-screen bg-white text-slate-900 p-8 md:p-12" dir="auto">
-      <p className="text-xs uppercase tracking-widest text-slate-400">{BRAND.name}</p>
+    <main className="min-h-screen bg-white text-[#0f172a] p-8 md:p-12" dir="auto">
+      <p className="text-xs uppercase tracking-widest text-[#475569]">{BRAND.name}</p>
       <h1 className="text-3xl font-semibold mt-2">{tr("Client report")}</h1>
-      <p className="text-slate-500 mt-1">{report.data.period}</p>
+      <p className="text-[#475569] mt-1">{report.data.period}</p>
       <dl className="mt-8 grid sm:grid-cols-2 gap-4 max-w-2xl">
         <Row label={tr("Conversations")} value={kpis.conversations} />
         <Row label={tr("New contacts")} value={kpis.newContacts} />
@@ -34,7 +34,7 @@ export default function ShareReportPage({ params }: { params: Promise<{ token: s
 function Row({ label, value }: { label: string; value: number }) {
   return (
     <div className="rounded-2xl border border-slate-200 p-4">
-      <dt className="text-xs uppercase tracking-wide text-slate-400">{label}</dt>
+      <dt className="text-xs uppercase tracking-wide text-[#475569]">{label}</dt>
       <dd className="text-2xl font-semibold tabular-nums">{value}</dd>
     </div>
   )

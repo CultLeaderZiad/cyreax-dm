@@ -42,13 +42,13 @@ export function SegmentedTabs<T extends string = string>({
             } ${
               isActive
                 ? "bg-[#e5a93c]/15 text-[#e5a93c] border border-[#e5a93c]/30"
-                : "text-zinc-400 hover:text-white border border-transparent hover:bg-white/[0.04]"
+                : "text-zinc-300 hover:text-white border border-transparent hover:bg-white/[0.04]"
             }`}
           >
             {Icon && (
               <Icon
                 className={`transition-colors ${size === "sm" ? "w-3.5 h-3.5" : "w-4 h-4"} ${
-                  isActive ? "text-[#e5a93c]" : "text-zinc-500"
+                  isActive ? "text-[#e5a93c]" : "text-zinc-400"
                 }`}
               />
             )}
@@ -58,8 +58,8 @@ export function SegmentedTabs<T extends string = string>({
               <span
                 className={`rounded-full px-1.5 py-0.2 font-mono text-[12px] font-bold ${
                   isActive
-                    ? "bg-[#e5a93c]/25 text-[#e5a93c]"
-                    : "bg-white/10 text-zinc-400"
+                    ? "bg-[#e5a93c]/10 text-[#e5a93c]"
+                    : "bg-white/10 text-zinc-300"
                 }`}
               >
                 {tab.count}
@@ -70,8 +70,8 @@ export function SegmentedTabs<T extends string = string>({
               <span
                 className={`rounded-full px-1.5 py-0.2 font-mono text-[12px] font-bold ${
                   isActive
-                    ? "bg-[#e5a93c]/25 text-[#e5a93c]"
-                    : "bg-white/10 text-zinc-400"
+                    ? "bg-[#e5a93c]/10 text-[#e5a93c]"
+                    : "bg-white/10 text-zinc-300"
                 }`}
               >
                 {tab.badge}

@@ -11,7 +11,7 @@ export default function BroadcastDetailPage({ params }: { params: Promise<{ id: 
   const { tr } = useTr()
   const { id } = use(params)
   const { data, isLoading } = useSWR(`/api/broadcasts/${id}`, fetcher)
-  if (isLoading || !data?.broadcast) return <div className="flex justify-center py-24"><Loader2 className="w-6 h-6 animate-spin text-white/30" /></div>
+  if (isLoading || !data?.broadcast) return <div className="flex justify-center py-24"><Loader2 className="w-6 h-6 animate-spin text-[var(--t3)]" /></div>
   const stats = data.stats || {}
   return (
     <div className="p-4 md:p-8 max-w-3xl mx-auto space-y-4">
