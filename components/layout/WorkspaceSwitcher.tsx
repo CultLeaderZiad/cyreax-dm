@@ -154,7 +154,7 @@ export function WorkspaceSwitcher({ className = "px-3 pb-3" }: { className?: str
         aria-haspopup="listbox"
         className={cn(
           "w-full flex items-center justify-between gap-2 p-2 rounded-[10px] bg-[var(--bg)] border border-[var(--line)] hover:border-[var(--line3)] transition-colors text-start outline-none focus-visible:outline-2 focus-visible:outline-[var(--t1)] focus-visible:outline-offset-1 cursor-pointer",
-          busy && "opacity-60 pointer-events-none"
+          busy && "opacity-80 pointer-events-none"
         )}
       >
         <div className="flex items-center gap-2.5 min-w-0">

@@ -179,7 +179,7 @@
 .previewFull .say { margin-bottom: 10px; }
 .shell .say input { flex: 1; min-width: 0; height: 42px; border: 0; background: none; color: #f5f5f7; font-size: 14px; outline: 0; }
 .say:focus-within { box-shadow: 0 0 0 2px #8fb8ff; }
-.say ::placeholder { color: #b5b5bd; }
+.say input::placeholder, .say textarea::placeholder { color: #b5b5bd; }
 .say button { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #6f4bf2; color: #fff; }
 .say button svg { width: 17px; height: 17px; }
 :global([dir="rtl"]) .say button svg { transform: scaleX(-1); }

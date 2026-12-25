@@ -37,7 +37,7 @@ export default function Loading() {
             </div>
             
             <div className="flex justify-center py-4">
-                <Loader2 className="w-6 h-6 text-white/20 animate-spin" />
+                <Loader2 className="w-6 h-6 text-[var(--t3)] animate-spin" />
             </div>
         </div>
     )

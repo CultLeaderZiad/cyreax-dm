@@ -23,7 +23,7 @@ const buttonVariants = cva(
         destructive:
           'bg-[rgba(242,85,90,0.10)] text-[var(--red)] border border-[rgba(242,85,90,0.22)] hover:bg-[rgba(242,85,90,0.18)]',
         gold:
-          'bg-[var(--gold)] text-[#0B0B0D] hover:bg-[var(--gold2)] font-semibold',
+          'bg-[var(--gold)] text-[var(--primary-foreground)] hover:bg-[var(--gold2)] font-semibold',
         link: 'text-[var(--t1)] underline-offset-4 hover:underline p-0 h-auto',
       },
       size: {

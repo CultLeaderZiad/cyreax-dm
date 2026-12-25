@@ -175,7 +175,7 @@ export function NotificationDropdown({ placement = "up" }: { placement?: "up" | 
           <div className="max-h-[340px] overflow-y-auto divide-y divide-[var(--line)]/50 scrollbar-thin">
             {notifications.length === 0 ? (
               <div className="py-8 px-4 text-center">
-                <MessageSquare className="size-6 text-[var(--t4)] mx-auto mb-2 opacity-50" />
+                <MessageSquare className="size-6 text-[var(--t4)] mx-auto mb-2" />
                 <p className="text-[12px] font-medium text-[var(--t2)]">
                   {isAr ? "لا توجد إشعارات حتى الآن" : "No notifications yet"}
                 </p>

@@ -22,7 +22,7 @@ export default function PortalPage() {
       <div className="grid sm:grid-cols-2 gap-4 max-w-4xl">
         {clients.map((client: { workspaceId: string; name: string; kpis: { conversations: number; newContacts: number; orders: number; revenueCents: number; aiReplies: number; handoffs: number } }) => (
           <article key={client.workspaceId} className="rounded-2xl border border-white/10 p-5 space-y-2">
-            <h2 className="font-medium" style={{ color }}>{client.name}</h2>
+            <h2 className="flex items-center gap-2 font-medium"><span className="size-2.5 shrink-0 rounded-full border border-[var(--line3)]" style={{ background: color }} aria-hidden="true" />{client.name}</h2>
             <p className="text-sm text-neutral-300">{tr("Conversations")} {client.kpis.conversations}</p>
             <p className="text-sm text-neutral-300">{tr("Contacts")} {client.kpis.newContacts}</p>
             <p className="text-sm text-neutral-300">{tr("Orders")} {client.kpis.orders}</p>

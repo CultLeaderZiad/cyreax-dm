@@ -109,7 +109,7 @@ export default function BillingPage() {
   const daysLeft = trialDaysLeft()
 
   return (
-    <div className="min-h-screen text-[#ededed] relative overflow-hidden">
+    <div className="min-h-screen text-[var(--t1)] relative overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-br from-[#e5a93c]/5 via-transparent to-transparent opacity-20 pointer-events-none" />
 
       <div className="relative z-10 max-w-4xl mx-auto px-6 py-16">

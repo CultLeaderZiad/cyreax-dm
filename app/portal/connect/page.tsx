@@ -136,7 +136,7 @@ function ConnectPortalContent() {
       {/* Main Container */}
       <main className="flex-1 max-w-4xl mx-auto w-full p-6 md:p-10 space-y-8">
         <div className="space-y-2 text-center md:text-start">
-          <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#c9974c] bg-[#c9974c]/10 border border-[#c9974c]/20 px-2.5 py-1 rounded-full">
+          <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--gold)] bg-[#c9974c]/10 border border-[#c9974c]/20 px-2.5 py-1 rounded-full">
             <Sparkles className="w-3 h-3" />
             <span>{tr("Fast & Private Setup")}</span>
           </div>

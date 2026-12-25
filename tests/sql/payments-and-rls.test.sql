@@ -496,4 +496,16 @@ BEGIN
   END IF;
 END $$;
 
+-- The browser roles read onboarding rows, never the bot token in them.
+DO $$
+BEGIN
+  IF has_column_privilege('authenticated', 'public.account_onboarding', 'telegram_bot_token', 'SELECT')
+     OR has_column_privilege('anon', 'public.account_onboarding', 'telegram_bot_token', 'SELECT') THEN
+    RAISE EXCEPTION 'FAIL: a browser role can read stored bot tokens';
+  END IF;
+  IF NOT has_column_privilege('authenticated', 'public.account_onboarding', 'status', 'SELECT') THEN
+    RAISE EXCEPTION 'FAIL: locking the token hid the rest of the onboarding row';
+  END IF;
+END $$;
+
 SELECT 'ALL DB CHECKS PASSED' AS result;

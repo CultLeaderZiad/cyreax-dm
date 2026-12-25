@@ -59,7 +59,7 @@ export default function ContactsPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[40vh]">
-        <Loader2 className="w-6 h-6 animate-spin text-white/30" />
+        <Loader2 className="w-6 h-6 animate-spin text-[var(--t3)]" />
       </div>
     )
   }

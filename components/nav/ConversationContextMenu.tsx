@@ -275,7 +275,7 @@ export function ConversationContextMenu({
               <button
                 type="button"
                 onClick={handleConfirmDelete}
-                className="px-3.5 py-2 rounded-[10px] bg-[var(--red)] hover:bg-red-600 text-[12.5px] font-medium text-white transition-colors cursor-pointer"
+                className="px-3.5 py-2 rounded-[10px] bg-red-600 hover:bg-red-700 text-[12.5px] font-medium text-white transition-colors cursor-pointer"
               >
                 {tr("Delete")}
               </button>

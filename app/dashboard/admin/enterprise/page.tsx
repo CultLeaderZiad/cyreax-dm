@@ -123,7 +123,7 @@ export default function AdminEnterprisePage() {
             <div
               key={inq.id}
               className={`border border-[var(--line)] bg-[var(--s2)] rounded-xl p-6 flex flex-col gap-4 ${
-                inq.status !== "pending" ? "opacity-60" : ""
+                inq.status !== "pending" ? "border-dashed" : ""
               }`}
             >
               <div className="flex items-start justify-between">
@@ -152,7 +152,7 @@ export default function AdminEnterprisePage() {
 
               {inq.admin_note && (
                 <div className="bg-[#e5a93c]/5 p-3 rounded-lg border border-[#e5a93c]/10 text-sm text-[var(--t2)]">
-                  <p className="font-medium text-xs text-[var(--gold)]/70 mb-1">{tr("Admin Note:")}</p>
+                  <p className="font-medium text-xs text-[var(--gold)] mb-1">{tr("Admin Note:")}</p>
                   {inq.admin_note}
                 </div>
               )}
@@ -168,7 +168,7 @@ export default function AdminEnterprisePage() {
                   </Button>
                   <Button
                     onClick={() => openActionDialog(inq, "rejected")}
-                    className="flex-1 bg-red-500/10 text-red-700 dark:text-red-400 hover:bg-red-500/20 border-red-500/20"
+                    className="flex-1 bg-red-500/10 text-red-700 dark:text-red-400 hover:bg-red-500/15 border-red-500/20"
                     variant="outline"
                   >
                     <XCircle className="w-4 h-4 me-2" /> {tr("Reject")}
@@ -217,7 +217,7 @@ export default function AdminEnterprisePage() {
             <Button
               onClick={handleSubmitAction}
               disabled={isSubmitting}
-              className={actionType === "approved" ? "bg-green-500 text-black hover:bg-green-600" : "bg-red-500 text-white hover:bg-red-600"}
+              className={actionType === "approved" ? "bg-green-500 text-black hover:bg-green-600" : "bg-red-600 text-white hover:bg-red-700"}
             >
               {isSubmitting ? tr("Saving...") : (actionType === "approved" ? tr("Confirm approval") : tr("Confirm rejection"))}
             </Button>

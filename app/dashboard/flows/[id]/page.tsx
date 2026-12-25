@@ -25,7 +25,7 @@ export default function FlowEditorPage({ params }: { params: Promise<{ id: strin
     )
   }
   if (isLoading || !data?.flow) {
-    return <div className="flex justify-center py-24"><Loader2 className="w-6 h-6 animate-spin text-white/30" /></div>
+    return <div className="flex justify-center py-24"><Loader2 className="w-6 h-6 animate-spin text-[var(--t3)]" /></div>
   }
   const versions = Array.isArray(data.versions) ? data.versions : []
   const latest = versions[0]
